@@ -7,6 +7,8 @@ Milestones
   - Tests
   - Steps
   - Authentication
+    - API ✅
+    - UI (login, register, session, protected routes) ✅
 - MVP (v0.2)
   - Attributes
   - Artifacts

@@ -1,10 +1,3 @@
-import { RestAPIProvider } from "@/components/providers/rest-api-provider.jsx";
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable.jsx";
-import LaunchDetails from "@/containers/launch-details/launch-details.jsx";
 import { LaunchesListBlock } from "@/containers/launches-list/launches-list-block.jsx";
 import { useUrlParams } from "@/hooks/url/use-url-params.jsx";
 import LaunchesUrlParams from "@/types/launches-url-params.js";
@@ -55,9 +48,5 @@ function LaunchesPageContent() {
 }
 
 export default function LaunchesPage() {
-  return (
-    <RestAPIProvider>
-      <LaunchesPageContent />
-    </RestAPIProvider>
-  );
+  return <LaunchesPageContent />;
 }

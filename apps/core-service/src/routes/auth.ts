@@ -39,12 +39,13 @@ export const registerRoute: RegisterRoute = async ({ body }) => {
   }
 
   const passwordHash = hashPassword(body.password);
+  const autoVerifyEmail = process.env.AUTH_AUTO_VERIFY_EMAIL === "true";
   const created = await usersDao.createUser({
     email: body.email,
     passwordHash,
     name: body.name ?? null,
     isActive: true,
-    isEmailVerified: false,
+    isEmailVerified: autoVerifyEmail,
   });
 
   return { status: 201, body: toUserResponse(created) };

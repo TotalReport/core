@@ -1,13 +1,31 @@
-import { Outlet } from '@modern-js/runtime/router';
-import '../styles/globals.css';
-import { Layout as AppLayout } from '../containers/layout.js';
+import { RequireAuth } from "@/components/auth/require-auth.jsx";
+import { AuthProvider } from "@/components/providers/auth-provider.jsx";
+import { RestAPIProvider } from "@/components/providers/rest-api-provider.jsx";
+import { Layout as AppLayout } from "@/containers/layout.js";
+import { Outlet, useLocation } from "@modern-js/runtime/router";
+import "../styles/globals.css";
+
+const AUTH_PATHS = new Set(["/login", "/register"]);
 
 export default function Layout() {
+  const location = useLocation();
+  const isAuthPage = AUTH_PATHS.has(location.pathname);
+
   return (
-    <div className="h-screen w-full">
-      <AppLayout>
-        <Outlet />
-      </AppLayout>
-    </div>
+    <RestAPIProvider>
+      <AuthProvider>
+        {isAuthPage ? (
+          <Outlet />
+        ) : (
+          <RequireAuth>
+            <div className="h-screen w-full">
+              <AppLayout>
+                <Outlet />
+              </AppLayout>
+            </div>
+          </RequireAuth>
+        )}
+      </AuthProvider>
+    </RestAPIProvider>
   );
 }

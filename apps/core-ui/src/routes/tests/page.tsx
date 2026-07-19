@@ -1,5 +1,4 @@
 import React from "react";
-import { RestAPIProvider } from "@/components/providers/rest-api-provider.jsx";
 import { TestsListBlock } from "@/containers/tests-list/tests-list-block.jsx";
 import {
   ResizableHandle,
@@ -93,9 +92,5 @@ function TestsPageContent() {
 }
 
 export default function TestsPage() {
-  return (
-    <RestAPIProvider>
-      <TestsPageContent />
-    </RestAPIProvider>
-  );
+  return <TestsPageContent />;
 }
