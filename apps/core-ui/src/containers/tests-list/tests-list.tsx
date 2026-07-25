@@ -3,11 +3,12 @@ import { PaginationBlock } from "@/components/ui/pagination-block.jsx";
 import { ScrollArea } from "@/components/ui/scroll-area.js";
 import { Skeleton } from "@/components/ui/skeleton.jsx";
 import { StatusPill } from "@/containers/test-status/test-status-pill.jsx";
-import { useFindTestEntities } from "@/hooks/api/test-entities/use-find-test-entities.js";
+import { useFindStatus } from "@/hooks/api/statuses/use-find-status.jsx";
 import {
-  FormattedTestEntity,
-  getTestTypeFromEntityType,
-} from "@/lib/test-utils.js";
+  TestEntity,
+  useFindTestEntities,
+} from "@/hooks/api/test-entities/use-find-test-entities.js";
+import { getTestTypeFromEntityType } from "@/lib/test-utils.js";
 import { cn } from "@/lib/utils.js";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
 import { formatDistanceToNow } from "date-fns";
@@ -132,7 +133,7 @@ export const TestsList = ({
 };
 
 type TestListItemProps = {
-  test: FormattedTestEntity;
+  test: TestEntity;
   selected: boolean;
   onClick: () => void;
 };
@@ -167,10 +168,10 @@ export const TestsListItem = ({
         <div className="flex w-full flex-col gap-1">
           <div className="flex items-center">
             <div className="flex items-center gap-2">
-              {test.status ? (
+              {test.statusId ? (
                 <div className="relative flex items-center">
-                  <StatusPill statusId={test.status.id} size="sm" />
-                  <span className="ml-2 font-semibold">{test.status.name}</span>
+                  <StatusPill statusId={test.statusId} size="sm" />
+                  <TestListStatusName statusId={test.statusId} />
                 </div>
               ) : (
                 <div className="font-semibold">No Status</div>
@@ -206,5 +207,31 @@ export const TestsListItem = ({
         </div>
       </a>
     </div>
+  );
+};
+
+const TestListStatusName = ({ statusId }: { statusId: string }) => {
+  const statusQuery = useFindStatus({
+    filters: { id: statusId },
+  });
+
+  if (statusQuery.isPending) {
+    return <Skeleton className="ml-2 h-4 w-16" />;
+  }
+
+  if (statusQuery.isError) {
+    return (
+      <span className="ml-2">
+        <ErrorRetry
+          onRetry={() => statusQuery.refetch()}
+          label="Err."
+          className="text-xs"
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span className="ml-2 font-semibold">{statusQuery.data?.body?.title}</span>
   );
 };
