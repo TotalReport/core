@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
+import { FilterEditorShell } from "@/containers/list-filters/filter-editor-shell.jsx";
+import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card.jsx";
 import { LaunchesUrlFilters } from "@/types/launches-url-params.js";
 import { Filter } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +17,12 @@ const LAUNCH_FILTERS: FilterItem[] = [
       );
     },
     view: (value, open) => (
-      <TitleContainsFilterView open={open} value={value} />
+      <FilterSummaryCard
+        label="Title"
+        value={value?.["title~cnt"]}
+        placeholder="Filter launches by title"
+        onClick={open}
+      />
     ),
     editor: (value, apply, close) => (
       <TitleContainsFilterEditor value={value} apply={apply} close={close} />
@@ -111,26 +118,6 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
   );
 };
 
-function TitleContainsFilterView({
-  open,
-  value,
-}: {
-  open: () => void;
-  value: LaunchesUrlFilters;
-}) {
-  return (
-    <div
-      className="border rounded-md p-4 cursor-pointer hover:bg-accent transition-colors"
-      onClick={open}
-    >
-      <h3 className="text-sm font-medium">Title</h3>
-      <p className="text-xs text-muted-foreground mt-1">
-        {value?.["title~cnt"] ? value["title~cnt"] : "Filter launches by title"}
-      </p>
-    </div>
-  );
-}
-
 function TitleContainsFilterEditor({
   value,
   apply,
@@ -143,33 +130,23 @@ function TitleContainsFilterEditor({
   const [filterValue, setFilterValue] = useState<string>(
     value?.["title~cnt"] ? value["title~cnt"] : "",
   );
-  const onApply = () => {
-    apply({ ...value, "title~cnt": filterValue || undefined });
-  };
 
   return (
-    <div className="mt-2">
-      <div className="flex items-center gap-2 mb-2">
-        <Input
-          type="text"
-          placeholder={`Filter by title...`}
-          value={filterValue}
-          onChange={(e) => setFilterValue(e.target.value)}
-          className="flex-grow"
-        />
-      </div>
-      <div className="flex justify-end mt-2 gap-2">
-        <Button variant="outline" onClick={close}>
-          Close
-        </Button>
-        <Button variant="outline" onClick={() => setFilterValue("")}>
-          Clear
-        </Button>
-        <Button variant="default" onClick={onApply}>
-          Apply
-        </Button>
-      </div>
-    </div>
+    <FilterEditorShell
+      title="Title"
+      onClose={close}
+      onClear={() => setFilterValue("")}
+      onApply={() =>
+        apply({ ...value, "title~cnt": filterValue || undefined })
+      }
+    >
+      <Input
+        type="text"
+        placeholder="Filter by title..."
+        value={filterValue}
+        onChange={(e) => setFilterValue(e.target.value)}
+      />
+    </FilterEditorShell>
   );
 }
 

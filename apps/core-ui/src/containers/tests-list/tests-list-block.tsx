@@ -1,18 +1,39 @@
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
+import { FilterEditorShell } from "@/containers/list-filters/filter-editor-shell.jsx";
+import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card.jsx";
+import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
 import { useFindLaunches } from "@/hooks/api/launches/use-find-launches.js";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
 import { Check, Filter, Search } from "lucide-react";
 import { useState } from "react";
 import { TestsList } from "./tests-list.jsx";
 
+const ENTITY_TYPE_OPTIONS: {
+  id: "beforeTest" | "test" | "afterTest";
+  label: string;
+}[] = [
+  { id: "beforeTest", label: "Before Test" },
+  { id: "test", label: "Test" },
+  { id: "afterTest", label: "After Test" },
+];
+
 const TEST_FILTERS: FilterItem[] = [
   {
     id: "title",
     isFilterActive: (urlParams) => {
-      return urlParams?.["title~cnt"] !== undefined && urlParams?.["title~cnt"] !== "";
+      return (
+        urlParams?.["title~cnt"] !== undefined && urlParams?.["title~cnt"] !== ""
+      );
     },
-    view: (value, open) => <TitleContainsFilterView open={open} value={value} />,
+    view: (value, open) => (
+      <FilterSummaryCard
+        label="Title"
+        value={value?.["title~cnt"]}
+        placeholder="Filter tests by title"
+        onClick={open}
+      />
+    ),
     editor: (value, apply, close) => (
       <TitleContainsFilterEditor value={value} apply={apply} close={close} />
     ),
@@ -22,7 +43,9 @@ const TEST_FILTERS: FilterItem[] = [
     isFilterActive: (urlParams) => {
       return urlParams?.launchId !== undefined && urlParams?.launchId !== null;
     },
-    view: (value, open) => <LaunchFilterView open={open} value={value} />,
+    view: (value, open) => (
+      <LaunchFilterView open={open} value={value} />
+    ),
     editor: (value, apply, close) => (
       <LaunchFilterEditor value={value} apply={apply} close={close} />
     ),
@@ -30,9 +53,28 @@ const TEST_FILTERS: FilterItem[] = [
   {
     id: "entityTypes",
     isFilterActive: (urlParams) => {
-      return urlParams?.entityTypes !== undefined && urlParams?.entityTypes?.length > 0;
+      return (
+        urlParams?.entityTypes !== undefined &&
+        urlParams?.entityTypes?.length > 0
+      );
     },
-    view: (value, open) => <EntityTypesFilterView open={open} value={value} />,
+    view: (value, open) => (
+      <FilterSummaryCard
+        label="Entity types"
+        value={
+          value?.entityTypes && value.entityTypes.length > 0
+            ? value.entityTypes
+                .map(
+                  (t) =>
+                    ENTITY_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t,
+                )
+                .join(", ")
+            : undefined
+        }
+        placeholder="Filter tests by entity type"
+        onClick={open}
+      />
+    ),
     editor: (value, apply, close) => (
       <EntityTypesFilterEditor value={value} apply={apply} close={close} />
     ),
@@ -83,7 +125,10 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
         <TestsList
           pagination={{ page, pageSize, setPage, setPageSize }}
           filters={filters}
-          selection={{ selectedId: selectedTestId ?? undefined, onSelect: onTestClick }}
+          selection={{
+            selectedId: selectedTestId ?? undefined,
+            onSelect: onTestClick,
+          }}
         />
       )}
 
@@ -94,7 +139,11 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
               const isOpen = openFilter === filter.id;
 
               if (!isOpen) {
-                return <div key={filter.id}>{filter.view(filters, () => setOpenFilter(filter.id))}</div>;
+                return (
+                  <div key={filter.id}>
+                    {filter.view(filters, () => setOpenFilter(filter.id))}
+                  </div>
+                );
               }
 
               return (
@@ -117,26 +166,6 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
   );
 };
 
-function TitleContainsFilterView({
-  open,
-  value,
-}: {
-  open: () => void;
-  value: TestsUrlFilters;
-}) {
-  return (
-    <div
-      className="border rounded-md p-4 cursor-pointer hover:bg-accent transition-colors"
-      onClick={open}
-    >
-      <h3 className="text-sm font-medium">Title</h3>
-      <p className="text-xs text-muted-foreground mt-1">
-        {value?.["title~cnt"] ? value["title~cnt"] : "Filter tests by title"}
-      </p>
-    </div>
-  );
-}
-
 function LaunchFilterView({
   open,
   value,
@@ -144,186 +173,24 @@ function LaunchFilterView({
   open: () => void;
   value: TestsUrlFilters;
 }) {
-  return (
-    <div
-      className="border rounded-md p-4 cursor-pointer hover:bg-accent transition-colors"
-      onClick={open}
-    >
-      <h3 className="text-sm font-medium">Launch</h3>
-      <p className="text-xs text-muted-foreground mt-1">
-        {value?.launchId ? `Launch ID: ${value.launchId}` : "Filter tests by launch"}
-      </p>
-    </div>
-  );
-}
-
-function LaunchFilterEditor({
-  value,
-  apply,
-  close,
-}: {
-  value: TestsUrlFilters;
-  apply: (v: TestsUrlFilters) => void;
-  close: () => void;
-}) {
-  const [selectedLaunch, setSelectedLaunch] = useState<{ id: number; title: string } | undefined>(
-    value?.launchId ? { id: value.launchId, title: "" } : undefined,
-  );
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const launchesQuery = useFindLaunches({
-    pagination: { offset: 0, limit: 50 },
-    filters: { titleContains: searchTerm || undefined },
+  const launchId = value?.launchId;
+  const launchQuery = useFindLaunch({
+    filters: { id: launchId ?? 0 },
+    enabled: launchId !== undefined && launchId !== null,
   });
 
-  const handleSelectLaunch = (launch: { id: number; title: string }) => setSelectedLaunch(launch);
-  const handleClearSelection = () => setSelectedLaunch(undefined);
-
-  const handleApply = () => {
-    const next = selectedLaunch ? { ...value, launchId: selectedLaunch.id } : { ...value, launchId: undefined };
-    apply(next as TestsUrlFilters);
-  };
+  const summaryValue =
+    launchId == null
+      ? undefined
+      : launchQuery.data?.body?.title || `Launch #${launchId}`;
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="p-0">
-        <div className="relative">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search launches..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-8"
-          />
-        </div>
-
-        {selectedLaunch && (
-          <div className="p-3 border rounded-md bg-accent/30 border-primary mt-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium">Selected Launch</p>
-                <p className="text-xs text-muted-foreground">{selectedLaunch.title}</p>
-              </div>
-              <Button type="button" variant="ghost" size="sm" onClick={handleClearSelection}>
-                Clear
-              </Button>
-            </div>
-          </div>
-        )}
-
-        <div className="max-h-60 overflow-y-auto space-y-2 mt-3">
-          {launchesQuery.isPending && (
-            <div className="text-center text-muted-foreground text-sm py-4">Loading launches...</div>
-          )}
-
-          {launchesQuery.isError && (
-            <div className="text-center text-destructive text-sm py-4">Error loading launches</div>
-          )}
-
-          {launchesQuery.data?.body.items.map((launch) => (
-            <div
-              key={launch.id}
-              className={`p-3 border rounded-md cursor-pointer transition-colors ${
-                selectedLaunch?.id === launch.id ? "border-primary bg-accent/30" : "hover:bg-accent"
-              }`}
-              onClick={() => handleSelectLaunch({ id: launch.id, title: launch.title })}
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium truncate">{launch.title}</p>
-                {selectedLaunch?.id === launch.id && <Check className="h-4 w-4 text-primary" />}
-              </div>
-            </div>
-          ))}
-
-          {launchesQuery.data?.body.items.length === 0 && !launchesQuery.isPending && (
-            <div className="text-center text-muted-foreground text-sm py-4">No launches found</div>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-auto p-4 border-t flex justify-end gap-2">
-        <Button variant="outline" onClick={close}>
-          Cancel
-        </Button>
-        <Button onClick={handleApply}>Apply</Button>
-      </div>
-    </div>
-  );
-}
-
-function EntityTypesFilterView({
-  open,
-  value,
-}: {
-  open: () => void;
-  value: TestsUrlFilters;
-}) {
-  const types = value?.entityTypes;
-  return (
-    <div
-      className="border rounded-md p-4 cursor-pointer hover:bg-accent transition-colors"
+    <FilterSummaryCard
+      label="Launch"
+      value={summaryValue}
+      placeholder="Filter tests by launch"
       onClick={open}
-    >
-      <h3 className="text-sm font-medium">Entity types</h3>
-      <p className="text-xs text-muted-foreground mt-1">
-        {types && types.length > 0 ? types.join(", ") : "Filter tests by entity type"}
-      </p>
-    </div>
-  );
-}
-
-function EntityTypesFilterEditor({
-  value,
-  apply,
-  close,
-}: {
-  value: TestsUrlFilters;
-  apply: (v: TestsUrlFilters) => void;
-  close: () => void;
-}) {
-  const [selected, setSelected] = useState<("beforeTest" | "test" | "afterTest")[]>(
-    value?.entityTypes ? value.entityTypes : [],
-  );
-
-  const toggle = (t: "beforeTest" | "test" | "afterTest") => {
-    setSelected((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]));
-  };
-
-  const handleApply = () => {
-    apply({ ...value, entityTypes: selected.length > 0 ? selected : undefined } as TestsUrlFilters);
-  };
-
-  const handleClear = () => setSelected([]);
-
-  return (
-    <div className="mt-2">
-      <div className="space-y-2">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={selected.includes("beforeTest")} onChange={() => toggle("beforeTest")} />
-          <span className="text-sm">Before Test</span>
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={selected.includes("test")} onChange={() => toggle("test")} />
-          <span className="text-sm">Test</span>
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={selected.includes("afterTest")} onChange={() => toggle("afterTest")} />
-          <span className="text-sm">After Test</span>
-        </label>
-      </div>
-
-      <div className="flex justify-end mt-4 gap-2">
-        <Button variant="outline" onClick={close}>
-          Close
-        </Button>
-        <Button variant="outline" onClick={handleClear}>
-          Clear
-        </Button>
-        <Button variant="default" onClick={handleApply}>
-          Apply
-        </Button>
-      </div>
-    </div>
+    />
   );
 }
 
@@ -336,40 +203,165 @@ function TitleContainsFilterEditor({
   apply: (v: TestsUrlFilters) => void;
   close: () => void;
 }) {
-  const [filterValue, setFilterValue] = useState<string>(value?.["title~cnt"] ? value["title~cnt"] : "");
-  const onApply = () => {
-    apply({ ...value, "title~cnt": filterValue || undefined });
+  const [filterValue, setFilterValue] = useState<string>(
+    value?.["title~cnt"] ? value["title~cnt"] : "",
+  );
+
+  return (
+    <FilterEditorShell
+      title="Title"
+      onClose={close}
+      onClear={() => setFilterValue("")}
+      onApply={() =>
+        apply({ ...value, "title~cnt": filterValue || undefined })
+      }
+    >
+      <Input
+        type="text"
+        placeholder="Filter by title..."
+        value={filterValue}
+        onChange={(e) => setFilterValue(e.target.value)}
+      />
+    </FilterEditorShell>
+  );
+}
+
+function LaunchFilterEditor({
+  value,
+  apply,
+  close,
+}: {
+  value: TestsUrlFilters;
+  apply: (v: TestsUrlFilters) => void;
+  close: () => void;
+}) {
+  const [selectedLaunch, setSelectedLaunch] = useState<
+    { id: number; title: string } | undefined
+  >(value?.launchId ? { id: value.launchId, title: "" } : undefined);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const launchesQuery = useFindLaunches({
+    pagination: { offset: 0, limit: 50 },
+    filters: { titleContains: searchTerm || undefined },
+  });
+
+  return (
+    <FilterEditorShell
+      title="Launch"
+      onClose={close}
+      onClear={() => setSelectedLaunch(undefined)}
+      onApply={() =>
+        apply({
+          ...value,
+          launchId: selectedLaunch?.id,
+        })
+      }
+    >
+      <div className="relative">
+        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Search launches..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
+      <div className="max-h-60 overflow-y-auto space-y-2 mt-3">
+        {launchesQuery.isPending && (
+          <div className="text-center text-muted-foreground text-sm py-4">
+            Loading launches...
+          </div>
+        )}
+
+        {launchesQuery.isError && (
+          <div className="text-center text-destructive text-sm py-4">
+            Error loading launches
+          </div>
+        )}
+
+        {launchesQuery.data?.body.items.map((launch) => (
+          <div
+            key={launch.id}
+            className={`p-3 border rounded-md cursor-pointer transition-colors ${
+              selectedLaunch?.id === launch.id
+                ? "border-primary bg-accent/30"
+                : "hover:bg-accent"
+            }`}
+            onClick={() =>
+              setSelectedLaunch({ id: launch.id, title: launch.title })
+            }
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium truncate">{launch.title}</p>
+              {selectedLaunch?.id === launch.id && (
+                <Check className="h-4 w-4 text-primary" />
+              )}
+            </div>
+          </div>
+        ))}
+
+        {launchesQuery.data?.body.items.length === 0 &&
+          !launchesQuery.isPending && (
+            <div className="text-center text-muted-foreground text-sm py-4">
+              No launches found
+            </div>
+          )}
+      </div>
+    </FilterEditorShell>
+  );
+}
+
+function EntityTypesFilterEditor({
+  value,
+  apply,
+  close,
+}: {
+  value: TestsUrlFilters;
+  apply: (v: TestsUrlFilters) => void;
+  close: () => void;
+}) {
+  const [selected, setSelected] = useState<
+    ("beforeTest" | "test" | "afterTest")[]
+  >(value?.entityTypes ? value.entityTypes : []);
+
+  const toggle = (t: "beforeTest" | "test" | "afterTest") => {
+    setSelected((s) =>
+      s.includes(t) ? s.filter((x) => x !== t) : [...s, t],
+    );
   };
 
   return (
-    <div className="mt-2">
-      <div className="flex items-center gap-2 mb-2">
-        <Input
-          type="text"
-          placeholder={`Filter by title...`}
-          value={filterValue}
-          onChange={(e) => setFilterValue(e.target.value)}
-          className="flex-grow"
-        />
+    <FilterEditorShell
+      title="Entity types"
+      onClose={close}
+      onClear={() => setSelected([])}
+      onApply={() =>
+        apply({
+          ...value,
+          entityTypes: selected.length > 0 ? selected : undefined,
+        })
+      }
+    >
+      <div className="space-y-2">
+        {ENTITY_TYPE_OPTIONS.map((option) => (
+          <label key={option.id} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={selected.includes(option.id)}
+              onChange={() => toggle(option.id)}
+            />
+            <span className="text-sm">{option.label}</span>
+          </label>
+        ))}
       </div>
-      <div className="flex justify-end mt-2 gap-2">
-        <Button variant="outline" onClick={close}>
-          Close
-        </Button>
-        <Button variant="outline" onClick={() => setFilterValue("")}>
-          Clear
-        </Button>
-        <Button variant="default" onClick={onApply}>
-          Apply
-        </Button>
-      </div>
-    </div>
+    </FilterEditorShell>
   );
 }
 
 export type SelectedTest = {
   id: number;
-  type: 'test' | 'beforeTest' | 'afterTest';
+  type: "test" | "beforeTest" | "afterTest";
 };
 
 interface TestsListBlockProps {
