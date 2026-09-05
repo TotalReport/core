@@ -41,7 +41,7 @@ export default meta;
 type Story = StoryObj<typeof TestDetails>;
 
 const testEntity: ReadTestResponseData = {
-  id: 10,
+  id: "018f0000-0000-7000-8000-00000000000a",
   entityType: "test",
   title: "Example test",
   statusId: DEFAULT_TEST_STATUSES.PASSED.id,
@@ -49,15 +49,15 @@ const testEntity: ReadTestResponseData = {
   finishedTimestamp: new Date(Date.now() - 1000 * 60 * 50).toISOString(),
   correlationId: "1a5b1bb0-6e35-43f4-8328-cd4188552949",
   argumentsHash: "83d4ecc7-44f3-49bb-89df-875b1e5193c2",
-  launchId: 1,
+  launchId: "018f0000-0000-7000-8000-000000000001",
   externalArgumentsHash: "3b839ba7-f454-483c-ad98-7ac1570cbdaa",
   arguments: [{ name: "arg1", type: "string", value: "value1" }],
 };
 
 const testSteps = [
   {
-    id: 101,
-    testId: 10,
+    id: "018f0000-0000-7000-8000-000000000065",
+    testId: "018f0000-0000-7000-8000-00000000000a",
     title: "Step 1",
     isSuccessful: true,
     thread: "main",
@@ -68,8 +68,8 @@ const testSteps = [
     errorMessage: undefined,
   },
   {
-    id: 102,
-    testId: 10,
+    id: "018f0000-0000-7000-8000-000000000066",
+    testId: "018f0000-0000-7000-8000-00000000000a",
     title: "Step 2",
     isSuccessful: false,
     thread: "worker-1",
@@ -81,7 +81,7 @@ const testSteps = [
 ];
 
 export const Success: Story = {
-  args: { entityId: 10 },
+  args: { entityId: "018f0000-0000-7000-8000-00000000000a" },
   parameters: {
     msw: {
       handlers: [
@@ -93,8 +93,8 @@ export const Success: Story = {
           TEST_STATUS_GROUPS.PASSED_GROUP.id,
           toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP)
         ),
-        apiMock.readTest(10, testEntity),
-  apiMock.findTestSteps(10, testSteps),
+        apiMock.readTest("018f0000-0000-7000-8000-00000000000a", testEntity),
+  apiMock.findTestSteps("018f0000-0000-7000-8000-00000000000a", testSteps),
       ],
     },
     docs: {
@@ -106,12 +106,12 @@ export const Success: Story = {
 };
 
 export const Loading: Story = {
-  args: { entityId: 10 },
+  args: { entityId: "018f0000-0000-7000-8000-00000000000a" },
   parameters: {
     msw: {
       handlers: [
-        apiMock.readTestInfinite(10),
-        apiMock.findTestStepsInfinite(10),
+        apiMock.readTestInfinite("018f0000-0000-7000-8000-00000000000a"),
+        apiMock.findTestStepsInfinite("018f0000-0000-7000-8000-00000000000a"),
       ],
     },
     docs: {
@@ -121,12 +121,12 @@ export const Loading: Story = {
 };
 
 export const Error: Story = {
-  args: { entityId: 10 },
+  args: { entityId: "018f0000-0000-7000-8000-00000000000a" },
   parameters: {
     msw: {
       handlers: [
-  apiMock.readTestCustom(10, 500, { error: "server error" }),
-  apiMock.findTestStepsCustom(10, 500, { error: "server error" }),
+  apiMock.readTestCustom("018f0000-0000-7000-8000-00000000000a", 500, { error: "server error" }),
+  apiMock.findTestStepsCustom("018f0000-0000-7000-8000-00000000000a", 500, { error: "server error" }),
       ],
     },
     docs: { description: { story: "Error state when test cannot be loaded." } },

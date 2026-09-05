@@ -3,7 +3,7 @@ import { contract } from "@total-report/core-contract/contract";
 import { ClientInferRequest } from "@ts-rest/core";
 import { ClientType } from "./types.js";
 import { capitalizeFirstLetter } from "./utils-string.js";
-import { firstDefined } from "./utils.js";
+import { firstDefined, newUuidV7 } from "./utils.js";
 
 /**
  * This class is responsible for generating test steps.
@@ -44,6 +44,7 @@ export class TestStepsGenerator {
       body: {
         title: title,
         ...args,
+        id: args?.id ?? newUuidV7(),
         startedTimestamp: startedTimestamp,
       },
     });

@@ -2,11 +2,11 @@ export type TestsUrlParams = {
   page: number;
   pageSize: number;
   "title~cnt": string | undefined;
-  launchId: number | undefined;
+  launchId: string | undefined;
   entityTypes: string | undefined; // comma-separated list in URL
-  testId: number | undefined;
-  beforeTestId: number | undefined;
-  afterTestId: number | undefined;
+  testId: string | undefined;
+  beforeTestId: string | undefined;
+  afterTestId: string | undefined;
 };
 
 export default TestsUrlParams;

@@ -32,9 +32,9 @@ type Story = StoryObj<typeof TestDetailsSteps>;
 
 const beforeSteps = [
   {
-    id: 1,
+    id: "018f0000-0000-7000-8000-000000000021",
     title: "Prepare env",
-    beforeTestId: 10,
+    testId: "018f0000-0000-7000-8000-00000000000a",
     createdTimestamp: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
     startedTimestamp: new Date(Date.now() - 1000 * 60 * 55).toISOString(),
     finishedTimestamp: new Date(Date.now() - 1000 * 60 * 50).toISOString(),
@@ -44,9 +44,9 @@ const beforeSteps = [
     process: "setup",
   },
   {
-    id: 4,
+    id: "018f0000-0000-7000-8000-000000000024",
     title: "Prepare network",
-    beforeTestId: 10,
+    testId: "018f0000-0000-7000-8000-00000000000a",
     createdTimestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
     startedTimestamp: new Date(Date.now() - 1000 * 60 * 44).toISOString(),
     finishedTimestamp: new Date(Date.now() - 1000 * 60 * 42).toISOString(),
@@ -59,9 +59,9 @@ const beforeSteps = [
 
 const testSteps = [
   {
-    id: 2,
+    id: "018f0000-0000-7000-8000-000000000022",
     title: "Execute test",
-    testId: 10,
+    testId: "018f0000-0000-7000-8000-00000000000a",
     createdTimestamp: new Date(Date.now() - 1000 * 60 * 40).toISOString(),
     startedTimestamp: new Date(Date.now() - 1000 * 60 * 39).toISOString(),
     finishedTimestamp: new Date(Date.now() - 1000 * 60 * 35).toISOString(),
@@ -71,9 +71,9 @@ const testSteps = [
     process: "test-runner",
   },
   {
-    id: 5,
+    id: "018f0000-0000-7000-8000-000000000025",
     title: "Validate outputs",
-    testId: 10,
+    testId: "018f0000-0000-7000-8000-00000000000a",
     createdTimestamp: new Date(Date.now() - 1000 * 60 * 34).toISOString(),
     startedTimestamp: new Date(Date.now() - 1000 * 60 * 33).toISOString(),
     finishedTimestamp: new Date(Date.now() - 1000 * 60 * 32).toISOString(),
@@ -83,9 +83,9 @@ const testSteps = [
     process: "assertions",
   },
   {
-    id: 6,
+    id: "018f0000-0000-7000-8000-000000000026",
     title: "Collect logs",
-    testId: 10,
+    testId: "018f0000-0000-7000-8000-00000000000a",
     createdTimestamp: new Date(Date.now() - 1000 * 60 * 31).toISOString(),
     startedTimestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
     finishedTimestamp: undefined,
@@ -98,9 +98,9 @@ const testSteps = [
 
 const afterSteps = [
   {
-    id: 3,
+    id: "018f0000-0000-7000-8000-000000000023",
     title: "Cleanup",
-    afterTestId: 10,
+    testId: "018f0000-0000-7000-8000-00000000000a",
     createdTimestamp: new Date(Date.now() - 1000 * 60 * 20).toISOString(),
     startedTimestamp: new Date(Date.now() - 1000 * 60 * 19).toISOString(),
     finishedTimestamp: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
@@ -112,33 +112,33 @@ const afterSteps = [
 ];
 
 export const Success: Story = {
-  args: { testId: 10},
+  args: { testId: "018f0000-0000-7000-8000-00000000000a"},
   parameters: {
     msw: {
       handlers: [
-        apiMock.findTestSteps(10, testSteps),
+        apiMock.findTestSteps("018f0000-0000-7000-8000-00000000000a", testSteps),
       ],
     },
   },
 };
 
 export const Loading: Story = {
-  args: { testId: 10},
+  args: { testId: "018f0000-0000-7000-8000-00000000000a"},
   parameters: {
     msw: {
       handlers: [
-        apiMock.findTestStepsInfinite(10),
+        apiMock.findTestStepsInfinite("018f0000-0000-7000-8000-00000000000a"),
       ],
     },
   },
 };
 
 export const Error: Story = {
-  args: { testId: 10},
+  args: { testId: "018f0000-0000-7000-8000-00000000000a"},
   parameters: {
     msw: {
       handlers: [
-        apiMock.findTestStepsCustom(10, 500, { error: "boom" }),
+        apiMock.findTestStepsCustom("018f0000-0000-7000-8000-00000000000a", 500, { error: "boom" }),
       ],
     },
   },

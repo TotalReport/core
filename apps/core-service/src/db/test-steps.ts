@@ -50,7 +50,7 @@ export class TestStepsDAO {
    * @param id The ID of the test step to find.
    * @returns The test step.
    */
-  async findById(id: number): Promise<TestStepEntity | undefined> {
+  async findById(id: string): Promise<TestStepEntity | undefined> {
     const row = await this.db
       .select()
       .from(testEntitySteps)
@@ -70,7 +70,7 @@ export class TestStepsDAO {
    * @param testId The ID of the test to find steps for.
    * @returns The test steps.
    */
-  async findByTestId(testId: number): Promise<TestStepEntity[]> {
+  async findByTestId(testId: string): Promise<TestStepEntity[]> {
     return await this.db
       .select()
       .from(testEntitySteps)
@@ -115,7 +115,7 @@ export class TestStepsDAO {
    *
    * @param testId The ID of the test to delete steps for.
    */
-  async deleteByTestId(testId: number): Promise<void> {
+  async deleteByTestId(testId: string): Promise<void> {
     await this.db
       .delete(testEntitySteps)
       .where(eq(testEntitySteps.testId, testId));
@@ -126,7 +126,7 @@ export class TestStepsDAO {
    *
    * @param id The ID of the test step to delete.
    */
-  async deleteById(id: number): Promise<void> {
+  async deleteById(id: string): Promise<void> {
     await this.db
       .delete(testEntitySteps)
       .where(eq(testEntitySteps.id, id));
@@ -134,7 +134,8 @@ export class TestStepsDAO {
 }
 
 export type CreateTestStep = {
-  testId: number;
+  id: string;
+  testId: string;
   title: string;
   startedTimestamp: Date;
   finishedTimestamp: Date | undefined;
@@ -145,7 +146,7 @@ export type CreateTestStep = {
 };
 
 export type PatchTestStep = {
-  id: number;
+  id: string;
   title: string | undefined;
   startedTimestamp: Date | undefined;
   finishedTimestamp: Date | null | undefined;

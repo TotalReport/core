@@ -3,7 +3,7 @@ import { StatusGroupEntity } from "@/hooks/api/status-groups/use-find-status-gro
 import { TestEntity } from "@/hooks/api/test-entities/use-find-test-entities.js";
 
 export type FormattedTestEntity = {
-  id: number;
+  id: string;
   title: string;
   status?: {
     id: string;

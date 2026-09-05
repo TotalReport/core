@@ -9,6 +9,7 @@ import {
 
 export const createTestStepRoute: CreateTestStepRoute = async ({ body }) => {
   const createdStep = await new TestStepsDAO().create({
+    id: body.id,
     testId: body.testId,
     title: body.title,
     startedTimestamp: body.startedTimestamp,

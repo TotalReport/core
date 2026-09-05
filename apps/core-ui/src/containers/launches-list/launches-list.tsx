@@ -20,8 +20,8 @@ interface LaunchesListContainerProps {
     setPageSize: (s: number) => void;
   };
   selection: {
-    selectedId?: number;
-    onSelect: (launchId: number) => void;
+    selectedId?: string;
+    onSelect: (launchId: string) => void;
   };
   filters: LaunchesUrlFilters;
 }
@@ -170,7 +170,7 @@ function LaunchesListItem({ launch, selected, onClick }: LaunchItemProps) {
   );
 }
 
-function LaunchStatusesSummary({ launchId }: { launchId: number }) {
+function LaunchStatusesSummary({ launchId }: { launchId: string }) {
   const countsQuery = useFindTestEntitiesStatusesCounts({
     filters: { launchId, distinct: true },
   });

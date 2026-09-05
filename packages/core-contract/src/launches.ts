@@ -6,6 +6,7 @@ import { PAGINATION_DEFAULTS } from "./defaults.js";
 extendZodWithOpenApi(z);
 
 export const CreateLaunchSchema = z.object({
+  id: z.string().uuid().describe("Client-provided launch ID (prefer UUIDv7)."),
   title: z.string().min(1).max(256),
   arguments: z
     .string()
@@ -22,7 +23,7 @@ export const PatchLaunchSchema = z.object({
 });
 
 export const LaunchSchema = z.object({
-  id: z.number().int(),
+  id: z.string().uuid(),
   title: z.string().min(1).max(256),
   startedTimestamp: z.string().datetime({ offset: true }),
   finishedTimestamp: z.string().datetime({ offset: true }).optional(),
@@ -46,7 +47,7 @@ export const readLaunch = contract.query({
   method: "GET",
   path: "/v1/launches/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   responses: {
     200: LaunchSchema,
@@ -99,7 +100,7 @@ export const patchLaunch = contract.mutation({
   method: "PATCH",
   path: "/v1/launches/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   body: PatchLaunchSchema,
   responses: {
@@ -113,7 +114,7 @@ export const deleteLaunch = contract.mutation({
   method: "DELETE",
   path: "/v1/launches/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   body: contract.noBody(),
   responses: {

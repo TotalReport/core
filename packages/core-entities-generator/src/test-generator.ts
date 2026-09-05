@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { ClientType } from "./types.js";
 import { LaunchesGenerator } from "./launch-generator.js";
-import { assertEquals, firstDefined } from "./utils.js";
+import { assertEquals, firstDefined, newUuidV7 } from "./utils.js";
 import { ClientInferRequest, ClientInferResponseBody } from "@ts-rest/core";
 import { contract } from "@total-report/core-contract/contract";
 import { capitalizeFirstLetter } from "./utils-string.js";
@@ -90,6 +90,7 @@ export class TestsGenerator {
     const response = await this.client.createTest({
       body: {
         ...args,
+        id: args?.id ?? newUuidV7(),
         startedTimestamp: firstDefined(
           args?.startedTimestamp,
           args?.finishedTimestamp,
@@ -223,7 +224,7 @@ type Sample = Pick<
 
 type CreateTestParams = {
   sample: Sample;
-  launch: { id: number };
+  launch: { id: string };
   startedTimestamp: Date | undefined;
 } & (NotFinished | Finished);
 

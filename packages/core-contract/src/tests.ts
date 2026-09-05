@@ -4,7 +4,8 @@ import { PAGINATION_DEFAULTS } from "./defaults.js";
 import { zBoolean } from "./utils/z-types.js";
 
 export const CreateTestSchema = z.object({
-  launchId: z.number().int(),
+  id: z.string().uuid().describe("Client-provided test ID (prefer UUIDv7)."),
+  launchId: z.string().uuid(),
   entityType: z.enum(["beforeTest", "test", "afterTest"]),
   title: z.string().min(1).max(256),
   startedTimestamp: z.coerce.date(),
@@ -53,8 +54,8 @@ export const CreateTestSchema = z.object({
 });
 
 export const TestSchema = z.object({
-  launchId: z.number().int(),
-  id: z.number().int(),
+  launchId: z.string().uuid(),
+  id: z.string().uuid(),
   entityType: z.enum(["beforeTest", "test", "afterTest"]),
   title: z.string().min(1).max(256),
   startedTimestamp: z.string().datetime({ offset: true }),
@@ -107,7 +108,7 @@ export const readTest = contract.query({
   method: "GET",
   path: "/v1/tests/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   responses: {
     200: TestSchema,
@@ -127,9 +128,9 @@ export const findTests = contract.query({
     entityTypes: z
       .array(z.enum(["beforeTest", "test", "afterTest"]))
       .optional(),
-    launchId: z.coerce
-      .number()
-      .int()
+    launchId: z
+      .string()
+      .uuid()
       .optional()
       .describe("The launch ID the tests belong to."),
     statusIds: z.array(z.coerce.string()).optional(),
@@ -177,7 +178,7 @@ export const patchTest = contract.mutation({
   method: "PATCH",
   path: "/v1/tests/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   body: PatchTestSchema,
   responses: {
@@ -191,7 +192,7 @@ export const deleteTest = contract.mutation({
   method: "DELETE",
   path: "/v1/tests/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   body: contract.noBody(),
   responses: {
@@ -215,7 +216,7 @@ export const findTestEntitiesCountsByStatuses = contract.query({
   method: "GET",
   path: "/v1/tests/counts/statuses",
   query: z.object({
-    launchId: z.coerce.number().int().optional(),
+    launchId: z.string().uuid().optional(),
     distinct: zBoolean(z),
   }),
   responses: {

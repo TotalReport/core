@@ -3,7 +3,7 @@ import { contract } from "@total-report/core-contract/contract";
 import { ClientInferRequest, ClientInferResponseBody } from "@ts-rest/core";
 import { ClientType } from "./types.js";
 import { capitalizeFirstLetter } from "./utils-string.js";
-import { assertEquals, firstDefined } from "./utils.js";
+import { assertEquals, firstDefined, newUuidV7 } from "./utils.js";
 
 /**
  * This class is responsible for generating launches.
@@ -38,6 +38,7 @@ export class LaunchesGenerator {
 
     const response = await this.client.createLaunch({
       body: {
+        id: args?.id ?? newUuidV7(),
         title: title,
         startedTimestamp: firstDefined(
           args?.startedTimestamp,

@@ -7,7 +7,7 @@ export const useReadTest = ({ testId, enabled }: ReadTestParams) => {
     queryKey: ["test", testId],
     queryData: {
       params: {
-        id: testId || 0,
+        id: testId ?? "",
       },
     },
     enabled: enabled !== false && testId !== null,
@@ -15,7 +15,7 @@ export const useReadTest = ({ testId, enabled }: ReadTestParams) => {
 };
 
 export type ReadTestParams = {
-  testId: number | null;
+  testId: string | null;
   enabled?: boolean;
 };
 

@@ -21,7 +21,7 @@ export const useFindTestEntitiesStatusesCounts = ({
 
 export type FindTestEntitiesStatusesCountsParams = {
   filters: {
-    launchId?: number;
+    launchId?: string;
     distinct: boolean;
   };
   enabled?: boolean;

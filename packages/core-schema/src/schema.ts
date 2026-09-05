@@ -1,4 +1,4 @@
-import { bigint, bigserial, boolean, json, pgEnum, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, index, json, pgEnum, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 export const testStatusGroups = pgTable("test_status_groups", {
   id: varchar("id", { length: 4 }).primaryKey(),
@@ -16,7 +16,7 @@ export const testStatuses = pgTable("test_statuses", {
 });
 
 export const launches = pgTable("launches", {
-  id: bigserial("id", { mode: "number" }).primaryKey(),
+  id: uuid("id").primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
   arguments: text("arguments"),
   startedTimestamp: timestamp("started_timestamp", { withTimezone: false, mode: "date" }).notNull(),
@@ -26,32 +26,36 @@ export const launches = pgTable("launches", {
 export const testEntityTypes = pgEnum("test_entity_types", ["beforeTest", "test", "afterTest"]);
 
 export const testEntities = pgTable("test_entities", {
-  //TODO here and everywhere investigatge if cascade delete gives performance issues on large datasets
-  launchId: bigint("launch_id", { mode: "number" }).references(() => launches.id, { onDelete: "cascade" }).notNull(),
-  id: bigserial("id", { mode: "number" }).primaryKey(),
-  entityType: testEntityTypes("entity_type").notNull(),
-  title: varchar("title", { length: 256 }).notNull(),
-  arguments: json("arguments").$type<{ name: string, type: string, value: string | null }[]>(),
-  externalArguments: json("external_arguments").$type<{ name: string, type: string, value: string | null }[]>(),
-  startedTimestamp: timestamp("started_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-  finishedTimestamp: timestamp("finished_timestamp", { withTimezone: false, mode: "date" }),
-  statusId: varchar("status_id").references(() => testStatuses.id),
-  titleHash: uuid("title_hash").notNull(),
-  argumentsHash: uuid("arguments_hash").notNull(),
-  externalArgumentsHash: uuid("external_arguments_hash").notNull(),
-});
+    //TODO: Indexed cascade deletes; revisit if large datasets show delete latency issues.
+    launchId: uuid("launch_id").references(() => launches.id, { onDelete: "cascade" }).notNull(),
+    id: uuid("id").primaryKey(),
+    entityType: testEntityTypes("entity_type").notNull(),
+    title: varchar("title", { length: 256 }).notNull(),
+    arguments: json("arguments").$type<{ name: string; type: string; value: string | null }[]>(),
+    externalArguments: json("external_arguments").$type<{ name: string; type: string; value: string | null }[]>(),
+    startedTimestamp: timestamp("started_timestamp", { withTimezone: false, mode: "date" }).notNull(),
+    finishedTimestamp: timestamp("finished_timestamp", { withTimezone: false, mode: "date" }),
+    statusId: varchar("status_id").references(() => testStatuses.id),
+    titleHash: uuid("title_hash").notNull(),
+    argumentsHash: uuid("arguments_hash").notNull(),
+    externalArgumentsHash: uuid("external_arguments_hash").notNull(),
+  },
+  (table) => [index("test_entities_launch_id_idx").on(table.launchId)],
+);
 
 export const testEntitySteps = pgTable("test_entity_steps", {
-  testId: bigint("test_id", { mode: "number" }).references(() => testEntities.id, { onDelete: "cascade" }).notNull(),
-  id: bigserial("id", { mode: "number" }).primaryKey(),
-  title: varchar("title", { length: 256 }).notNull(),
-  startedTimestamp: timestamp("started_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-  finishedTimestamp: timestamp("finished_timestamp", { withTimezone: false, mode: "date" }),
-  isSuccessful: boolean("is_successful"),
-  errorMessage: text("error_message"),
-  thread: varchar("thread", { length: 256 }),
-  process: varchar("process", { length: 256 }),
-});
+    testId: uuid("test_id").references(() => testEntities.id, { onDelete: "cascade" }).notNull(),
+    id: uuid("id").primaryKey(),
+    title: varchar("title", { length: 256 }).notNull(),
+    startedTimestamp: timestamp("started_timestamp", { withTimezone: false, mode: "date" }).notNull(),
+    finishedTimestamp: timestamp("finished_timestamp", { withTimezone: false, mode: "date" }),
+    isSuccessful: boolean("is_successful"),
+    errorMessage: text("error_message"),
+    thread: varchar("thread", { length: 256 }),
+    process: varchar("process", { length: 256 }),
+  },
+  (table) => [index("test_entity_steps_test_id_idx").on(table.testId)],
+);
 
 export const users = pgTable("users", {
   id: bigserial("id", { mode: "number" }).primaryKey(),

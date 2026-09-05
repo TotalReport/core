@@ -5,7 +5,7 @@ import { EntityTypeSection } from "./entity-type-section.jsx";
 import ErrorRetry from "@/components/ui/error-retry.js";
 
 export type TestsStatisticsContainerProps = {
-  launchId?: number;
+  launchId?: string;
 };
 
 export const TestsStatistics = ({

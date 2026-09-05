@@ -32,7 +32,7 @@ export const useFindTestEntities = ({
 export type FindTestEntitiesParams = {
   filters: {
     "title~cnt"?: string;
-    launchId?: number;
+    launchId?: string;
     entityTypes?: ("beforeTest" | "test" | "afterTest")[]; // Add entity types filter with proper typing
   };
   pagination: {

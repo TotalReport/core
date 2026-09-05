@@ -1,5 +1,5 @@
 {
-  "id": "3777a8d2-c0c5-476b-906a-e5e8b8104a5c",
+  "id": "a52a54b8-55bf-4701-9eb9-d35cf75834f7",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -79,7 +79,7 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "bigserial",
+          "type": "uuid",
           "primaryKey": true,
           "notNull": true
         },
@@ -185,13 +185,13 @@
       "columns": {
         "launch_id": {
           "name": "launch_id",
-          "type": "bigint",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
         "id": {
           "name": "id",
-          "type": "bigserial",
+          "type": "uuid",
           "primaryKey": true,
           "notNull": true
         },
@@ -257,7 +257,23 @@
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "test_entities_launch_id_idx": {
+          "name": "test_entities_launch_id_idx",
+          "columns": [
+            {
+              "expression": "launch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "test_entities_launch_id_launches_id_fk": {
           "name": "test_entities_launch_id_launches_id_fk",
@@ -298,13 +314,13 @@
       "columns": {
         "test_id": {
           "name": "test_id",
-          "type": "bigint",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
         "id": {
           "name": "id",
-          "type": "bigserial",
+          "type": "uuid",
           "primaryKey": true,
           "notNull": true
         },
@@ -351,7 +367,23 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "test_entity_steps_test_id_idx": {
+          "name": "test_entity_steps_test_id_idx",
+          "columns": [
+            {
+              "expression": "test_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "test_entity_steps_test_id_test_entities_id_fk": {
           "name": "test_entity_steps_test_id_test_entities_id_fk",

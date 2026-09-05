@@ -73,7 +73,8 @@
     "@types/pg": "^8.11.10",
     "date-fns": "^4.1.0",
     "drizzle-orm": "^0.38.3",
-    "pg": "^8.13.0"
+    "pg": "^8.13.0",
+    "uuid": "^11.1.0"
   },
   "devDependencies": {
     "@total-report/typescript-config": "workspace:*",

@@ -1,3 +1,5 @@
+export { newUuidV7 } from "./uuidv7.js";
+
 /**
  * Asserts that the actual value is equal to the expected value.
  *

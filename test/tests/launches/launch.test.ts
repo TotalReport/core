@@ -1,4 +1,5 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
+import { newUuidV7 } from "@total-report/core-entities-generator/utils";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { loginVerifiedTestUser } from "../../tools/auth.js";
@@ -15,6 +16,7 @@ describe("launches", () => {
 
   test("read launch by id", async () => {
     const request = {
+      id: newUuidV7(),
       title: "Launch 2",
       createdTimestamp: new Date("2024-07-21T06:52:32Z"),
       startedTimestamp: new Date("2024-07-21T06:52:35Z"),
@@ -22,7 +24,10 @@ describe("launches", () => {
     };
     const createLaunchResponse = await client.createLaunch({ body: request });
     expect(createLaunchResponse.status).toEqual(201);
-    const launchId = (<{ id: number }>createLaunchResponse.body).id;
+    if (createLaunchResponse.status !== 201) {
+      throw new Error("Expected createLaunch to return 201");
+    }
+    const launchId = createLaunchResponse.body.id;
 
     const readLaunchById = await client.readLaunch({
       params: { id: launchId },

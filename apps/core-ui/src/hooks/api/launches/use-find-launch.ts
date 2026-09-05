@@ -15,7 +15,7 @@ export const useFindLaunch = ({
 
 export type FindLaunchParams = {
   filters: {
-    id: number;
+    id: string;
   };
   enabled?: boolean;
 };

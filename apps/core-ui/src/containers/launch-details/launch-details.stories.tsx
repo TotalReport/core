@@ -39,7 +39,7 @@ export default meta;
 type Story = StoryObj<typeof LaunchDetails>;
 
 const exampleLaunch = {
-  id: 123,
+  id: "018f0000-0000-7000-8000-00000000007b",
   title: "Example Launch",
   createdTimestamp: new Date().toISOString(),
   startedTimestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
@@ -72,13 +72,13 @@ const launchTestEntitiesCounts: TestEntitiesCountsByStatusesResponse = [
 ];
 
 export const Success: Story = {
-  args: { launchId: 123 },
+  args: { launchId: "018f0000-0000-7000-8000-00000000007b" },
   parameters: {
     msw: {
       handlers: [
-        apiMock.readLaunch(123, exampleLaunch),
+        apiMock.readLaunch("018f0000-0000-7000-8000-00000000007b", exampleLaunch),
         apiMock.findTestEntitiesCountsByStatuses(
-          { distinct: true, launchId: 123 },
+          { distinct: true, launchId: "018f0000-0000-7000-8000-00000000007b" },
           launchTestEntitiesCounts
         ),
         // Status reads for statuses referenced in the counts
@@ -105,19 +105,19 @@ export const Success: Story = {
 };
 
 export const Loading: Story = {
-  args: { launchId: 123 },
+  args: { launchId: "018f0000-0000-7000-8000-00000000007b" },
   parameters: {
     msw: {
-      handlers: [apiMock.readLaunchInfinite(123)],
+      handlers: [apiMock.readLaunchInfinite("018f0000-0000-7000-8000-00000000007b")],
     },
   },
 };
 
 export const Error: Story = {
-  args: { launchId: 123 },
+  args: { launchId: "018f0000-0000-7000-8000-00000000007b" },
   parameters: {
     msw: {
-      handlers: [apiMock.readLaunchCustom(123, 500, { error: "boom" })],
+      handlers: [apiMock.readLaunchCustom("018f0000-0000-7000-8000-00000000007b", 500, { error: "boom" })],
     },
   },
 };

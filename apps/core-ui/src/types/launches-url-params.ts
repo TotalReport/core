@@ -2,7 +2,7 @@ export type LaunchesUrlParams = {
   page: number;
   pageSize: number;
   "title~cnt": string | undefined;
-  selectedLaunchId: number | undefined;
+  selectedLaunchId: string | undefined;
 };
 
 export default LaunchesUrlParams;

@@ -49,6 +49,7 @@ export class TestsDAO {
         await tx
           .insert(testEntities)
           .values({
+            id: args.id,
             launchId: args.launchId,
             entityType: args.entityType,
             title: args.title,
@@ -76,7 +77,7 @@ export class TestsDAO {
    * @param id Id of the test entity.
    * @returns After test entity with the provided id.
    */
-  findById(id: number): Promise<TestEntity | undefined> {
+  findById(id: string): Promise<TestEntity | undefined> {
     return this.db.transaction(async (tx) => {
       const testRow = await this.db
         .select()
@@ -136,7 +137,7 @@ export class TestsDAO {
    *
    * @param id Id of the test entity.
    */
-  async deleteById(id: number): Promise<void> {
+  async deleteById(id: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       await tx.delete(testEntities).where(eq(testEntities.id, id));
     });
@@ -144,7 +145,7 @@ export class TestsDAO {
 
   protected findRowById = async (
     db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
-    id: number,
+    id: string,
   ) => {
     return await db
       .select()
@@ -342,7 +343,7 @@ export class TestsDAO {
 
 const distinctFilterTestEntities = (
   db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
-  launchId: number | undefined,
+  launchId: string | undefined,
 ) => {
   const testEntitiesWithDuplicationCounter = db
     .$with("test_entities_with_duplication_counter")
@@ -382,7 +383,7 @@ const distinctFilterTestEntities = (
 
 const filterTestEntities = (
   db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
-  launchId: number | undefined,
+  launchId: string | undefined,
 ) => {
   return (
     db
@@ -408,7 +409,8 @@ const filterTestEntities = (
 };
 
 export type CreateTestArguments = {
-  launchId: number;
+  id: string;
+  launchId: string;
   title: string;
   entityType: "beforeTest" | "test" | "afterTest";
   startedTimestamp: Date;
@@ -432,7 +434,7 @@ export type CreateTestArguments = {
 export type TestEntity = ReplaceNullWithUndefined<TestsRow>;
 
 export type PatchTest = {
-  id: number;
+  id: string;
   title?: string;
   startedTimestamp?: Date;
   finishedTimestamp?: Date | null;
@@ -543,7 +545,7 @@ export type Override<
  */
 export type TestEntitySearch = {
   entityTypes?: ("beforeTest" | "test" | "afterTest")[];
-  launchId?: number;
+  launchId?: string;
   correlationId?: string;
   argumentsHash?: string;
   statusIds?: string[];
@@ -553,8 +555,8 @@ export type TestEntitySearch = {
 };
 
 type TestEntityRow = {
-  launchId: number;
-  id: number;
+  launchId: string;
+  id: string;
   title: string;
   arguments: {
     name: string;
@@ -576,7 +578,7 @@ type TestEntityRow = {
 };
 
 type CountsByStatusesFilter = {
-  launchId?: number;
+  launchId?: string;
   distinct: boolean;
 };
 

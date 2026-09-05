@@ -113,21 +113,21 @@ export class ApiMock {
     );
   }
 
-  findTestSteps(testId: number, response: TestStepsResponse) {
+  findTestSteps(testId: string, response: TestStepsResponse) {
     const url = `${this.baseUrl}${contract.findTestSteps.path}?testId=${testId}`;
     return http.get(url, () => {
       return HttpResponse.json(response);
     });
   }
 
-  findTestStepsCustom(testId: number, responseCode: number, responseBody: any) {
+  findTestStepsCustom(testId: string, responseCode: number, responseBody: any) {
     const url = `${this.baseUrl}${contract.findTestSteps.path}?testId=${testId}`;
     return http.get(url, () => {
       return HttpResponse.json(responseBody, { status: responseCode });
     });
   }
 
-  findTestStepsInfinite(testId: number) {
+  findTestStepsInfinite(testId: string) {
     const url = `${this.baseUrl}${contract.findTestSteps.path}?testId=${testId}`;
     return http.get(url, async () => {
       await delay("infinite");
@@ -137,7 +137,7 @@ export class ApiMock {
 
   findTestEntitiesCountsByStatuses(
     filters:
-      | { distinct?: boolean; launchId?: number }
+      | { distinct?: boolean; launchId?: string }
       | undefined,
     response: TestEntitiesCountsByStatusesResponse
   ) {
@@ -152,7 +152,7 @@ export class ApiMock {
 
   findTestEntitiesCountsByStatusesCustom(
     filters:
-      | { distinct?: boolean; launchId?: number }
+      | { distinct?: boolean; launchId?: string }
       | undefined,
     responseCode: number,
     responseBody: any
@@ -168,7 +168,7 @@ export class ApiMock {
 
   findTestEntitiesCountsByStatusesInfinite(
     filters:
-      | { distinct?: boolean; launchId?: number }
+      | { distinct?: boolean; launchId?: string }
       | undefined
   ) {
     const distinct = filters?.distinct ?? false;
@@ -181,7 +181,7 @@ export class ApiMock {
     });
   }
 
-  readTest(testId: number, response: TestResponse) {
+  readTest(testId: string, response: TestResponse) {
     return http.get(
       `${this.baseUrl}${contract.readTest.path.replace(":id", String(testId))}`,
       () => {
@@ -190,7 +190,7 @@ export class ApiMock {
     );
   }
 
-  readTestCustom(testId: number, responseCode: number, responseBody: any) {
+  readTestCustom(testId: string, responseCode: number, responseBody: any) {
     return http.get(
       `${this.baseUrl}${contract.readTest.path.replace(":id", String(testId))}`,
       () => {
@@ -199,7 +199,7 @@ export class ApiMock {
     );
   }
 
-  readTestInfinite(testId: number) {
+  readTestInfinite(testId: string) {
     return http.get(
       `${this.baseUrl}${contract.readTest.path.replace(":id", String(testId))}`,
       async () => {
@@ -209,7 +209,7 @@ export class ApiMock {
     );
   }
 
-  readLaunch(launchId: number, response: LaunchResponse) {
+  readLaunch(launchId: string, response: LaunchResponse) {
     return http.get(
       `${this.baseUrl}${contract.readLaunch.path.replace(":id", String(launchId))}`,
       () => {
@@ -218,7 +218,7 @@ export class ApiMock {
     );
   }
 
-  readLaunchCustom(launchId: number, responseCode: number, responseBody: any) {
+  readLaunchCustom(launchId: string, responseCode: number, responseBody: any) {
     return http.get(
       `${this.baseUrl}${contract.readLaunch.path.replace(":id", String(launchId))}`,
       () => {
@@ -227,7 +227,7 @@ export class ApiMock {
     );
   }
 
-  readLaunchInfinite(launchId: number) {
+  readLaunchInfinite(launchId: string) {
     return http.get(
       `${this.baseUrl}${contract.readLaunch.path.replace(":id", String(launchId))}`,
       async () => {
@@ -296,7 +296,7 @@ export class ApiMock {
 
   findTestEntities(
     filters:
-      | { limit?: number; offset?: number; launchId?: number; "title~cnt"?: string }
+      | { limit?: number; offset?: number; launchId?: string; "title~cnt"?: string }
       | undefined,
     response: FindTestsResponseData
   ) {
@@ -311,7 +311,7 @@ export class ApiMock {
     });
   }
 
-  findTestEntitiesInfinite(filters: { limit?: number; offset?: number; launchId?: number; "title~cnt"?: string }) {
+  findTestEntitiesInfinite(filters: { limit?: number; offset?: number; launchId?: string; "title~cnt"?: string }) {
     const limit = filters?.limit ?? 25;
     const offset = filters?.offset ?? 0;
     const launchId = filters?.launchId;
@@ -326,7 +326,7 @@ export class ApiMock {
 
   findTestEntitiesCustom(
     filters:
-      | { limit?: number; offset?: number; launchId?: number; "title~cnt"?: string }
+      | { limit?: number; offset?: number; launchId?: string; "title~cnt"?: string }
       | undefined,
     responseCode: number,
     responseBody: any

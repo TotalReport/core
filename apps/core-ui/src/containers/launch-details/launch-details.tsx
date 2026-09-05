@@ -7,7 +7,7 @@ import { Skeleton } from "../../components/ui/skeleton.jsx";
 import ErrorRetry from "@/components/ui/error-retry.js";
 
 interface LaunchDetailsProps {
-  launchId: number;
+  launchId: string;
 }
 
 export default function LaunchDetails({ launchId }: LaunchDetailsProps) {

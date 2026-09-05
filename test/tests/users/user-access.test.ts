@@ -1,4 +1,5 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
+import { newUuidV7 } from "@total-report/core-entities-generator/utils";
 import { faker } from "@faker-js/faker";
 import { expect } from "earl";
 import { describe, test } from "mocha";
@@ -62,6 +63,7 @@ describe("user system access", () => {
       loginResponse.body.tokens.accessToken,
     ).createLaunch({
       body: {
+        id: newUuidV7(),
         title: "Blocked launch",
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
       },
@@ -93,6 +95,7 @@ describe("user system access", () => {
       loginResponse.body.tokens.accessToken,
     ).createLaunch({
       body: {
+        id: newUuidV7(),
         title: "Blocked launch",
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
       },
@@ -138,6 +141,7 @@ describe("user system access", () => {
       loginResponse.body.tokens.accessToken,
     ).createLaunch({
       body: {
+        id: newUuidV7(),
         title: "Allowed launch",
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
       },

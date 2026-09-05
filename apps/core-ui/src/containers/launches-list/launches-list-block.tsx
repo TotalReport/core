@@ -160,8 +160,8 @@ interface LaunchesListBlockProps {
   filters: LaunchesUrlFilters;
   onFiltersChange: (params: Partial<LaunchesUrlFilters>) => void;
   selection: {
-    selectedId: number | null;
-    onSelect: (launchId: number) => void;
+    selectedId: string | null;
+    onSelect: (launchId: string) => void;
   };
 }
 

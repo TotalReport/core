@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils.js";
 import ErrorRetry from "@/components/ui/error-retry.js";
 
 type TestsDetailsStepsProps = {
-  testId: number | undefined;
+  testId: string | undefined;
   className?: string;
 };
 
 export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) => {
-    const testQuery = useFindTestSteps({ enabled: testId != undefined, filters: { testId: testId ?? 0 } });
+    const testQuery = useFindTestSteps({ enabled: testId != undefined, filters: { testId: testId ?? "" } });
 
   // undefined case: testId not provided
   if (testId == undefined) {

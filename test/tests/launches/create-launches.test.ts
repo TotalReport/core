@@ -1,3 +1,4 @@
+import { newUuidV7 } from "@total-report/core-entities-generator/utils";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { loginVerifiedTestUser } from "../../tools/auth.js";
@@ -12,7 +13,11 @@ describe("create launches", () => {
   });
 
   test("with minimum fields", async () => {
-    const request = { title: "New launch", startedTimestamp: new Date("2024-07-21T06:52:35Z") };
+    const request = {
+      id: newUuidV7(),
+      title: "New launch",
+      startedTimestamp: new Date("2024-07-21T06:52:35Z"),
+    };
 
     const response = await client.createLaunch({ body: request });
 
@@ -20,7 +25,7 @@ describe("create launches", () => {
       headers: expect.anything(),
       status: 201,
       body: {
-        id: expect.a(Number),
+        id: request.id,
         title: request.title,
         startedTimestamp: request.startedTimestamp.toISOString(),
       },
@@ -29,6 +34,7 @@ describe("create launches", () => {
 
   test("with maximum fields", async () => {
     const request = {
+      id: newUuidV7(),
       title: "Launch 2",
       arguments: "--tests LaunchesTests",
       createdTimestamp: new Date("2024-07-21T06:52:32Z"),
@@ -42,7 +48,7 @@ describe("create launches", () => {
       headers: expect.anything(),
       status: 201,
       body: {
-        id: expect.a(Number),
+        id: request.id,
         title: request.title,
         arguments: request.arguments,
         startedTimestamp: request.startedTimestamp.toISOString(),

@@ -14,7 +14,7 @@ export const useFindTestSteps = (params: FindTestStepsParams) => {
 
 export type FindTestStepsParams = {
   filters: {
-    testId: number;
+    testId: string;
   };
   enabled?: boolean;
 };

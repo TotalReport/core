@@ -2,7 +2,8 @@ import { initContract } from "@ts-rest/core";
 import { z } from "zod";
 
 export const CreateTestStep = z.object({
-  testId: z.number().int(),
+  id: z.string().uuid().describe("Client-provided step ID (prefer UUIDv7)."),
+  testId: z.string().uuid(),
   title: z.string(),
   startedTimestamp: z.coerce.date(),
   finishedTimestamp: z.coerce.date().optional(),
@@ -13,8 +14,8 @@ export const CreateTestStep = z.object({
 });
 
 export const TestStep = z.object({
-  testId: z.number().int(),
-  id: z.number().int(),
+  testId: z.string().uuid(),
+  id: z.string().uuid(),
   title: z.string(),
   startedTimestamp: z.string().datetime({ offset: true }),
   finishedTimestamp: z.string().datetime({ offset: true }).optional(),
@@ -51,7 +52,7 @@ export const readTestStep = contract.query({
   method: "GET",
   path: "/v1/test-steps/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   responses: {
     200: TestStep,
@@ -63,7 +64,7 @@ export const findTestSteps = contract.query({
   method: "GET",
   path: "/v1/test-steps",
   query: z.object({
-    testId: z.coerce.number().int().describe("Filter by test ID"),
+    testId: z.string().uuid().describe("Filter by test ID"),
   }),
   responses: {
     200: z.array(TestStep),
@@ -75,7 +76,7 @@ export const patchTestStep = contract.mutation({
   method: "PATCH",
   path: "/v1/test-steps/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   body: PatchTestStep,
   responses: {
@@ -89,7 +90,7 @@ export const deleteTestStep = contract.mutation({
   method: "DELETE",
   path: "/v1/test-steps/:id",
   pathParams: z.object({
-    id: z.coerce.number().int(),
+    id: z.string().uuid(),
   }),
   body: contract.noBody(),
   responses: {

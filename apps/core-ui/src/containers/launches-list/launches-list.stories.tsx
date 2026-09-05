@@ -35,9 +35,9 @@ type Story = StoryObj<typeof LaunchesList>;
 const sampleLaunches: FindLaunchesResponse = {
   pagination: { total: 3, limit: 10, offset: 0 },
   items: [
-    { id: 1, title: "Launch A", startedTimestamp: new Date().toISOString() },
-    { id: 2, title: "Launch B", startedTimestamp: new Date().toISOString() },
-    { id: 3, title: "Launch C", startedTimestamp: new Date().toISOString() },
+    { id: "018f0000-0000-7000-8000-000000000001", title: "Launch A", startedTimestamp: new Date().toISOString() },
+    { id: "018f0000-0000-7000-8000-000000000002", title: "Launch B", startedTimestamp: new Date().toISOString() },
+    { id: "018f0000-0000-7000-8000-000000000003", title: "Launch C", startedTimestamp: new Date().toISOString() },
   ],
 };
 
@@ -53,7 +53,7 @@ export const Success: Story = {
         apiMock.findLaunches({ limit: 10, offset: 0 }, sampleLaunches),
         // per-launch status counts
         apiMock.findTestEntitiesCountsByStatuses(
-          { distinct: true, launchId: 1 },
+          { distinct: true, launchId: "018f0000-0000-7000-8000-000000000001" },
           [
             {
               entityType: "test",
@@ -70,7 +70,7 @@ export const Success: Story = {
           ]
         ),
         apiMock.findTestEntitiesCountsByStatuses(
-          { distinct: true, launchId: 2 },
+          { distinct: true, launchId: "018f0000-0000-7000-8000-000000000002" },
           [
             {
               entityType: "test",
@@ -80,7 +80,7 @@ export const Success: Story = {
             },
           ]
         ),
-        apiMock.findTestEntitiesCountsByStatuses({ distinct: true, launchId: 3 }, []),
+        apiMock.findTestEntitiesCountsByStatuses({ distinct: true, launchId: "018f0000-0000-7000-8000-000000000003" }, []),
         // status detail responses
         apiMock.readTestStatus(
           DEFAULT_TEST_STATUSES.PASSED.id,

@@ -11,7 +11,7 @@ export class TitleIsEmptyError extends ValidationError {
 }
 
 export class LaunchNotFoundError extends ValidationError {
-  constructor(launchId: number) {
+  constructor(launchId: string) {
     super("Launch with id " + launchId + " is not found.");
   }
 }
@@ -53,37 +53,37 @@ export class SuccessIsSetButFinishedTimestampIsNotSetError extends ValidationErr
 }
 
 export class BeforeTestNotFoundError extends ValidationError {
-  constructor(beforeTestId: number) {
+  constructor(beforeTestId: string) {
     super("Before test with id " + beforeTestId + " is not found.");
   }
 }
 
 export class TestNotFoundError extends ValidationError {
-  constructor(testId: number) {
+  constructor(testId: string) {
     super("Test with id " + testId + " is not found.");
   }
 }
 
 export class AfterTestNotFoundError extends ValidationError {
-  constructor(afterTestId: number) {
+  constructor(afterTestId: string) {
     super("After test with id " + afterTestId + " is not found.");
   }
 }
 
 export class BeforeTestStepNotFoundError extends ValidationError {
-  constructor(beforeTestStepId: number) {
+  constructor(beforeTestStepId: string) {
     super("Before test step with id " + beforeTestStepId + " is not found.");
   }
 }
 
 export class TestStepNotFoundError extends ValidationError {
-  constructor(testStepId: number) {
+  constructor(testStepId: string) {
     super("Test step with id " + testStepId + " is not found.");
   }
 }
 
 export class AfterTestStepNotFoundError extends ValidationError {
-  constructor(afterTestStepId: number) {
+  constructor(afterTestStepId: string) {
     super("After test step with id " + afterTestStepId + " is not found.");
   }
 }

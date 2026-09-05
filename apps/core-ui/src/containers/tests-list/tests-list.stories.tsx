@@ -34,8 +34,8 @@ const sampleTests: FindTestsResponseData = {
   pagination: { total: 3, limit: 10, offset: 0 },
   items: [
     {
-      launchId: 1,
-      id: 1,
+      launchId: "018f0000-0000-7000-8000-000000000001",
+      id: "018f0000-0000-7000-8000-000000000011",
       title: "Test A",
       entityType: "test",
       startedTimestamp: new Date().toISOString(),
@@ -44,8 +44,8 @@ const sampleTests: FindTestsResponseData = {
       externalArgumentsHash: "2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0",
     },
     {
-      launchId: 1,
-      id: 2,
+      launchId: "018f0000-0000-7000-8000-000000000001",
+      id: "018f0000-0000-7000-8000-000000000012",
       title: "Test B",
       entityType: "beforeTest",
       startedTimestamp: new Date().toISOString(),
@@ -54,8 +54,8 @@ const sampleTests: FindTestsResponseData = {
       externalArgumentsHash: "2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0",
     },
     {
-      launchId: 1,
-      id: 3,
+      launchId: "018f0000-0000-7000-8000-000000000001",
+      id: "018f0000-0000-7000-8000-000000000013",
       title: "Test C",
       entityType: "afterTest",
       startedTimestamp: new Date().toISOString(),

@@ -22,7 +22,7 @@ interface TestsListProps {
     setPageSize: (s: number) => void;
   };
   selection: {
-    selectedId?: number;
+    selectedId?: string;
     onSelect: (launchId: SelectedTest) => void;
   };
   filters: TestsUrlFilters;

@@ -175,7 +175,7 @@ function LaunchFilterView({
 }) {
   const launchId = value?.launchId;
   const launchQuery = useFindLaunch({
-    filters: { id: launchId ?? 0 },
+    filters: { id: launchId ?? "" },
     enabled: launchId !== undefined && launchId !== null,
   });
 
@@ -236,7 +236,7 @@ function LaunchFilterEditor({
   close: () => void;
 }) {
   const [selectedLaunch, setSelectedLaunch] = useState<
-    { id: number; title: string } | undefined
+    { id: string; title: string } | undefined
   >(value?.launchId ? { id: value.launchId, title: "" } : undefined);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -360,7 +360,7 @@ function EntityTypesFilterEditor({
 }
 
 export type SelectedTest = {
-  id: number;
+  id: string;
   type: "test" | "beforeTest" | "afterTest";
 };
 
@@ -374,7 +374,7 @@ interface TestsListBlockProps {
   filters: TestsUrlFilters;
   onFiltersChange: (params: Partial<TestsUrlFilters>) => void;
   selection: {
-    selectedId: number | null;
+    selectedId: string | null;
     onSelect: (testId: SelectedTest) => void;
   };
 }

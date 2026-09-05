@@ -17,7 +17,7 @@ import { TestDetailsStatus } from "./test-details-status.jsx";
 import { TestDetailsSteps } from "./test-details-steps.jsx";
 
 type TestDetailsProps = {
-  entityId: number;
+  entityId: string;
 };
 
 export const TestDetails = ({ entityId }: TestDetailsProps) => {

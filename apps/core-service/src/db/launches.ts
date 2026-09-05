@@ -21,6 +21,7 @@ export class LaunchesDAO {
     const found = await this.db
       .insert(launches)
       .values({
+        id: args.id,
         title: args.title,
         arguments: args.arguments,
         startedTimestamp: args.startedTimestamp,
@@ -31,7 +32,7 @@ export class LaunchesDAO {
     return rowToEntity(found[0]!);
   }
 
-  async findById(id: number): Promise<LaunchEntity | undefined> {
+  async findById(id: string): Promise<LaunchEntity | undefined> {
     const found = await this.db
       .select()
       .from(launches)
@@ -125,7 +126,7 @@ export class LaunchesDAO {
     return result;
   }
 
-  async deleteById(id: number): Promise<void> {
+  async deleteById(id: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       // cascade delete should handle related tables
       await tx.delete(launches).where(eq(launches.id, id));
@@ -146,6 +147,7 @@ const validateLaunch = (args: {
 };
 
 type CreateLaunch = {
+  id: string;
   title: string;
   arguments?: string;
   startedTimestamp: Date;
@@ -166,7 +168,7 @@ type FindLaunches = {
 type FindCountParams = {};
 
 type PatchLaunch = {
-  id: number;
+  id: string;
   title?: string;
   startedTimestamp?: Date;
   finishedTimestamp?: Date | null;
@@ -181,7 +183,7 @@ type SetColumnsValues = {
 type LaunchRow = typeof launches.$inferSelect;
 
 type LaunchEntity = {
-  id: number;
+  id: string;
   title: string;
   arguments?: string;
   startedTimestamp: Date;

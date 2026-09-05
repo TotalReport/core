@@ -318,6 +318,9 @@ importers:
       pg:
         specifier: ^8.13.0
         version: 8.13.0
+      uuid:
+        specifier: ^11.1.0
+        version: 11.1.1
     devDependencies:
       '@total-report/typescript-config':
         specifier: workspace:*
@@ -7672,6 +7675,10 @@ packages:
 
   uuid@10.0.0:
     resolution: {integrity: sha512-8XkAphELsDnEGrDxUOHB3RGvXz6TeuYSGEZBOjtTtPm2lwhGBjLgOzLHB63IUWfBpNucQjND6d3AOudO+H3RWQ==}
+    hasBin: true
+
+  uuid@11.1.1:
+    resolution: {integrity: sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==}
     hasBin: true
 
   varint@6.0.0:
@@ -15617,6 +15624,8 @@ snapshots:
   utils-merge@1.0.1: {}
 
   uuid@10.0.0: {}
+
+  uuid@11.1.1: {}
 
   varint@6.0.0: {}
 

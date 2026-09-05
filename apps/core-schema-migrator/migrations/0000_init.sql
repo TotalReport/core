@@ -10,7 +10,7 @@ CREATE TABLE "auth_providers" (
 );
 --> statement-breakpoint
 CREATE TABLE "launches" (
-	"id" bigserial PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY NOT NULL,
 	"title" varchar(256) NOT NULL,
 	"arguments" text,
 	"started_timestamp" timestamp NOT NULL,
@@ -27,8 +27,8 @@ CREATE TABLE "sessions" (
 );
 --> statement-breakpoint
 CREATE TABLE "test_entities" (
-	"launch_id" bigint NOT NULL,
-	"id" bigserial PRIMARY KEY NOT NULL,
+	"launch_id" uuid NOT NULL,
+	"id" uuid PRIMARY KEY NOT NULL,
 	"entity_type" "test_entity_types" NOT NULL,
 	"title" varchar(256) NOT NULL,
 	"arguments" json,
@@ -42,8 +42,8 @@ CREATE TABLE "test_entities" (
 );
 --> statement-breakpoint
 CREATE TABLE "test_entity_steps" (
-	"test_id" bigint NOT NULL,
-	"id" bigserial PRIMARY KEY NOT NULL,
+	"test_id" uuid NOT NULL,
+	"id" uuid PRIMARY KEY NOT NULL,
 	"title" varchar(256) NOT NULL,
 	"started_timestamp" timestamp NOT NULL,
 	"finished_timestamp" timestamp,
@@ -84,4 +84,6 @@ ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY
 ALTER TABLE "test_entities" ADD CONSTRAINT "test_entities_launch_id_launches_id_fk" FOREIGN KEY ("launch_id") REFERENCES "public"."launches"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_entities" ADD CONSTRAINT "test_entities_status_id_test_statuses_id_fk" FOREIGN KEY ("status_id") REFERENCES "public"."test_statuses"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_entity_steps" ADD CONSTRAINT "test_entity_steps_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "test_statuses" ADD CONSTRAINT "test_statuses_group_id_test_status_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "public"."test_status_groups"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "test_statuses" ADD CONSTRAINT "test_statuses_group_id_test_status_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "public"."test_status_groups"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "test_entities_launch_id_idx" ON "test_entities" USING btree ("launch_id");--> statement-breakpoint
+CREATE INDEX "test_entity_steps_test_id_idx" ON "test_entity_steps" USING btree ("test_id");

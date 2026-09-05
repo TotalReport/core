@@ -1,4 +1,5 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
+import { newUuidV7 } from "@total-report/core-entities-generator/utils";
 import { DEFAULT_TEST_STATUSES } from "@total-report/core-schema/constants";
 import { contract } from "@total-report/core-contract/contract";
 import { expect } from "earl";
@@ -28,6 +29,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
     test("with minimum fields", async () => {
       const launch = await generator.launches.create();
       const request: CreateTestRequestBodyRequiredFields = {
+        id: newUuidV7(),
         title: "New test",
         launchId: launch.id,
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
@@ -40,7 +42,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         status: 201,
         headers: expect.anything(),
         body: {
-          id: expect.a(Number),
+          id: request.id,
           entityType: type,
           title: request.title,
           startedTimestamp: request.startedTimestamp.toISOString(),
@@ -55,6 +57,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
     test("with all fields", async () => {
       const launch = await generator.launches.create();
       const request: CreateTestRequestBodyAllFieldsRequired = {
+        id: newUuidV7(),
         launchId: launch.id,
         entityType: type,
         title: "New test",
@@ -96,7 +99,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         status: 201,
         headers: expect.anything(),
         body: {
-          id: expect.a(Number),
+          id: request.id,
           entityType: type,
           title: request.title,
           startedTimestamp: request.startedTimestamp.toISOString(),
@@ -117,6 +120,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
 
       const test1 = await client.createTest({
         body: {
+          id: newUuidV7(),
           entityType: type,
           title: "Test1",
           launchId: launch.id,
@@ -128,6 +132,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
 
       const test2 = await client.createTest({
         body: {
+          id: newUuidV7(),
           entityType: type,
           title: "Test2",
           launchId: launch.id,
@@ -143,6 +148,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
     test("with arguments, but without argumentsHash", async () => {
       const launch = await generator.launches.create();
       const request: CreateTestRequestBody = {
+        id: newUuidV7(),
         title: "New test",
         entityType: type,
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
@@ -167,7 +173,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         status: 201,
         headers: expect.anything(),
         body: {
-          id: expect.a(Number),
+          id: request.id,
           entityType: type,
           title: "New test",
           startedTimestamp: request.startedTimestamp.toISOString(),
