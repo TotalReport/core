@@ -1,6 +1,7 @@
 # Plugin model
 
-> Product principle — informs MVP and long-term architecture.
+> Product principle — informs MVP and long-term architecture.  
+> Detailed spike notes (multi-dashboard, `${var}`, compute/`db`, recalc): [`dashboards-design-notes.md`](./dashboards-design-notes.md).
 
 ## Goal
 
