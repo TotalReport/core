@@ -1,7 +1,9 @@
+import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { StatusGroupDetail } from "./status-group-detail.jsx";
-import { StatusGroupCountSummary } from "./status-group-count-summary.jsx";
 import { useState } from "react";
+import { StatusGroupCountSummary } from "./status-group-count-summary.jsx";
+import { StatusGroupDetail } from "./status-group-detail.jsx";
+import { TestsFilterLinkButton } from "./tests-filter-link-button.jsx";
 
 export type EntityTypeSectionProps = {
   /**
@@ -23,6 +25,7 @@ export const EntityTypeSection = ({
   const [isExpanded, setIsExpanded] = useState(false);
 
   const displayName = ENTITY_TYPE_LABELS[entityType];
+  const entityHref = buildTestsFilterPath({ launchId, entityType });
 
   return (
     <div className="p-3">
@@ -33,6 +36,12 @@ export const EntityTypeSection = ({
         <div className="flex items-center">
           <ExpandableChevron isExpanded={isExpanded} />
           <span className="font-medium">{displayName}</span>
+          {entityHref != null && (
+            <TestsFilterLinkButton
+              href={entityHref}
+              label={`View all ${displayName.toLowerCase()} for this launch`}
+            />
+          )}
         </div>
         <div className="flex items-center gap-2">
           {Array.from(counts.entries()).map(([groupId, groupData]) => (

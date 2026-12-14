@@ -175,11 +175,11 @@ export const organizeStatsByEntityType = (
 
 export type TestsFilterLinkParams = {
   launchId?: string;
-  entityType: TestEntityType;
+  entityType?: TestEntityType;
   statusIds?: (string | null)[];
 };
 
-/** Build a /tests deep-link for launch + entity type + optional status IDs. */
+/** Build a /tests deep-link for launch and optional entity type / status IDs. */
 export const buildTestsFilterPath = ({
   launchId,
   entityType,
@@ -195,11 +195,17 @@ export const buildTestsFilterPath = ({
     return null;
   }
 
+  if (!launchId && !entityType && concreteIds.length === 0) {
+    return null;
+  }
+
   const params = new URLSearchParams();
   if (launchId) {
     params.set("launchId", launchId);
   }
-  params.set("entityTypes", entityType);
+  if (entityType) {
+    params.set("entityTypes", entityType);
+  }
   if (concreteIds.length > 0) {
     params.set("statusIds", concreteIds.join(","));
   }

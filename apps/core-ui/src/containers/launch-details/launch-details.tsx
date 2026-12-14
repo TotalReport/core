@@ -1,7 +1,9 @@
 import { AttributeBadges } from "@/components/ui/attribute-badges.js";
 import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
+import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
 import { format } from "date-fns";
 import { Pencil, Trash2 } from "lucide-react";
+import { TestsFilterLinkButton } from "../test-statistics/tests-filter-link-button.jsx";
 import { TestsStatistics } from "../test-statistics/tests-statistics.jsx";
 import { Button } from "../../components/ui/button.jsx";
 import { Skeleton } from "../../components/ui/skeleton.jsx";
@@ -79,6 +81,8 @@ export default function LaunchDetails({ launchId }: LaunchDetailsProps) {
     );
   }
 
+  const allTestsHref = buildTestsFilterPath({ launchId: launch.body.id });
+
   return (
     <div>
       <div className="flex items-center justify-between p-2 border-b">
@@ -136,9 +140,17 @@ export default function LaunchDetails({ launchId }: LaunchDetailsProps) {
           )}
 
           <div className="col-span-2">
-            <h3 className="text-sm font-medium text-muted-foreground pb-2">
-              Statistics
-            </h3>
+            <div className="flex items-center gap-1 pb-2">
+              <h3 className="text-sm font-medium text-muted-foreground">
+                Statistics
+              </h3>
+              {allTestsHref != null && (
+                <TestsFilterLinkButton
+                  href={allTestsHref}
+                  label="View all tests for this launch"
+                />
+              )}
+            </div>
             <TestsStatistics launchId={launch.body.id} />
           </div>
         </div>

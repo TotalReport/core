@@ -1,16 +1,21 @@
 import { AttributeBadges } from "@/components/ui/attribute-badges.js";
+import { Button } from "@/components/ui/button.jsx";
 import ErrorRetry from "@/components/ui/error-retry.js";
 import { PaginationBlock } from "@/components/ui/pagination-block.jsx";
 import { ScrollArea } from "@/components/ui/scroll-area.js";
 import StatusSummary from "@/containers/launches-list/status-summary.jsx";
+import { TestsFilterLinkButton } from "@/containers/test-statistics/tests-filter-link-button.jsx";
 import {
   LaunchEntity,
   useFindLaunches,
 } from "@/hooks/api/launches/use-find-launches.js";
 import { useFindTestEntitiesStatusesCounts } from "@/hooks/api/test-entities/use-find-test-entities-statuses-counts.js";
+import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
 import { cn } from "@/lib/utils.js";
 import { LaunchesUrlFilters } from "@/types/launches-url-params.js";
+import { Link } from "@modern-js/runtime/router";
 import { formatDistanceToNow } from "date-fns";
+import { ListChecks } from "lucide-react";
 import { Skeleton } from "../../components/ui/skeleton.jsx";
 
 interface LaunchesListContainerProps {
@@ -136,6 +141,8 @@ interface LaunchItemProps {
 }
 
 function LaunchesListItem({ launch, selected, onClick }: LaunchItemProps) {
+  const testsHref = buildTestsFilterPath({ launchId: launch.id });
+
   return (
     <button
       key={launch.id}
@@ -161,7 +168,26 @@ function LaunchesListItem({ launch, selected, onClick }: LaunchItemProps) {
         </div>
       </div>
       <LaunchStatusesSummary launchId={launch.id} />
-      <AttributeBadges attributes={launch.attributes} />
+      <div className="flex items-center justify-between gap-2">
+        <AttributeBadges attributes={launch.attributes} />
+        {testsHref != null && (
+          <Button
+            asChild
+            variant="ghost"
+            size="xs"
+            className="shrink-0 text-muted-foreground hover:text-foreground"
+          >
+            <Link
+              to={testsHref}
+              title={testsHref}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <ListChecks />
+              View tests
+            </Link>
+          </Button>
+        )}
+      </div>
     </button>
   );
 }
@@ -195,17 +221,30 @@ function LaunchStatusesSummary({ launchId }: { launchId: string }) {
       ) : countsError ? (
         <ErrorRetry onRetry={() => countsQuery.refetch()} />
       ) : (
-        statusesToShow.map((s) => (
-          <div
-            key={String(s.statusId)}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground"
-          >
-            <StatusSummary statusId={s.statusId} size="w-2.5 h-2.5" />
-            <span className="font-medium tabular-nums text-foreground/80">
-              {s.count}
-            </span>
-          </div>
-        ))
+        statusesToShow.map((s) => {
+          const href = buildTestsFilterPath({
+            launchId,
+            statusIds: [s.statusId],
+          });
+
+          return (
+            <div
+              key={String(s.statusId)}
+              className="flex items-center gap-1 text-xs text-muted-foreground"
+            >
+              <StatusSummary statusId={s.statusId} size="w-2.5 h-2.5" />
+              <span className="font-medium tabular-nums text-foreground/80">
+                {s.count}
+              </span>
+              {href != null && (
+                <TestsFilterLinkButton
+                  href={href}
+                  label="View tests with this status"
+                />
+              )}
+            </div>
+          );
+        })
       )}
     </div>
   );
