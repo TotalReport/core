@@ -64,8 +64,12 @@ export const testEntities = pgTable("test_entities", {
     titleHash: uuid("title_hash").notNull(),
     argumentsHash: uuid("arguments_hash").notNull(),
     externalArgumentsHash: uuid("external_arguments_hash").notNull(),
+    businessPath: varchar("business_path", { length: 1024 }).notNull().default(""),
   },
-  (table) => [index("test_entities_launch_id_idx").on(table.launchId)],
+  (table) => [
+    index("test_entities_launch_id_idx").on(table.launchId),
+    index("test_entities_business_path_idx").on(table.businessPath),
+  ],
 );
 
 /**

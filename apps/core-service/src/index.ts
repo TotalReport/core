@@ -40,10 +40,11 @@ import {
 import {
   createTestRoute,
   deleteTestRoute,
+  findBusinessTreeRoute,
   findTestEntitiesCountsByStatusesRoute,
   findTestsRoute,
   patchTestRoute,
-  readTestRoute
+  readTestRoute,
 } from "./routes/tests.js";
 
 const { urlencoded, json } = bodyParser;
@@ -73,10 +74,11 @@ const router = s.router(contract, {
 
   createTest: createTestRoute,
   findTests: findTestsRoute,
+  findBusinessTree: findBusinessTreeRoute,
+  findTestEntitiesCountsByStatuses: findTestEntitiesCountsByStatusesRoute,
   readTest: readTestRoute,
   patchTest: patchTestRoute,
   deleteTest: deleteTestRoute,
-  findTestEntitiesCountsByStatuses: findTestEntitiesCountsByStatusesRoute,
 
   createTestStep: createTestStepRoute,
   readTestStep: readTestStepRoute,

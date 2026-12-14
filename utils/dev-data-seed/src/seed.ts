@@ -78,6 +78,8 @@ type Scenario = {
   arguments?: CreateTestResponse["arguments"];
   /** Tags / key=value attributes for list filters in the UI. */
   attributes?: Attribute[];
+  /** Slash-separated business ancestry for the Business tree. */
+  businessPath?: string;
 };
 
 /**
@@ -92,6 +94,7 @@ const SCENARIOS: Scenario[] = [
   // --- Stable ---
   {
     title: "Always passes — checkout happy path",
+    businessPath: "Checkout/Cart",
     statusAt: () => S.PASSED.id,
     attributes: [
       tag("stable"),
@@ -104,6 +107,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     title: "Always fails — broken assertion",
+    businessPath: "Checkout/Cart",
     statusAt: () => S.FAILED.id,
     attributes: [
       tag("stable"),
@@ -116,6 +120,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     title: "Always product bug — price rounding",
+    businessPath: "Catalog/Pricing",
     statusAt: () => S.PRODUCT_BUG.id,
     attributes: [
       tag("stable"),
@@ -128,6 +133,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     title: "Always system issue — payment gateway down",
+    businessPath: "Checkout/Payment",
     statusAt: () => S.SYSTEM_ISSUE.id,
     attributes: [
       tag("stable"),
@@ -140,6 +146,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     title: "Always automation bug — brittle selector",
+    businessPath: "Storefront/UI",
     statusAt: () => S.AUTOMATION_BUG.id,
     attributes: [
       tag("stable"),
@@ -152,6 +159,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     title: "Always no defect — expected 404 for deleted SKU",
+    businessPath: "Catalog/SKU",
     statusAt: () => S.NO_DEFECT.id,
     attributes: [
       tag("stable"),
@@ -164,6 +172,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     title: "Always skipped — feature flag off",
+    businessPath: "Experiments/Flags",
     statusAt: () => S.SKIPPED.id,
     attributes: [
       tag("stable"),
@@ -176,6 +185,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     title: "Always aborted — suite timeout",
+    businessPath: "CI/Timeouts",
     statusAt: () => S.ABORTED.id,
     attributes: [
       tag("stable"),
@@ -188,6 +198,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     title: "Always passed with warning — soft console errors",
+    businessPath: "Storefront/Frontend",
     statusAt: () => S.PASSED_WITH_WARNING.id,
     attributes: [
       tag("stable"),
@@ -499,6 +510,7 @@ async function upsertScenario(
           finishedTimestamp,
           arguments: scenario.arguments,
           attributes: scenario.attributes,
+          businessPath: scenario.businessPath,
         })
       : await entities.tests.createBySample({
           sample,

@@ -51,6 +51,7 @@ const sampleTests: FindTestsResponseData = {
       argumentsHash: "b7c7276b-3190-4be5-b0af-21b2850f5693",
       externalArgumentsHash: "2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0",
       attributes: [],
+      businessPath: "",
     },
     {
       launchId: "018f0000-0000-7000-8000-000000000001",
@@ -62,6 +63,7 @@ const sampleTests: FindTestsResponseData = {
       argumentsHash: "b7c7276b-3190-4be5-b0af-21b2850f5693",
       externalArgumentsHash: "2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0",
       attributes: [],
+      businessPath: "",
     },
     {
       launchId: "018f0000-0000-7000-8000-000000000001",
@@ -73,6 +75,7 @@ const sampleTests: FindTestsResponseData = {
       argumentsHash: "b7c7276b-3190-4be5-b0af-21b2850f5693",
       externalArgumentsHash: "2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0",
       attributes: [],
+      businessPath: "",
     },
   ],
 };

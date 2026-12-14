@@ -25,5 +25,6 @@ The test entities have the next characteristics:
 9. Arguments
 10. External Arguments
 11. Attributes — custom `key=value` labels (key optional; see [`05-attributes.md`](./05-attributes.md))
+12. Business path — slash-separated business ancestry for the Business tree (see [`06-business-path.md`](./06-business-path.md))
 
 Every argument or external argument has a name, a type, and a value.

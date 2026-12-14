@@ -2,6 +2,7 @@ import { contract } from "@total-report/core-contract/contract";
 import { AppRouteImplementation } from "@ts-rest/express";
 import { TestEntity, TestsDAO } from "../db/tests.js";
 import { parseAttrParams } from "../utils/attr.js";
+import { normalizeBusinessPath } from "../utils/business-path.js";
 import { MD5 } from "object-hash";
 
 export const createTestRoute: CreateTestRoute = async ({ body }) => {
@@ -11,6 +12,7 @@ export const createTestRoute: CreateTestRoute = async ({ body }) => {
     argumentsHash: body.argumentsHash ?? MD5(body.arguments ?? null),
     externalArgumentsHash:
       body.externalArgumentsHash ?? MD5(body.externalArguments ?? null),
+    businessPath: normalizeBusinessPath(body.businessPath),
   };
 
   console.log("Create test request", request);
@@ -96,6 +98,43 @@ export const deleteTestRoute: DeleteTestRoute = async ({ params }) => {
   return { status: 204, body: undefined };
 };
 
+export const findBusinessTreeRoute: FindBusinessTreeRoute = async ({
+  query,
+}) => {
+  const {
+    distinct,
+    "title~cnt": titleContains,
+    attr: attributeFilter,
+    launchId,
+    correlationId,
+    argumentsHash,
+    externalArgumentsHash,
+    entityTypes,
+    statusIds,
+    businessPathPrefix,
+  } = query;
+
+  const result = await new TestsDAO().findBusinessTree(
+    {
+      distinct,
+      titleContains,
+      launchId,
+      correlationId,
+      argumentsHash,
+      externalArgumentsHash,
+      entityTypes,
+      statusIds,
+      attr: parseAttrParams(attributeFilter),
+    },
+    businessPathPrefix,
+  );
+
+  return {
+    status: 200,
+    body: result,
+  };
+};
+
 const convertToResponseBody = (response: TestEntity) => {
   return {
     launchId: response.launchId,
@@ -111,6 +150,7 @@ const convertToResponseBody = (response: TestEntity) => {
     externalArguments: response.externalArguments,
     correlationId: response.titleHash,
     attributes: response.attributes,
+    businessPath: response.businessPath,
   };
 };
 
@@ -141,6 +181,10 @@ type CreateTestRoute = AppRouteImplementation<typeof contract.createTest>;
 type ReadTestRoute = AppRouteImplementation<typeof contract.readTest>;
 
 type FindTestsRoute = AppRouteImplementation<typeof contract.findTests>;
+
+type FindBusinessTreeRoute = AppRouteImplementation<
+  typeof contract.findBusinessTree
+>;
 
 type PatchTestRoute = AppRouteImplementation<typeof contract.patchTest>;
 

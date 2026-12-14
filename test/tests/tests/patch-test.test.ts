@@ -72,6 +72,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           correlationId: test.correlationId,
           externalArgumentsHash: test.externalArgumentsHash,
           attributes: test.attributes,
+          businessPath: test.businessPath,
         },
       });
     });

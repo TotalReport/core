@@ -15,11 +15,12 @@ import {
 } from "@/components/ui/sidebar.js";
 import { cn } from "@/lib/utils.js";
 import { Link, useLocation } from "@modern-js/runtime/router";
-import { ListChecks, Rocket, Settings } from "lucide-react";
+import { ListChecks, Network, Rocket, Settings } from "lucide-react";
 
 const NAV_ITEMS = [
   { title: "Launches", href: "/launches", icon: Rocket },
   { title: "Tests", href: "/tests", icon: ListChecks },
+  { title: "Business", href: "/business", icon: Network },
 ] as const;
 
 const FOOTER_ITEMS = [

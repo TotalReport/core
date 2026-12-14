@@ -59,17 +59,17 @@ function TestsPageContent() {
           setPageSize: (s) => setUrlParams({ pageSize: s, page: 1 }),
         }}
         filters={filters}
-        onFiltersChange={(v) => {
-          const next: Record<string, unknown> = { ...v };
-          if (v.entityTypes) next.entityTypes = v.entityTypes.join(",");
-          if ("statusIds" in v) {
-            next.statusIds =
-              v.statusIds && v.statusIds.length > 0
-                ? v.statusIds.join(",")
-                : undefined;
-          }
-          next.attr = fromAttrQuery(v.attr);
-          setUrlParams(next);
+        onFiltersChange={(next) => {
+          setUrlParams({
+            "title~cnt": next["title~cnt"],
+            launchId: next.launchId,
+            entityTypes: next.entityTypes?.join(","),
+            statusIds:
+              next.statusIds && next.statusIds.length > 0
+                ? next.statusIds.join(",")
+                : undefined,
+            attr: fromAttrQuery(next.attr),
+          });
         }}
         selection={{
           selectedId: selectedTest ? selectedTest.id : null,

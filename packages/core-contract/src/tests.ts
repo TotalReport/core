@@ -4,6 +4,18 @@ import { AttrQuerySchema, AttributesSchema } from "./attributes.js";
 import { PAGINATION_DEFAULTS } from "./defaults.js";
 import { zBoolean } from "./utils/z-types.js";
 
+/**
+ * Slash-separated business ancestry (e.g. "Checkout/Cart").
+ * Empty string = no business path (top-level leaf in the business tree).
+ * Segments must not contain "/"; empty segments are rejected by the service.
+ */
+export const BusinessPathSchema = z
+  .string()
+  .max(1024)
+  .describe(
+    'Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.',
+  );
+
 export const CreateTestSchema = z.object({
   id: z.string().uuid().describe("Client-provided test ID (prefer UUIDv7)."),
   launchId: z.string().uuid(),
@@ -55,6 +67,9 @@ export const CreateTestSchema = z.object({
   attributes: AttributesSchema.optional().describe(
     "Custom key=value labels. Omit `key` for a tag analog.",
   ),
+  businessPath: BusinessPathSchema.optional().describe(
+    "Business ancestry for the business tree. Omit or empty for none.",
+  ),
 });
 
 export const TestSchema = z.object({
@@ -87,6 +102,7 @@ export const TestSchema = z.object({
   argumentsHash: z.string().uuid(),
   externalArgumentsHash: z.string().uuid(),
   attributes: AttributesSchema,
+  businessPath: BusinessPathSchema,
 });
 
 export const PatchTestSchema = z.object({
@@ -97,6 +113,68 @@ export const PatchTestSchema = z.object({
   attributes: AttributesSchema.optional().describe(
     "Replaces all test attributes when provided. Empty array clears them.",
   ),
+  businessPath: BusinessPathSchema.optional().describe(
+    "Replaces the business path when provided.",
+  ),
+});
+
+const TestFiltersQuerySchema = z.object({
+  "title~cnt": z
+    .string()
+    .optional()
+    .describe("The title of the test entity contains the string."),
+  attr: AttrQuerySchema,
+  entityTypes: z
+    .array(z.enum(["beforeTest", "test", "afterTest"]))
+    .optional(),
+  launchId: z
+    .string()
+    .uuid()
+    .optional()
+    .describe("The launch ID the tests belong to."),
+  statusIds: z.array(z.coerce.string()).optional(),
+  correlationId: z.coerce
+    .string()
+    .uuid()
+    .optional()
+    .describe("The correlation ID the tests have."),
+  argumentsHash: z.coerce
+    .string()
+    .optional()
+    .describe("The arguments hash the tests have."),
+  externalArgumentsHash: z.coerce
+    .string()
+    .optional()
+    .describe("The external arguments hash the tests have."),
+  distinct: zBoolean(z).default("false"),
+});
+
+export const BusinessTreeBranchNodeSchema = z.object({
+  type: z.literal("branch"),
+  name: z.string(),
+  businessPath: BusinessPathSchema,
+  statusCounts: z.record(z.string(), z.number().int()),
+  hasChildren: z.boolean(),
+});
+
+export const BusinessTreeTestNodeSchema = z.object({
+  type: z.literal("test"),
+  name: z.string(),
+  businessPath: BusinessPathSchema,
+  testId: z.string().uuid(),
+  launchId: z.string().uuid(),
+  statusId: z.string().optional(),
+  entityType: z.enum(["beforeTest", "test", "afterTest"]),
+});
+
+export const BusinessTreeNodeSchema = z.discriminatedUnion("type", [
+  BusinessTreeBranchNodeSchema,
+  BusinessTreeTestNodeSchema,
+]);
+
+export const BusinessTreeResponseSchema = z.object({
+  businessPathPrefix: BusinessPathSchema,
+  nodes: z.array(BusinessTreeNodeSchema),
 });
 
 const contract = initContract();
@@ -128,35 +206,7 @@ export const findTests = contract.query({
   summary: "Find the tests.",
   method: "GET",
   path: "/v1/tests",
-  query: z.object({
-    "title~cnt": z
-      .string()
-      .optional()
-      .describe("The title of the test entity contains the string."),
-    attr: AttrQuerySchema,
-    entityTypes: z
-      .array(z.enum(["beforeTest", "test", "afterTest"]))
-      .optional(),
-    launchId: z
-      .string()
-      .uuid()
-      .optional()
-      .describe("The launch ID the tests belong to."),
-    statusIds: z.array(z.coerce.string()).optional(),
-    correlationId: z.coerce
-      .string()
-      .uuid()
-      .optional()
-      .describe("The correlation ID the tests have."),
-    argumentsHash: z.coerce
-      .string()
-      .optional()
-      .describe("The arguments hash the tests have."),
-    externalArgumentsHash: z.coerce
-      .string()
-      .optional()
-      .describe("The external arguments hash the tests have."),
-    distinct: zBoolean(z).default("false"),
+  query: TestFiltersQuerySchema.extend({
     limit: z.coerce
       .number()
       .int()
@@ -179,6 +229,21 @@ export const findTests = contract.query({
       }),
       items: z.array(TestSchema),
     }),
+  },
+});
+
+export const findBusinessTree = contract.query({
+  summary:
+    "Immediate children of a business-path prefix within a filtered test set (lazy tree).",
+  method: "GET",
+  path: "/v1/tests/business-tree",
+  query: TestFiltersQuerySchema.extend({
+    businessPathPrefix: BusinessPathSchema.optional().describe(
+      "Parent business path to expand. Omit or empty for the root level.",
+    ),
+  }),
+  responses: {
+    200: BusinessTreeResponseSchema,
   },
 });
 

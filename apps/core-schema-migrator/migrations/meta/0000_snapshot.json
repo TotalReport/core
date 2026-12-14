@@ -1,5 +1,5 @@
 {
-  "id": "95a86334-0cfe-455b-9eeb-19abdfa799ea",
+  "id": "43d17ef4-53d3-4d9c-949a-83846ae1014a",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -371,6 +371,13 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
+        },
+        "business_path": {
+          "name": "business_path",
+          "type": "varchar(1024)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
         }
       },
       "indexes": {
@@ -379,6 +386,21 @@
           "columns": [
             {
               "expression": "launch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "test_entities_business_path_idx": {
+          "name": "test_entities_business_path_idx",
+          "columns": [
+            {
+              "expression": "business_path",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

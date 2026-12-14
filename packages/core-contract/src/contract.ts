@@ -25,6 +25,7 @@ import {
 import {
   createTest,
   deleteTest,
+  findBusinessTree,
   findTestEntitiesCountsByStatuses,
   findTests,
   patchTest,
@@ -68,11 +69,12 @@ export const contract = c.router({
   deleteLaunch: deleteLaunch,
 
   createTest: createTest,
-  readTest: readTest,
   findTests: findTests,
+  findBusinessTree: findBusinessTree,
+  findTestEntitiesCountsByStatuses: findTestEntitiesCountsByStatuses,
+  readTest: readTest,
   patchTest: patchTest,
   deleteTest: deleteTest,
-  findTestEntitiesCountsByStatuses: findTestEntitiesCountsByStatuses,
 
   createTestStep: createTestStep,
   readTestStep: readTestStep,

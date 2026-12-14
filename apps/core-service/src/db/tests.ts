@@ -10,6 +10,7 @@ import {
   eq,
   ilike,
   inArray,
+  like,
   sql,
   SQLWrapper,
 } from "drizzle-orm";
@@ -17,6 +18,11 @@ import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated, PaginationParams } from "../db-common/types.js";
 import { TestNotFoundError } from "../errors/errors.js";
+import {
+  childBusinessPath,
+  likePrefixPattern,
+  normalizeBusinessPath,
+} from "../utils/business-path.js";
 import {
   validateTimestampsAndStatus,
   validateTitle,
@@ -63,6 +69,7 @@ export class TestsDAO {
             titleHash: args.correlationId,
             argumentsHash: args.argumentsHash,
             externalArgumentsHash: args.externalArgumentsHash,
+            businessPath: normalizeBusinessPath(args.businessPath),
           })
           .returning()
       ).at(0)!;
@@ -273,6 +280,7 @@ export class TestsDAO {
           titleHash: testEntities.titleHash,
           argumentsHash: testEntities.argumentsHash,
           externalArgumentsHash: testEntities.externalArgumentsHash,
+          businessPath: testEntities.businessPath,
         })
         .from(testEntities)
         .where(and(...filters));
@@ -293,6 +301,7 @@ export class TestsDAO {
               titleHash: testEntities.titleHash,
               argumentsHash: testEntities.argumentsHash,
               externalArgumentsHash: testEntities.externalArgumentsHash,
+              businessPath: testEntities.businessPath,
               rank: sql`rank() over (partition by ${testEntities.titleHash},${testEntities.argumentsHash},${testEntities.externalArgumentsHash} order by ${testEntities.finishedTimestamp} desc, ${testEntities.id} desc)`.as(
                 "rank",
               ),
@@ -315,6 +324,7 @@ export class TestsDAO {
               titleHash: subquery.titleHash,
               argumentsHash: subquery.argumentsHash,
               externalArgumentsHash: subquery.externalArgumentsHash,
+              businessPath: subquery.businessPath,
             })
             .from(subquery)
             .where(eq(subquery.rank, 1))
@@ -375,7 +385,154 @@ export class TestsDAO {
 
     return result;
   }
+
+  /**
+   * Immediate children under a business-path prefix within a filtered test set.
+   */
+  async findBusinessTree(
+    search: TestEntitySearch,
+    businessPathPrefixRaw: string | undefined,
+  ): Promise<BusinessTreeResult> {
+    const businessPathPrefix = normalizeBusinessPath(businessPathPrefixRaw);
+
+    return await this.db.transaction(async (tx) => {
+      const filters = buildTestEntityFilters(tx, search);
+
+      const leafRows = await tx
+        .select({
+          id: testEntities.id,
+          title: testEntities.title,
+          launchId: testEntities.launchId,
+          statusId: testEntities.statusId,
+          entityType: testEntities.entityType,
+          businessPath: testEntities.businessPath,
+        })
+        .from(testEntities)
+        .where(
+          and(...filters, eq(testEntities.businessPath, businessPathPrefix)),
+        );
+
+      const underPrefixFilter =
+        businessPathPrefix === ""
+          ? sql`${testEntities.businessPath} <> ''`
+          : like(
+              testEntities.businessPath,
+              likePrefixPattern(businessPathPrefix),
+            );
+
+      const descendantRows = await tx
+        .select({
+          businessPath: testEntities.businessPath,
+          statusId: testEntities.statusId,
+        })
+        .from(testEntities)
+        .where(and(...filters, underPrefixFilter));
+
+      const branchMap = new Map<
+        string,
+        { name: string; businessPath: string; statusCounts: Record<string, number> }
+      >();
+
+      for (const row of descendantRows) {
+        const relative =
+          businessPathPrefix === ""
+            ? row.businessPath
+            : row.businessPath.slice(businessPathPrefix.length + 1);
+        const segment = relative.split("/")[0];
+        if (!segment) {
+          continue;
+        }
+        const branchPath = childBusinessPath(businessPathPrefix, segment);
+        let branch = branchMap.get(branchPath);
+        if (!branch) {
+          branch = {
+            name: segment,
+            businessPath: branchPath,
+            statusCounts: {},
+          };
+          branchMap.set(branchPath, branch);
+        }
+        const statusKey = row.statusId ?? "";
+        branch.statusCounts[statusKey] =
+          (branch.statusCounts[statusKey] ?? 0) + 1;
+      }
+
+      const branchNodes: BusinessTreeBranchNode[] = [...branchMap.values()]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((branch) => ({
+          type: "branch" as const,
+          name: branch.name,
+          businessPath: branch.businessPath,
+          statusCounts: branch.statusCounts,
+          hasChildren: true,
+        }));
+
+      const testNodes: BusinessTreeTestNode[] = leafRows
+        .slice()
+        .sort((a, b) => a.title.localeCompare(b.title))
+        .map((row) => ({
+          type: "test" as const,
+          name: row.title,
+          businessPath: row.businessPath,
+          testId: row.id,
+          launchId: row.launchId,
+          statusId: row.statusId ?? undefined,
+          entityType: row.entityType,
+        }));
+
+      return {
+        businessPathPrefix,
+        nodes: [...branchNodes, ...testNodes],
+      };
+    });
+  }
 }
+
+const buildTestEntityFilters = (
+  tx: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
+  search: TestEntitySearch,
+): SQLWrapper[] => {
+  const filters: SQLWrapper[] = [];
+
+  if (search.launchId !== undefined) {
+    filters.push(eq(testEntities.launchId, search.launchId));
+  }
+
+  if (search.correlationId !== undefined) {
+    filters.push(eq(testEntities.titleHash, search.correlationId));
+  }
+
+  if (search.argumentsHash !== undefined) {
+    filters.push(eq(testEntities.argumentsHash, search.argumentsHash));
+  }
+
+  if (search.statusIds !== undefined) {
+    filters.push(inArray(testEntities.statusId, search.statusIds));
+  }
+
+  if (search.externalArgumentsHash !== undefined) {
+    filters.push(
+      eq(testEntities.externalArgumentsHash, search.externalArgumentsHash),
+    );
+  }
+
+  if (search.entityTypes !== undefined) {
+    filters.push(inArray(testEntities.entityType, search.entityTypes));
+  }
+
+  if (search.titleContains !== undefined) {
+    const escapedTitle = search.titleContains
+      .replace(/%/g, "\\%")
+      .replace(/_/g, "\\_");
+    filters.push(ilike(testEntities.title, `%${escapedTitle}%`));
+  }
+
+  for (const attribute of search.attr ?? []) {
+    filters.push(new TestAttributesDAO(tx).exists(attribute));
+  }
+
+  return filters;
+};
 
 const distinctFilterTestEntities = (
   db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
@@ -466,6 +623,7 @@ export type CreateTestArguments = {
   argumentsHash: string;
   externalArgumentsHash: string;
   attributes?: Attribute[];
+  businessPath?: string;
 };
 
 export type TestEntity = ReplaceNullWithUndefined<TestsRow> & {
@@ -479,6 +637,7 @@ export type PatchTest = {
   finishedTimestamp?: Date | null;
   statusId?: string | null;
   attributes?: Attribute[];
+  businessPath?: string;
 };
 
 const validate = (args: TestEntity | TestsRow | CreateTestArguments) => {
@@ -503,6 +662,7 @@ const convertToEntity = (
     titleHash: testRow.titleHash,
     argumentsHash: testRow.argumentsHash,
     externalArgumentsHash: testRow.externalArgumentsHash,
+    businessPath: testRow.businessPath,
     attributes,
   };
 };
@@ -525,6 +685,10 @@ export const takeTestRowUpdateableFields = (
     startedTimestamp: args.startedTimestamp,
     finishedTimestamp: args.finishedTimestamp,
     statusId: args.statusId,
+    businessPath:
+      args.businessPath !== undefined
+        ? normalizeBusinessPath(args.businessPath)
+        : undefined,
   };
 };
 
@@ -551,6 +715,10 @@ export const applyPatchToTestRow = (args: {
     titleHash: args.row.titleHash,
     argumentsHash: args.row.argumentsHash,
     externalArgumentsHash: args.row.externalArgumentsHash,
+    businessPath: firstNotUndefined(
+      args.patch.businessPath,
+      args.row.businessPath,
+    ),
   };
 };
 
@@ -568,6 +736,30 @@ export type TestRowUpdateableFields = {
   startedTimestamp: Date | undefined;
   finishedTimestamp: Date | null | undefined;
   statusId: string | null | undefined;
+  businessPath: string | undefined;
+};
+
+export type BusinessTreeBranchNode = {
+  type: "branch";
+  name: string;
+  businessPath: string;
+  statusCounts: Record<string, number>;
+  hasChildren: boolean;
+};
+
+export type BusinessTreeTestNode = {
+  type: "test";
+  name: string;
+  businessPath: string;
+  testId: string;
+  launchId: string;
+  statusId?: string;
+  entityType: "beforeTest" | "test" | "afterTest";
+};
+
+export type BusinessTreeResult = {
+  businessPathPrefix: string;
+  nodes: (BusinessTreeBranchNode | BusinessTreeTestNode)[];
 };
 
 export type TestStepRowUpdateableFields = {
@@ -620,6 +812,7 @@ type TestEntityRow = {
   titleHash: string;
   argumentsHash: string;
   externalArgumentsHash: string;
+  businessPath: string;
 };
 
 type CountsByStatusesFilter = {
@@ -641,6 +834,7 @@ const rowToEntitty = (row: TestEntityRow, attributes: Attribute[] = []) => {
     titleHash: row.titleHash,
     argumentsHash: row.argumentsHash,
     externalArgumentsHash: row.externalArgumentsHash,
+    businessPath: row.businessPath,
     attributes,
   };
 };

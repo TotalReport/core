@@ -51,6 +51,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           correlationId: "a82e0cae-7b09-c036-14ef-82daed8fa042",
           externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
           attributes: [],
+          businessPath: "",
         },
       });
     });
@@ -96,6 +97,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           { key: "env", value: "ci" },
           { value: "smoke" },
         ],
+        businessPath: "Checkout/Cart",
       };
 
       const response = await client.createTest({ body: request });
@@ -117,6 +119,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           correlationId: request.correlationId,
           externalArgumentsHash: request.externalArgumentsHash,
           attributes: request.attributes,
+          businessPath: "Checkout/Cart",
         },
       });
     });
@@ -200,6 +203,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           correlationId: "a82e0cae-7b09-c036-14ef-82daed8fa042",
           externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
           attributes: [],
+          businessPath: "",
         },
       });
     });

@@ -56,6 +56,7 @@ const testEntity: ReadTestResponseData = {
     { key: "owner", value: "qa" },
     { value: "smoke" },
   ],
+  businessPath: "Checkout/Cart",
 };
 
 const testSteps = [

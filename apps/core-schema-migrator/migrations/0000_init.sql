@@ -45,7 +45,8 @@ CREATE TABLE "test_entities" (
 	"status_id" varchar,
 	"title_hash" uuid NOT NULL,
 	"arguments_hash" uuid NOT NULL,
-	"external_arguments_hash" uuid NOT NULL
+	"external_arguments_hash" uuid NOT NULL,
+	"business_path" varchar(1024) DEFAULT '' NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "test_entity_attributes" (
@@ -105,6 +106,7 @@ CREATE INDEX "launch_attributes_launch_id_idx" ON "launch_attributes" USING btre
 CREATE INDEX "launch_attributes_key_value_idx" ON "launch_attributes" USING btree ("key","value");--> statement-breakpoint
 CREATE UNIQUE INDEX "launch_attributes_unique_idx" ON "launch_attributes" USING btree ("launch_id","key","value");--> statement-breakpoint
 CREATE INDEX "test_entities_launch_id_idx" ON "test_entities" USING btree ("launch_id");--> statement-breakpoint
+CREATE INDEX "test_entities_business_path_idx" ON "test_entities" USING btree ("business_path");--> statement-breakpoint
 CREATE INDEX "test_entity_attributes_test_id_idx" ON "test_entity_attributes" USING btree ("test_id");--> statement-breakpoint
 CREATE INDEX "test_entity_attributes_key_value_idx" ON "test_entity_attributes" USING btree ("key","value");--> statement-breakpoint
 CREATE UNIQUE INDEX "test_entity_attributes_unique_idx" ON "test_entity_attributes" USING btree ("test_id","key","value");--> statement-breakpoint

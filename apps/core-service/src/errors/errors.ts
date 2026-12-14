@@ -4,6 +4,12 @@ export class ValidationError extends Error {
   }
 }
 
+export class InvalidBusinessPathError extends ValidationError {
+  constructor(message: string) {
+    super(message);
+  }
+}
+
 export class TitleIsEmptyError extends ValidationError {
   constructor() {
     super("Title is empty.");
