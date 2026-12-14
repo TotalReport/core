@@ -14,6 +14,7 @@ export const useFindTestEntities = ({
       pagination.limit,
       filters.launchId,
       filters.entityTypes,
+      filters.statusIds,
       filters["title~cnt"],
       filters.attr,
     ],
@@ -23,6 +24,7 @@ export const useFindTestEntities = ({
         limit: pagination.limit,
         launchId: filters.launchId,
         entityTypes: filters.entityTypes,
+        statusIds: filters.statusIds,
         "title~cnt": filters["title~cnt"],
         attr: filters.attr,
       },
@@ -36,7 +38,8 @@ export type FindTestEntitiesParams = {
     "title~cnt"?: string;
     attr?: string[];
     launchId?: string;
-    entityTypes?: ("beforeTest" | "test" | "afterTest")[]; // Add entity types filter with proper typing
+    entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+    statusIds?: string[];
   };
   pagination: {
     offset: number;

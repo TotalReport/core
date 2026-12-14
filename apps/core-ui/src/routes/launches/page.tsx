@@ -37,7 +37,8 @@ function LaunchesPageContent() {
           page,
           pageSize,
           setPage: (nextPage) => setUrlParams({ page: nextPage }),
-          setPageSize: (nextPageSize) => setUrlParams({ pageSize: nextPageSize }),
+          setPageSize: (nextPageSize) =>
+            setUrlParams({ pageSize: nextPageSize, page: 1 }),
         }}
         filters={filters}
         onFiltersChange={(v) =>

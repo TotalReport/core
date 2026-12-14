@@ -1,5 +1,7 @@
 import { useFindStatus } from "@/hooks/api/statuses/use-find-status.jsx";
+import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
 import { StatusDot } from "./status-dot.jsx";
+import { TestsFilterLinkButton } from "./tests-filter-link-button.jsx";
 import { Skeleton } from "../../components/ui/skeleton.jsx";
 import ErrorRetry from "@/components/ui/error-retry.js";
 
@@ -12,9 +14,16 @@ export type StatusCountProps = {
    * The count of test entities associated with this status.
    */
   count: number;
+  launchId?: string;
+  entityType?: "beforeTest" | "test" | "afterTest";
 };
 
-export const StatusCount = ({ statusId, count }: StatusCountProps) => {
+export const StatusCount = ({
+  statusId,
+  count,
+  launchId,
+  entityType,
+}: StatusCountProps) => {
   const statusQuery = useFindStatus({
     enabled: statusId != null,
     filters: {
@@ -23,6 +32,15 @@ export const StatusCount = ({ statusId, count }: StatusCountProps) => {
   });
 
   const response = statusQuery.data?.body;
+
+  const href =
+    entityType !== undefined
+      ? buildTestsFilterPath({
+          launchId,
+          entityType,
+          statusIds: [statusId],
+        })
+      : null;
 
   if (statusQuery.isError) {
     const handleRetry = () => {
@@ -50,7 +68,7 @@ export const StatusCount = ({ statusId, count }: StatusCountProps) => {
   }
 
   return (
-    <div className="flex items-center justify-between w-full">
+    <div className="flex items-center justify-between w-full gap-2">
       <div className="flex items-center gap-2 min-w-0">
         <StatusDot
           color={response?.color}
@@ -58,8 +76,18 @@ export const StatusCount = ({ statusId, count }: StatusCountProps) => {
           title={response?.title}
         />
         <span className="text-sm truncate">{response?.title || "Not set"}</span>
+        {href != null && (
+          <TestsFilterLinkButton
+            href={href}
+            label={
+              response?.title
+                ? `View ${response.title} results`
+                : "View filtered tests"
+            }
+          />
+        )}
       </div>
-      <span className="text-sm font-medium ml-4">{count}</span>
+      <span className="text-sm font-medium shrink-0">{count}</span>
     </div>
   );
 };

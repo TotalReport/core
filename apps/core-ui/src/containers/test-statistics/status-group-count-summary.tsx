@@ -1,16 +1,24 @@
 import { useFindStatusGroup } from "@/hooks/api/status-groups/use-find-status-group.jsx";
+import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
 import { StatusDot } from "./status-dot.jsx";
+import { TestsFilterLinkButton } from "./tests-filter-link-button.jsx";
 import { Skeleton } from "../../components/ui/skeleton.jsx";
 import ErrorRetry from "@/components/ui/error-retry.js";
 
 export type StatusGroupSummaryProps = {
   groupId: string | null;
   count: number;
+  launchId?: string;
+  entityType?: "beforeTest" | "test" | "afterTest";
+  statusIds?: (string | null)[];
 };
 
 export const StatusGroupCountSummary = ({
   groupId,
   count,
+  launchId,
+  entityType,
+  statusIds,
 }: StatusGroupSummaryProps) => {
   const statusGroupQuery = useFindStatusGroup({
     enabled: groupId != undefined,
@@ -20,9 +28,19 @@ export const StatusGroupCountSummary = ({
   });
 
   const hasUndefinedColor = groupId == null;
+  const href =
+    entityType !== undefined
+      ? buildTestsFilterPath({
+          launchId,
+          entityType,
+          statusIds: statusIds ?? [],
+        })
+      : null;
+
+  const groupTitle = statusGroupQuery.data?.body?.title;
 
   return (
-    <div className="flex items-center">
+    <div className="flex items-center gap-0.5">
       {statusGroupQuery.isError ? (
         <ErrorRetry onRetry={() => statusGroupQuery.refetch()} label={"Err."} className="mr-1" />
       ) : groupId != null && statusGroupQuery.isPending ? (
@@ -30,10 +48,20 @@ export const StatusGroupCountSummary = ({
       ) : (
         <StatusDot
           color={hasUndefinedColor ? null : statusGroupQuery.data?.body?.color}
-          title={statusGroupQuery.data?.body?.title}
+          title={groupTitle}
         />
       )}
       <span className="text-sm font-medium">{count}</span>
+      {href != null && (
+        <TestsFilterLinkButton
+          href={href}
+          label={
+            groupTitle
+              ? `View ${groupTitle} ${entityType} results`
+              : "View filtered tests"
+          }
+        />
+      )}
     </div>
   );
 };

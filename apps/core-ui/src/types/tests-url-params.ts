@@ -5,6 +5,7 @@ export type TestsUrlParams = {
   attr: string | undefined;
   launchId: string | undefined;
   entityTypes: string | undefined; // comma-separated list in URL
+  statusIds: string | undefined; // comma-separated list in URL
   testId: string | undefined;
   beforeTestId: string | undefined;
   afterTestId: string | undefined;
@@ -20,8 +21,10 @@ export type TestsUrlFilters = Omit<
   | 'beforeTestId'
   | 'afterTestId'
   | 'entityTypes'
+  | 'statusIds'
   | 'attr'
 > & {
   entityTypes?: ('beforeTest' | 'test' | 'afterTest')[] | undefined;
+  statusIds?: string[] | undefined;
   attr?: string[];
 };

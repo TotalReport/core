@@ -105,6 +105,28 @@ const TEST_FILTERS: FilterItem[] = [
       <AttributesFilterEditor value={value} apply={apply} close={close} />
     ),
   },
+  {
+    id: "statusIds",
+    isFilterActive: (urlParams) =>
+      urlParams?.statusIds !== undefined && urlParams.statusIds.length > 0,
+    chipLabel: (filters) => `Statuses: ${filters.statusIds?.join(", ")}`,
+    clear: (filters) => ({ ...filters, statusIds: undefined }),
+    view: (value, open) => (
+      <FilterSummaryCard
+        label="Statuses"
+        value={
+          value?.statusIds && value.statusIds.length > 0
+            ? value.statusIds.join(", ")
+            : undefined
+        }
+        placeholder="Filter tests by status"
+        onClick={open}
+      />
+    ),
+    editor: (value, apply, close) => (
+      <StatusIdsFilterEditor value={value} apply={apply} close={close} />
+    ),
+  },
 ];
 
 export const TestsListBlock: React.FC<TestsListBlockProps> = ({
@@ -440,6 +462,48 @@ function AttributesFilterEditor({
       />
       <p className="text-xs text-muted-foreground">
         One attribute per line. Use key=value, or a bare value for a tag.
+      </p>
+    </FilterEditorShell>
+  );
+}
+
+function StatusIdsFilterEditor({
+  value,
+  apply,
+  close,
+}: {
+  value: TestsUrlFilters;
+  apply: (v: TestsUrlFilters) => void;
+  close: () => void;
+}) {
+  const [filterValue, setFilterValue] = useState<string>(
+    value?.statusIds?.join(", ") ?? "",
+  );
+
+  return (
+    <FilterEditorShell
+      title="Statuses"
+      onClose={close}
+      onClear={() => setFilterValue("")}
+      onApply={() => {
+        const statusIds = filterValue
+          .split(",")
+          .map((id) => id.trim())
+          .filter((id) => id.length > 0);
+        apply({
+          ...value,
+          statusIds: statusIds.length > 0 ? statusIds : undefined,
+        });
+      }}
+    >
+      <Input
+        placeholder="PS, FL, PW"
+        value={filterValue}
+        onChange={(e) => setFilterValue(e.target.value)}
+      />
+      <p className="text-xs text-muted-foreground">
+        Comma-separated status IDs (set automatically from launch statistics
+        links).
       </p>
     </FilterEditorShell>
   );

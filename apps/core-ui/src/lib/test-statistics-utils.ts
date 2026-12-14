@@ -172,3 +172,36 @@ export const organizeStatsByEntityType = (
     ),
   };
 };
+
+export type TestsFilterLinkParams = {
+  launchId?: string;
+  entityType: TestEntityType;
+  statusIds?: (string | null)[];
+};
+
+/** Build a /tests deep-link for launch + entity type + optional status IDs. */
+export const buildTestsFilterPath = ({
+  launchId,
+  entityType,
+  statusIds,
+}: TestsFilterLinkParams): string | null => {
+  const concreteIds = (statusIds ?? []).filter(
+    (id): id is string => id != null && id !== "",
+  );
+
+  // API cannot filter "status not set" (null); only link when we have concrete IDs
+  // or when no status filter was requested at all.
+  if (statusIds !== undefined && concreteIds.length === 0) {
+    return null;
+  }
+
+  const params = new URLSearchParams();
+  if (launchId) {
+    params.set("launchId", launchId);
+  }
+  params.set("entityTypes", entityType);
+  if (concreteIds.length > 0) {
+    params.set("statusIds", concreteIds.join(","));
+  }
+  return `/tests?${params.toString()}`;
+};

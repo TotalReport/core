@@ -17,6 +17,7 @@ function TestsPageContent() {
     attr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
     entityTypes: { defaultValue: undefined },
+    statusIds: { defaultValue: undefined },
     testId: { defaultValue: undefined },
     beforeTestId: { defaultValue: undefined },
     afterTestId: { defaultValue: undefined },
@@ -35,6 +36,9 @@ function TestsPageContent() {
           | "afterTest"
         )[])
       : undefined,
+    statusIds: urlParams.statusIds
+      ? urlParams.statusIds.split(",").filter(Boolean)
+      : undefined,
   };
 
   const selectedTest = urlParams.testId
@@ -52,12 +56,18 @@ function TestsPageContent() {
           page,
           pageSize,
           setPage: (p) => setUrlParams({ page: p }),
-          setPageSize: (s) => setUrlParams({ pageSize: s }),
+          setPageSize: (s) => setUrlParams({ pageSize: s, page: 1 }),
         }}
         filters={filters}
         onFiltersChange={(v) => {
           const next: Record<string, unknown> = { ...v };
           if (v.entityTypes) next.entityTypes = v.entityTypes.join(",");
+          if ("statusIds" in v) {
+            next.statusIds =
+              v.statusIds && v.statusIds.length > 0
+                ? v.statusIds.join(",")
+                : undefined;
+          }
           next.attr = fromAttrQuery(v.attr);
           setUrlParams(next);
         }}

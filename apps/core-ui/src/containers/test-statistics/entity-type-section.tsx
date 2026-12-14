@@ -8,6 +8,7 @@ export type EntityTypeSectionProps = {
    * The type of entity (test, beforeTest, or afterTest)
    */
   entityType: "test" | "beforeTest" | "afterTest";
+  launchId?: string;
   /**
    * Map of status group IDs to maps of status IDs to their counts.
    */
@@ -16,6 +17,7 @@ export type EntityTypeSectionProps = {
 
 export const EntityTypeSection = ({
   entityType,
+  launchId,
   counts
 }: EntityTypeSectionProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -38,6 +40,9 @@ export const EntityTypeSection = ({
               key={`${entityType}-group-${groupId}`}
               groupId={groupId}
               count={groupData.size === 0 ? 0 : Array.from(groupData.values()).reduce((a, b) => a + b, 0)}
+              launchId={launchId}
+              entityType={entityType}
+              statusIds={Array.from(groupData.keys())}
             />
           ))}
         </div>
@@ -51,6 +56,8 @@ export const EntityTypeSection = ({
                 <StatusGroupDetail
                   groupId={groupId}
                   counts={groupCounts}
+                  launchId={launchId}
+                  entityType={entityType}
                 />
               </li>
             ))}

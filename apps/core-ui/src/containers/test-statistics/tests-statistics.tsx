@@ -95,6 +95,7 @@ export const TestsStatistics = ({
             <EntityTypeSection
               key={entityType}
               entityType={entityType}
+              launchId={launchId}
               counts={data}
             />
           );

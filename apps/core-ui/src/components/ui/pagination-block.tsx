@@ -123,8 +123,9 @@ export function PaginationBlock({
         <Select
           value={pageSizeValue}
           onValueChange={(value) => {
+            // Parent should reset page in the same URL update as pageSize
+            // (separate setPage + setPageSize races and drops one param).
             setPageSize(Number(value));
-            setPage(1);
           }}
         >
           <SelectTrigger size="sm" className="w-[4.5rem]" aria-label="Page size">
