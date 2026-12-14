@@ -1,12 +1,12 @@
 import { appTools, defineConfig } from '@modern-js/app-tools';
-import { tailwindcssPlugin } from '@modern-js/plugin-tailwindcss';
+import tailwindcss from '@tailwindcss/postcss';
 
 // https://modernjs.dev/en/configure/app/usage
 export default defineConfig({
   source: {
     globalVars: {
-      "process.env.CORE_SERVICE_BASE_URL": process.env.CORE_SERVICE_BASE_URL,
-    }
+      'process.env.CORE_SERVICE_BASE_URL': process.env.CORE_SERVICE_BASE_URL,
+    },
   },
   runtime: {
     router: true,
@@ -15,6 +15,12 @@ export default defineConfig({
     appTools({
       bundler: 'rspack', // Set to 'webpack' to enable webpack
     }),
-    tailwindcssPlugin(),
   ],
+  tools: {
+    postcss: {
+      postcssOptions: {
+        plugins: [tailwindcss],
+      },
+    },
+  },
 });

@@ -49,8 +49,8 @@ export default function LaunchesListContainer({
   const launchesError = launchesQuery.isError;
 
   return (
-    <div className="flex flex-col h-full">
-      <ScrollArea className="flex-1 overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ScrollArea className="min-h-0 flex-1 overflow-hidden">
         {launchesLoading && (
           <div className="flex flex-col gap-2 p-2">
             {[1, 2, 3].map((i) => (

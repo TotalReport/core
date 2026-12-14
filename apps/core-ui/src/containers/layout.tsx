@@ -1,13 +1,13 @@
-import React from "react";
+import { ChartLine, ListChecks, Rocket, Settings } from 'lucide-react';
+import React from 'react';
+import { Nav } from '../components/navigation/side-navigation.js';
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from "../components/ui/resizable.js";
-import { cn } from "../lib/utils.js";
-import { ChartLine, ListChecks, Rocket, Settings } from "lucide-react";
-import { Nav } from "../components/navigation/side-navigation.js";
-import { TooltipProvider } from "../components/ui/tooltip.js";
+} from '../components/ui/resizable.js';
+import { TooltipProvider } from '../components/ui/tooltip.js';
+import { cn } from '../lib/utils.js';
 
 interface LayoutProps {
   navCollapsedSize?: number;
@@ -23,13 +23,14 @@ export const Layout = ({
   navCollapsedSize = 3,
 }: LayoutProps) => {
   const [isCollapsed, setIsCollapsed] = React.useState(defaultCollapsed);
-  
+
   return (
     <TooltipProvider delayDuration={0}>
       <ResizablePanelGroup
         direction="horizontal"
         className="h-full border items-stretch"
-      >        <ResizablePanel
+      >
+        <ResizablePanel
           defaultSize={defaultLayout[0]}
           collapsible={true}
           minSize={15}
@@ -42,36 +43,34 @@ export const Layout = ({
           }}
           className={cn(
             isCollapsed &&
-              "min-w-[50px] transition-all duration-300 ease-in-out"
+              'min-w-[50px] transition-all duration-300 ease-in-out',
           )}
         >
           <Nav
             isCollapsed={isCollapsed}
             links={[
               {
-                title: "Launches",
+                title: 'Launches',
                 icon: Rocket,
-                href: "/launches",
+                href: '/launches',
               },
               {
-                title: "Tests",
+                title: 'Tests',
                 icon: ListChecks,
-                href: "/tests",
+                href: '/tests',
               },
             ]}
             bottomLinks={[
               {
-                title: "Settings",
+                title: 'Settings',
                 icon: Settings,
-                href: "/settings",
+                href: '/settings',
               },
             ]}
           />
         </ResizablePanel>
         <ResizableHandle withHandle />
-        <ResizablePanel>
-          {children}
-        </ResizablePanel>
+        <ResizablePanel>{children}</ResizablePanel>
       </ResizablePanelGroup>
     </TooltipProvider>
   );

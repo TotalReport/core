@@ -1,13 +1,13 @@
-import { cn } from "@/lib/utils.js"
+import { cn } from '@/lib/utils.js';
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="skeleton"
-      className={cn("bg-skeleton animate-pulse rounded-md", className)}
+      className={cn('animate-pulse rounded-md bg-accent', className)}
       {...props}
     />
-  )
+  );
 }
 
-export { Skeleton }
+export { Skeleton };

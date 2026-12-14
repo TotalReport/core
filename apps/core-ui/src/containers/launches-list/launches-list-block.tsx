@@ -94,14 +94,16 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
         </Button>
       </div>
       {panelView === PanelView.LAUNCHES_LIST && (
-        <LaunchesList
-          pagination={{ page, pageSize, setPage, setPageSize }}
-          filters={filters}
-          selection={{
-            selectedId: selectedLaunchId ?? undefined,
-            onSelect: onLaunchClick,
-          }}
-        />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <LaunchesList
+            pagination={{ page, pageSize, setPage, setPageSize }}
+            filters={filters}
+            selection={{
+              selectedId: selectedLaunchId ?? undefined,
+              onSelect: onLaunchClick,
+            }}
+          />
+        </div>
       )}
 
       {panelView === PanelView.FILTERS_VIEW && (

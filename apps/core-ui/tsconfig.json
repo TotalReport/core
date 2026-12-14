@@ -20,7 +20,6 @@
     "shared",
     "config",
     "modern.config.ts",
-    "tailwind.config.ts",
     ".storybook/**/*"
   ],
   "exclude": [

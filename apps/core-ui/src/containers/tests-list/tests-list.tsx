@@ -47,8 +47,8 @@ export const TestsList = ({
   const testEntitiesData = testEntitiesQuery.data;
 
   return (
-    <>
-      <ScrollArea className="flex-1 overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ScrollArea className="min-h-0 flex-1 overflow-hidden">
         {isPending && (
           <div className="flex flex-col gap-2 p-2">
             {[1, 2, 3].map((i) => (
@@ -129,7 +129,7 @@ export const TestsList = ({
           />
         </div>
       )}
-    </>
+    </div>
   );
 };
 

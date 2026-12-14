@@ -142,14 +142,16 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
       </div>
 
       {panelView === PanelView.TESTS_LIST && (
-        <TestsList
-          pagination={{ page, pageSize, setPage, setPageSize }}
-          filters={filters}
-          selection={{
-            selectedId: selectedTestId ?? undefined,
-            onSelect: onTestClick,
-          }}
-        />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <TestsList
+            pagination={{ page, pageSize, setPage, setPageSize }}
+            filters={filters}
+            selection={{
+              selectedId: selectedTestId ?? undefined,
+              onSelect: onTestClick,
+            }}
+          />
+        </div>
       )}
 
       {panelView === PanelView.FILTERS_VIEW && (
