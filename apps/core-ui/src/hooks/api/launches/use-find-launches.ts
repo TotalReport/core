@@ -13,12 +13,14 @@ export const useFindLaunches = ({
       pagination.offset,
       pagination.limit,
       filters.titleContains,
+      filters.attr,
     ],
     queryData: {
       query: {
         offset: pagination.offset,
         limit: pagination.limit,
         "title~cnt": filters.titleContains,
+        attr: filters.attr,
       },
     },
     enabled: enabled !== false,
@@ -28,6 +30,7 @@ export const useFindLaunches = ({
 export type FindLaunchesParams = {
   filters: {
     titleContains?: string;
+    attr?: string[];
   };
   pagination: {
     offset: number;

@@ -71,6 +71,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           arguments: test.arguments,
           correlationId: test.correlationId,
           externalArgumentsHash: test.externalArgumentsHash,
+          attributes: test.attributes,
         },
       });
     });

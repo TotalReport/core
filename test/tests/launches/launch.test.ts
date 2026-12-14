@@ -41,6 +41,7 @@ describe("launches", () => {
         title: request.title,
         startedTimestamp: request.startedTimestamp.toISOString(),
         finishedTimestamp: request.finishedTimestamp.toISOString(),
+        attributes: [],
       },
     });
   });
@@ -71,6 +72,7 @@ describe("launches", () => {
         title: patchRequest.title,
         startedTimestamp: patchRequest.startedTimestamp.toISOString(),
         finishedTimestamp: patchRequest.finishedTimestamp.toISOString(),
+        attributes: [],
       },
     });
   });

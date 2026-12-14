@@ -1,6 +1,7 @@
 import { contract } from "@total-report/core-contract/contract";
 import { AppRouteImplementation } from "@ts-rest/express";
 import { LaunchesDAO } from "../db/launches.js";
+import { parseAttrParams } from "../utils/attr.js";
 
 export const createLaunchRoute: CreateLaunchRoute = async ({ body }) => {
   const launch = await new LaunchesDAO().create(body);
@@ -37,6 +38,7 @@ export const findLaunchesRoute: FindLaunchRoute = async ({ query }) => {
     limit: query.limit,
     offset: query.offset,
     titleContains: query["title~cnt"],
+    attr: parseAttrParams(query.attr),
   });
 
   return {

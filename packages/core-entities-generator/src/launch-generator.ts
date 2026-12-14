@@ -47,6 +47,7 @@ export class LaunchesGenerator {
         ),
         finishedTimestamp: args?.finishedTimestamp,
         arguments: args?.arguments,
+        attributes: args?.attributes,
       },
     });
 

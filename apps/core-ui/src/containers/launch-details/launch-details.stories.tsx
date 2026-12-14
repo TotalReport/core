@@ -45,6 +45,10 @@ const exampleLaunch = {
   startedTimestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
   finishedTimestamp: new Date().toISOString(),
   arguments: "--env=ci --verbose",
+  attributes: [
+    { key: "env", value: "ci" },
+    { value: "nightly" },
+  ],
 };
 
 // Sample statistics data for the launch — matches the shape expected by the

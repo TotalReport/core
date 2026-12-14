@@ -20,7 +20,7 @@ Defines the ts-rest API consumed by `core-service`, `core-ui`, and `test/`.
 - Export both Zod schemas (`CreateXSchema`) and route objects used by `initContract()`.
 - Response timestamps are ISO strings (`z.string().datetime({ offset: true })`); request bodies may use `z.coerce.date()`.
 - Pagination query params: `offset`, `limit` with defaults from `PAGINATION_DEFAULTS`.
-- Filter params use `~cnt` suffix for contains (e.g. `"title~cnt"`).
+- Filter params use `~cnt` suffix for contains (e.g. `"title~cnt"`). Attribute exact match uses `attr`.
 - Use `extendZodWithOpenApi(z)` where OpenAPI metadata is needed.
 
 ## After changing contract

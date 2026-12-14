@@ -16,6 +16,8 @@ pnpm + Turbo monorepo. Workspace: `apps/*`, `packages/*`, `test`, `utils/*`.
 - `core-entities-generator` — creates entities via the public API (used by tests).
 - `core-ui` — Modern.js SPA; `api` client from `@ts-rest/react-query`.
 
+Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`, never `core-service` internals or Drizzle tables. Inside `core-service`, keep HTTP mapping in `src/routes/` and persistence in `src/db/` (see `core-service.mdc`).
+
 ## Adding an API endpoint (order matters)
 
 1. Zod schemas + route def in `packages/core-contract/src/{domain}.ts`

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button.jsx";
+import { AttributeBadges } from "@/components/ui/attribute-badges.js";
 import {
   Collapsible,
   CollapsibleContent,
@@ -144,6 +145,12 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
           </div>
         )}
         {renderArguments(test.body.arguments || [])}
+        {test.body.attributes.length > 0 && (
+          <div>
+            <p className="text-muted-foreground pb-2">Attributes</p>
+            <AttributeBadges attributes={test.body.attributes} />
+          </div>
+        )}
         {/* <div> */}
         <TestDetailsSteps testId={test.body.id} />
         {/* </div> */}

@@ -1,5 +1,6 @@
 import React from "react";
 import { TestsListBlock } from "@/containers/tests-list/tests-list-block.jsx";
+import { fromAttrQuery, toAttrQuery } from "@/lib/attr.js";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -20,6 +21,7 @@ function TestsPageContent() {
     page: { defaultValue: 1, constraintFn: (v) => Math.max(1, v) },
     pageSize: { defaultValue: 10, constraintFn: (v) => Math.max(1, v) },
     "title~cnt": { defaultValue: undefined },
+    attr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
     entityTypes: { defaultValue: undefined },
     testId: { defaultValue: undefined },
@@ -32,6 +34,7 @@ function TestsPageContent() {
   // Build filters object expected by TestsListBlock
   const filters = {
     "title~cnt": urlParams["title~cnt"],
+    attr: toAttrQuery(urlParams.attr),
     launchId: urlParams.launchId,
     entityTypes: urlParams.entityTypes
       ? (urlParams.entityTypes.split(",") as (
@@ -75,6 +78,7 @@ function TestsPageContent() {
               onFiltersChange={(v) => {
                 const next: Record<string, any> = { ...v };
                 if (v.entityTypes) next.entityTypes = v.entityTypes.join(",");
+                next.attr = fromAttrQuery(v.attr);
                 setUrlParams(next);
               }}
               selection={{

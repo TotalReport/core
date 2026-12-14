@@ -1,7 +1,8 @@
 export type TestsUrlParams = {
   page: number;
   pageSize: number;
-  "title~cnt": string | undefined;
+  'title~cnt': string | undefined;
+  attr: string | undefined;
   launchId: string | undefined;
   entityTypes: string | undefined; // comma-separated list in URL
   testId: string | undefined;
@@ -11,6 +12,16 @@ export type TestsUrlParams = {
 
 export default TestsUrlParams;
 
-export type TestsUrlFilters = Omit<TestsUrlParams, "page" | "pageSize" | "testId" | "beforeTestId" | "afterTestId" | "entityTypes"> & {
-  entityTypes?: ("beforeTest" | "test" | "afterTest")[] | undefined;
+export type TestsUrlFilters = Omit<
+  TestsUrlParams,
+  | 'page'
+  | 'pageSize'
+  | 'testId'
+  | 'beforeTestId'
+  | 'afterTestId'
+  | 'entityTypes'
+  | 'attr'
+> & {
+  entityTypes?: ('beforeTest' | 'test' | 'afterTest')[] | undefined;
+  attr?: string[];
 };

@@ -1,3 +1,4 @@
+import { AttributeBadges } from "@/components/ui/attribute-badges.js";
 import ErrorRetry from "@/components/ui/error-retry.js";
 import { PaginationBlock } from "@/components/ui/pagination-block.jsx";
 import { ScrollArea } from "@/components/ui/scroll-area.js";
@@ -29,7 +30,7 @@ interface LaunchesListContainerProps {
 export default function LaunchesListContainer({
   pagination: { page, pageSize, setPage, setPageSize },
   selection: { selectedId, onSelect },
-  filters: { "title~cnt": titleContains },
+  filters: { "title~cnt": titleContains, attr },
 }: LaunchesListContainerProps) {
   const launchesQuery = useFindLaunches({
     pagination: {
@@ -38,6 +39,7 @@ export default function LaunchesListContainer({
     },
     filters: {
       titleContains: titleContains,
+      attr,
     },
     enabled: true,
   });
@@ -152,6 +154,7 @@ function LaunchesListItem({ launch, selected, onClick }: LaunchItemProps) {
 
         {/* Statuses summary row (delegated to internal component) */}
         <LaunchStatusesSummary launchId={launch.id} />
+        <AttributeBadges attributes={launch.attributes} />
 
         <div className="flex items-center">
           <div

@@ -15,6 +15,7 @@ export const useFindTestEntities = ({
       filters.launchId,
       filters.entityTypes,
       filters["title~cnt"],
+      filters.attr,
     ],
     queryData: {
       query: {
@@ -23,6 +24,7 @@ export const useFindTestEntities = ({
         launchId: filters.launchId,
         entityTypes: filters.entityTypes,
         "title~cnt": filters["title~cnt"],
+        attr: filters.attr,
       },
     },
     enabled: enabled !== false,
@@ -32,6 +34,7 @@ export const useFindTestEntities = ({
 export type FindTestEntitiesParams = {
   filters: {
     "title~cnt"?: string;
+    attr?: string[];
     launchId?: string;
     entityTypes?: ("beforeTest" | "test" | "afterTest")[]; // Add entity types filter with proper typing
   };

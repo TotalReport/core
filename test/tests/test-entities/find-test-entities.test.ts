@@ -502,6 +502,7 @@ const beforeTestToEntity = (entity: BeforeTest): TestEntity => {
     ...{ correlationId: entity.correlationId },
     ...{ argumentsHash: entity.argumentsHash },
     ...{ externalArgumentsHash: entity.externalArgumentsHash },
+    attributes: entity.attributes,
   };
 };
 
@@ -519,6 +520,7 @@ const testToEntity = (entity: Test): TestEntity => {
     ...{ correlationId: entity.correlationId },
     ...{ argumentsHash: entity.argumentsHash },
     ...{ externalArgumentsHash: entity.externalArgumentsHash },
+    attributes: entity.attributes,
   };
 };
 
@@ -536,6 +538,7 @@ const afterTestToEntity = (entity: AfterTest): TestEntity => {
     ...{ correlationId: entity.correlationId },
     ...{ argumentsHash: entity.argumentsHash },
     ...{ externalArgumentsHash: entity.externalArgumentsHash },
+    attributes: entity.attributes,
   };
 };
 

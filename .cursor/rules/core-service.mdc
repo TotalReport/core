@@ -6,9 +6,19 @@ alwaysApply: false
 
 # core-service
 
-Express + `@ts-rest/express`. Business logic lives in DAOs, not routes.
+Express + `@ts-rest/express`. Keep HTTP, persistence, and shared helpers in separate folders.
 
-## Route handlers (`src/routes/`)
+## Layers (do not mix)
+
+| Layer | Location | Owns |
+| --- | --- | --- |
+| HTTP | `src/routes/` | Query/body parsing, status codes, `convertToResponseBody` |
+| Persistence | `src/db/` | Drizzle queries, transactions, row ↔ entity mapping |
+| Shared | `src/utils/`, `src/validations/`, `src/errors/` | Helpers that are not SQL and not HTTP |
+
+- Routes call DAOs with **already-parsed** values (`{ key, value }[]`, not `attr=env=prod`).
+- DAOs do not parse query strings, set HTTP status, or import route/contract HTTP types beyond what they persist.
+- Do not put SQL or table imports in routes.
 
 ```typescript
 type CreateTestRoute = AppRouteImplementation<typeof contract.createTest>;

@@ -52,6 +52,10 @@ const testEntity: ReadTestResponseData = {
   launchId: "018f0000-0000-7000-8000-000000000001",
   externalArgumentsHash: "3b839ba7-f454-483c-ad98-7ac1570cbdaa",
   arguments: [{ name: "arg1", type: "string", value: "value1" }],
+  attributes: [
+    { key: "owner", value: "qa" },
+    { value: "smoke" },
+  ],
 };
 
 const testSteps = [

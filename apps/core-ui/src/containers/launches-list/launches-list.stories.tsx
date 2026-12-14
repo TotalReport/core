@@ -35,9 +35,9 @@ type Story = StoryObj<typeof LaunchesList>;
 const sampleLaunches: FindLaunchesResponse = {
   pagination: { total: 3, limit: 10, offset: 0 },
   items: [
-    { id: "018f0000-0000-7000-8000-000000000001", title: "Launch A", startedTimestamp: new Date().toISOString() },
-    { id: "018f0000-0000-7000-8000-000000000002", title: "Launch B", startedTimestamp: new Date().toISOString() },
-    { id: "018f0000-0000-7000-8000-000000000003", title: "Launch C", startedTimestamp: new Date().toISOString() },
+    { id: "018f0000-0000-7000-8000-000000000001", title: "Launch A", startedTimestamp: new Date().toISOString(), attributes: [] },
+    { id: "018f0000-0000-7000-8000-000000000002", title: "Launch B", startedTimestamp: new Date().toISOString(), attributes: [] },
+    { id: "018f0000-0000-7000-8000-000000000003", title: "Launch C", startedTimestamp: new Date().toISOString(), attributes: [] },
   ],
 };
 

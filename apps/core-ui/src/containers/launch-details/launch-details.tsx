@@ -1,3 +1,4 @@
+import { AttributeBadges } from "@/components/ui/attribute-badges.js";
 import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
 import { format } from "date-fns";
 import { Pencil, Trash2 } from "lucide-react";
@@ -123,6 +124,14 @@ export default function LaunchDetails({ launchId }: LaunchDetailsProps) {
               <pre className="mt-1 p-2 bg-muted rounded-md text-xs overflow-auto">
                 {launch.body.arguments}
               </pre>
+            </div>
+          )}
+          {launch.body.attributes.length > 0 && (
+            <div className="col-span-2">
+              <h3 className="text-sm font-medium text-muted-foreground pb-2">
+                Attributes
+              </h3>
+              <AttributeBadges attributes={launch.body.attributes} />
             </div>
           )}
 

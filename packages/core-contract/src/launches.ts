@@ -1,6 +1,7 @@
 import { extendZodWithOpenApi } from "@anatine/zod-openapi";
 import { initContract } from "@ts-rest/core";
 import { z } from "zod";
+import { AttrQuerySchema, AttributesSchema } from "./attributes.js";
 import { PAGINATION_DEFAULTS } from "./defaults.js";
 
 extendZodWithOpenApi(z);
@@ -14,12 +15,18 @@ export const CreateLaunchSchema = z.object({
     .describe("The arguments which were used to start the run."),
   startedTimestamp: z.coerce.date(),
   finishedTimestamp: z.coerce.date().optional(),
+  attributes: AttributesSchema.optional().describe(
+    "Custom key=value labels. Omit `key` for a tag analog.",
+  ),
 });
 
 export const PatchLaunchSchema = z.object({
   title: z.string().min(1).max(256).optional(),
   startedTimestamp: z.coerce.date().optional(),
   finishedTimestamp: z.coerce.date().nullish(),
+  attributes: AttributesSchema.optional().describe(
+    "Replaces all launch attributes when provided. Empty array clears them.",
+  ),
 });
 
 export const LaunchSchema = z.object({
@@ -28,6 +35,7 @@ export const LaunchSchema = z.object({
   startedTimestamp: z.string().datetime({ offset: true }),
   finishedTimestamp: z.string().datetime({ offset: true }).optional(),
   arguments: z.string().optional(),
+  attributes: AttributesSchema,
 });
 
 const contract = initContract();
@@ -71,6 +79,7 @@ export const findLaunches = contract.query({
       .optional()
       .default(PAGINATION_DEFAULTS.offset),
     "title~cnt": z.string().optional().describe("Search by substring in the title."),
+    attr: AttrQuerySchema,
   }),
   responses: {
     200: z.object({

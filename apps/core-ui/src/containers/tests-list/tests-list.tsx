@@ -1,3 +1,4 @@
+import { AttributeBadges } from "@/components/ui/attribute-badges.js";
 import ErrorRetry from "@/components/ui/error-retry.js";
 import { PaginationBlock } from "@/components/ui/pagination-block.jsx";
 import { ScrollArea } from "@/components/ui/scroll-area.js";
@@ -190,6 +191,7 @@ export const TestsListItem = ({
           </div>
           <div className="text-xs font-medium">{test.title}</div>
         </div>
+        <AttributeBadges attributes={test.attributes} />
         <div className="line-clamp-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <span className="font-medium">Type:</span>

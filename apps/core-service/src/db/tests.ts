@@ -21,7 +21,9 @@ import {
   validateTimestampsAndStatus,
   validateTitle,
 } from "../validations/validations.js";
+import { Attribute } from "./attributes.js";
 import { db as defaultDB } from "./setup.js";
+import { TestAttributesDAO } from "./test-attributes.js";
 
 /**
  * Data access object for tests.
@@ -65,7 +67,12 @@ export class TestsDAO {
           .returning()
       ).at(0)!;
 
-      return convertToEntity(test);
+      const attributes = await new TestAttributesDAO(tx).create(
+        test.id,
+        args.attributes ?? [],
+      );
+
+      return convertToEntity(test, attributes);
     });
 
     return result;
@@ -95,7 +102,10 @@ export class TestsDAO {
         return undefined;
       }
 
-      return convertToEntity(testRow);
+      const attributesByTest = await new TestAttributesDAO(tx).findByTestIds([
+        id,
+      ]);
+      return convertToEntity(testRow, attributesByTest.get(id) ?? []);
     });
   }
 
@@ -120,15 +130,32 @@ export class TestsDAO {
 
       validate(expectedRow);
 
-      const updatedTest = (
-        await tx
-          .update(testEntities)
-          .set(args)
-          .where(eq(testEntities.id, args.id))
-          .returning()
-      ).at(0)!;
+      const rowPatch = takeTestRowUpdateableFields(args);
+      const hasRowUpdates = Object.values(rowPatch).some(
+        (value) => value !== undefined,
+      );
 
-      return convertToEntity(updatedTest);
+      const updatedTest = hasRowUpdates
+        ? (
+            await tx
+              .update(testEntities)
+              .set(rowPatch)
+              .where(eq(testEntities.id, args.id))
+              .returning()
+          ).at(0)!
+        : testRow;
+
+      if (args.attributes !== undefined) {
+        await new TestAttributesDAO(tx).replace(args.id, args.attributes);
+      }
+
+      const attributesByTest = await new TestAttributesDAO(tx).findByTestIds([
+        args.id,
+      ]);
+      return convertToEntity(
+        updatedTest,
+        attributesByTest.get(args.id) ?? [],
+      );
     });
   }
 
@@ -215,6 +242,10 @@ export class TestsDAO {
         filters.push(ilike(testEntities.title, `%${escapedTitle}%`));
       }
 
+      for (const attribute of search.attr ?? []) {
+        filters.push(new TestAttributesDAO(tx).exists(attribute));
+      }
+
       const entitiesCount = (
         await tx
           .select({
@@ -295,6 +326,9 @@ export class TestsDAO {
       };
 
       const entities = await queryItems();
+      const attributesByTest = await new TestAttributesDAO(tx).findByTestIds(
+        entities.map((entity) => entity.id),
+      );
 
       return {
         pagination: {
@@ -302,7 +336,9 @@ export class TestsDAO {
           limit: pagination.limit,
           offset: pagination.offset,
         },
-        items: entities.map(rowToEntitty),
+        items: entities.map((entity) =>
+          rowToEntitty(entity, attributesByTest.get(entity.id) ?? []),
+        ),
       };
     });
   }
@@ -429,9 +465,12 @@ export type CreateTestArguments = {
   correlationId: string;
   argumentsHash: string;
   externalArgumentsHash: string;
+  attributes?: Attribute[];
 };
 
-export type TestEntity = ReplaceNullWithUndefined<TestsRow>;
+export type TestEntity = ReplaceNullWithUndefined<TestsRow> & {
+  attributes: Attribute[];
+};
 
 export type PatchTest = {
   id: string;
@@ -439,6 +478,7 @@ export type PatchTest = {
   startedTimestamp?: Date;
   finishedTimestamp?: Date | null;
   statusId?: string | null;
+  attributes?: Attribute[];
 };
 
 const validate = (args: TestEntity | TestsRow | CreateTestArguments) => {
@@ -446,7 +486,10 @@ const validate = (args: TestEntity | TestsRow | CreateTestArguments) => {
   validateTimestampsAndStatus(args);
 };
 
-const convertToEntity = (testRow: TestsRow): TestEntity => {
+const convertToEntity = (
+  testRow: TestsRow,
+  attributes: Attribute[] = [],
+): TestEntity => {
   return {
     launchId: testRow.launchId,
     id: testRow.id,
@@ -460,6 +503,7 @@ const convertToEntity = (testRow: TestsRow): TestEntity => {
     titleHash: testRow.titleHash,
     argumentsHash: testRow.argumentsHash,
     externalArgumentsHash: testRow.externalArgumentsHash,
+    attributes,
   };
 };
 
@@ -552,6 +596,7 @@ export type TestEntitySearch = {
   externalArgumentsHash?: string;
   distinct?: boolean;
   titleContains?: string;
+  attr?: Attribute[];
 };
 
 type TestEntityRow = {
@@ -582,7 +627,7 @@ type CountsByStatusesFilter = {
   distinct: boolean;
 };
 
-const rowToEntitty = (row: TestEntityRow) => {
+const rowToEntitty = (row: TestEntityRow, attributes: Attribute[] = []) => {
   return {
     launchId: row.launchId,
     id: row.id,
@@ -596,5 +641,6 @@ const rowToEntitty = (row: TestEntityRow) => {
     titleHash: row.titleHash,
     argumentsHash: row.argumentsHash,
     externalArgumentsHash: row.externalArgumentsHash,
+    attributes,
   };
 };

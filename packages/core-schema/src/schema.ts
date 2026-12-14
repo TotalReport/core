@@ -1,4 +1,4 @@
-import { bigint, bigserial, boolean, index, json, pgEnum, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, index, json, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 
 export const testStatusGroups = pgTable("test_status_groups", {
   id: varchar("id", { length: 4 }).primaryKey(),
@@ -23,6 +23,31 @@ export const launches = pgTable("launches", {
   finishedTimestamp: timestamp("finished_timestamp", { withTimezone: false, mode: "date" }),
 });
 
+/**
+ * Custom key=value labels on a launch.
+ * An empty `key` is the tag analog (value-only).
+ */
+export const launchAttributes = pgTable(
+  "launch_attributes",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    launchId: uuid("launch_id")
+      .references(() => launches.id, { onDelete: "cascade" })
+      .notNull(),
+    key: varchar("key", { length: 256 }).notNull().default(""),
+    value: varchar("value", { length: 256 }).notNull(),
+  },
+  (table) => [
+    index("launch_attributes_launch_id_idx").on(table.launchId),
+    index("launch_attributes_key_value_idx").on(table.key, table.value),
+    uniqueIndex("launch_attributes_unique_idx").on(
+      table.launchId,
+      table.key,
+      table.value,
+    ),
+  ],
+);
+
 export const testEntityTypes = pgEnum("test_entity_types", ["beforeTest", "test", "afterTest"]);
 
 export const testEntities = pgTable("test_entities", {
@@ -41,6 +66,31 @@ export const testEntities = pgTable("test_entities", {
     externalArgumentsHash: uuid("external_arguments_hash").notNull(),
   },
   (table) => [index("test_entities_launch_id_idx").on(table.launchId)],
+);
+
+/**
+ * Custom key=value labels on a test entity.
+ * An empty `key` is the tag analog (value-only).
+ */
+export const testEntityAttributes = pgTable(
+  "test_entity_attributes",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    testId: uuid("test_id")
+      .references(() => testEntities.id, { onDelete: "cascade" })
+      .notNull(),
+    key: varchar("key", { length: 256 }).notNull().default(""),
+    value: varchar("value", { length: 256 }).notNull(),
+  },
+  (table) => [
+    index("test_entity_attributes_test_id_idx").on(table.testId),
+    index("test_entity_attributes_key_value_idx").on(table.key, table.value),
+    uniqueIndex("test_entity_attributes_unique_idx").on(
+      table.testId,
+      table.key,
+      table.value,
+    ),
+  ],
 );
 
 export const testEntitySteps = pgTable("test_entity_steps", {

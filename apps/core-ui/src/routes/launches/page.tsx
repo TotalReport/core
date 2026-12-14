@@ -1,4 +1,5 @@
 import { LaunchesListBlock } from "@/containers/launches-list/launches-list-block.jsx";
+import { fromAttrQuery, toAttrQuery } from "@/lib/attr.js";
 import { useUrlParams } from "@/hooks/url/use-url-params.jsx";
 import LaunchesUrlParams from "@/types/launches-url-params.js";
 import { useNavigate } from '@modern-js/runtime/router';
@@ -19,10 +20,15 @@ function LaunchesPageContent() {
       constraintFn: (value) => Math.max(1, value),
     },
     "title~cnt": { defaultValue: undefined },
+    attr: { defaultValue: undefined },
     selectedLaunchId: { defaultValue: undefined },
   });
 
-  const { page, pageSize, ...filters } = urlParams;
+  const { page, pageSize, ...filtersFromUrl } = urlParams;
+  const filters = {
+    ...filtersFromUrl,
+    attr: toAttrQuery(filtersFromUrl.attr),
+  };
 
   return (
     <div className="flex h-screen">
@@ -35,9 +41,14 @@ function LaunchesPageContent() {
                 setPageSize: (pageSize) => setUrlParams({ pageSize }),
               }}
               filters={filters}
-              onFiltersChange={(v) => setUrlParams(v)}
+              onFiltersChange={(v) =>
+                setUrlParams({
+                  ...v,
+                  attr: fromAttrQuery(v.attr),
+                })
+              }
               selection={{
-                selectedId: filters.selectedLaunchId ?? null,
+                selectedId: urlParams.selectedLaunchId ?? null,
                 onSelect: (launchId) =>
                   navigate(`/launches/${launchId}`),
               }}

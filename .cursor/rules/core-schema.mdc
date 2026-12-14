@@ -8,11 +8,11 @@ alwaysApply: false
 
 ## Schema (`packages/core-schema/src/schema.ts`)
 
-Drizzle `pgTable` definitions. Key tables: `launches`, `test_entities`, `test_entity_steps`, `test_statuses`, `test_status_groups`, `users`, `sessions`, `auth_providers`.
+Drizzle `pgTable` definitions. Key tables: `launches`, `launch_attributes`, `test_entities`, `test_entity_attributes`, `test_entity_steps`, `test_statuses`, `test_status_groups`, `users`, `sessions`, `auth_providers`.
 
 - IDs: `bigserial` for entities, `varchar(4)` for status IDs.
 - JSON columns typed with `.$type<...>()`.
-- Cascade deletes on launch → test_entities → steps.
+- Cascade deletes on launch → test_entities → steps; launch → launch_attributes; test_entities → test_entity_attributes.
 
 Constants (default statuses): `packages/core-schema/src/constants.ts`.
 

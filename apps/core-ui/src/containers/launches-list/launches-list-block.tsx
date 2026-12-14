@@ -28,6 +28,26 @@ const LAUNCH_FILTERS: FilterItem[] = [
       <TitleContainsFilterEditor value={value} apply={apply} close={close} />
     ),
   },
+  {
+    id: "attributes",
+    isFilterActive: (urlParams) => {
+      return (
+        urlParams?.attr !== undefined &&
+        urlParams.attr.length > 0
+      );
+    },
+    view: (value, open) => (
+      <FilterSummaryCard
+        label="Attributes"
+        value={value?.attr?.join(", ")}
+        placeholder="Filter launches by key=value"
+        onClick={open}
+      />
+    ),
+    editor: (value, apply, close) => (
+      <AttributesFilterEditor value={value} apply={apply} close={close} />
+    ),
+  },
 ];
 
 export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
@@ -146,6 +166,48 @@ function TitleContainsFilterEditor({
         value={filterValue}
         onChange={(e) => setFilterValue(e.target.value)}
       />
+    </FilterEditorShell>
+  );
+}
+
+function AttributesFilterEditor({
+  value,
+  apply,
+  close,
+}: {
+  value: LaunchesUrlFilters;
+  apply: (v: LaunchesUrlFilters) => void;
+  close: () => void;
+}) {
+  const [filterValue, setFilterValue] = useState<string>(
+    value?.attr?.join("\n") ?? "",
+  );
+
+  return (
+    <FilterEditorShell
+      title="Attributes"
+      onClose={close}
+      onClear={() => setFilterValue("")}
+      onApply={() => {
+        const attributes = filterValue
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0);
+        apply({
+          ...value,
+          attr: attributes.length > 0 ? attributes : undefined,
+        });
+      }}
+    >
+      <textarea
+        className="flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+        placeholder={"env=prod\nnightly"}
+        value={filterValue}
+        onChange={(e) => setFilterValue(e.target.value)}
+      />
+      <p className="text-xs text-muted-foreground">
+        One attribute per line. Use key=value, or a bare value for a tag.
+      </p>
     </FilterEditorShell>
   );
 }

@@ -1,9 +1,11 @@
 import { launches } from "@total-report/core-schema/schema";
-import { count, eq, ilike } from "drizzle-orm";
+import { and, count, eq, ilike } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated } from "../db-common/types.js";
 import { validateTimestamps } from "../validations/validations.js";
+import { Attribute } from "./attributes.js";
+import { LaunchAttributesDAO } from "./launch-attributes.js";
 import { db as defaultDB } from "./setup.js";
 
 export class LaunchesDAO {
@@ -18,18 +20,25 @@ export class LaunchesDAO {
   async create(args: CreateLaunch): Promise<LaunchEntity> {
     validateLaunch(args);
 
-    const found = await this.db
-      .insert(launches)
-      .values({
-        id: args.id,
-        title: args.title,
-        arguments: args.arguments,
-        startedTimestamp: args.startedTimestamp,
-        finishedTimestamp: args.finishedTimestamp,
-      })
-      .returning();
+    return await this.db.transaction(async (tx) => {
+      const found = await tx
+        .insert(launches)
+        .values({
+          id: args.id,
+          title: args.title,
+          arguments: args.arguments,
+          startedTimestamp: args.startedTimestamp,
+          finishedTimestamp: args.finishedTimestamp,
+        })
+        .returning();
 
-    return rowToEntity(found[0]!);
+      const attributes = await new LaunchAttributesDAO(tx).create(
+        args.id,
+        args.attributes ?? [],
+      );
+
+      return rowToEntity(found[0]!, attributes);
+    });
   }
 
   async findById(id: string): Promise<LaunchEntity | undefined> {
@@ -40,34 +49,50 @@ export class LaunchesDAO {
     if (found.length === 0) {
       return undefined;
     }
-    return rowToEntity(found[0]!);
+    const attributesByLaunch = await new LaunchAttributesDAO(this.db).findByLaunchIds(
+      [id],
+    );
+    return rowToEntity(found[0]!, attributesByLaunch.get(id) ?? []);
   }
 
   async find(params: FindLaunches): Promise<Paginated<LaunchEntity>> {
     const data = await this.db.transaction(async (tx) => {
-      const titleFilter =
-        params.titleContains && params.titleContains.length > 0
-          ? ilike(
-              launches.title,
-              `%${params.titleContains.replace(/[%_]/g, "\\$&")}%`,
-            )
-          : undefined;
+      const filters = [];
+      if (params.titleContains && params.titleContains.length > 0) {
+        filters.push(
+          ilike(
+            launches.title,
+            `%${params.titleContains.replace(/[%_]/g, "\\$&")}%`,
+          ),
+        );
+      }
 
+      for (const attribute of params.attr ?? []) {
+        filters.push(new LaunchAttributesDAO(tx).exists(attribute));
+      }
+
+      const whereClause = filters.length > 0 ? and(...filters) : undefined;
 
       const items = await tx
         .select()
         .from(launches)
-        .where(titleFilter)
+        .where(whereClause)
         .limit(params.limit)
         .offset(params.offset)
         .orderBy(launches.finishedTimestamp, launches.startedTimestamp);
 
       const total =
-        (await tx.select({ value: count() }).from(launches).where(titleFilter)).at(0)
+        (await tx.select({ value: count() }).from(launches).where(whereClause)).at(0)
           ?.value ?? 0;
 
+      const attributesByLaunch = await new LaunchAttributesDAO(tx).findByLaunchIds(
+        items.map((item) => item.id),
+      );
+
       return {
-        items: items.map(rowToEntity),
+        items: items.map((item) =>
+          rowToEntity(item, attributesByLaunch.get(item.id) ?? []),
+        ),
         total,
       };
     });
@@ -118,7 +143,13 @@ export class LaunchesDAO {
 
       validateLaunch(expectedRow);
 
-      await tx.update(launches).set(update).where(eq(launches.id, args.id));
+      if (Object.keys(update).length > 0) {
+        await tx.update(launches).set(update).where(eq(launches.id, args.id));
+      }
+
+      if (args.attributes !== undefined) {
+        await new LaunchAttributesDAO(tx).replace(args.id, args.attributes);
+      }
 
       return (await new LaunchesDAO(tx).findById(args.id))!;
     });
@@ -152,6 +183,7 @@ type CreateLaunch = {
   arguments?: string;
   startedTimestamp: Date;
   finishedTimestamp?: Date;
+  attributes?: Attribute[];
 };
 
 type FindLaunches = {
@@ -160,6 +192,7 @@ type FindLaunches = {
   correlationId?: string;
   argumentsHash?: string;
   titleContains?: string;
+  attr?: Attribute[];
 };
 
 /**
@@ -172,6 +205,7 @@ type PatchLaunch = {
   title?: string;
   startedTimestamp?: Date;
   finishedTimestamp?: Date | null;
+  attributes?: Attribute[];
 };
 
 type SetColumnsValues = {
@@ -188,15 +222,20 @@ type LaunchEntity = {
   arguments?: string;
   startedTimestamp: Date;
   finishedTimestamp?: Date;
+  attributes: Attribute[];
 };
 
-const rowToEntity = (row: LaunchRow): LaunchEntity => {
+const rowToEntity = (
+  row: LaunchRow,
+  attributes: Attribute[] = [],
+): LaunchEntity => {
   return {
     id: row.id,
     title: row.title,
     arguments: row.arguments ?? undefined,
     startedTimestamp: row.startedTimestamp,
     finishedTimestamp: row.finishedTimestamp ?? undefined,
+    attributes,
   };
 };
 

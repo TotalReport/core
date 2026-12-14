@@ -50,6 +50,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           argumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
           correlationId: "a82e0cae-7b09-c036-14ef-82daed8fa042",
           externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
+          attributes: [],
         },
       });
     });
@@ -91,6 +92,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         correlationId: "bbb93ef2-6e3c-101f-f11c-dd21cab08a95",
         argumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a96",
         externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
+        attributes: [
+          { key: "env", value: "ci" },
+          { value: "smoke" },
+        ],
       };
 
       const response = await client.createTest({ body: request });
@@ -111,6 +116,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           argumentsHash: request.argumentsHash,
           correlationId: request.correlationId,
           externalArgumentsHash: request.externalArgumentsHash,
+          attributes: request.attributes,
         },
       });
     });
@@ -193,6 +199,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           argumentsHash: "d5a4cc62-597d-4a85-6860-b5cbea7b529e",
           correlationId: "a82e0cae-7b09-c036-14ef-82daed8fa042",
           externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
+          attributes: [],
         },
       });
     });

@@ -28,6 +28,7 @@ describe("create launches", () => {
         id: request.id,
         title: request.title,
         startedTimestamp: request.startedTimestamp.toISOString(),
+        attributes: [],
       },
     });
   });
@@ -53,6 +54,7 @@ describe("create launches", () => {
         arguments: request.arguments,
         startedTimestamp: request.startedTimestamp.toISOString(),
         finishedTimestamp: request.finishedTimestamp.toISOString(),
+        attributes: [],
       },
     });
   });

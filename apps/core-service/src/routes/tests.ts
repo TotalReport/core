@@ -1,6 +1,7 @@
 import { contract } from "@total-report/core-contract/contract";
 import { AppRouteImplementation } from "@ts-rest/express";
 import { TestEntity, TestsDAO } from "../db/tests.js";
+import { parseAttrParams } from "../utils/attr.js";
 import { MD5 } from "object-hash";
 
 export const createTestRoute: CreateTestRoute = async ({ body }) => {
@@ -41,6 +42,7 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
     limit,
     distinct,
     "title~cnt": titleContains,
+    attr: attributeFilter,
     launchId,
     correlationId,
     argumentsHash,
@@ -57,7 +59,8 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
       argumentsHash,
       externalArgumentsHash,
       entityTypes,
-      statusIds
+      statusIds,
+      attr: parseAttrParams(attributeFilter),
     },
     { limit, offset },
   );
@@ -107,6 +110,7 @@ const convertToResponseBody = (response: TestEntity) => {
     arguments: response.arguments,
     externalArguments: response.externalArguments,
     correlationId: response.titleHash,
+    attributes: response.attributes,
   };
 };
 

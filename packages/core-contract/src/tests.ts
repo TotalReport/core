@@ -1,5 +1,6 @@
 import { initContract } from "@ts-rest/core";
 import { z } from "zod";
+import { AttrQuerySchema, AttributesSchema } from "./attributes.js";
 import { PAGINATION_DEFAULTS } from "./defaults.js";
 import { zBoolean } from "./utils/z-types.js";
 
@@ -51,6 +52,9 @@ export const CreateTestSchema = z.object({
       "The hash of the external arguments. Together with the correlation ID, it is used to identify the tests suitable for compare." +
         " If the external arguments hash is not provided, it will be generated from the external arguments.",
     ),
+  attributes: AttributesSchema.optional().describe(
+    "Custom key=value labels. Omit `key` for a tag analog.",
+  ),
 });
 
 export const TestSchema = z.object({
@@ -82,6 +86,7 @@ export const TestSchema = z.object({
   correlationId: z.string().uuid(),
   argumentsHash: z.string().uuid(),
   externalArgumentsHash: z.string().uuid(),
+  attributes: AttributesSchema,
 });
 
 export const PatchTestSchema = z.object({
@@ -89,6 +94,9 @@ export const PatchTestSchema = z.object({
   startedTimestamp: z.coerce.date().optional(),
   finishedTimestamp: z.coerce.date().nullish(),
   statusId: z.string().nullish(),
+  attributes: AttributesSchema.optional().describe(
+    "Replaces all test attributes when provided. Empty array clears them.",
+  ),
 });
 
 const contract = initContract();
@@ -125,6 +133,7 @@ export const findTests = contract.query({
       .string()
       .optional()
       .describe("The title of the test entity contains the string."),
+    attr: AttrQuerySchema,
     entityTypes: z
       .array(z.enum(["beforeTest", "test", "afterTest"]))
       .optional(),
