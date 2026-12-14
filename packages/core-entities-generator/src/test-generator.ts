@@ -204,6 +204,7 @@ export class TestsGenerator {
       argumentsHash: params.sample.argumentsHash,
       externalArguments: params.sample.externalArguments,
       externalArgumentsHash: params.sample.externalArgumentsHash,
+      attributes: params.sample.attributes,
       startedTimestamp: params.startedTimestamp,
       finishedTimestamp: params.finishedTimestamp,
       statusId: params.statusId,
@@ -220,6 +221,7 @@ type Sample = Pick<
   | "argumentsHash"
   | "externalArguments"
   | "externalArgumentsHash"
+  | "attributes"
 >;
 
 type CreateTestParams = {
