@@ -44,9 +44,14 @@ export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) 
             ) : null}
 
             {!isError && (
-              <CollapsibleTrigger>
-                <Button variant="ghost" className="w-full justify-start">
-                  <ChevronDown className="mr-2 h-4 w-4" />
+              <CollapsibleTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="ml-1 align-middle"
+                  aria-label="Toggle steps"
+                >
+                  <ChevronDown />
                 </Button>
               </CollapsibleTrigger>
             )}
@@ -84,8 +89,12 @@ export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) 
                               )}
                               aria-hidden
                             />
-                            <CollapsibleTrigger>
-                              <Button variant="ghost" className="p-0 text-sm font-medium">
+                            <CollapsibleTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-auto px-1.5 py-0.5 text-sm font-medium"
+                              >
                                 {s.title}
                               </Button>
                             </CollapsibleTrigger>

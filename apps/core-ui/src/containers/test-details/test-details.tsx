@@ -175,9 +175,14 @@ const renderArguments = (testArguments: TestArgument[]) => {
     <Collapsible>
       <p className="text-muted-foreground">
         Arguments ({renderArgumentsCount(testArguments?.length)})
-        <CollapsibleTrigger>
-          <Button variant="ghost" className="w-full justify-start">
-            <ChevronDown className="mr-2 h-4 w-4" />
+        <CollapsibleTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="ml-1 align-middle"
+            aria-label="Toggle arguments"
+          >
+            <ChevronDown />
           </Button>
         </CollapsibleTrigger>
       </p>
