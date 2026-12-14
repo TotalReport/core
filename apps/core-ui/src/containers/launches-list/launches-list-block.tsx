@@ -1,21 +1,27 @@
+import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet.js";
 import { FilterEditorShell } from "@/containers/list-filters/filter-editor-shell.jsx";
 import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card.jsx";
 import { LaunchesUrlFilters } from "@/types/launches-url-params.js";
-import { Filter } from "lucide-react";
+import { Filter, X } from "lucide-react";
 import { useState } from "react";
 import LaunchesList from "./launches-list.jsx";
 
 const LAUNCH_FILTERS: FilterItem[] = [
   {
     id: "title",
-    isFilterActive: (urlParams) => {
-      return (
-        urlParams?.["title~cnt"] !== undefined &&
-        urlParams?.["title~cnt"] !== ""
-      );
-    },
+    isFilterActive: (urlParams) =>
+      urlParams?.["title~cnt"] !== undefined && urlParams?.["title~cnt"] !== "",
+    chipLabel: (filters) => `Title: ${filters["title~cnt"]}`,
+    clear: (filters) => ({ ...filters, "title~cnt": undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Title"
@@ -30,12 +36,10 @@ const LAUNCH_FILTERS: FilterItem[] = [
   },
   {
     id: "attributes",
-    isFilterActive: (urlParams) => {
-      return (
-        urlParams?.attr !== undefined &&
-        urlParams.attr.length > 0
-      );
-    },
+    isFilterActive: (urlParams) =>
+      urlParams?.attr !== undefined && urlParams.attr.length > 0,
+    chipLabel: (filters) => `Attrs: ${filters.attr?.join(", ")}`,
+    clear: (filters) => ({ ...filters, attr: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Attributes"
@@ -56,62 +60,77 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
   filters,
   onFiltersChange,
 }) => {
-  const [panelView, setPanelView] = useState<PanelView>(
-    PanelView.LAUNCHES_LIST,
-  );
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [openFilter, setOpenFilter] = useState<string | null>(null);
 
-  const handleFilterButtonClick = () => {
-    if (panelView === PanelView.LAUNCHES_LIST) {
-      setPanelView(PanelView.FILTERS_VIEW);
-    } else {
-      setPanelView(PanelView.LAUNCHES_LIST);
-    }
-  };
-
-  const activeFiltersCount = LAUNCH_FILTERS.reduce((count, f) => {
-    const v = f.isFilterActive(filters);
-    return count + (v ? 1 : 0);
-  }, 0);
+  const activeFilters = LAUNCH_FILTERS.filter((f) => f.isFilterActive(filters));
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-4 py-2 border-b">
-        <h1 className="text-xl font-semibold">Launches</h1>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center gap-3 border-b px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg font-semibold tracking-tight">Launches</h1>
+          {activeFilters.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {activeFilters.map((filter) => (
+                <Badge
+                  key={filter.id}
+                  variant="secondary"
+                  className="gap-1 pr-1"
+                >
+                  <span className="max-w-48 truncate">
+                    {filter.chipLabel(filters)}
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded-sm p-0.5 hover:bg-muted"
+                    aria-label={`Clear ${filter.id} filter`}
+                    onClick={() => onFiltersChange?.(filter.clear(filters))}
+                  >
+                    <X className="size-3" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+          )}
+        </div>
         <Button
-          variant={
-            panelView !== PanelView.LAUNCHES_LIST ? "default" : "outline"
-          }
+          variant="outline"
           size="sm"
-          onClick={handleFilterButtonClick}
+          onClick={() => setFiltersOpen(true)}
         >
-          <Filter className="h-4 w-4" />
-          {activeFiltersCount > 0 && (
-            <span className="ml-1 inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium rounded-full bg-secondary text-secondary-foreground">
-              {activeFiltersCount}
+          <Filter className="size-4" />
+          Filters
+          {activeFilters.length > 0 && (
+            <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground">
+              {activeFilters.length}
             </span>
           )}
         </Button>
       </div>
-      {panelView === PanelView.LAUNCHES_LIST && (
-        <div className="flex min-h-0 flex-1 flex-col">
-          <LaunchesList
-            pagination={{ page, pageSize, setPage, setPageSize }}
-            filters={filters}
-            selection={{
-              selectedId: selectedLaunchId ?? undefined,
-              onSelect: onLaunchClick,
-            }}
-          />
-        </div>
-      )}
 
-      {panelView === PanelView.FILTERS_VIEW && (
-        <div className="p-4">
-          <div className="space-y-3">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <LaunchesList
+          pagination={{ page, pageSize, setPage, setPageSize }}
+          filters={filters}
+          selection={{
+            selectedId: selectedLaunchId ?? undefined,
+            onSelect: onLaunchClick,
+          }}
+        />
+      </div>
+
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent side="right" className="w-full sm:max-w-md">
+          <SheetHeader>
+            <SheetTitle>Filters</SheetTitle>
+            <SheetDescription>
+              Narrow the launches list by title or attributes.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="mt-4 space-y-3 overflow-y-auto px-1 pb-6">
             {LAUNCH_FILTERS.map((filter) => {
               const isOpen = openFilter === filter.id;
-
               if (!isOpen) {
                 return (
                   <div key={filter.id}>
@@ -119,7 +138,6 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
                   </div>
                 );
               }
-
               return (
                 <div key={filter.id}>
                   {filter.editor(
@@ -134,8 +152,8 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
               );
             })}
           </div>
-        </div>
-      )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
@@ -149,7 +167,7 @@ function TitleContainsFilterEditor({
   apply: (v: LaunchesUrlFilters) => void;
   close: () => void;
 }) {
-  const [filterValue, setFilterValue] = useState<string>(
+  const [filterValue, setFilterValue] = useState(
     value?.["title~cnt"] ? value["title~cnt"] : "",
   );
 
@@ -181,7 +199,7 @@ function AttributesFilterEditor({
   apply: (v: LaunchesUrlFilters) => void;
   close: () => void;
 }) {
-  const [filterValue, setFilterValue] = useState<string>(
+  const [filterValue, setFilterValue] = useState(
     value?.attr?.join("\n") ?? "",
   );
 
@@ -202,7 +220,7 @@ function AttributesFilterEditor({
       }}
     >
       <textarea
-        className="flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+        className="flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
         placeholder={"env=prod\nnightly"}
         value={filterValue}
         onChange={(e) => setFilterValue(e.target.value)}
@@ -229,14 +247,11 @@ interface LaunchesListBlockProps {
   };
 }
 
-enum PanelView {
-  LAUNCHES_LIST,
-  FILTERS_VIEW,
-}
-
 type FilterItem<TParams extends LaunchesUrlFilters = LaunchesUrlFilters> = {
   id: string;
   isFilterActive: (urlParams?: TParams) => boolean;
+  chipLabel: (filters: TParams) => string;
+  clear: (filters: TParams) => TParams;
   view: (filters: TParams, openEditor: () => void) => React.ReactNode;
   editor: (
     filters: TParams,

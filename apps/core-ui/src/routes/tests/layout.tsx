@@ -1,12 +1,8 @@
-/**
- * Layout component for the Tests section
- */
-
-import { Outlet } from '@modern-js/runtime/router';
+import { Outlet } from "@modern-js/runtime/router";
 
 export default function TestsLayout() {
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <Outlet />
     </div>
   );

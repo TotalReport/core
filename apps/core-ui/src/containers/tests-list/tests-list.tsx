@@ -161,52 +161,45 @@ export const TestsListItem = ({
       <a
         href={`/tests/${test.id}`}
         className={cn(
-          "flex w-full flex-col items-start gap-2 rounded-lg border p-3 text-left text-sm transition-all hover:bg-accent",
-          selected && "bg-muted",
+          "flex w-full flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent/60",
+          selected && "border-border bg-muted/70",
         )}
         onClick={handleClick}
       >
-        <div className="flex w-full flex-col gap-1">
-          <div className="flex items-center">
-            <div className="flex items-center gap-2">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="font-medium leading-snug">{test.title}</div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               {test.statusId ? (
-                <div className="relative flex items-center">
+                <span className="inline-flex items-center gap-1.5 text-foreground/80">
                   <StatusPill statusId={test.statusId} size="sm" />
                   <TestListStatusName statusId={test.statusId} />
-                </div>
+                </span>
               ) : (
-                <div className="font-semibold">No Status</div>
+                <span>No status</span>
               )}
-            </div>
-            <div
-              className={cn(
-                "ml-auto text-xs",
-                selected ? "text-foreground" : "text-muted-foreground",
+              <span>•</span>
+              <span>{test.entityType}</span>
+              {test.correlationId && (
+                <>
+                  <span>•</span>
+                  <span className="truncate">{test.correlationId}</span>
+                </>
               )}
-            >
-              {formatDistanceToNow(new Date(test.startedTimestamp), {
-                addSuffix: true,
-              })}
             </div>
           </div>
-          <div className="text-xs font-medium">{test.title}</div>
+          <div
+            className={cn(
+              "shrink-0 text-xs tabular-nums",
+              selected ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {formatDistanceToNow(new Date(test.startedTimestamp), {
+              addSuffix: true,
+            })}
+          </div>
         </div>
         <AttributeBadges attributes={test.attributes} />
-        <div className="line-clamp-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <span className="font-medium">Type:</span>
-            <span>{test.entityType}</span>
-          </span>
-          {test.correlationId && (
-            <>
-              <span className="mx-2">•</span>
-              <span className="inline-flex items-center gap-1">
-                <span className="font-medium">ID:</span>
-                <span className="truncate">{test.correlationId}</span>
-              </span>
-            </>
-          )}
-        </div>
       </a>
     </div>
   );

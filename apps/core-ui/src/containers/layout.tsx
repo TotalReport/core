@@ -1,77 +1,19 @@
-import { ChartLine, ListChecks, Rocket, Settings } from 'lucide-react';
-import React from 'react';
-import { Nav } from '../components/navigation/side-navigation.js';
+import { AppSidebar } from "@/components/app-shell/app-sidebar.js";
 import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '../components/ui/resizable.js';
-import { TooltipProvider } from '../components/ui/tooltip.js';
-import { cn } from '../lib/utils.js';
+  SidebarInset,
+  SidebarProvider,
+} from "@/components/ui/sidebar.js";
+import type { ReactNode } from "react";
 
-interface LayoutProps {
-  navCollapsedSize?: number;
-  defaultLayout?: number[];
-  defaultCollapsed?: boolean;
-  children?: React.ReactNode;
-}
-
-export const Layout = ({
-  children,
-  defaultLayout = [20],
-  defaultCollapsed = true,
-  navCollapsedSize = 3,
-}: LayoutProps) => {
-  const [isCollapsed, setIsCollapsed] = React.useState(defaultCollapsed);
-
+export const Layout = ({ children }: { children?: ReactNode }) => {
   return (
-    <TooltipProvider delayDuration={0}>
-      <ResizablePanelGroup
-        direction="horizontal"
-        className="h-full border items-stretch"
-      >
-        <ResizablePanel
-          defaultSize={defaultLayout[0]}
-          collapsible={true}
-          minSize={15}
-          maxSize={20}
-          onCollapse={() => {
-            setIsCollapsed(true);
-          }}
-          onResize={() => {
-            setIsCollapsed(false);
-          }}
-          className={cn(
-            isCollapsed &&
-              'min-w-[50px] transition-all duration-300 ease-in-out',
-          )}
-        >
-          <Nav
-            isCollapsed={isCollapsed}
-            links={[
-              {
-                title: 'Launches',
-                icon: Rocket,
-                href: '/launches',
-              },
-              {
-                title: 'Tests',
-                icon: ListChecks,
-                href: '/tests',
-              },
-            ]}
-            bottomLinks={[
-              {
-                title: 'Settings',
-                icon: Settings,
-                href: '/settings',
-              },
-            ]}
-          />
-        </ResizablePanel>
-        <ResizableHandle withHandle />
-        <ResizablePanel>{children}</ResizablePanel>
-      </ResizablePanelGroup>
-    </TooltipProvider>
+    <SidebarProvider defaultOpen className="h-full !min-h-0">
+      <AppSidebar />
+      <SidebarInset className="min-h-0 overflow-x-hidden overflow-y-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          {children}
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 };

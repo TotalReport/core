@@ -1,13 +1,22 @@
 import { EditableNumber } from "@/components/ui/editable-number.js";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+} from "@/components/ui/pagination.js";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select.js";
 import { totalPagesCount } from "@/lib/pagination-utils.js";
 import { cn } from "@/lib/utils.js";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import {
-    Pagination,
-    PaginationContent,
-    PaginationItem,
-    PaginationLink,
-} from "./pagination.js";
+
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
 
 export interface PaginationBlockProps {
   getHref?: (page: number, pageSize: number) => string;
@@ -26,92 +35,113 @@ export function PaginationBlock({
   setPageSize,
   getHref,
 }: PaginationBlockProps) {
-  const totalPages = totalPagesCount(totalItems, pageSize);
+  const totalPages = Math.max(1, totalPagesCount(totalItems, pageSize));
   const startItem = totalItems > 0 ? (page - 1) * pageSize + 1 : 0;
   const endItem = Math.min(page * pageSize, totalItems);
+  const pageSizeValue = String(
+    PAGE_SIZE_OPTIONS.includes(pageSize as (typeof PAGE_SIZE_OPTIONS)[number])
+      ? pageSize
+      : pageSize,
+  );
 
   return (
-    <div className="flex flex-row justify-between items-center m-2 mx-4">
-      {totalItems > 0 && (
-        <div className="flex flex-row">
-          <span className="text-muted-foreground">
-            {startItem} - {endItem} of {totalItems}
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm">
+      <div className="min-w-24 text-muted-foreground">
+        {totalItems > 0 ? (
+          <span>
+            {startItem}–{endItem} of {totalItems}
           </span>
-        </div>
-      )}
-
-      <div className="flex-grow flex justify-center">
-        <Pagination>
-          <PaginationContent>
-            <PaginationItem>
-              {getHref ? (
-                <PaginationLink
-                  href={getHref(page - 1, pageSize)}
-                  className={cn({
-                    "pointer-events-none text-muted-foreground": page <= 1,
-                  })}
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="false" aria-description="Previous page"/>
-                </PaginationLink>
-              ) : (
-                <PaginationLink
-                  onClick={() => page > 1 && setPage(page - 1)}
-                  className={cn({
-                    "pointer-events-none text-muted-foreground": page <= 1,
-                  })}
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="false" aria-description="Previous page"/>
-                </PaginationLink>
-              )}
-            </PaginationItem>
-            <EditableNumber
-              value={page}
-              min={1}
-              max={totalPages}
-              onSubmit={(value) => {
-                setPage(Number(value));
-              }}
-            />{" "}
-            / {totalPages}
-            <PaginationItem>
-              {getHref ? (
-                <PaginationLink
-                  href={getHref(page + 1, pageSize)}
-                  className={cn({
-                    "pointer-events-none text-muted-foreground":
-                      page >= totalPages,
-                  })}
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="false" aria-description="Next page"/>
-                </PaginationLink>
-              ) : (
-                <PaginationLink
-                  onClick={() => page < totalPages && setPage(page + 1)}
-                  className={cn({
-                    "pointer-events-none text-muted-foreground":
-                      page >= totalPages,
-                  })}
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="false" aria-description="Next page"/>
-                </PaginationLink>
-              )}
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
+        ) : (
+          <span>0 results</span>
+        )}
       </div>
 
-      <div className="flex flex-row ml-auto">
-        <EditableNumber
-          min={1}
-          max={100}
-          value={pageSize}
-          onSubmit={(value) => {
+      <Pagination className="mx-0 w-auto">
+        <PaginationContent>
+          <PaginationItem>
+            {getHref ? (
+              <PaginationLink
+                href={getHref(page - 1, pageSize)}
+                size="icon-sm"
+                aria-label="Previous page"
+                className={cn(page <= 1 && "pointer-events-none opacity-40")}
+              >
+                <ChevronLeft className="size-4" />
+              </PaginationLink>
+            ) : (
+              <PaginationLink
+                size="icon-sm"
+                aria-label="Previous page"
+                onClick={() => page > 1 && setPage(page - 1)}
+                className={cn(page <= 1 && "pointer-events-none opacity-40")}
+              >
+                <ChevronLeft className="size-4" />
+              </PaginationLink>
+            )}
+          </PaginationItem>
+          <PaginationItem>
+            <div className="flex items-center gap-1.5 px-1 tabular-nums text-foreground">
+              <EditableNumber
+                value={page}
+                min={1}
+                max={totalPages}
+                onSubmit={(value) => setPage(Number(value))}
+              />
+              <span className="text-muted-foreground">/</span>
+              <span className="text-muted-foreground">{totalPages}</span>
+            </div>
+          </PaginationItem>
+          <PaginationItem>
+            {getHref ? (
+              <PaginationLink
+                href={getHref(page + 1, pageSize)}
+                size="icon-sm"
+                aria-label="Next page"
+                className={cn(
+                  page >= totalPages && "pointer-events-none opacity-40",
+                )}
+              >
+                <ChevronRight className="size-4" />
+              </PaginationLink>
+            ) : (
+              <PaginationLink
+                size="icon-sm"
+                aria-label="Next page"
+                onClick={() => page < totalPages && setPage(page + 1)}
+                className={cn(
+                  page >= totalPages && "pointer-events-none opacity-40",
+                )}
+              >
+                <ChevronRight className="size-4" />
+              </PaginationLink>
+            )}
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+
+      <div className="flex items-center gap-2">
+        <Select
+          value={pageSizeValue}
+          onValueChange={(value) => {
             setPageSize(Number(value));
+            setPage(1);
           }}
-        />
-        <span className="text-nowrap content-center text-muted-foreground">
-          &nbsp;per page
-        </span>
+        >
+          <SelectTrigger size="sm" className="w-[4.5rem]" aria-label="Page size">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="end">
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <SelectItem key={size} value={String(size)}>
+                {size}
+              </SelectItem>
+            ))}
+            {!PAGE_SIZE_OPTIONS.includes(
+              pageSize as (typeof PAGE_SIZE_OPTIONS)[number],
+            ) && <SelectItem value={String(pageSize)}>{pageSize}</SelectItem>}
+          </SelectContent>
+        </Select>
+        <span className="text-muted-foreground">per page</span>
       </div>
     </div>
   );

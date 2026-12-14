@@ -140,35 +140,28 @@ function LaunchesListItem({ launch, selected, onClick }: LaunchItemProps) {
     <button
       key={launch.id}
       className={cn(
-        "flex w-full flex-col items-start gap-2 rounded-lg border p-3 text-left text-sm transition-all hover:bg-accent",
-        selected && "bg-muted",
+        "flex w-full flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent/60",
+        selected && "border-border bg-muted/70",
       )}
       onClick={onClick}
     >
-      <div className="flex w-full flex-col gap-1">
-        <div className="flex items-center">
-          <div className="flex items-center gap-2">
-            <div className="font-semibold">{launch.title}</div>
-          </div>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1 font-medium leading-snug">
+          {launch.title}
         </div>
-
-        {/* Statuses summary row (delegated to internal component) */}
-        <LaunchStatusesSummary launchId={launch.id} />
-        <AttributeBadges attributes={launch.attributes} />
-
-        <div className="flex items-center">
-          <div
-            className={cn(
-              "ml-auto text-xs text-right",
-              selected ? "text-foreground" : "text-muted-foreground",
-            )}
-          >
-            {formatDistanceToNow(new Date(launch.startedTimestamp), {
-              addSuffix: true,
-            })}
-          </div>
+        <div
+          className={cn(
+            "shrink-0 text-xs tabular-nums",
+            selected ? "text-foreground" : "text-muted-foreground",
+          )}
+        >
+          {formatDistanceToNow(new Date(launch.startedTimestamp), {
+            addSuffix: true,
+          })}
         </div>
       </div>
+      <LaunchStatusesSummary launchId={launch.id} />
+      <AttributeBadges attributes={launch.attributes} />
     </button>
   );
 }
@@ -193,19 +186,24 @@ function LaunchStatusesSummary({ launchId }: { launchId: string }) {
     .sort((a, b) => b.count - a.count);
 
   return (
-    <div className="mt-1 flex items-center gap-3 flex-wrap w-full">
+    <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
       {countsLoading ? (
         <div className="flex items-center gap-2">
-          <Skeleton className="h-3 w-3 rounded-full" />
+          <Skeleton className="size-3 rounded-full" />
           <Skeleton className="h-3 w-12" />
         </div>
       ) : countsError ? (
         <ErrorRetry onRetry={() => countsQuery.refetch()} />
       ) : (
         statusesToShow.map((s) => (
-          <div key={String(s.statusId)} className="flex items-center gap-2 text-xs text-muted-foreground mr-2">
-            <StatusSummary statusId={s.statusId} size="w-3 h-3" />
-            <span className="ml-1 font-medium">{s.count}</span>
+          <div
+            key={String(s.statusId)}
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            <StatusSummary statusId={s.statusId} size="w-2.5 h-2.5" />
+            <span className="font-medium tabular-nums text-foreground/80">
+              {s.count}
+            </span>
           </div>
         ))
       )}

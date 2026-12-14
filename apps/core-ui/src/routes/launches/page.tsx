@@ -1,8 +1,8 @@
 import { LaunchesListBlock } from "@/containers/launches-list/launches-list-block.jsx";
-import { fromAttrQuery, toAttrQuery } from "@/lib/attr.js";
 import { useUrlParams } from "@/hooks/url/use-url-params.jsx";
+import { fromAttrQuery, toAttrQuery } from "@/lib/attr.js";
 import LaunchesUrlParams from "@/types/launches-url-params.js";
-import { useNavigate } from '@modern-js/runtime/router';
+import { useNavigate } from "@modern-js/runtime/router";
 
 export const title = "Launches - Total Report";
 
@@ -31,29 +31,26 @@ function LaunchesPageContent() {
   };
 
   return (
-    <div className="flex h-screen">
-      <div className="flex-1">
-            <LaunchesListBlock
-              pagination={{
-                page,
-                pageSize,
-                setPage: (page) => setUrlParams({ page }),
-                setPageSize: (pageSize) => setUrlParams({ pageSize }),
-              }}
-              filters={filters}
-              onFiltersChange={(v) =>
-                setUrlParams({
-                  ...v,
-                  attr: fromAttrQuery(v.attr),
-                })
-              }
-              selection={{
-                selectedId: urlParams.selectedLaunchId ?? null,
-                onSelect: (launchId) =>
-                  navigate(`/launches/${launchId}`),
-              }}
-            />
-      </div>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <LaunchesListBlock
+        pagination={{
+          page,
+          pageSize,
+          setPage: (nextPage) => setUrlParams({ page: nextPage }),
+          setPageSize: (nextPageSize) => setUrlParams({ pageSize: nextPageSize }),
+        }}
+        filters={filters}
+        onFiltersChange={(v) =>
+          setUrlParams({
+            ...v,
+            attr: fromAttrQuery(v.attr),
+          })
+        }
+        selection={{
+          selectedId: urlParams.selectedLaunchId ?? null,
+          onSelect: (launchId) => navigate(`/launches/${launchId}`),
+        }}
+      />
     </div>
   );
 }

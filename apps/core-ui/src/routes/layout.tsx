@@ -1,6 +1,7 @@
 import { RequireAuth } from "@/components/auth/require-auth.jsx";
 import { AuthProvider } from "@/components/providers/auth-provider.jsx";
 import { RestAPIProvider } from "@/components/providers/rest-api-provider.jsx";
+import { ThemeProvider } from "@/components/providers/theme-provider.js";
 import { Layout as AppLayout } from "@/containers/layout.js";
 import { Outlet, useLocation } from "@modern-js/runtime/router";
 import "../styles/globals.css";
@@ -12,20 +13,22 @@ export default function Layout() {
   const isAuthPage = AUTH_PATHS.has(location.pathname);
 
   return (
-    <RestAPIProvider>
-      <AuthProvider>
-        {isAuthPage ? (
-          <Outlet />
-        ) : (
-          <RequireAuth>
-            <div className="h-screen w-full">
-              <AppLayout>
-                <Outlet />
-              </AppLayout>
-            </div>
-          </RequireAuth>
-        )}
-      </AuthProvider>
-    </RestAPIProvider>
+    <ThemeProvider>
+      <RestAPIProvider>
+        <AuthProvider>
+          {isAuthPage ? (
+            <Outlet />
+          ) : (
+            <RequireAuth>
+              <div className="flex h-dvh w-full overflow-hidden">
+                <AppLayout>
+                  <Outlet />
+                </AppLayout>
+              </div>
+            </RequireAuth>
+          )}
+        </AuthProvider>
+      </RestAPIProvider>
+    </ThemeProvider>
   );
 }
