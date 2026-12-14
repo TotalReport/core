@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { authenticatedClient, publicClient } from "@/lib/api-client.js";
+import { onUnauthorized } from "@/lib/auth-session.js";
 import {
   clearTokens,
   getRefreshToken,
@@ -79,6 +80,13 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     loadCurrentUser().finally(() => setIsBootstrapping(false));
   }, [loadCurrentUser]);
+
+  useEffect(() => {
+    return onUnauthorized(() => {
+      clearSession();
+      queryClient.clear();
+    });
+  }, [clearSession, queryClient]);
 
   const login = useCallback(
     async (email: string, password: string): Promise<LoginResult> => {
