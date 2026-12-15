@@ -11,7 +11,6 @@ OpenAPI-first API contract consumed by `core-service`, `core-ui`, and `test/`.
 ## File layout
 
 - `openapi/openapi.yaml` — **source of truth** (paths, params, bodies, responses, `components.schemas`)
-- `openapi/openapi.json` — JSON twin used for bootstrap / serving
 - `openapi-ts.config.ts` — Hey API (`@hey-api/openapi-ts`) config; use `importFileExtension: ".js"` for NodeNext
 - `src/generated/` — committed generated SDK, types, Zod, React Query helpers (**do not edit by hand**)
 - `src/overlays/` — optional hand Zod refinements over generated schemas
