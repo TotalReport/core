@@ -474,18 +474,136 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
-const launchesCount = 20;
+type SuiteKind = "nightly" | "release" | "manual";
+
+type LaunchPlan = {
+  kind: SuiteKind;
+  title: string;
+  /** Days ago relative to now (larger = older). */
+  daysAgo: number;
+  version: string;
+  /** Index within this suite series (oldest → newest). */
+  seriesIndex: number;
+  seriesCount: number;
+  scenarios: Scenario[];
+  env: string;
+};
+
+const NIGHTLY_SNAPSHOT_VERSION = "3.2.0-SNAPSHOT";
+const NIGHTLY_COUNT = 12;
+const RELEASE_COUNT = 6;
+const MANUAL_COUNT = 4;
+
+/** Early releases run a subset; later releases add more scenarios. */
+const RELEASE_MIN_SCENARIOS = 8;
+
+const MANUAL_SCENARIOS = SCENARIOS.filter((s) =>
+  s.attributes?.some(
+    (a) =>
+      a.value === "smoke" ||
+      a.value === "flaky" ||
+      a.value === "triage" ||
+      (a.key === "priority" && a.value === "P0"),
+  ),
+);
+
+function releaseVersion(seriesIndex: number): string {
+  return `1.${seriesIndex}.0`;
+}
+
+function releaseScenarios(seriesIndex: number): Scenario[] {
+  const count = Math.min(
+    SCENARIOS.length,
+    RELEASE_MIN_SCENARIOS + seriesIndex * 4,
+  );
+  return SCENARIOS.slice(0, count);
+}
+
+function buildLaunchPlans(): LaunchPlan[] {
+  const plans: LaunchPlan[] = [];
+
+  for (let i = 0; i < NIGHTLY_COUNT; i++) {
+    const launchNumber = i + 1;
+    plans.push({
+      kind: "nightly",
+      title: `Nightly CI #${String(launchNumber).padStart(2, "0")}`,
+      daysAgo: NIGHTLY_COUNT - i,
+      version: NIGHTLY_SNAPSHOT_VERSION,
+      seriesIndex: i,
+      seriesCount: NIGHTLY_COUNT,
+      scenarios: SCENARIOS,
+      env: launchNumber % 2 === 0 ? "staging" : "ci",
+    });
+  }
+
+  for (let i = 0; i < RELEASE_COUNT; i++) {
+    const launchNumber = i + 1;
+    plans.push({
+      kind: "release",
+      title: `Release ${releaseVersion(i)}`,
+      // Spread releases across the same window, slightly offset from nightlies.
+      daysAgo: Math.max(1, Math.round(((RELEASE_COUNT - i) * NIGHTLY_COUNT) / RELEASE_COUNT)) - 0.25,
+      version: releaseVersion(i),
+      seriesIndex: i,
+      seriesCount: RELEASE_COUNT,
+      scenarios: releaseScenarios(i),
+      env: "staging",
+    });
+  }
+
+  const manualTitles = [
+    "Manual debug — checkout",
+    "Debug session — auth flake",
+    "Manual verification — pricing",
+    "Local debug — smoke subset",
+  ];
+  for (let i = 0; i < MANUAL_COUNT; i++) {
+    plans.push({
+      kind: "manual",
+      title: manualTitles[i] ?? `Manual / Debug #${i + 1}`,
+      daysAgo: Math.max(0.5, (MANUAL_COUNT - i) * 2.5 - 0.5),
+      version: i === MANUAL_COUNT - 1 ? "local" : `debug-${String(i + 1).padStart(2, "0")}`,
+      seriesIndex: i,
+      seriesCount: MANUAL_COUNT,
+      scenarios:
+        MANUAL_SCENARIOS.length > 0
+          ? MANUAL_SCENARIOS
+          : SCENARIOS.slice(0, 6),
+      env: i % 2 === 0 ? "local" : "staging",
+    });
+  }
+
+  return plans.sort((a, b) => b.daysAgo - a.daysAgo);
+}
 
 const client = await ensureAuthenticatedClient();
 const entities = new CoreEntititesGenerator(client);
 
+/** Stable identity samples keyed by scenario title (correlation + arguments). */
 const samples = new Map<string, CreateTestResponse>();
+
+function versionExternalArguments(version: string) {
+  return [{ name: "version", type: "string", value: version }];
+}
+
+function withVersionAttributes(
+  base: Attribute[] | undefined,
+  version: string,
+  kind: SuiteKind,
+): Attribute[] {
+  return [
+    ...(base ?? []),
+    attr("version", version),
+    attr("suite", kind),
+    tag(kind),
+  ];
+}
 
 async function upsertScenario(
   scenario: Scenario,
-  launch: { id: string; startedTimestamp: string | Date },
+  launch: { id: string },
   cursor: Date,
-  launchIndex: number,
+  plan: LaunchPlan,
 ): Promise<{ test: CreateTestResponse; nextCursor: Date }> {
   const startedTimestamp = after({
     timestamp: cursor,
@@ -495,9 +613,15 @@ async function upsertScenario(
     timestamp: startedTimestamp,
     delayMilliseconds: 1500,
   });
-  const statusId = scenario.statusAt(launchIndex, launchesCount);
+  const statusId = scenario.statusAt(plan.seriesIndex, plan.seriesCount);
   const entityType = scenario.entityType ?? "test";
   const sample = samples.get(scenario.title);
+  const externalArguments = versionExternalArguments(plan.version);
+  const attributes = withVersionAttributes(
+    scenario.attributes,
+    plan.version,
+    plan.kind,
+  );
 
   const test =
     sample === undefined
@@ -509,15 +633,23 @@ async function upsertScenario(
           startedTimestamp,
           finishedTimestamp,
           arguments: scenario.arguments,
-          attributes: scenario.attributes,
+          externalArguments,
+          attributes,
           businessPath: scenario.businessPath,
         })
-      : await entities.tests.createBySample({
-          sample,
-          launch,
+      : await entities.tests.create({
+          launchId: launch.id,
+          entityType: sample.entityType,
+          title: sample.title,
+          correlationId: sample.correlationId,
+          arguments: sample.arguments,
+          argumentsHash: sample.argumentsHash,
+          externalArguments,
+          attributes,
+          businessPath: sample.businessPath,
+          statusId,
           startedTimestamp,
           finishedTimestamp,
-          statusId,
         });
 
   if (sample === undefined) {
@@ -528,26 +660,31 @@ async function upsertScenario(
 }
 
 try {
-  for (let i = 0; i < launchesCount; i++) {
-    const launchNumber = i + 1;
+  const plans = buildLaunchPlans();
+
+  for (let i = 0; i < plans.length; i++) {
+    const plan = plans[i]!;
     const launch = await entities.launches.create({
-      title: `Nightly CI #${String(launchNumber).padStart(2, "0")}`,
-      startedTimestamp: sub(new Date(), { days: launchesCount - i }),
+      title: plan.title,
+      startedTimestamp: sub(new Date(), {
+        days: Math.floor(plan.daysAgo),
+        hours: Math.round((plan.daysAgo % 1) * 24),
+      }),
       attributes: [
-        tag("nightly"),
-        attr("suite", "nightly"),
+        tag(plan.kind),
+        attr("suite", plan.kind),
+        attr("version", plan.version),
         attr("seed", "behavior-catalog"),
-        attr("env", launchNumber % 2 === 0 ? "staging" : "ci"),
-        ...(launchNumber % 5 === 0 ? [tag("milestone")] : []),
-        ...(launchNumber === launchesCount ? [tag("latest")] : []),
+        attr("env", plan.env),
+        ...(i === plans.length - 1 ? [tag("latest")] : []),
       ],
     });
 
     let cursor = new Date(launch.startedTimestamp!);
     let lastTest: CreateTestResponse | undefined;
 
-    for (const scenario of SCENARIOS) {
-      const result = await upsertScenario(scenario, launch, cursor, i);
+    for (const scenario of plan.scenarios) {
+      const result = await upsertScenario(scenario, launch, cursor, plan);
       cursor = result.nextCursor;
       lastTest = result.test;
     }
@@ -563,11 +700,14 @@ try {
     });
 
     console.log(
-      `Seeded launch ${launchNumber}/${launchesCount} (${launch.title}, id=${launch.id}) with ${SCENARIOS.length} scenarios`,
+      `Seeded ${plan.kind} launch ${i + 1}/${plans.length} (${plan.title}, version=${plan.version}, tests=${plan.scenarios.length}, id=${launch.id})`,
     );
   }
 
   console.log("Dev data seed finished.");
+  console.log(
+    `Suites: ${NIGHTLY_COUNT} nightly @ ${NIGHTLY_SNAPSHOT_VERSION}, ${RELEASE_COUNT} release (growing ${RELEASE_MIN_SCENARIOS}→${releaseScenarios(RELEASE_COUNT - 1).length}), ${MANUAL_COUNT} manual/debug.`,
+  );
   console.log("Scenarios:");
   for (const scenario of SCENARIOS) {
     const tags =
