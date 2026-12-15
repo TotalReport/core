@@ -1,17 +1,17 @@
-import { AttributeBadges } from "@/components/ui/attribute-badges.js";
-import ErrorRetry from "@/components/ui/error-retry.js";
-import { Skeleton } from "@/components/ui/skeleton.jsx";
-import { EntityListShell } from "@/containers/list/entity-list-shell.jsx";
-import { SelectableListRow } from "@/containers/list/selectable-list-row.jsx";
-import { StatusPill } from "@/containers/test-status/test-status-pill.jsx";
-import { useFindStatus } from "@/hooks/api/statuses/use-find-status.jsx";
+import { AttributeBadges } from '@/components/ui/attribute-badges.js';
+import ErrorRetry from '@/components/ui/error-retry.js';
+import { Skeleton } from '@/components/ui/skeleton.jsx';
+import { EntityListShell } from '@/containers/list/entity-list-shell.jsx';
+import { SelectableListRow } from '@/containers/list/selectable-list-row.jsx';
+import { StatusPill } from '@/containers/test-status/test-status-pill.jsx';
+import { useFindStatus } from '@/hooks/api/statuses/use-find-status.jsx';
 import {
-  TestEntity,
+  type TestEntity,
   useFindTestEntities,
-} from "@/hooks/api/test-entities/use-find-test-entities.js";
-import { getTestTypeFromEntityType } from "@/lib/test-utils.js";
-import { TestsUrlFilters } from "@/types/tests-url-params.js";
-import { SelectedTest } from "./tests-list-block.jsx";
+} from '@/hooks/api/test-entities/use-find-test-entities.js';
+import { getTestTypeFromEntityType } from '@/lib/test-utils.js';
+import type { TestsUrlFilters } from '@/types/tests-url-params.js';
+import type { SelectedTest } from './tests-list-block.jsx';
 
 interface TestsListProps {
   pagination: {
@@ -64,7 +64,7 @@ export const TestsList = ({
           : undefined
       }
     >
-      {items.map((test) => (
+      {items.map(test => (
         <TestsListItem
           key={`${test.id}-${test.entityType}`}
           test={test}

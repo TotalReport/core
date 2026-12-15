@@ -12,14 +12,15 @@ export const FilterSummaryCard = ({
   onClick,
 }: FilterSummaryCardProps) => {
   return (
-    <div
-      className="border rounded-md p-4 cursor-pointer hover:bg-accent transition-colors"
+    <button
+      type="button"
+      className="border rounded-md p-4 cursor-pointer hover:bg-accent transition-colors text-left w-full"
       onClick={onClick}
     >
       <h3 className="text-sm font-medium">{label}</h3>
       <p className="text-xs text-muted-foreground mt-1">
         {value || placeholder}
       </p>
-    </div>
+    </button>
   );
 };

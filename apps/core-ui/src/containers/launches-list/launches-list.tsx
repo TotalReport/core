@@ -1,20 +1,20 @@
-import { AttributeBadges } from "@/components/ui/attribute-badges.js";
-import { Button } from "@/components/ui/button.jsx";
-import ErrorRetry from "@/components/ui/error-retry.js";
-import { Skeleton } from "@/components/ui/skeleton.jsx";
-import StatusSummary from "@/containers/launches-list/status-summary.jsx";
-import { EntityListShell } from "@/containers/list/entity-list-shell.jsx";
-import { SelectableListRow } from "@/containers/list/selectable-list-row.jsx";
-import { TestsFilterLinkButton } from "@/containers/test-statistics/tests-filter-link-button.jsx";
+import { Link } from '@modern-js/runtime/router';
+import { ListChecks } from 'lucide-react';
+import { AttributeBadges } from '@/components/ui/attribute-badges.js';
+import { Button } from '@/components/ui/button.jsx';
+import ErrorRetry from '@/components/ui/error-retry.js';
+import { Skeleton } from '@/components/ui/skeleton.jsx';
+import StatusSummary from '@/containers/launches-list/status-summary.jsx';
+import { EntityListShell } from '@/containers/list/entity-list-shell.jsx';
+import { SelectableListRow } from '@/containers/list/selectable-list-row.jsx';
+import { TestsFilterLinkButton } from '@/containers/test-statistics/tests-filter-link-button.jsx';
 import {
-  LaunchEntity,
+  type LaunchEntity,
   useFindLaunches,
-} from "@/hooks/api/launches/use-find-launches.js";
-import { useFindTestEntitiesStatusesCounts } from "@/hooks/api/test-entities/use-find-test-entities-statuses-counts.js";
-import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
-import { LaunchesUrlFilters } from "@/types/launches-url-params.js";
-import { Link } from "@modern-js/runtime/router";
-import { ListChecks } from "lucide-react";
+} from '@/hooks/api/launches/use-find-launches.js';
+import { useFindTestEntitiesStatusesCounts } from '@/hooks/api/test-entities/use-find-test-entities-statuses-counts.js';
+import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
+import type { LaunchesUrlFilters } from '@/types/launches-url-params.js';
 
 interface LaunchesListContainerProps {
   pagination: {
@@ -34,7 +34,7 @@ interface LaunchesListContainerProps {
 export default function LaunchesListContainer({
   pagination: { page, pageSize, setPage, setPageSize },
   selection: { selectedId, onSelect },
-  filters: { "title~cnt": titleContains, attr },
+  filters: { 'title~cnt': titleContains, attr },
   onAttributeClick,
 }: LaunchesListContainerProps) {
   const launchesQuery = useFindLaunches({
@@ -71,7 +71,7 @@ export default function LaunchesListContainer({
           : undefined
       }
     >
-      {items.map((launch) => (
+      {items.map(launch => (
         <LaunchesListItem
           key={launch.id}
           launch={launch}
@@ -122,7 +122,7 @@ function LaunchesListItem({
               <Link
                 to={testsHref}
                 title={testsHref}
-                onClick={(e) => e.stopPropagation()}
+                onClick={e => e.stopPropagation()}
               >
                 <ListChecks />
                 View tests
@@ -167,7 +167,7 @@ function LaunchStatusesSummary({ launchId }: { launchId: string }) {
       ) : countsError ? (
         <ErrorRetry onRetry={() => countsQuery.refetch()} />
       ) : (
-        statusesToShow.map((s) => {
+        statusesToShow.map(s => {
           const href = buildTestsFilterPath({
             launchId,
             statusIds: [s.statusId],

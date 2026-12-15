@@ -2,7 +2,6 @@ import { useNavigate, useSearchParams } from '@modern-js/runtime/router';
 import { useCallback } from 'react';
 
 type ParamValue = string | number | null | undefined;
-type ParamGetter<T> = T extends number ? ReturnType<typeof useUrlParams>['getNumericParam'] : ReturnType<typeof useUrlParams>['getParam'];
 
 export type UpdateUrlParamsOptions = {
   /**
@@ -21,7 +20,7 @@ export function useUrlParams() {
       options: UpdateUrlParamsOptions = {},
     ) => {
       const newSearchParams = new URLSearchParams(searchParams.toString());
-      
+
       // Process all params
       Object.entries(params).forEach(([key, value]) => {
         if (value === null || value === undefined) {
@@ -33,29 +32,29 @@ export function useUrlParams() {
 
       const search = newSearchParams.toString();
       const query = search ? `?${search}` : '';
-      
+
       // Update the URL without refreshing the page
       navigate(`${window.location.pathname}${query}`, {
         replace: options.replace ?? false,
       });
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
   const getParam = useCallback(
     (key: string): string | null => {
       return searchParams.get(key);
     },
-    [searchParams]
+    [searchParams],
   );
   const getNumericParam = useCallback(
     (key: string): number | null => {
       const value = searchParams.get(key);
       if (value === null) return null;
-      
+
       const parsed = parseInt(value, 10);
-      return isNaN(parsed) ? null : parsed;
+      return Number.isNaN(parsed) ? null : parsed;
     },
-    [searchParams]
+    [searchParams],
   );
   const getRequiredNumericParam = useCallback(
     (key: string, defaultValue: number): number => {
@@ -63,9 +62,9 @@ export function useUrlParams() {
       if (value === null) return defaultValue;
 
       const parsed = parseInt(value, 10);
-      return isNaN(parsed) ? defaultValue : parsed;
+      return Number.isNaN(parsed) ? defaultValue : parsed;
     },
-    [searchParams]
+    [searchParams],
   );
 
   /**
@@ -77,16 +76,16 @@ export function useUrlParams() {
    */
   const useParam = useCallback(
     <T extends ParamValue>(
-      key: string, 
+      key: string,
       defaultValue?: T,
-      constraintFn?: (value: T | null) => T | null
+      constraintFn?: (value: T | null) => T | null,
     ): [T | null, (value: T | null) => void] => {
       // Get the current value
-      const currentValue = 
+      const currentValue =
         typeof defaultValue === 'number'
-          ? getNumericParam(key) as T
-          : getParam(key) as T;
-      
+          ? (getNumericParam(key) as T)
+          : (getParam(key) as T);
+
       // Function to update just this param
       const setValue = (value: T | null) => {
         // Apply constraints if provided
@@ -96,7 +95,7 @@ export function useUrlParams() {
 
       return [currentValue ?? defaultValue ?? null, setValue];
     },
-    [getParam, getNumericParam, updateParams]
+    [getParam, getNumericParam, updateParams],
   );
 
   /**
@@ -108,23 +107,27 @@ export function useUrlParams() {
    */
   const useRequiredNumberParam = useCallback(
     (
-      key: string, 
+      key: string,
       defaultValue: number,
-      constraintFn?: (value: number) => number
-    ): [number, (value: number) => void] => {      
+      constraintFn?: (value: number) => number,
+    ): [number, (value: number) => void] => {
       const currentValue = getRequiredNumericParam(key, defaultValue);
-      const constrainedValue = constraintFn !== undefined ? constraintFn(currentValue) : currentValue;
-      
+      const constrainedValue =
+        constraintFn !== undefined ? constraintFn(currentValue) : currentValue;
+
       const setValue = (value: number | null) => {
         const currentValue = value === null ? defaultValue : value;
 
-        const constrainedValue = constraintFn !== undefined ? constraintFn(currentValue) : currentValue;
+        const constrainedValue =
+          constraintFn !== undefined
+            ? constraintFn(currentValue)
+            : currentValue;
         updateParams({ [key]: constrainedValue });
       };
 
       return [constrainedValue, setValue];
     },
-    [getRequiredNumericParam, updateParams]
+    [getRequiredNumericParam, updateParams],
   );
 
   /**
@@ -133,13 +136,13 @@ export function useUrlParams() {
    * @returns Object with current values and setValues function that updates all params atomically
    */
   const useParams = useCallback(
-    <T extends Record<string, any>>(
+    <T extends Record<string, ParamValue>>(
       params: {
         [K in keyof T]: {
           defaultValue: T[K];
           constraintFn?: (value: T[K]) => T[K];
         };
-      }
+      },
     ): {
       urlParams: { [K in keyof T]: T[K] };
       setUrlParams: (
@@ -148,14 +151,15 @@ export function useUrlParams() {
       ) => void;
     } => {
       // Get current values for all params
-      const values = {} as any;
-      Object.keys(params).forEach((key) => {
-        const config = params[key];
-        const currentValue = 
+      const values: { [K in keyof T]?: T[K] } = {};
+      Object.keys(params).forEach(key => {
+        const config = params[key as keyof T];
+        const currentValue =
           typeof config.defaultValue === 'number'
             ? getNumericParam(key)
             : getParam(key);
-        values[key] = currentValue ?? config.defaultValue;
+        values[key as keyof T] = (currentValue ??
+          config.defaultValue) as T[keyof T];
       });
 
       // Function to update multiple params atomically
@@ -164,22 +168,32 @@ export function useUrlParams() {
         options?: UpdateUrlParamsOptions,
       ) => {
         const updates: Record<string, ParamValue> = {};
-        
+
         Object.entries(newValues).forEach(([key, value]) => {
           const config = params[key];
-          const constrainedValue = config?.constraintFn 
+          const constrainedValue = config?.constraintFn
             ? config.constraintFn(value as T[typeof key])
             : value;
           updates[key] = constrainedValue as ParamValue;
         });
-        
+
         updateParams(updates, options);
       };
 
-      return { urlParams: values as { [K in keyof T]: T[K] }, setUrlParams: setValues };
+      return {
+        urlParams: values as { [K in keyof T]: T[K] },
+        setUrlParams: setValues,
+      };
     },
-    [getParam, getNumericParam, updateParams]
+    [getParam, getNumericParam, updateParams],
   );
 
-  return { updateParams, getParam, getNumericParam, useParam, useParams, useRequiredNumberParam };
+  return {
+    updateParams,
+    getParam,
+    getNumericParam,
+    useParam,
+    useParams,
+    useRequiredNumberParam,
+  };
 }

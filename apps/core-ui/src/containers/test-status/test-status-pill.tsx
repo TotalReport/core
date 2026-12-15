@@ -1,41 +1,41 @@
-import { useFindStatusGroup } from "@/hooks/api/status-groups/use-find-status-group.jsx";
-import { useFindStatus } from "@/hooks/api/statuses/use-find-status.jsx";
-import { cn } from "@/lib/utils.js";
-import { Skeleton } from "../../components/ui/skeleton.jsx";
-import ErrorRetry from "@/components/ui/error-retry.jsx";
+import ErrorRetry from '@/components/ui/error-retry.jsx';
+import { useFindStatusGroup } from '@/hooks/api/status-groups/use-find-status-group.jsx';
+import { useFindStatus } from '@/hooks/api/statuses/use-find-status.jsx';
+import { cn } from '@/lib/utils.js';
+import { Skeleton } from '../../components/ui/skeleton.jsx';
 
 export type StatusPillProps = {
   statusId: string | undefined;
-  size?: "sm" | "md";
+  size?: 'sm' | 'md';
   className?: string;
 };
 
 export const StatusPill = ({
   statusId,
-  size = "sm",
+  size = 'sm',
   className,
 }: StatusPillProps) => {
   const statusQuery = useFindStatus({
-    enabled: statusId != undefined,
-    filters: { id: statusId == undefined ? "" : statusId },
+    enabled: statusId !== undefined,
+    filters: { id: statusId ?? '' },
   });
 
   const groupId = statusQuery.data?.body?.groupId;
 
   const statusGroupQuery = useFindStatusGroup({
-    enabled: groupId != undefined,
+    enabled: groupId != null,
     filters: {
-      id: groupId == undefined ? "" : groupId,
+      id: groupId ?? '',
     },
   });
 
-  if (statusId == undefined) {
+  if (statusId === undefined) {
     return (
       <div
         className={cn(
-          "flex items-center justify-center text-muted-foreground",
+          'flex items-center justify-center text-muted-foreground',
           sizeClasses[size].undefinedText,
-          className
+          className,
         )}
       >
         - / -
@@ -70,48 +70,50 @@ export const StatusPill = ({
   return (
     <div
       className={cn(
-        "flex overflow-hidden rounded-full border border-muted-foreground",
+        'flex overflow-hidden rounded-full border border-muted-foreground',
         sizeClasses[size].container,
-        className
+        className,
       )}
     >
       <div
+        role="img"
         aria-label="Status Group Color"
-        className={cn("h-full", sizeClasses[size].segment)}
+        className={cn('h-full', sizeClasses[size].segment)}
         style={getColorBackground(statusGroupQuery.data?.body?.color)}
       ></div>
       <div
+        role="img"
         aria-label="Status Color"
-        className={cn("h-full", sizeClasses[size].segment)}
+        className={cn('h-full', sizeClasses[size].segment)}
         style={getColorBackground(statusQuery.data?.body?.color)}
       ></div>
     </div>
   );
 };
 
-function skeletonStyle(size: "sm" | "md") {
+function skeletonStyle(size: 'sm' | 'md') {
   return cn(sizeClasses[size].skeleton);
 }
 
 const sizeClasses = {
   sm: {
-    container: "h-2",
-    segment: "w-2",
-    skeleton: "h-2 w-5",
-    undefinedWidth: "w-8",
-    undefinedText: "text-xs",
+    container: 'h-2',
+    segment: 'w-2',
+    skeleton: 'h-2 w-5',
+    undefinedWidth: 'w-8',
+    undefinedText: 'text-xs',
   },
   md: {
-    container: "h-3",
-    segment: "w-3",
-    skeleton: "h-3 w-7",
-    undefinedWidth: "w-10",
-    undefinedText: "text-sm",
+    container: 'h-3',
+    segment: 'w-3',
+    skeleton: 'h-3 w-7',
+    undefinedWidth: 'w-10',
+    undefinedText: 'text-sm',
   },
 };
 
 const getColorBackground = (color?: string | undefined) => {
-  if (color == undefined) {
+  if (color === undefined) {
     return undefinedStatusPillStyles;
   }
   return { backgroundColor: color };
@@ -124,7 +126,7 @@ const undefinedStatusPillStyles = {
         linear-gradient(45deg, transparent 74%, #ccc 75%),
         linear-gradient(-45deg, transparent 74%, #ccc 75%)
       `,
-  backgroundSize: "8px 8px",
-  backgroundPosition: "1px 1px, 1px 5px, 5px -3px, -3px 0px",
-  backgroundColor: "#e9e9e9",
+  backgroundSize: '8px 8px',
+  backgroundPosition: '1px 1px, 1px 5px, 5px -3px, -3px 0px',
+  backgroundColor: '#e9e9e9',
 };

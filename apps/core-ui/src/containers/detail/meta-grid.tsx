@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils.js";
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils.js';
 
 export type MetaGridProps = {
   children: ReactNode;
@@ -10,7 +10,7 @@ export function MetaGrid({ children, className }: MetaGridProps) {
   return (
     <div
       className={cn(
-        "grid grid-cols-[repeat(auto-fit,minmax(270px,1fr))] gap-4 text-sm",
+        'grid grid-cols-[repeat(auto-fit,minmax(270px,1fr))] gap-4 text-sm',
         className,
       )}
     >

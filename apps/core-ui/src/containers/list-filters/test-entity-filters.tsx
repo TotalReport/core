@@ -1,50 +1,50 @@
-import { Input } from "@/components/ui/input.js";
-import {
-  AttributesFilterEditor,
-  TitleContainsFilterEditor,
-} from "@/containers/list-filters/common-filter-editors.jsx";
-import { FilterEditorShell } from "@/containers/list-filters/filter-editor-shell.jsx";
-import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card.jsx";
-import { ListFiltersChrome } from "@/containers/list-filters/list-filters-chrome.jsx";
-import type { ListFilterItem } from "@/containers/list-filters/list-filter-types.js";
-import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
-import { useFindLaunches } from "@/hooks/api/launches/use-find-launches.js";
-import { TestsUrlFilters } from "@/types/tests-url-params.js";
 import type {
   BusinessTreeUniqueness,
   TestUniqueness,
-} from "@total-report/core-contract/tests";
-import { Check, Search } from "lucide-react";
-import { ReactNode, useState } from "react";
+} from '@total-report/core-contract/tests';
+import { Check, Search } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { Input } from '@/components/ui/input.js';
+import {
+  AttributesFilterEditor,
+  TitleContainsFilterEditor,
+} from '@/containers/list-filters/common-filter-editors.jsx';
+import { FilterEditorShell } from '@/containers/list-filters/filter-editor-shell.jsx';
+import { FilterSummaryCard } from '@/containers/list-filters/filter-summary-card.jsx';
+import type { ListFilterItem } from '@/containers/list-filters/list-filter-types.js';
+import { ListFiltersChrome } from '@/containers/list-filters/list-filters-chrome.jsx';
+import { useFindLaunch } from '@/hooks/api/launches/use-find-launch.js';
+import { useFindLaunches } from '@/hooks/api/launches/use-find-launches.js';
+import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 
 export type { BusinessTreeUniqueness, TestUniqueness };
 
 const UNIQUENESS_LABELS: Record<TestUniqueness, string> = {
-  none: "No uniqueness",
-  params: "Unique params",
-  overall: "Unique overall",
+  none: 'No uniqueness',
+  params: 'Unique params',
+  overall: 'Unique overall',
 };
 
 const ENTITY_TYPE_OPTIONS: {
-  id: "beforeTest" | "test" | "afterTest";
+  id: 'beforeTest' | 'test' | 'afterTest';
   label: string;
 }[] = [
-  { id: "beforeTest", label: "Before Test" },
-  { id: "test", label: "Test" },
-  { id: "afterTest", label: "After Test" },
+  { id: 'beforeTest', label: 'Before Test' },
+  { id: 'test', label: 'Test' },
+  { id: 'afterTest', label: 'After Test' },
 ];
 
 const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
   {
-    id: "title",
-    isFilterActive: (urlParams) =>
-      urlParams?.["title~cnt"] !== undefined && urlParams?.["title~cnt"] !== "",
-    chipLabel: (filters) => `Title: ${filters["title~cnt"]}`,
-    clear: (filters) => ({ ...filters, "title~cnt": undefined }),
+    id: 'title',
+    isFilterActive: urlParams =>
+      urlParams?.['title~cnt'] !== undefined && urlParams?.['title~cnt'] !== '',
+    chipLabel: filters => `Title: ${filters['title~cnt']}`,
+    clear: filters => ({ ...filters, 'title~cnt': undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Title"
-        value={value?.["title~cnt"]}
+        value={value?.['title~cnt']}
         placeholder="Filter tests by title"
         onClick={open}
       />
@@ -54,22 +54,22 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: "launch",
-    isFilterActive: (urlParams) =>
+    id: 'launch',
+    isFilterActive: urlParams =>
       urlParams?.launchId !== undefined && urlParams?.launchId !== null,
-    chipLabel: (filters) => `Launch: ${filters.launchId}`,
-    clear: (filters) => ({ ...filters, launchId: undefined }),
+    chipLabel: filters => `Launch: ${filters.launchId}`,
+    clear: filters => ({ ...filters, launchId: undefined }),
     view: (value, open) => <LaunchFilterView open={open} value={value} />,
     editor: (value, apply, close) => (
       <LaunchFilterEditor value={value} apply={apply} close={close} />
     ),
   },
   {
-    id: "correlationId",
-    isFilterActive: (urlParams) =>
-      urlParams?.correlationId !== undefined && urlParams?.correlationId !== "",
-    chipLabel: (filters) => `Correlation: ${filters.correlationId}`,
-    clear: (filters) => ({ ...filters, correlationId: undefined }),
+    id: 'correlationId',
+    isFilterActive: urlParams =>
+      urlParams?.correlationId !== undefined && urlParams?.correlationId !== '',
+    chipLabel: filters => `Correlation: ${filters.correlationId}`,
+    clear: filters => ({ ...filters, correlationId: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Correlation ID"
@@ -83,12 +83,11 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: "argumentsHash",
-    isFilterActive: (urlParams) =>
-      urlParams?.argumentsHash !== undefined &&
-      urlParams?.argumentsHash !== "",
-    chipLabel: (filters) => `Args hash: ${filters.argumentsHash}`,
-    clear: (filters) => ({ ...filters, argumentsHash: undefined }),
+    id: 'argumentsHash',
+    isFilterActive: urlParams =>
+      urlParams?.argumentsHash !== undefined && urlParams?.argumentsHash !== '',
+    chipLabel: filters => `Args hash: ${filters.argumentsHash}`,
+    clear: filters => ({ ...filters, argumentsHash: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Arguments hash"
@@ -108,12 +107,12 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: "externalArgumentsHash",
-    isFilterActive: (urlParams) =>
+    id: 'externalArgumentsHash',
+    isFilterActive: urlParams =>
       urlParams?.externalArgumentsHash !== undefined &&
-      urlParams?.externalArgumentsHash !== "",
-    chipLabel: (filters) => `Ext. hash: ${filters.externalArgumentsHash}`,
-    clear: (filters) => ({ ...filters, externalArgumentsHash: undefined }),
+      urlParams?.externalArgumentsHash !== '',
+    chipLabel: filters => `Ext. hash: ${filters.externalArgumentsHash}`,
+    clear: filters => ({ ...filters, externalArgumentsHash: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="External arguments hash"
@@ -133,26 +132,23 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: "entityTypes",
-    isFilterActive: (urlParams) =>
+    id: 'entityTypes',
+    isFilterActive: urlParams =>
       urlParams?.entityTypes !== undefined &&
       urlParams?.entityTypes?.length > 0,
-    chipLabel: (filters) =>
+    chipLabel: filters =>
       `Types: ${filters.entityTypes
-        ?.map((t) => ENTITY_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t)
-        .join(", ")}`,
-    clear: (filters) => ({ ...filters, entityTypes: undefined }),
+        ?.map(t => ENTITY_TYPE_OPTIONS.find(o => o.id === t)?.label ?? t)
+        .join(', ')}`,
+    clear: filters => ({ ...filters, entityTypes: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Entity types"
         value={
           value?.entityTypes && value.entityTypes.length > 0
             ? value.entityTypes
-                .map(
-                  (t) =>
-                    ENTITY_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t,
-                )
-                .join(", ")
+                .map(t => ENTITY_TYPE_OPTIONS.find(o => o.id === t)?.label ?? t)
+                .join(', ')
             : undefined
         }
         placeholder="Filter tests by entity type"
@@ -164,15 +160,15 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: "attributes",
-    isFilterActive: (urlParams) =>
+    id: 'attributes',
+    isFilterActive: urlParams =>
       urlParams?.attr !== undefined && urlParams.attr.length > 0,
-    chipLabel: (filters) => `Attrs: ${filters.attr?.join(", ")}`,
-    clear: (filters) => ({ ...filters, attr: undefined }),
+    chipLabel: filters => `Attrs: ${filters.attr?.join(', ')}`,
+    clear: filters => ({ ...filters, attr: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Attributes"
-        value={value?.attr?.join(", ")}
+        value={value?.attr?.join(', ')}
         placeholder="Filter tests by key=value"
         onClick={open}
       />
@@ -182,17 +178,17 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: "statusIds",
-    isFilterActive: (urlParams) =>
+    id: 'statusIds',
+    isFilterActive: urlParams =>
       urlParams?.statusIds !== undefined && urlParams.statusIds.length > 0,
-    chipLabel: (filters) => `Statuses: ${filters.statusIds?.join(", ")}`,
-    clear: (filters) => ({ ...filters, statusIds: undefined }),
+    chipLabel: filters => `Statuses: ${filters.statusIds?.join(', ')}`,
+    clear: filters => ({ ...filters, statusIds: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Statuses"
         value={
           value?.statusIds && value.statusIds.length > 0
-            ? value.statusIds.join(", ")
+            ? value.statusIds.join(', ')
             : undefined
         }
         placeholder="Filter tests by status"
@@ -232,7 +228,7 @@ export function TestEntityFiltersChrome({
   children,
 }: TestEntityFiltersChromeProps) {
   const uniquenessDefault =
-    uniqueness?.defaultValue ?? (uniqueness?.allowNone ? "none" : "params");
+    uniqueness?.defaultValue ?? (uniqueness?.allowNone ? 'none' : 'params');
   const uniquenessChipVisible =
     uniqueness !== undefined && uniqueness.value !== uniquenessDefault;
 
@@ -247,7 +243,7 @@ export function TestEntityFiltersChrome({
         uniquenessChipVisible && uniqueness
           ? [
               {
-                key: "uniqueness",
+                key: 'uniqueness',
                 label: UNIQUENESS_LABELS[uniqueness.value],
                 clear: () => uniqueness.onChange(uniquenessDefault),
               },
@@ -257,12 +253,12 @@ export function TestEntityFiltersChrome({
       renderSheetLeading={
         uniqueness
           ? ({ openFilter, setOpenFilter }) =>
-              openFilter === "uniqueness" ? (
+              openFilter === 'uniqueness' ? (
                 <UniquenessFilterEditor
                   value={uniqueness.value}
                   allowNone={uniqueness.allowNone === true}
                   defaultValue={uniquenessDefault}
-                  apply={(v) => {
+                  apply={v => {
                     uniqueness.onChange(v);
                     setOpenFilter(null);
                   }}
@@ -273,7 +269,7 @@ export function TestEntityFiltersChrome({
                   label="Uniqueness"
                   value={UNIQUENESS_LABELS[uniqueness.value]}
                   placeholder={UNIQUENESS_LABELS[uniquenessDefault]}
-                  onClick={() => setOpenFilter("uniqueness")}
+                  onClick={() => setOpenFilter('uniqueness')}
                 />
               )
           : undefined
@@ -312,8 +308,8 @@ function UniquenessFilterEditor({
             <input
               type="radio"
               name="uniqueness"
-              checked={selected === "none"}
-              onChange={() => setSelected("none")}
+              checked={selected === 'none'}
+              onChange={() => setSelected('none')}
               className="mt-1"
             />
             <span>
@@ -328,15 +324,15 @@ function UniquenessFilterEditor({
           <input
             type="radio"
             name="uniqueness"
-            checked={selected === "params"}
-            onChange={() => setSelected("params")}
+            checked={selected === 'params'}
+            onChange={() => setSelected('params')}
             className="mt-1"
           />
           <span>
             <span className="block text-sm font-medium">Unique params</span>
             <span className="block text-xs text-muted-foreground">
               One row per correlation ID + arguments hash
-              {allowNone ? "" : " (default)"}.
+              {allowNone ? '' : ' (default)'}.
             </span>
           </span>
         </label>
@@ -344,8 +340,8 @@ function UniquenessFilterEditor({
           <input
             type="radio"
             name="uniqueness"
-            checked={selected === "overall"}
-            onChange={() => setSelected("overall")}
+            checked={selected === 'overall'}
+            onChange={() => setSelected('overall')}
             className="mt-1"
           />
           <span>
@@ -369,7 +365,7 @@ function LaunchFilterView({
 }) {
   const launchId = value?.launchId;
   const launchQuery = useFindLaunch({
-    filters: { id: launchId ?? "" },
+    filters: { id: launchId ?? '' },
     enabled: launchId !== undefined && launchId !== null,
   });
 
@@ -398,14 +394,14 @@ function CorrelationIdFilterEditor({
   close: () => void;
 }) {
   const [filterValue, setFilterValue] = useState<string>(
-    value?.correlationId ?? "",
+    value?.correlationId ?? '',
   );
 
   return (
     <FilterEditorShell
       title="Correlation ID"
       onClose={close}
-      onClear={() => setFilterValue("")}
+      onClear={() => setFilterValue('')}
       onApply={() =>
         apply({
           ...value,
@@ -417,7 +413,7 @@ function CorrelationIdFilterEditor({
         type="text"
         placeholder="UUID correlation ID…"
         value={filterValue}
-        onChange={(e) => setFilterValue(e.target.value)}
+        onChange={e => setFilterValue(e.target.value)}
       />
       <p className="text-xs text-muted-foreground">
         Exact match on the test correlation ID (same logical test across
@@ -435,18 +431,18 @@ function HashFilterEditor({
   close,
 }: {
   title: string;
-  field: "argumentsHash" | "externalArgumentsHash";
+  field: 'argumentsHash' | 'externalArgumentsHash';
   value: TestsUrlFilters;
   apply: (v: TestsUrlFilters) => void;
   close: () => void;
 }) {
-  const [filterValue, setFilterValue] = useState<string>(value?.[field] ?? "");
+  const [filterValue, setFilterValue] = useState<string>(value?.[field] ?? '');
 
   return (
     <FilterEditorShell
       title={title}
       onClose={close}
-      onClear={() => setFilterValue("")}
+      onClear={() => setFilterValue('')}
       onApply={() =>
         apply({
           ...value,
@@ -458,7 +454,7 @@ function HashFilterEditor({
         type="text"
         placeholder="Hash value…"
         value={filterValue}
-        onChange={(e) => setFilterValue(e.target.value)}
+        onChange={e => setFilterValue(e.target.value)}
       />
     </FilterEditorShell>
   );
@@ -475,8 +471,8 @@ function LaunchFilterEditor({
 }) {
   const [selectedLaunch, setSelectedLaunch] = useState<
     { id: string; title: string } | undefined
-  >(value?.launchId ? { id: value.launchId, title: "" } : undefined);
-  const [searchTerm, setSearchTerm] = useState("");
+  >(value?.launchId ? { id: value.launchId, title: '' } : undefined);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const launchesQuery = useFindLaunches({
     pagination: { offset: 0, limit: 50 },
@@ -500,7 +496,7 @@ function LaunchFilterEditor({
         <Input
           placeholder="Search launches..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={e => setSearchTerm(e.target.value)}
           className="pl-8"
         />
       </div>
@@ -518,13 +514,14 @@ function LaunchFilterEditor({
           </div>
         )}
 
-        {launchesQuery.data?.body.items.map((launch) => (
-          <div
+        {launchesQuery.data?.body.items.map(launch => (
+          <button
+            type="button"
             key={launch.id}
-            className={`cursor-pointer rounded-md border p-3 transition-colors ${
+            className={`w-full text-left cursor-pointer rounded-md border p-3 transition-colors ${
               selectedLaunch?.id === launch.id
-                ? "border-primary bg-accent/30"
-                : "hover:bg-accent"
+                ? 'border-primary bg-accent/30'
+                : 'hover:bg-accent'
             }`}
             onClick={() =>
               setSelectedLaunch({ id: launch.id, title: launch.title })
@@ -536,7 +533,7 @@ function LaunchFilterEditor({
                 <Check className="h-4 w-4 text-primary" />
               )}
             </div>
-          </div>
+          </button>
         ))}
 
         {launchesQuery.data?.body.items.length === 0 &&
@@ -560,13 +557,11 @@ function EntityTypesFilterEditor({
   close: () => void;
 }) {
   const [selected, setSelected] = useState<
-    ("beforeTest" | "test" | "afterTest")[]
+    ('beforeTest' | 'test' | 'afterTest')[]
   >(value?.entityTypes ? value.entityTypes : []);
 
-  const toggle = (t: "beforeTest" | "test" | "afterTest") => {
-    setSelected((s) =>
-      s.includes(t) ? s.filter((x) => x !== t) : [...s, t],
-    );
+  const toggle = (t: 'beforeTest' | 'test' | 'afterTest') => {
+    setSelected(s => (s.includes(t) ? s.filter(x => x !== t) : [...s, t]));
   };
 
   return (
@@ -582,7 +577,7 @@ function EntityTypesFilterEditor({
       }
     >
       <div className="space-y-2">
-        {ENTITY_TYPE_OPTIONS.map((option) => (
+        {ENTITY_TYPE_OPTIONS.map(option => (
           <label key={option.id} className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -607,19 +602,19 @@ function StatusIdsFilterEditor({
   close: () => void;
 }) {
   const [filterValue, setFilterValue] = useState<string>(
-    value?.statusIds?.join(", ") ?? "",
+    value?.statusIds?.join(', ') ?? '',
   );
 
   return (
     <FilterEditorShell
       title="Statuses"
       onClose={close}
-      onClear={() => setFilterValue("")}
+      onClear={() => setFilterValue('')}
       onApply={() => {
         const statusIds = filterValue
-          .split(",")
-          .map((id) => id.trim())
-          .filter((id) => id.length > 0);
+          .split(',')
+          .map(id => id.trim())
+          .filter(id => id.length > 0);
         apply({
           ...value,
           statusIds: statusIds.length > 0 ? statusIds : undefined,
@@ -629,7 +624,7 @@ function StatusIdsFilterEditor({
       <Input
         placeholder="PS, FL, PW"
         value={filterValue}
-        onChange={(e) => setFilterValue(e.target.value)}
+        onChange={e => setFilterValue(e.target.value)}
       />
       <p className="text-xs text-muted-foreground">
         Comma-separated status IDs (set automatically from launch statistics

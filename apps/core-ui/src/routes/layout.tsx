@@ -1,12 +1,12 @@
-import { RequireAuth } from "@/components/auth/require-auth.jsx";
-import { AuthProvider } from "@/components/providers/auth-provider.jsx";
-import { RestAPIProvider } from "@/components/providers/rest-api-provider.jsx";
-import { ThemeProvider } from "@/components/providers/theme-provider.js";
-import { Layout as AppLayout } from "@/containers/layout.js";
-import { Outlet, useLocation } from "@modern-js/runtime/router";
-import "../styles/globals.css";
+import { Outlet, useLocation } from '@modern-js/runtime/router';
+import { RequireAuth } from '@/components/auth/require-auth.jsx';
+import { AuthProvider } from '@/components/providers/auth-provider.jsx';
+import { RestAPIProvider } from '@/components/providers/rest-api-provider.jsx';
+import { ThemeProvider } from '@/components/providers/theme-provider.js';
+import { Layout as AppLayout } from '@/containers/layout.js';
+import '../styles/globals.css';
 
-const AUTH_PATHS = new Set(["/login", "/register"]);
+const AUTH_PATHS = new Set(['/login', '/register']);
 
 export default function Layout() {
   const location = useLocation();

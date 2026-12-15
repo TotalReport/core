@@ -1,23 +1,23 @@
-import { AuthPageShell } from "@/components/auth/auth-page-shell.js";
-import { useAuth } from "@/components/providers/auth-provider.jsx";
-import { Button } from "@/components/ui/button.js";
-import { Input } from "@/components/ui/input.js";
-import { Label } from "@/components/ui/label.js";
-import { Link, useNavigate } from "@modern-js/runtime/router";
-import { FormEvent, useState } from "react";
+import { Link, useNavigate } from '@modern-js/runtime/router';
+import { type FormEvent, useState } from 'react';
+import { AuthPageShell } from '@/components/auth/auth-page-shell.js';
+import { useAuth } from '@/components/providers/auth-provider.jsx';
+import { Button } from '@/components/ui/button.js';
+import { Input } from '@/components/ui/input.js';
+import { Label } from '@/components/ui/label.js';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { register, isAuthenticated } = useAuth();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (isAuthenticated) {
-    navigate("/launches", { replace: true });
+    navigate('/launches', { replace: true });
   }
 
   const onSubmit = async (event: FormEvent) => {
@@ -34,20 +34,20 @@ export default function RegisterPage() {
     setIsSubmitting(false);
 
     if (!result.ok) {
-      if (result.reason === "email_taken") {
-        setError("An account with this email already exists.");
+      if (result.reason === 'email_taken') {
+        setError('An account with this email already exists.');
         return;
       }
-      setError("Registration failed. Please try again.");
+      setError('Registration failed. Please try again.');
       return;
     }
 
     if (!result.needsLogin) {
-      navigate("/launches", { replace: true });
+      navigate('/launches', { replace: true });
       return;
     }
 
-    setInfo("Account created. Sign in after your email is verified.");
+    setInfo('Account created. Sign in after your email is verified.');
   };
 
   return (
@@ -56,7 +56,7 @@ export default function RegisterPage() {
       description="Publish and browse test reports for your team."
       footer={
         <>
-          Already have an account?{" "}
+          Already have an account?{' '}
           <Link
             className="font-medium text-foreground underline-offset-4 hover:underline"
             to="/login"
@@ -74,7 +74,7 @@ export default function RegisterPage() {
             type="text"
             autoComplete="name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={e => setName(e.target.value)}
           />
         </div>
         <div className="space-y-2">
@@ -84,7 +84,7 @@ export default function RegisterPage() {
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             required
           />
         </div>
@@ -96,7 +96,7 @@ export default function RegisterPage() {
             autoComplete="new-password"
             minLength={8}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={e => setPassword(e.target.value)}
             required
           />
         </div>
@@ -111,7 +111,7 @@ export default function RegisterPage() {
           </p>
         )}
         <Button className="w-full" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Creating account…" : "Create account"}
+          {isSubmitting ? 'Creating account…' : 'Create account'}
         </Button>
       </form>
     </AuthPageShell>

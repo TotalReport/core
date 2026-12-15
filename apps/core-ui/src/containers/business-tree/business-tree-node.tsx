@@ -1,22 +1,22 @@
-import { StatusDot } from "@/containers/test-statistics/status-dot.js";
+import { Link } from '@modern-js/runtime/router';
+import { ChevronDown, ChevronRight, FileText, Folder } from 'lucide-react';
+import { useState } from 'react';
+import { StatusDot } from '@/containers/test-statistics/status-dot.js';
+import { useFindStatuses } from '@/hooks/api/statuses/use-find-statuses.js';
 import {
-  useFindBusinessTree,
   type BusinessTreeNode,
   type BusinessTreeUniqueness,
-} from "@/hooks/api/tests/use-find-business-tree.js";
-import { useFindStatuses } from "@/hooks/api/statuses/use-find-statuses.js";
-import { cn } from "@/lib/utils.js";
-import { Link } from "@modern-js/runtime/router";
-import { ChevronDown, ChevronRight, Folder, FileText } from "lucide-react";
-import { useState } from "react";
+  useFindBusinessTree,
+} from '@/hooks/api/tests/use-find-business-tree.js';
+import { cn } from '@/lib/utils.js';
 
 type Filters = {
   uniqueness?: BusinessTreeUniqueness;
-  "title~cnt"?: string;
+  'title~cnt'?: string;
   attr?: string[];
   launchId?: string;
   correlationId?: string;
-  entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+  entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
   statusIds?: string[];
 };
 
@@ -31,7 +31,7 @@ export function BusinessTreeNodeRow({
   depth,
   filters,
 }: BusinessTreeNodeRowProps) {
-  if (node.type === "test") {
+  if (node.type === 'test') {
     return (
       <div
         className="flex items-center gap-2 border-b border-border/60 px-3 py-2 text-sm hover:bg-muted/40"
@@ -49,9 +49,7 @@ export function BusinessTreeNodeRow({
     );
   }
 
-  return (
-    <BusinessTreeBranchRow node={node} depth={depth} filters={filters} />
-  );
+  return <BusinessTreeBranchRow node={node} depth={depth} filters={filters} />;
 }
 
 function BusinessTreeBranchRow({
@@ -59,7 +57,7 @@ function BusinessTreeBranchRow({
   depth,
   filters,
 }: {
-  node: Extract<BusinessTreeNode, { type: "branch" }>;
+  node: Extract<BusinessTreeNode, { type: 'branch' }>;
   depth: number;
   filters: Filters;
 }) {
@@ -79,7 +77,7 @@ function BusinessTreeBranchRow({
         type="button"
         className="flex w-full items-center gap-2 border-b border-border/60 px-3 py-2 text-left text-sm hover:bg-muted/40"
         style={{ paddingLeft: 12 + depth * 16 }}
-        onClick={() => setExpanded((v) => !v)}
+        onClick={() => setExpanded(v => !v)}
         aria-expanded={expanded}
       >
         {expanded ? (
@@ -109,10 +107,10 @@ function BusinessTreeBranchRow({
               Failed to load children
             </div>
           ) : null}
-          {children.map((child) => (
+          {children.map(child => (
             <BusinessTreeNodeRow
               key={
-                child.type === "branch"
+                child.type === 'branch'
                   ? `b:${child.businessPath}`
                   : `t:${child.testId}`
               }
@@ -129,7 +127,7 @@ function BusinessTreeBranchRow({
 
 function StatusIdDot({ statusId }: { statusId: string }) {
   const statuses = useFindStatuses();
-  const status = statuses.data?.items.find((s) => s.id === statusId);
+  const status = statuses.data?.items.find(s => s.id === statusId);
   return (
     <StatusDot
       color={status?.color}
@@ -153,15 +151,22 @@ function BranchStatusSummary({
   const total = entries.reduce((sum, [, count]) => sum + count, 0);
 
   return (
-    <span className={cn("ml-auto flex items-center gap-1 text-xs text-muted-foreground")}>
+    <span
+      className={cn(
+        'ml-auto flex items-center gap-1 text-xs text-muted-foreground',
+      )}
+    >
       {entries.map(([statusId, count]) => {
-        const status = statuses.data?.items.find((s) => s.id === statusId);
+        const status = statuses.data?.items.find(s => s.id === statusId);
         return (
-          <span key={statusId || "none"} className="inline-flex items-center gap-0.5">
+          <span
+            key={statusId || 'none'}
+            className="inline-flex items-center gap-0.5"
+          >
             <StatusDot
               color={status?.color}
               size="size-2"
-              title={`${status?.title ?? (statusId || "unset")}: ${count}`}
+              title={`${status?.title ?? (statusId || 'unset')}: ${count}`}
             />
             <span>{count}</span>
           </span>

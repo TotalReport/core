@@ -1,16 +1,16 @@
-import { ThemeToggle } from "@/components/app-shell/theme-toggle.js";
-import { useAuth } from "@/components/providers/auth-provider.jsx";
-import { useTheme } from "@/components/providers/theme-provider.js";
-import { Button } from "@/components/ui/button.js";
+import { useNavigate } from '@modern-js/runtime/router';
+import { ThemeToggle } from '@/components/app-shell/theme-toggle.js';
+import { useAuth } from '@/components/providers/auth-provider.jsx';
+import { useTheme } from '@/components/providers/theme-provider.js';
+import { Button } from '@/components/ui/button.js';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card.js";
-import { Label } from "@/components/ui/label.js";
-import { useNavigate } from "@modern-js/runtime/router";
+} from '@/components/ui/card.js';
+import { Label } from '@/components/ui/label.js';
 
 export default function Settings() {
   const { user, logout } = useAuth();
@@ -19,7 +19,7 @@ export default function Settings() {
 
   const onLogout = async () => {
     await logout();
-    navigate("/login", { replace: true });
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -49,8 +49,8 @@ export default function Settings() {
               </p>
             )}
             <p>
-              <span className="font-medium">Email verified:</span>{" "}
-              {user?.isEmailVerified ? "Yes" : "No"}
+              <span className="font-medium">Email verified:</span>{' '}
+              {user?.isEmailVerified ? 'Yes' : 'No'}
             </p>
           </CardContent>
         </Card>
@@ -67,7 +67,7 @@ export default function Settings() {
               <Label>Theme</Label>
               <p className="text-sm text-muted-foreground capitalize">
                 {theme}
-                {theme === "system" ? ` (${resolvedTheme})` : ""}
+                {theme === 'system' ? ` (${resolvedTheme})` : ''}
               </p>
             </div>
             <ThemeToggle />

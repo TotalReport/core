@@ -1,6 +1,6 @@
-import { api } from "@/lib/api-client.js";
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import type { contract } from '@total-report/core-contract/contract';
+import type { ClientInferResponseBody } from '@ts-rest/core';
+import { api } from '@/lib/api-client.js';
 
 export const useFindLaunches = ({
   pagination,
@@ -9,7 +9,7 @@ export const useFindLaunches = ({
 }: FindLaunchesParams) => {
   return api.findLaunches.useQuery({
     queryKey: [
-      "launches",
+      'launches',
       pagination.offset,
       pagination.limit,
       filters.titleContains,
@@ -19,7 +19,7 @@ export const useFindLaunches = ({
       query: {
         offset: pagination.offset,
         limit: pagination.limit,
-        "title~cnt": filters.titleContains,
+        'title~cnt': filters.titleContains,
         attr: filters.attr,
       },
     },
@@ -39,7 +39,7 @@ export type FindLaunchesParams = {
   enabled?: boolean;
 };
 
-export type LaunchEntity = FindLaunchesResponseData["items"][0];
+export type LaunchEntity = FindLaunchesResponseData['items'][0];
 
 export type FindLaunchesResponseData = ClientInferResponseBody<
   typeof contract.findLaunches,

@@ -1,8 +1,8 @@
-import { api } from "@/lib/api-client.js";
+import { api } from '@/lib/api-client.js';
 
 export const useFindStatus = (params: FindStatusParams) => {
   return api.readTestStatus.useQuery({
-    queryKey: ["test-status", params.filters.id],
+    queryKey: ['test-status', params.filters.id],
     enabled: params?.enabled !== false,
     queryData: {
       params: {

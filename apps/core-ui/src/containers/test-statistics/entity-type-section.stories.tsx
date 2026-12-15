@@ -1,15 +1,15 @@
-import { ApiMock } from "@/storybook/mocks/api-mock.js";
-import {
-  toStatusGroupResponse,
-  toStatusResponse,
-} from "@/storybook/converters/status-response.js";
-import type { Meta, StoryObj } from "@storybook/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { Meta, StoryObj } from '@storybook/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   DEFAULT_TEST_STATUSES,
   TEST_STATUS_GROUPS,
-} from "@total-report/core-schema/constants";
-import { EntityTypeSection } from "./entity-type-section.jsx";
+} from '@total-report/core-schema/constants';
+import {
+  toStatusGroupResponse,
+  toStatusResponse,
+} from '@/storybook/converters/status-response.js';
+import { ApiMock } from '@/storybook/mocks/api-mock.js';
+import { EntityTypeSection } from './entity-type-section.jsx';
 
 const apiMock = new ApiMock();
 
@@ -18,10 +18,10 @@ const queryClient = new QueryClient({
 });
 
 const meta: Meta<typeof EntityTypeSection> = {
-  title: "Containers/TestsStatistics/EntityTypeSection",
+  title: 'Containers/TestsStatistics/EntityTypeSection',
   component: EntityTypeSection,
   decorators: [
-    (Story) => {
+    Story => {
       queryClient.clear();
       return (
         <QueryClientProvider client={queryClient}>
@@ -32,7 +32,7 @@ const meta: Meta<typeof EntityTypeSection> = {
       );
     },
   ],
-  parameters: { layout: "padded" },
+  parameters: { layout: 'padded' },
 };
 
 export default meta;
@@ -57,7 +57,7 @@ function makeCounts() {
 
 export const Success: Story = {
   args: {
-    entityType: "test",
+    entityType: 'test',
     counts: makeCounts(),
   },
   parameters: {
@@ -66,19 +66,19 @@ export const Success: Story = {
         // provide group and status reads used by StatusGroupSummary/Detail
         apiMock.readTestStatusGroup(
           TEST_STATUS_GROUPS.PASSED_GROUP.id,
-          toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP)
+          toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP),
         ),
         apiMock.readTestStatusGroup(
           TEST_STATUS_GROUPS.FAILED_GROUP.id,
-          toStatusGroupResponse(TEST_STATUS_GROUPS.FAILED_GROUP)
+          toStatusGroupResponse(TEST_STATUS_GROUPS.FAILED_GROUP),
         ),
         apiMock.readTestStatus(
           DEFAULT_TEST_STATUSES.PASSED.id,
-          toStatusResponse(DEFAULT_TEST_STATUSES.PASSED)
+          toStatusResponse(DEFAULT_TEST_STATUSES.PASSED),
         ),
         apiMock.readTestStatus(
           DEFAULT_TEST_STATUSES.FAILED.id,
-          toStatusResponse(DEFAULT_TEST_STATUSES.FAILED)
+          toStatusResponse(DEFAULT_TEST_STATUSES.FAILED),
         ),
       ],
     },
@@ -87,7 +87,7 @@ export const Success: Story = {
 
 export const Loading: Story = {
   args: {
-    entityType: "test",
+    entityType: 'test',
     counts: makeCounts(),
   },
   parameters: {
@@ -95,7 +95,9 @@ export const Loading: Story = {
       handlers: [
         apiMock.readTestStatusGroupInfinite(TEST_STATUS_GROUPS.PASSED_GROUP.id),
         apiMock.readTestStatusGroupInfinite(TEST_STATUS_GROUPS.FAILED_GROUP.id),
-        apiMock.readTestStatusGroupInfinite(TEST_STATUS_GROUPS.SKIPPED_GROUP.id),
+        apiMock.readTestStatusGroupInfinite(
+          TEST_STATUS_GROUPS.SKIPPED_GROUP.id,
+        ),
         apiMock.readTestStatusInfinite(DEFAULT_TEST_STATUSES.PASSED.id),
         apiMock.readTestStatusInfinite(DEFAULT_TEST_STATUSES.FAILED.id),
         apiMock.readTestStatusInfinite(DEFAULT_TEST_STATUSES.SKIPPED.id),
@@ -104,28 +106,36 @@ export const Loading: Story = {
   },
 };
 
-export const Error: Story = {
+export const ErrorState: Story = {
   args: {
-    entityType: "test",
+    entityType: 'test',
     counts: makeCounts(),
   },
   parameters: {
     msw: {
       handlers: [
-        apiMock.readTestStatusGroupCustom(TEST_STATUS_GROUPS.PASSED_GROUP.id, 500, {
-          error: "server",
-        }),
-        apiMock.readTestStatusGroupCustom(TEST_STATUS_GROUPS.FAILED_GROUP.id, 500, {
-          error: "server",
-        }),
+        apiMock.readTestStatusGroupCustom(
+          TEST_STATUS_GROUPS.PASSED_GROUP.id,
+          500,
+          {
+            error: 'server',
+          },
+        ),
+        apiMock.readTestStatusGroupCustom(
+          TEST_STATUS_GROUPS.FAILED_GROUP.id,
+          500,
+          {
+            error: 'server',
+          },
+        ),
         apiMock.readTestStatusCustom(DEFAULT_TEST_STATUSES.PASSED.id, 500, {
-          error: "server",
+          error: 'server',
         }),
         apiMock.readTestStatusCustom(DEFAULT_TEST_STATUSES.FAILED.id, 500, {
-          error: "server",
+          error: 'server',
         }),
         apiMock.readTestStatusCustom(DEFAULT_TEST_STATUSES.SKIPPED.id, 500, {
-          error: "server",
+          error: 'server',
         }),
       ],
     },
@@ -134,7 +144,7 @@ export const Error: Story = {
 
 export const Empty: Story = {
   args: {
-    entityType: "test",
+    entityType: 'test',
     counts: new Map(),
   },
   parameters: {

@@ -1,12 +1,12 @@
-import { useFindStatusGroup } from "@/hooks/api/status-groups/use-find-status-group.jsx";
-import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
-import { ChevronDown, ChevronRight } from "lucide-react";
-import { useState } from "react";
-import { StatusCount } from "./status-count.jsx";
-import { StatusDot } from "./status-dot.jsx";
-import { TestsFilterLinkButton } from "./tests-filter-link-button.jsx";
-import { Skeleton } from "../../components/ui/skeleton.jsx";
-import ErrorRetry from "@/components/ui/error-retry.js";
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import ErrorRetry from '@/components/ui/error-retry.js';
+import { useFindStatusGroup } from '@/hooks/api/status-groups/use-find-status-group.jsx';
+import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
+import { Skeleton } from '../../components/ui/skeleton.jsx';
+import { StatusCount } from './status-count.jsx';
+import { StatusDot } from './status-dot.jsx';
+import { TestsFilterLinkButton } from './tests-filter-link-button.jsx';
 
 export type StatusGroupDetailProps = {
   /**
@@ -18,7 +18,7 @@ export type StatusGroupDetailProps = {
    */
   counts: Map<string | null, number>;
   launchId?: string;
-  entityType?: "beforeTest" | "test" | "afterTest";
+  entityType?: 'beforeTest' | 'test' | 'afterTest';
 };
 
 export const StatusGroupDetail = ({
@@ -31,7 +31,7 @@ export const StatusGroupDetail = ({
   const statusGroupQuery = useFindStatusGroup({
     enabled: groupId != null,
     filters: {
-      id: groupId == null ? "" : groupId,
+      id: groupId == null ? '' : groupId,
     },
   });
 
@@ -54,36 +54,46 @@ export const StatusGroupDetail = ({
       : null;
 
   const title =
-    statusGroupResponse?.title ?? (groupId == null ? "Not set" : undefined);
+    statusGroupResponse?.title ?? (groupId == null ? 'Not set' : undefined);
 
   return (
     <div>
-      <div
-        className="flex items-center justify-between cursor-pointer"
-        onClick={() => setIsExpanded(!isExpanded)}
-      >
+      <div className="flex items-center justify-between">
         <div className="flex items-center min-w-0">
-          <ExpandableChevron isExpanded={isExpanded} />
-          {groupId != null && statusGroupQuery.isPending ? (
-            <Skeleton className="h-3 w-3 rounded-full mr-2" />
-          ) : (
-            <StatusDot color={statusGroupResponse?.color} size="w-3 h-3 mr-2" />
+          <button
+            type="button"
+            className="flex items-center min-w-0 cursor-pointer"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            <ExpandableChevron isExpanded={isExpanded} />
+            {groupId != null && statusGroupQuery.isPending ? (
+              <Skeleton className="h-3 w-3 rounded-full mr-2" />
+            ) : (
+              <StatusDot
+                color={statusGroupResponse?.color}
+                size="w-3 h-3 mr-2"
+              />
+            )}
+            {groupId != null && statusGroupQuery.isPending ? (
+              <Skeleton className="h-4 w-28 mr-2" />
+            ) : statusGroupQuery.isError ? null : (
+              <span className="truncate">{title ?? 'Not set'}</span>
+            )}
+            <span className="ml-2 text-sm text-muted-foreground">
+              ({totalCount})
+            </span>
+          </button>
+          {statusGroupQuery.isError && (
+            <ErrorRetry
+              onRetry={() => statusGroupQuery.refetch()}
+              label={'Err.'}
+            />
           )}
-          {groupId != null && statusGroupQuery.isPending ? (
-            <Skeleton className="h-4 w-28 mr-2" />
-          ) : statusGroupQuery.isError ? (
-            <ErrorRetry onRetry={() => statusGroupQuery.refetch()} label={"Err."} />
-          ) : (
-            <span className="truncate">{title ?? "Not set"}</span>
-          )}
-          <span className="ml-2 text-sm text-muted-foreground">
-            ({totalCount})
-          </span>
           {href != null && (
             <span className="ml-1">
               <TestsFilterLinkButton
                 href={href}
-                label={title ? `View ${title} results` : "View filtered tests"}
+                label={title ? `View ${title} results` : 'View filtered tests'}
               />
             </span>
           )}
@@ -92,9 +102,9 @@ export const StatusGroupDetail = ({
 
       {isExpanded && (
         <div className="pl-6 mt-2 space-y-2">
-          {Array.from(counts.entries()).map(([statusId, count], idx) => (
+          {Array.from(counts.entries()).map(([statusId, count]) => (
             <StatusCount
-              key={idx}
+              key={statusId ?? 'unset'}
               statusId={statusId}
               count={count}
               launchId={launchId}

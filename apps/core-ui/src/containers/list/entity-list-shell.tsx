@@ -1,8 +1,8 @@
-import ErrorRetry from "@/components/ui/error-retry.js";
-import { PaginationBlock } from "@/components/ui/pagination-block.jsx";
-import { ScrollArea } from "@/components/ui/scroll-area.js";
-import { Skeleton } from "@/components/ui/skeleton.jsx";
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
+import ErrorRetry from '@/components/ui/error-retry.js';
+import { PaginationBlock } from '@/components/ui/pagination-block.jsx';
+import { ScrollArea } from '@/components/ui/scroll-area.js';
+import { Skeleton } from '@/components/ui/skeleton.jsx';
 
 export type EntityListShellProps = {
   isPending: boolean;
@@ -27,7 +27,7 @@ export function EntityListShell({
   onRetry,
   isEmpty,
   emptyTitle,
-  emptyDescription = "Try adjusting filters",
+  emptyDescription = 'Try adjusting filters',
   children,
   pagination,
 }: EntityListShellProps) {
@@ -36,7 +36,7 @@ export function EntityListShell({
       <ScrollArea className="min-h-0 flex-1 overflow-hidden">
         {isPending && (
           <div className="flex flex-col gap-2 p-2">
-            {[1, 2, 3].map((i) => (
+            {[1, 2, 3].map(i => (
               <div
                 key={i}
                 className="flex flex-col gap-1 rounded-lg border p-3"

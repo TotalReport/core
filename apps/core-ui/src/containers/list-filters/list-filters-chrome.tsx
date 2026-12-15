@@ -1,20 +1,20 @@
-import { Button } from "@/components/ui/button.js";
+import { Filter } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { Button } from '@/components/ui/button.js';
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet.js";
-import { DismissibleFilterChip } from "@/containers/list-filters/dismissible-filter-chip.jsx";
-import { expandFilterChips } from "@/containers/list-filters/expand-filter-chips.js";
+} from '@/components/ui/sheet.js';
+import { DismissibleFilterChip } from '@/containers/list-filters/dismissible-filter-chip.jsx';
+import { expandFilterChips } from '@/containers/list-filters/expand-filter-chips.js';
 import type {
   ActiveFilterChip,
   AttrCapableFilters,
   ListFilterItem,
-} from "@/containers/list-filters/list-filter-types.js";
-import { Filter } from "lucide-react";
-import { ReactNode, useState } from "react";
+} from '@/containers/list-filters/list-filter-types.js';
 
 export type ListFiltersChromeProps<TFilters extends AttrCapableFilters> = {
   title: string;
@@ -45,7 +45,7 @@ export function ListFiltersChrome<TFilters extends AttrCapableFilters>({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [openFilter, setOpenFilter] = useState<string | null>(null);
 
-  const activeFilters = filterItems.filter((f) => f.isFilterActive(filters));
+  const activeFilters = filterItems.filter(f => f.isFilterActive(filters));
   const activeChips = expandFilterChips(
     activeFilters,
     filters,
@@ -60,14 +60,14 @@ export function ListFiltersChrome<TFilters extends AttrCapableFilters>({
           <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
           {chipCount > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {extraChips.map((chip) => (
+              {extraChips.map(chip => (
                 <DismissibleFilterChip
                   key={chip.key}
                   label={chip.label}
                   onClear={chip.clear}
                 />
               ))}
-              {activeChips.map((chip) => (
+              {activeChips.map(chip => (
                 <DismissibleFilterChip
                   key={chip.key}
                   label={chip.label}
@@ -102,7 +102,7 @@ export function ListFiltersChrome<TFilters extends AttrCapableFilters>({
           </SheetHeader>
           <div className="mt-4 space-y-3 overflow-y-auto px-1 pb-6">
             {renderSheetLeading?.({ openFilter, setOpenFilter })}
-            {filterItems.map((filter) => {
+            {filterItems.map(filter => {
               const isOpen = openFilter === filter.id;
               if (!isOpen) {
                 return (
@@ -115,7 +115,7 @@ export function ListFiltersChrome<TFilters extends AttrCapableFilters>({
                 <div key={filter.id}>
                   {filter.editor(
                     filters,
-                    (v) => {
+                    v => {
                       onFiltersChange(v);
                       setOpenFilter(null);
                     },

@@ -1,10 +1,10 @@
-import { BusinessTreeNodeRow } from "@/containers/business-tree/business-tree-node.js";
+import { BusinessTreeNodeRow } from '@/containers/business-tree/business-tree-node.js';
 import {
-  TestEntityFiltersChrome,
   type BusinessTreeUniqueness,
-} from "@/containers/list-filters/test-entity-filters.jsx";
-import { useFindBusinessTree } from "@/hooks/api/tests/use-find-business-tree.js";
-import { TestsUrlFilters } from "@/types/tests-url-params.js";
+  TestEntityFiltersChrome,
+} from '@/containers/list-filters/test-entity-filters.jsx';
+import { useFindBusinessTree } from '@/hooks/api/tests/use-find-business-tree.js';
+import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 
 export type BusinessTreeFilters = TestsUrlFilters & {
   uniqueness: BusinessTreeUniqueness;
@@ -18,29 +18,26 @@ type BusinessTreeProps = {
 export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
   const rootQuery = useFindBusinessTree({
     filters,
-    businessPathPrefix: "",
+    businessPathPrefix: '',
   });
 
-  const nodes =
-    rootQuery.data?.status === 200 ? rootQuery.data.body.nodes : [];
+  const nodes = rootQuery.data?.status === 200 ? rootQuery.data.body.nodes : [];
 
   return (
     <TestEntityFiltersChrome
       title="Business"
       sheetDescription="Narrow the business tree by uniqueness, correlation, title, launch, type, or attributes."
       filters={filters}
-      onFiltersChange={(next) =>
-        onFiltersChange({ ...filters, ...next })
-      }
+      onFiltersChange={next => onFiltersChange({ ...filters, ...next })}
       uniqueness={{
         value: filters.uniqueness,
-        onChange: (uniqueness) =>
+        onChange: uniqueness =>
           onFiltersChange({
             ...filters,
-            uniqueness: uniqueness === "none" ? "params" : uniqueness,
+            uniqueness: uniqueness === 'none' ? 'params' : uniqueness,
           }),
         allowNone: false,
-        defaultValue: "params",
+        defaultValue: 'params',
       }}
     >
       <div className="min-h-0 flex-1 overflow-auto">
@@ -62,10 +59,10 @@ export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
             No tests match these filters.
           </div>
         ) : null}
-        {nodes.map((node) => (
+        {nodes.map(node => (
           <BusinessTreeNodeRow
             key={
-              node.type === "branch"
+              node.type === 'branch'
                 ? `b:${node.businessPath}`
                 : `t:${node.testId}`
             }

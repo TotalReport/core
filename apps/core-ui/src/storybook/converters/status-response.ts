@@ -1,5 +1,5 @@
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import type { contract } from '@total-report/core-contract/contract';
+import type { ClientInferResponseBody } from '@ts-rest/core';
 
 export type StatusResponse = ClientInferResponseBody<
   typeof contract.readTestStatus,
@@ -19,7 +19,7 @@ export function toStatusGroupResponse(group: {
     id: group.id,
     title: group.title,
     color: group.color,
-    createdTimestamp: "2024-01-01T10:00:00Z",
+    createdTimestamp: '2024-01-01T10:00:00Z',
   };
 }
 
@@ -34,6 +34,6 @@ export function toStatusResponse(status: {
     title: status.title,
     groupId: status.groupId,
     color: status.color,
-    createdTimestamp: "2024-01-01T10:00:00Z",
+    createdTimestamp: '2024-01-01T10:00:00Z',
   };
 }

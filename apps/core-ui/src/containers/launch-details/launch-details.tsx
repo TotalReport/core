@@ -1,14 +1,14 @@
-import { DashboardSlot } from "@/components/host/dashboard-slot.js";
-import { AttributeBadges } from "@/components/ui/attribute-badges.js";
-import { Button } from "@/components/ui/button.jsx";
-import { DetailPageLayout } from "@/containers/detail/detail-page-layout.js";
-import { MetaField, MetaGrid } from "@/containers/detail/meta-grid.js";
-import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
-import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
-import { format } from "date-fns";
-import { Pencil, Trash2 } from "lucide-react";
-import { TestsFilterLinkButton } from "../test-statistics/tests-filter-link-button.jsx";
-import { TestsStatistics } from "../test-statistics/tests-statistics.jsx";
+import { format } from 'date-fns';
+import { Pencil, Trash2 } from 'lucide-react';
+import { DashboardSlot } from '@/components/host/dashboard-slot.js';
+import { AttributeBadges } from '@/components/ui/attribute-badges.js';
+import { Button } from '@/components/ui/button.jsx';
+import { DetailPageLayout } from '@/containers/detail/detail-page-layout.js';
+import { MetaField, MetaGrid } from '@/containers/detail/meta-grid.js';
+import { useFindLaunch } from '@/hooks/api/launches/use-find-launch.js';
+import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
+import { TestsFilterLinkButton } from '../test-statistics/tests-filter-link-button.jsx';
+import { TestsStatistics } from '../test-statistics/tests-statistics.jsx';
 
 interface LaunchDetailsProps {
   launchId: string;
@@ -37,7 +37,7 @@ export default function LaunchDetails({ launchId }: LaunchDetailsProps) {
 function LaunchDetailsContent({
   launch,
 }: {
-  launch: NonNullable<ReturnType<typeof useFindLaunch>["data"]>;
+  launch: NonNullable<ReturnType<typeof useFindLaunch>['data']>;
 }) {
   const allTestsHref = buildTestsFilterPath({ launchId: launch.body.id });
 
@@ -60,11 +60,11 @@ function LaunchDetailsContent({
         <MetaGrid className="grid-cols-2">
           <MetaField label="Launch ID">{launch.body.id}</MetaField>
           <MetaField label="Started">
-            {format(new Date(launch.body.startedTimestamp), "PPpp")}
+            {format(new Date(launch.body.startedTimestamp), 'PPpp')}
           </MetaField>
           {launch.body.finishedTimestamp && (
             <MetaField label="Finished">
-              {format(new Date(launch.body.finishedTimestamp), "PPpp")}
+              {format(new Date(launch.body.finishedTimestamp), 'PPpp')}
             </MetaField>
           )}
           {launch.body.arguments && (

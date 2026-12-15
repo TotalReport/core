@@ -1,5 +1,5 @@
+import { Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input.js';
-import { X, Search } from 'lucide-react';
 import { Button } from './button.js';
 
 interface FilterInputProps {

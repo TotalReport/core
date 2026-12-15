@@ -1,10 +1,10 @@
 import {
   TestEntityFiltersChrome,
   type TestUniqueness,
-} from "@/containers/list-filters/test-entity-filters.jsx";
-import { appendAttrFilter } from "@/lib/attr.js";
-import { TestsUrlFilters } from "@/types/tests-url-params.js";
-import { TestsList } from "./tests-list.jsx";
+} from '@/containers/list-filters/test-entity-filters.jsx';
+import { appendAttrFilter } from '@/lib/attr.js';
+import type { TestsUrlFilters } from '@/types/tests-url-params.js';
+import { TestsList } from './tests-list.jsx';
 
 export type TestsListFilters = TestsUrlFilters & {
   uniqueness: TestUniqueness;
@@ -21,12 +21,12 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
       title="Tests"
       sheetDescription="Narrow the tests list by uniqueness, correlation, title, launch, type, or attributes."
       filters={filters}
-      onFiltersChange={(next) => onFiltersChange({ ...filters, ...next })}
+      onFiltersChange={next => onFiltersChange({ ...filters, ...next })}
       uniqueness={{
         value: filters.uniqueness,
-        onChange: (uniqueness) => onFiltersChange({ ...filters, uniqueness }),
+        onChange: uniqueness => onFiltersChange({ ...filters, uniqueness }),
         allowNone: true,
-        defaultValue: "none",
+        defaultValue: 'none',
       }}
     >
       <TestsList
@@ -36,7 +36,7 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
           selectedId: selectedTestId ?? undefined,
           onSelect: onTestClick,
         }}
-        onAttributeClick={(attribute) =>
+        onAttributeClick={attribute =>
           onFiltersChange({
             ...filters,
             attr: appendAttrFilter(filters.attr, attribute),
@@ -49,7 +49,7 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
 
 export type SelectedTest = {
   id: string;
-  type: "test" | "beforeTest" | "afterTest";
+  type: 'test' | 'beforeTest' | 'afterTest';
 };
 
 interface TestsListBlockProps {

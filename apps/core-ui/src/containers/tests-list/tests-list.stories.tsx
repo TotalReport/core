@@ -1,8 +1,10 @@
-import React from "react";
-import type { Meta, StoryObj } from "@storybook/react";
-import { ApiMock, FindTestsResponseData } from "@/storybook/mocks/api-mock.js";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { TestsList } from "./tests-list.jsx";
+import type { Meta, StoryObj } from '@storybook/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  ApiMock,
+  type FindTestsResponseData,
+} from '@/storybook/mocks/api-mock.js';
+import { TestsList } from './tests-list.jsx';
 
 const apiMock = new ApiMock();
 
@@ -11,10 +13,10 @@ const queryClient = new QueryClient({
 });
 
 const meta: Meta<typeof TestsList> = {
-  title: "Containers/Tests/TestsList",
+  title: 'Containers/Tests/TestsList',
   component: TestsList,
   decorators: [
-    (Story) => {
+    Story => {
       queryClient.clear();
       return (
         <QueryClientProvider client={queryClient}>
@@ -34,40 +36,40 @@ const sampleTests: FindTestsResponseData = {
   pagination: { total: 3, limit: 10, offset: 0 },
   items: [
     {
-      launchId: "018f0000-0000-7000-8000-000000000001",
-      id: "018f0000-0000-7000-8000-000000000011",
-      title: "Test A",
-      entityType: "test",
+      launchId: '018f0000-0000-7000-8000-000000000001',
+      id: '018f0000-0000-7000-8000-000000000011',
+      title: 'Test A',
+      entityType: 'test',
       startedTimestamp: new Date().toISOString(),
-      correlationId: "a9351d88-1632-4a7b-890c-df7466d81c30",
-      argumentsHash: "b7c7276b-3190-4be5-b0af-21b2850f5693",
-      externalArgumentsHash: "2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0",
+      correlationId: 'a9351d88-1632-4a7b-890c-df7466d81c30',
+      argumentsHash: 'b7c7276b-3190-4be5-b0af-21b2850f5693',
+      externalArgumentsHash: '2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0',
       attributes: [],
-      businessPath: "",
+      businessPath: '',
     },
     {
-      launchId: "018f0000-0000-7000-8000-000000000001",
-      id: "018f0000-0000-7000-8000-000000000012",
-      title: "Test B",
-      entityType: "beforeTest",
+      launchId: '018f0000-0000-7000-8000-000000000001',
+      id: '018f0000-0000-7000-8000-000000000012',
+      title: 'Test B',
+      entityType: 'beforeTest',
       startedTimestamp: new Date().toISOString(),
-      correlationId: "a9351d88-1632-4a7b-890c-df7466d81c30",
-      argumentsHash: "b7c7276b-3190-4be5-b0af-21b2850f5693",
-      externalArgumentsHash: "2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0",
+      correlationId: 'a9351d88-1632-4a7b-890c-df7466d81c30',
+      argumentsHash: 'b7c7276b-3190-4be5-b0af-21b2850f5693',
+      externalArgumentsHash: '2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0',
       attributes: [],
-      businessPath: "",
+      businessPath: '',
     },
     {
-      launchId: "018f0000-0000-7000-8000-000000000001",
-      id: "018f0000-0000-7000-8000-000000000013",
-      title: "Test C",
-      entityType: "afterTest",
+      launchId: '018f0000-0000-7000-8000-000000000001',
+      id: '018f0000-0000-7000-8000-000000000013',
+      title: 'Test C',
+      entityType: 'afterTest',
       startedTimestamp: new Date().toISOString(),
-      correlationId: "a9351d88-1632-4a7b-890c-df7466d81c30",
-      argumentsHash: "b7c7276b-3190-4be5-b0af-21b2850f5693",
-      externalArgumentsHash: "2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0",
+      correlationId: 'a9351d88-1632-4a7b-890c-df7466d81c30',
+      argumentsHash: 'b7c7276b-3190-4be5-b0af-21b2850f5693',
+      externalArgumentsHash: '2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0',
       attributes: [],
-      businessPath: "",
+      businessPath: '',
     },
   ],
 };
@@ -82,7 +84,7 @@ export const Success: Story = {
     },
     selection: { selectedId: undefined, onSelect: () => {} },
     filters: {
-      "title~cnt": undefined,
+      'title~cnt': undefined,
       launchId: undefined,
       entityTypes: undefined,
     },
@@ -91,7 +93,7 @@ export const Success: Story = {
     msw: {
       handlers: [
         apiMock.findTestEntities(
-          { limit: 10, offset: 0, "title~cnt": undefined },
+          { limit: 10, offset: 0, 'title~cnt': undefined },
           sampleTests,
         ),
       ],
@@ -108,13 +110,17 @@ export const Empty: Story = {
       setPageSize: () => {},
     },
     selection: { selectedId: undefined, onSelect: () => {} },
-            filters: { "title~cnt": "no-match", launchId: undefined, entityTypes: undefined },
-        },
+    filters: {
+      'title~cnt': 'no-match',
+      launchId: undefined,
+      entityTypes: undefined,
+    },
+  },
   parameters: {
     msw: {
       handlers: [
         apiMock.findTestEntities(
-          { limit: 10, offset: 0, "title~cnt": "no-match" },
+          { limit: 10, offset: 0, 'title~cnt': 'no-match' },
           { pagination: { total: 0, limit: 10, offset: 0 }, items: [] },
         ),
       ],
@@ -131,7 +137,11 @@ export const Loading: Story = {
       setPageSize: () => {},
     },
     selection: { selectedId: undefined, onSelect: () => {} },
-    filters: { "title~cnt": undefined, launchId: undefined, entityTypes: undefined },
+    filters: {
+      'title~cnt': undefined,
+      launchId: undefined,
+      entityTypes: undefined,
+    },
   },
   parameters: {
     msw: {
@@ -139,14 +149,14 @@ export const Loading: Story = {
         apiMock.findTestEntitiesInfinite({
           limit: 10,
           offset: 0,
-          "title~cnt": undefined,
+          'title~cnt': undefined,
         }),
       ],
     },
   },
 };
 
-export const Error: Story = {
+export const ErrorState: Story = {
   args: {
     pagination: {
       page: 1,
@@ -155,15 +165,19 @@ export const Error: Story = {
       setPageSize: () => {},
     },
     selection: { selectedId: undefined, onSelect: () => {} },
-    filters: { "title~cnt": undefined, launchId: undefined, entityTypes: undefined },
+    filters: {
+      'title~cnt': undefined,
+      launchId: undefined,
+      entityTypes: undefined,
+    },
   },
   parameters: {
     msw: {
       handlers: [
         apiMock.findTestEntitiesCustom(
-          { limit: 10, offset: 0, "title~cnt": undefined },
+          { limit: 10, offset: 0, 'title~cnt': undefined },
           500,
-          { error: "Internal server error" },
+          { error: 'Internal server error' },
         ),
       ],
     },

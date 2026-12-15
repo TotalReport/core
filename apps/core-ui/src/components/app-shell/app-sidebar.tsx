@@ -1,4 +1,6 @@
-import { ThemeToggle } from "@/components/app-shell/theme-toggle.js";
+import { Link, useLocation } from '@modern-js/runtime/router';
+import { ListChecks, Network, Rocket, Settings } from 'lucide-react';
+import { ThemeToggle } from '@/components/app-shell/theme-toggle.js';
 import {
   Sidebar,
   SidebarContent,
@@ -12,19 +14,17 @@ import {
   SidebarRail,
   SidebarTrigger,
   useSidebar,
-} from "@/components/ui/sidebar.js";
-import { cn } from "@/lib/utils.js";
-import { Link, useLocation } from "@modern-js/runtime/router";
-import { ListChecks, Network, Rocket, Settings } from "lucide-react";
+} from '@/components/ui/sidebar.js';
+import { cn } from '@/lib/utils.js';
 
 const NAV_ITEMS = [
-  { title: "Launches", href: "/launches", icon: Rocket },
-  { title: "Tests", href: "/tests", icon: ListChecks },
-  { title: "Business", href: "/business", icon: Network },
+  { title: 'Launches', href: '/launches', icon: Rocket },
+  { title: 'Tests', href: '/tests', icon: ListChecks },
+  { title: 'Business', href: '/business', icon: Network },
 ] as const;
 
 const FOOTER_ITEMS = [
-  { title: "Settings", href: "/settings", icon: Settings },
+  { title: 'Settings', href: '/settings', icon: Settings },
 ] as const;
 
 function isActivePath(pathname: string, href: string) {
@@ -34,22 +34,22 @@ function isActivePath(pathname: string, href: string) {
 export function AppSidebar() {
   const location = useLocation();
   const { state } = useSidebar();
-  const collapsed = state === "collapsed";
+  const collapsed = state === 'collapsed';
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
       <SidebarHeader className="border-b border-sidebar-border">
         <div
           className={cn(
-            "flex items-center py-1.5",
-            collapsed ? "justify-center px-1" : "gap-2 px-2",
+            'flex items-center py-1.5',
+            collapsed ? 'justify-center px-1' : 'gap-2 px-2',
           )}
         >
           <Link
             to="/launches"
             className={cn(
-              "flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-              collapsed ? "size-8 justify-center" : "min-w-0 flex-1",
+              'flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+              collapsed ? 'size-8 justify-center' : 'min-w-0 flex-1',
             )}
             aria-label="Total Report"
           >
@@ -70,7 +70,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAV_ITEMS.map((item) => (
+              {NAV_ITEMS.map(item => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
@@ -91,7 +91,7 @@ export function AppSidebar() {
 
       <SidebarFooter className="border-t border-sidebar-border">
         <SidebarMenu>
-          {FOOTER_ITEMS.map((item) => (
+          {FOOTER_ITEMS.map(item => (
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild

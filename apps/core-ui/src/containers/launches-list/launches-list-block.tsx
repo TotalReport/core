@@ -1,25 +1,25 @@
 import {
   AttributesFilterEditor,
   TitleContainsFilterEditor,
-} from "@/containers/list-filters/common-filter-editors.jsx";
-import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card.jsx";
-import { ListFiltersChrome } from "@/containers/list-filters/list-filters-chrome.jsx";
-import type { ListFilterItem } from "@/containers/list-filters/list-filter-types.js";
-import { appendAttrFilter } from "@/lib/attr.js";
-import { LaunchesUrlFilters } from "@/types/launches-url-params.js";
-import LaunchesList from "./launches-list.jsx";
+} from '@/containers/list-filters/common-filter-editors.jsx';
+import { FilterSummaryCard } from '@/containers/list-filters/filter-summary-card.jsx';
+import type { ListFilterItem } from '@/containers/list-filters/list-filter-types.js';
+import { ListFiltersChrome } from '@/containers/list-filters/list-filters-chrome.jsx';
+import { appendAttrFilter } from '@/lib/attr.js';
+import type { LaunchesUrlFilters } from '@/types/launches-url-params.js';
+import LaunchesList from './launches-list.jsx';
 
 const LAUNCH_FILTERS: ListFilterItem<LaunchesUrlFilters>[] = [
   {
-    id: "title",
-    isFilterActive: (urlParams) =>
-      urlParams?.["title~cnt"] !== undefined && urlParams?.["title~cnt"] !== "",
-    chipLabel: (filters) => `Title: ${filters["title~cnt"]}`,
-    clear: (filters) => ({ ...filters, "title~cnt": undefined }),
+    id: 'title',
+    isFilterActive: urlParams =>
+      urlParams?.['title~cnt'] !== undefined && urlParams?.['title~cnt'] !== '',
+    chipLabel: filters => `Title: ${filters['title~cnt']}`,
+    clear: filters => ({ ...filters, 'title~cnt': undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Title"
-        value={value?.["title~cnt"]}
+        value={value?.['title~cnt']}
         placeholder="Filter launches by title"
         onClick={open}
       />
@@ -29,15 +29,15 @@ const LAUNCH_FILTERS: ListFilterItem<LaunchesUrlFilters>[] = [
     ),
   },
   {
-    id: "attributes",
-    isFilterActive: (urlParams) =>
+    id: 'attributes',
+    isFilterActive: urlParams =>
       urlParams?.attr !== undefined && urlParams.attr.length > 0,
-    chipLabel: (filters) => `Attrs: ${filters.attr?.join(", ")}`,
-    clear: (filters) => ({ ...filters, attr: undefined }),
+    chipLabel: filters => `Attrs: ${filters.attr?.join(', ')}`,
+    clear: filters => ({ ...filters, attr: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Attributes"
-        value={value?.attr?.join(", ")}
+        value={value?.attr?.join(', ')}
         placeholder="Filter launches by key=value"
         onClick={open}
       />
@@ -47,7 +47,7 @@ const LAUNCH_FILTERS: ListFilterItem<LaunchesUrlFilters>[] = [
         value={value}
         apply={apply}
         close={close}
-        placeholder={"env=prod\nnightly"}
+        placeholder={'env=prod\nnightly'}
       />
     ),
   },
@@ -65,7 +65,7 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
       sheetDescription="Narrow the launches list by title or attributes."
       filters={filters}
       filterItems={LAUNCH_FILTERS}
-      onFiltersChange={(next) => onFiltersChange(next)}
+      onFiltersChange={next => onFiltersChange(next)}
     >
       <LaunchesList
         pagination={{ page, pageSize, setPage, setPageSize }}
@@ -74,7 +74,7 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
           selectedId: selectedLaunchId ?? undefined,
           onSelect: onLaunchClick,
         }}
-        onAttributeClick={(attribute) =>
+        onAttributeClick={attribute =>
           onFiltersChange({
             ...filters,
             attr: appendAttrFilter(filters.attr, attribute),

@@ -1,8 +1,8 @@
-import { api } from "@/lib/api-client.js";
+import { api } from '@/lib/api-client.js';
 
 export const useFindTestSteps = (params: FindTestStepsParams) => {
   return api.findTestSteps.useQuery({
-    queryKey: ["test-steps", params.filters.testId],
+    queryKey: ['test-steps', params.filters.testId],
     enabled: params?.enabled !== false,
     queryData: {
       query: {

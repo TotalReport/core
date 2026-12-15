@@ -1,11 +1,9 @@
-import {
-  toStatusGroupResponse,
-} from "@/storybook/converters/status-response.js";
-import { ApiMock } from "@/storybook/mocks/api-mock.js";
-import type { Meta, StoryObj } from "@storybook/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { TEST_STATUS_GROUPS } from "@total-report/core-schema/constants";
-import { StatusGroupCountSummary } from "./status-group-count-summary.jsx";
+import type { Meta, StoryObj } from '@storybook/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TEST_STATUS_GROUPS } from '@total-report/core-schema/constants';
+import { toStatusGroupResponse } from '@/storybook/converters/status-response.js';
+import { ApiMock } from '@/storybook/mocks/api-mock.js';
+import { StatusGroupCountSummary } from './status-group-count-summary.jsx';
 
 const apiMock = new ApiMock();
 
@@ -14,13 +12,13 @@ const queryClient = new QueryClient({
 });
 
 const meta = {
-  title: "Containers/TestsStatistics/StatusGroupCountSummary",
+  title: 'Containers/TestsStatistics/StatusGroupCountSummary',
   component: StatusGroupCountSummary,
   parameters: {
-    layout: "centered",
+    layout: 'centered',
   },
   decorators: [
-    (Story) => {
+    Story => {
       queryClient.clear();
       return (
         <QueryClientProvider client={queryClient}>
@@ -29,7 +27,7 @@ const meta = {
       );
     },
   ],
-  tags: ["autodocs"],
+  tags: ['autodocs'],
 } satisfies Meta<typeof StatusGroupCountSummary>;
 
 export default meta;
@@ -45,7 +43,7 @@ export const Success: Story = {
       handlers: [
         apiMock.readTestStatusGroup(
           TEST_STATUS_GROUPS.PASSED_GROUP.id,
-          toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP)
+          toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP),
         ),
       ],
     },
@@ -76,7 +74,7 @@ export const Loading: Story = {
   },
 };
 
-export const Error: Story = {
+export const ErrorState: Story = {
   args: {
     groupId: TEST_STATUS_GROUPS.PASSED_GROUP.id,
     count: 0,
@@ -84,9 +82,13 @@ export const Error: Story = {
   parameters: {
     msw: {
       handlers: [
-        apiMock.readTestStatusGroupCustom(TEST_STATUS_GROUPS.PASSED_GROUP.id, 500, {
-          error: "Failed",
-        }),
+        apiMock.readTestStatusGroupCustom(
+          TEST_STATUS_GROUPS.PASSED_GROUP.id,
+          500,
+          {
+            error: 'Failed',
+          },
+        ),
       ],
     },
   },

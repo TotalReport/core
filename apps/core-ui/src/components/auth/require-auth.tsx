@@ -1,7 +1,7 @@
-import { useAuth } from "@/components/providers/auth-provider.jsx";
-import { Skeleton } from "@/components/ui/skeleton.js";
-import { Navigate, useLocation } from "@modern-js/runtime/router";
-import { PropsWithChildren } from "react";
+import { Navigate, useLocation } from '@modern-js/runtime/router';
+import type { PropsWithChildren } from 'react';
+import { useAuth } from '@/components/providers/auth-provider.jsx';
+import { Skeleton } from '@/components/ui/skeleton.js';
 
 export const RequireAuth = ({ children }: PropsWithChildren) => {
   const { isAuthenticated, isBootstrapping } = useAuth();

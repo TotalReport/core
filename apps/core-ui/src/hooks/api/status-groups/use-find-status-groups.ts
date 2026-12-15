@@ -1,12 +1,12 @@
-import { api } from "@/lib/api-client.js";
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import type { contract } from '@total-report/core-contract/contract';
+import type { ClientInferResponseBody } from '@ts-rest/core';
+import { api } from '@/lib/api-client.js';
 
 export const useFindStatusGroups = (
-  params?: FindStatusGroupsParams
+  params?: FindStatusGroupsParams,
 ): FindStatusGroupsResponse => {
   const query = api.findTestStatusGroups.useQuery({
-    queryKey: ["test-status-groups"],
+    queryKey: ['test-status-groups'],
     enabled: params?.enabled !== false,
   });
 
@@ -54,7 +54,7 @@ export type FindStatusGroupsResponse =
       data: FindStatusGroupsResponseData;
     };
 
-export type StatusGroupEntity = FindStatusGroupsResponseData["items"][0];
+export type StatusGroupEntity = FindStatusGroupsResponseData['items'][0];
 
 export type FindStatusGroupsResponseData = ClientInferResponseBody<
   typeof contract.findTestStatusGroups,

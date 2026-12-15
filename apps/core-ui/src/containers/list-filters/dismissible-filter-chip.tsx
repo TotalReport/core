@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge.js";
-import { X } from "lucide-react";
+import { X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge.js';
 
 export function DismissibleFilterChip({
   label,

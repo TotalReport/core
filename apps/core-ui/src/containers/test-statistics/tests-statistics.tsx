@@ -1,8 +1,8 @@
-import { useFindTestEntitiesStatusesCounts } from "@/hooks/api/test-entities/use-find-test-entities-statuses-counts.js";
-import { ENTITY_TYPES } from "@/lib/test-statistics-utils.js";
-import { Skeleton } from "../../components/ui/skeleton.jsx";
-import { EntityTypeSection } from "./entity-type-section.jsx";
-import ErrorRetry from "@/components/ui/error-retry.js";
+import ErrorRetry from '@/components/ui/error-retry.js';
+import { useFindTestEntitiesStatusesCounts } from '@/hooks/api/test-entities/use-find-test-entities-statuses-counts.js';
+import { ENTITY_TYPES } from '@/lib/test-statistics-utils.js';
+import { Skeleton } from '../../components/ui/skeleton.jsx';
+import { EntityTypeSection } from './entity-type-section.jsx';
 
 export type TestsStatisticsContainerProps = {
   launchId?: string;
@@ -18,11 +18,9 @@ export const TestsStatistics = ({
     },
   });
 
-  const isError =
-    testEntitiesStatusesCountsResponse.isError;
+  const isError = testEntitiesStatusesCountsResponse.isError;
 
-  const isPending =
-    testEntitiesStatusesCountsResponse.isPending;
+  const isPending = testEntitiesStatusesCountsResponse.isPending;
 
   if (isError) {
     const handleRetry = () => {
@@ -41,7 +39,7 @@ export const TestsStatistics = ({
     return (
       <div className="border rounded-md">
         <ul className="divide-y">
-          {ENTITY_TYPES.map((entityType) => (
+          {ENTITY_TYPES.map(entityType => (
             <li key={entityType} className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -54,6 +52,7 @@ export const TestsStatistics = ({
 
               <div className="mt-3 space-y-2">
                 {Array.from({ length: 3 }).map((_, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders
                   <div key={i} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <Skeleton className="h-3 w-8 rounded-full" />
@@ -86,10 +85,10 @@ export const TestsStatistics = ({
   return (
     <div className="border rounded-md">
       <ul className="divide-y">
-        {ENTITY_TYPES.map((entityType) => {
+        {ENTITY_TYPES.map(entityType => {
           const data = structuredData.get(entityType);
           if (!data) {
-            return <></>;
+            return null;
           }
           return (
             <EntityTypeSection

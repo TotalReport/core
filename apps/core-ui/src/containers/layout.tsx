@@ -1,9 +1,6 @@
-import { AppSidebar } from "@/components/app-shell/app-sidebar.js";
-import {
-  SidebarInset,
-  SidebarProvider,
-} from "@/components/ui/sidebar.js";
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
+import { AppSidebar } from '@/components/app-shell/app-sidebar.js';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar.js';
 
 export const Layout = ({ children }: { children?: ReactNode }) => {
   return (

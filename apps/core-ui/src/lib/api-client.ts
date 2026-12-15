@@ -1,25 +1,20 @@
-import {
-  initClient,
-  tsRestFetchApi,
-  type ApiFetcher,
-} from "@ts-rest/core";
-import { initTsrReactQuery } from "@ts-rest/react-query/v5";
-import { contract } from "@total-report/core-contract/contract";
-import { getAccessToken } from "./auth-storage.js";
+import { contract } from '@total-report/core-contract/contract';
+import { type ApiFetcher, initClient, tsRestFetchApi } from '@ts-rest/core';
+import { initTsrReactQuery } from '@ts-rest/react-query/v5';
 import {
   clearSessionTokens,
   emitUnauthorized,
   isAuthApiPath,
   refreshAccessToken,
-} from "./auth-session.js";
+} from './auth-session.js';
+import { getAccessToken } from './auth-storage.js';
 
-const baseUrl =
-  process.env.CORE_SERVICE_BASE_URL || "http://localhost:3030";
+const baseUrl = process.env.CORE_SERVICE_BASE_URL || 'http://localhost:3030';
 
 const authBaseHeaders = {
   authorization: () => {
     const accessToken = getAccessToken();
-    return accessToken ? `Bearer ${accessToken}` : "";
+    return accessToken ? `Bearer ${accessToken}` : '';
   },
 };
 
@@ -27,7 +22,7 @@ const authBaseHeaders = {
  * On 401: try refresh once, retry the request; if refresh fails, clear session
  * so RequireAuth can send the user to /login.
  */
-const authAwareFetchApi: ApiFetcher = async (args) => {
+const authAwareFetchApi: ApiFetcher = async args => {
   const response = await tsRestFetchApi(args);
 
   if (response.status !== 401 || isAuthApiPath(args.path)) {
@@ -46,7 +41,7 @@ const authAwareFetchApi: ApiFetcher = async (args) => {
     ...args,
     headers: {
       ...args.headers,
-      authorization: accessToken ? `Bearer ${accessToken}` : "",
+      authorization: accessToken ? `Bearer ${accessToken}` : '',
     },
   });
 

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { Input } from "./input.js";
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { Input } from './input.js';
 
 export interface EditableNumberProps {
   value: number;
@@ -27,7 +28,7 @@ export function EditableNumber({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
+    if (e.key === 'Enter') {
       setIsEditing(false);
       onSubmit(value);
     }
@@ -49,23 +50,24 @@ export function EditableNumber({
             setIsEditing(false);
             onSubmit(value);
           }}
-          
           autoFocus
           step={1}
           pattern="[0-9]*"
           className="w-24 p-2 border border-foreground rounded-md"
         />
       ) : (
-        <span
+        <button
+          type="button"
           onClick={() => !isDisabled && setIsEditing(true)}
+          disabled={isDisabled}
           className={
             isDisabled
-              ? "text-muted-foreground"
-              : "text-accent-foreground cursor-pointer"
+              ? 'text-muted-foreground'
+              : 'text-accent-foreground cursor-pointer'
           }
         >
           {value}
-        </span>
+        </button>
       )}
     </div>
   );

@@ -1,9 +1,9 @@
-import { useFindStatus } from "@/hooks/api/statuses/use-find-status.jsx";
-import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
-import { StatusDot } from "./status-dot.jsx";
-import { TestsFilterLinkButton } from "./tests-filter-link-button.jsx";
-import { Skeleton } from "../../components/ui/skeleton.jsx";
-import ErrorRetry from "@/components/ui/error-retry.js";
+import ErrorRetry from '@/components/ui/error-retry.js';
+import { useFindStatus } from '@/hooks/api/statuses/use-find-status.jsx';
+import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
+import { Skeleton } from '../../components/ui/skeleton.jsx';
+import { StatusDot } from './status-dot.jsx';
+import { TestsFilterLinkButton } from './tests-filter-link-button.jsx';
 
 export type StatusCountProps = {
   /**
@@ -15,7 +15,7 @@ export type StatusCountProps = {
    */
   count: number;
   launchId?: string;
-  entityType?: "beforeTest" | "test" | "afterTest";
+  entityType?: 'beforeTest' | 'test' | 'afterTest';
 };
 
 export const StatusCount = ({
@@ -27,7 +27,7 @@ export const StatusCount = ({
   const statusQuery = useFindStatus({
     enabled: statusId != null,
     filters: {
-      id: statusId == undefined ? "" : statusId,
+      id: statusId ?? '',
     },
   });
 
@@ -75,14 +75,14 @@ export const StatusCount = ({
           size="w-2 h-2"
           title={response?.title}
         />
-        <span className="text-sm truncate">{response?.title || "Not set"}</span>
+        <span className="text-sm truncate">{response?.title || 'Not set'}</span>
         {href != null && (
           <TestsFilterLinkButton
             href={href}
             label={
               response?.title
                 ? `View ${response.title} results`
-                : "View filtered tests"
+                : 'View filtered tests'
             }
           />
         )}

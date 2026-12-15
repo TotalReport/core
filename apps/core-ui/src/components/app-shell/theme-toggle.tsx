@@ -1,44 +1,44 @@
-import { useTheme, type Theme } from "@/components/providers/theme-provider.js";
-import { Button } from "@/components/ui/button.js";
+import { Check, Monitor, Moon, Sun } from 'lucide-react';
+import { type Theme, useTheme } from '@/components/providers/theme-provider.js';
+import { Button } from '@/components/ui/button.js';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu.js";
-import { SidebarMenuButton } from "@/components/ui/sidebar.js";
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+} from '@/components/ui/dropdown-menu.js';
+import { SidebarMenuButton } from '@/components/ui/sidebar.js';
 
 const THEME_OPTIONS: { value: Theme; label: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
 ];
 
 /** Prefer an immediate visual change when leaving system. */
-function nextTheme(current: Theme, resolved: "light" | "dark"): Theme {
-  if (current === "system") {
-    return resolved === "dark" ? "light" : "dark";
+function nextTheme(current: Theme, resolved: 'light' | 'dark'): Theme {
+  if (current === 'system') {
+    return resolved === 'dark' ? 'light' : 'dark';
   }
-  if (current === "light") return "dark";
-  return "system";
+  if (current === 'light') return 'dark';
+  return 'system';
 }
 
 export function ThemeToggle({
   compact = false,
-  variant = "button",
+  variant = 'button',
 }: {
   compact?: boolean;
   /** Sidebar uses click-to-cycle (avoids tooltip+dropdown positioning bugs). */
-  variant?: "button" | "sidebar";
+  variant?: 'button' | 'sidebar';
 }) {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const ActiveIcon =
-    theme === "system" ? Monitor : resolvedTheme === "dark" ? Moon : Sun;
+    theme === 'system' ? Monitor : resolvedTheme === 'dark' ? Moon : Sun;
   const activeLabel =
-    THEME_OPTIONS.find((option) => option.value === theme)?.label ?? "Theme";
+    THEME_OPTIONS.find(option => option.value === theme)?.label ?? 'Theme';
 
-  if (variant === "sidebar") {
+  if (variant === 'sidebar') {
     return (
       <SidebarMenuButton
         type="button"
@@ -56,15 +56,20 @@ export function ThemeToggle({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size={compact ? "icon-sm" : "sm"}
-          className={compact ? undefined : "justify-start gap-2"}
+          size={compact ? 'icon-sm' : 'sm'}
+          className={compact ? undefined : 'justify-start gap-2'}
           aria-label="Change theme"
         >
           <ActiveIcon className="size-4" />
           {!compact && <span>Theme</span>}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" side="bottom" sideOffset={8} className="min-w-40">
+      <DropdownMenuContent
+        align="end"
+        side="bottom"
+        sideOffset={8}
+        className="min-w-40"
+      >
         {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
           <DropdownMenuItem
             key={value}

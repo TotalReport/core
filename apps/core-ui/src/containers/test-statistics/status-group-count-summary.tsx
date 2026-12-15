@@ -1,15 +1,15 @@
-import { useFindStatusGroup } from "@/hooks/api/status-groups/use-find-status-group.jsx";
-import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
-import { StatusDot } from "./status-dot.jsx";
-import { TestsFilterLinkButton } from "./tests-filter-link-button.jsx";
-import { Skeleton } from "../../components/ui/skeleton.jsx";
-import ErrorRetry from "@/components/ui/error-retry.js";
+import ErrorRetry from '@/components/ui/error-retry.js';
+import { useFindStatusGroup } from '@/hooks/api/status-groups/use-find-status-group.jsx';
+import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
+import { Skeleton } from '../../components/ui/skeleton.jsx';
+import { StatusDot } from './status-dot.jsx';
+import { TestsFilterLinkButton } from './tests-filter-link-button.jsx';
 
 export type StatusGroupSummaryProps = {
   groupId: string | null;
   count: number;
   launchId?: string;
-  entityType?: "beforeTest" | "test" | "afterTest";
+  entityType?: 'beforeTest' | 'test' | 'afterTest';
   statusIds?: (string | null)[];
 };
 
@@ -21,9 +21,9 @@ export const StatusGroupCountSummary = ({
   statusIds,
 }: StatusGroupSummaryProps) => {
   const statusGroupQuery = useFindStatusGroup({
-    enabled: groupId != undefined,
+    enabled: groupId !== undefined,
     filters: {
-      id: groupId == undefined ? "" : groupId,
+      id: groupId ?? '',
     },
   });
 
@@ -42,7 +42,11 @@ export const StatusGroupCountSummary = ({
   return (
     <div className="flex items-center gap-0.5">
       {statusGroupQuery.isError ? (
-        <ErrorRetry onRetry={() => statusGroupQuery.refetch()} label={"Err."} className="mr-1" />
+        <ErrorRetry
+          onRetry={() => statusGroupQuery.refetch()}
+          label={'Err.'}
+          className="mr-1"
+        />
       ) : groupId != null && statusGroupQuery.isPending ? (
         <Skeleton className="h-3 w-3 rounded-full mr-1" />
       ) : (
@@ -58,7 +62,7 @@ export const StatusGroupCountSummary = ({
           label={
             groupTitle
               ? `View ${groupTitle} ${entityType} results`
-              : "View filtered tests"
+              : 'View filtered tests'
           }
         />
       )}

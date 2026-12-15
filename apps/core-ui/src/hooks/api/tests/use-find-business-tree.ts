@@ -1,8 +1,8 @@
-import { testEntityFilterQueryParts } from "@/hooks/api/test-entities/test-entity-filter-query.js";
-import { api } from "@/lib/api-client.js";
-import { contract } from "@total-report/core-contract/contract";
-import type { BusinessTreeUniqueness } from "@total-report/core-contract/tests";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import type { contract } from '@total-report/core-contract/contract';
+import type { BusinessTreeUniqueness } from '@total-report/core-contract/tests';
+import type { ClientInferResponseBody } from '@ts-rest/core';
+import { testEntityFilterQueryParts } from '@/hooks/api/test-entities/test-entity-filter-query.js';
+import { api } from '@/lib/api-client.js';
 
 export type { BusinessTreeUniqueness };
 
@@ -11,13 +11,13 @@ export const useFindBusinessTree = ({
   businessPathPrefix,
   enabled,
 }: FindBusinessTreeParams) => {
-  const uniqueness = filters.uniqueness ?? "params";
+  const uniqueness = filters.uniqueness ?? 'params';
   const filterParts = testEntityFilterQueryParts(filters);
 
   return api.findBusinessTree.useQuery({
     queryKey: [
-      "business-tree",
-      businessPathPrefix ?? "",
+      'business-tree',
+      businessPathPrefix ?? '',
       uniqueness,
       ...filterParts.queryKey,
     ],
@@ -35,11 +35,11 @@ export const useFindBusinessTree = ({
 export type FindBusinessTreeParams = {
   filters: {
     uniqueness?: BusinessTreeUniqueness;
-    "title~cnt"?: string;
+    'title~cnt'?: string;
     attr?: string[];
     launchId?: string;
     correlationId?: string;
-    entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+    entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
     statusIds?: string[];
   };
   businessPathPrefix?: string;
@@ -51,4 +51,4 @@ export type BusinessTreeResponse = ClientInferResponseBody<
   200
 >;
 
-export type BusinessTreeNode = BusinessTreeResponse["nodes"][number];
+export type BusinessTreeNode = BusinessTreeResponse['nodes'][number];

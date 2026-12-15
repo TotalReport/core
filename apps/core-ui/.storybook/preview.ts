@@ -28,11 +28,12 @@ const preview: Preview = {
     layout: 'centered',
   },
   decorators: [
-    (Story) => React.createElement(
-      'div',
-      { className: 'font-sans antialiased' },
-      React.createElement(Story)
-    ),
+    Story =>
+      React.createElement(
+        'div',
+        { className: 'font-sans antialiased' },
+        React.createElement(Story),
+      ),
   ],
   tags: ['autodocs'],
 };

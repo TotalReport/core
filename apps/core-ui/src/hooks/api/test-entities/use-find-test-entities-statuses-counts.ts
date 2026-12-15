@@ -1,6 +1,6 @@
-import { api } from "@/lib/api-client.js";
-import { contract } from "@total-report/core-contract/contract";
-import { type ClientInferResponseBody } from "@ts-rest/core";
+import type { contract } from '@total-report/core-contract/contract';
+import type { ClientInferResponseBody } from '@ts-rest/core';
+import { api } from '@/lib/api-client.js';
 
 export const useFindTestEntitiesStatusesCounts = ({
   filters,
@@ -8,7 +8,7 @@ export const useFindTestEntitiesStatusesCounts = ({
 }: FindTestEntitiesStatusesCountsParams) => {
   const { launchId, distinct } = filters;
   return api.findTestEntitiesCountsByStatuses.useQuery({
-    queryKey: ["test-entities/counts/statuses", distinct, launchId],
+    queryKey: ['test-entities/counts/statuses', distinct, launchId],
     queryData: {
       query: {
         launchId: launchId,
@@ -28,7 +28,7 @@ export type FindTestEntitiesStatusesCountsParams = {
 };
 
 export type TestEntityType =
-  FindTestEntitiesStatusesCountsResponseData[0]["entityType"];
+  FindTestEntitiesStatusesCountsResponseData[0]['entityType'];
 
 export type FindTestEntitiesStatusesCountsResponseData =
   ClientInferResponseBody<

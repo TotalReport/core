@@ -1,13 +1,13 @@
-import { api } from "@/lib/api-client.js";
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import type { contract } from '@total-report/core-contract/contract';
+import type { ClientInferResponseBody } from '@ts-rest/core';
+import { api } from '@/lib/api-client.js';
 
 export const useFindLaunchesCount = ({
   filters: { reportId },
   enabled = true,
 }: FindLaunchesCountParams): FindLaunchesCountResponse => {
   const query = api.findLaunchesCount.useQuery({
-    queryKey: ["launches/count/", reportId],
+    queryKey: ['launches/count/', reportId],
     queryData: {
       query: {
         reportId: reportId,

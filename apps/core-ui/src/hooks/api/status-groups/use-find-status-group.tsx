@@ -1,8 +1,8 @@
-import { api } from "@/lib/api-client.js";
+import { api } from '@/lib/api-client.js';
 
 export const useFindStatusGroup = (params: FindStatusGroupParams) => {
   return api.readTestStatusGroup.useQuery({
-    queryKey: ["test-status-group", params.filters.id],
+    queryKey: ['test-status-group', params.filters.id],
     queryData: {
       params: {
         id: params?.filters.id,

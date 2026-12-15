@@ -1,15 +1,15 @@
-import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
-import { ChevronDown, ChevronRight } from "lucide-react";
-import { useState } from "react";
-import { StatusGroupCountSummary } from "./status-group-count-summary.jsx";
-import { StatusGroupDetail } from "./status-group-detail.jsx";
-import { TestsFilterLinkButton } from "./tests-filter-link-button.jsx";
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
+import { StatusGroupCountSummary } from './status-group-count-summary.jsx';
+import { StatusGroupDetail } from './status-group-detail.jsx';
+import { TestsFilterLinkButton } from './tests-filter-link-button.jsx';
 
 export type EntityTypeSectionProps = {
   /**
    * The type of entity (test, beforeTest, or afterTest)
    */
-  entityType: "test" | "beforeTest" | "afterTest";
+  entityType: 'test' | 'beforeTest' | 'afterTest';
   launchId?: string;
   /**
    * Map of status group IDs to maps of status IDs to their counts.
@@ -20,7 +20,7 @@ export type EntityTypeSectionProps = {
 export const EntityTypeSection = ({
   entityType,
   launchId,
-  counts
+  counts,
 }: EntityTypeSectionProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -29,13 +29,16 @@ export const EntityTypeSection = ({
 
   return (
     <div className="p-3">
-      <div
-        className="flex items-center justify-between cursor-pointer"
-        onClick={() => setIsExpanded(!isExpanded)}
-      >
+      <div className="flex items-center justify-between">
         <div className="flex items-center">
-          <ExpandableChevron isExpanded={isExpanded} />
-          <span className="font-medium">{displayName}</span>
+          <button
+            type="button"
+            className="flex items-center cursor-pointer"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            <ExpandableChevron isExpanded={isExpanded} />
+            <span className="font-medium">{displayName}</span>
+          </button>
           {entityHref != null && (
             <TestsFilterLinkButton
               href={entityHref}
@@ -48,7 +51,11 @@ export const EntityTypeSection = ({
             <StatusGroupCountSummary
               key={`${entityType}-group-${groupId}`}
               groupId={groupId}
-              count={groupData.size === 0 ? 0 : Array.from(groupData.values()).reduce((a, b) => a + b, 0)}
+              count={
+                groupData.size === 0
+                  ? 0
+                  : Array.from(groupData.values()).reduce((a, b) => a + b, 0)
+              }
               launchId={launchId}
               entityType={entityType}
               statusIds={Array.from(groupData.keys())}
@@ -94,7 +101,7 @@ const ExpandableChevron = ({ isExpanded }: { isExpanded: boolean }) => {
 };
 
 const ENTITY_TYPE_LABELS = {
-  test: "Tests",
-  beforeTest: "Before Tests",
-  afterTest: "After Tests",
+  test: 'Tests',
+  beforeTest: 'Before Tests',
+  afterTest: 'After Tests',
 } as const;

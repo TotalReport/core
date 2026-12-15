@@ -1,11 +1,11 @@
-import { api } from "@/lib/api-client.js";
+import { api } from '@/lib/api-client.js';
 
 export const useFindLaunch = ({
   filters: { id },
   enabled,
 }: FindLaunchParams) => {
   return api.readLaunch.useQuery({
-    queryKey: ["launch", id],
+    queryKey: ['launch', id],
     queryData: {
       params: { id },
     },

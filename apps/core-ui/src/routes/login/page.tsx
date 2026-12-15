@@ -1,21 +1,21 @@
-import { AuthPageShell } from "@/components/auth/auth-page-shell.js";
-import { useAuth } from "@/components/providers/auth-provider.jsx";
-import { Button } from "@/components/ui/button.js";
-import { Input } from "@/components/ui/input.js";
-import { Label } from "@/components/ui/label.js";
-import { Link, useNavigate } from "@modern-js/runtime/router";
-import { FormEvent, useState } from "react";
+import { Link, useNavigate } from '@modern-js/runtime/router';
+import { type FormEvent, useState } from 'react';
+import { AuthPageShell } from '@/components/auth/auth-page-shell.js';
+import { useAuth } from '@/components/providers/auth-provider.jsx';
+import { Button } from '@/components/ui/button.js';
+import { Input } from '@/components/ui/input.js';
+import { Label } from '@/components/ui/label.js';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (isAuthenticated) {
-    navigate("/launches", { replace: true });
+    navigate('/launches', { replace: true });
   }
 
   const onSubmit = async (event: FormEvent) => {
@@ -27,21 +27,19 @@ export default function LoginPage() {
     setIsSubmitting(false);
 
     if (result.ok) {
-      navigate("/launches", { replace: true });
+      navigate('/launches', { replace: true });
       return;
     }
 
-    if (result.reason === "invalid_credentials") {
-      setError("Invalid email or password.");
+    if (result.reason === 'invalid_credentials') {
+      setError('Invalid email or password.');
       return;
     }
-    if (result.reason === "forbidden") {
-      setError(
-        "Your account is not active or your email is not verified yet.",
-      );
+    if (result.reason === 'forbidden') {
+      setError('Your account is not active or your email is not verified yet.');
       return;
     }
-    setError("Login failed. Please try again.");
+    setError('Login failed. Please try again.');
   };
 
   return (
@@ -50,7 +48,7 @@ export default function LoginPage() {
       description="Access launches, history, and test reports."
       footer={
         <>
-          No account?{" "}
+          No account?{' '}
           <Link
             className="font-medium text-foreground underline-offset-4 hover:underline"
             to="/register"
@@ -68,7 +66,7 @@ export default function LoginPage() {
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             required
           />
         </div>
@@ -79,7 +77,7 @@ export default function LoginPage() {
             type="password"
             autoComplete="current-password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={e => setPassword(e.target.value)}
             required
           />
         </div>
@@ -89,7 +87,7 @@ export default function LoginPage() {
           </p>
         )}
         <Button className="w-full" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Signing in…" : "Sign in"}
+          {isSubmitting ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
     </AuthPageShell>

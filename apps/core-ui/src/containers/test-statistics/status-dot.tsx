@@ -1,4 +1,4 @@
-import { getStatusBackground } from "@/lib/test-statistics-utils.js";
+import { getStatusBackground } from '@/lib/test-statistics-utils.js';
 
 export type StatusDotProps = {
   color?: string | null;
@@ -8,7 +8,7 @@ export type StatusDotProps = {
 
 export const StatusDot = ({
   color,
-  size = "w-3 h-3",
+  size = 'w-3 h-3',
   title,
 }: StatusDotProps) => (
   <div

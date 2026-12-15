@@ -5,9 +5,9 @@
 export type TestEntityFilterQueryFields = {
   launchId?: string;
   correlationId?: string;
-  entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+  entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
   statusIds?: string[];
-  "title~cnt"?: string;
+  'title~cnt'?: string;
   attr?: string[];
 };
 
@@ -20,7 +20,7 @@ export function testEntityFilterQueryParts(
       filters.correlationId,
       filters.entityTypes,
       filters.statusIds,
-      filters["title~cnt"],
+      filters['title~cnt'],
       filters.attr,
     ] as const,
     query: {
@@ -28,7 +28,7 @@ export function testEntityFilterQueryParts(
       correlationId: filters.correlationId,
       entityTypes: filters.entityTypes,
       statusIds: filters.statusIds,
-      "title~cnt": filters["title~cnt"],
+      'title~cnt': filters['title~cnt'],
       attr: filters.attr,
     },
   };

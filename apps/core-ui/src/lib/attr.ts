@@ -9,7 +9,9 @@ export function toAttrQuery(raw: string | undefined): string[] | undefined {
   return values.length > 0 ? values : undefined;
 }
 
-export function fromAttrQuery(values: string[] | undefined): string | undefined {
+export function fromAttrQuery(
+  values: string[] | undefined,
+): string | undefined {
   if (values === undefined || values.length === 0) {
     return undefined;
   }
@@ -42,6 +44,6 @@ export function removeAttrFilter(
   current: string[] | undefined,
   label: string,
 ): string[] | undefined {
-  const next = (current ?? []).filter((value) => value !== label);
+  const next = (current ?? []).filter(value => value !== label);
   return next.length > 0 ? next : undefined;
 }

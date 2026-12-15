@@ -1,20 +1,20 @@
-import { EditableNumber } from "@/components/ui/editable-number.js";
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { EditableNumber } from '@/components/ui/editable-number.js';
 import {
   Pagination,
   PaginationContent,
   PaginationItem,
   PaginationLink,
-} from "@/components/ui/pagination.js";
+} from '@/components/ui/pagination.js';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select.js";
-import { totalPagesCount } from "@/lib/pagination-utils.js";
-import { cn } from "@/lib/utils.js";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+} from '@/components/ui/select.js';
+import { totalPagesCount } from '@/lib/pagination-utils.js';
+import { cn } from '@/lib/utils.js';
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
 
@@ -64,7 +64,7 @@ export function PaginationBlock({
                 href={getHref(page - 1, pageSize)}
                 size="icon-sm"
                 aria-label="Previous page"
-                className={cn(page <= 1 && "pointer-events-none opacity-40")}
+                className={cn(page <= 1 && 'pointer-events-none opacity-40')}
               >
                 <ChevronLeft className="size-4" />
               </PaginationLink>
@@ -73,7 +73,7 @@ export function PaginationBlock({
                 size="icon-sm"
                 aria-label="Previous page"
                 onClick={() => page > 1 && setPage(page - 1)}
-                className={cn(page <= 1 && "pointer-events-none opacity-40")}
+                className={cn(page <= 1 && 'pointer-events-none opacity-40')}
               >
                 <ChevronLeft className="size-4" />
               </PaginationLink>
@@ -85,7 +85,7 @@ export function PaginationBlock({
                 value={page}
                 min={1}
                 max={totalPages}
-                onSubmit={(value) => setPage(Number(value))}
+                onSubmit={value => setPage(Number(value))}
               />
               <span className="text-muted-foreground">/</span>
               <span className="text-muted-foreground">{totalPages}</span>
@@ -98,7 +98,7 @@ export function PaginationBlock({
                 size="icon-sm"
                 aria-label="Next page"
                 className={cn(
-                  page >= totalPages && "pointer-events-none opacity-40",
+                  page >= totalPages && 'pointer-events-none opacity-40',
                 )}
               >
                 <ChevronRight className="size-4" />
@@ -109,7 +109,7 @@ export function PaginationBlock({
                 aria-label="Next page"
                 onClick={() => page < totalPages && setPage(page + 1)}
                 className={cn(
-                  page >= totalPages && "pointer-events-none opacity-40",
+                  page >= totalPages && 'pointer-events-none opacity-40',
                 )}
               >
                 <ChevronRight className="size-4" />
@@ -122,17 +122,21 @@ export function PaginationBlock({
       <div className="flex items-center gap-2">
         <Select
           value={pageSizeValue}
-          onValueChange={(value) => {
+          onValueChange={value => {
             // Parent should reset page in the same URL update as pageSize
             // (separate setPage + setPageSize races and drops one param).
             setPageSize(Number(value));
           }}
         >
-          <SelectTrigger size="sm" className="w-[4.5rem]" aria-label="Page size">
+          <SelectTrigger
+            size="sm"
+            className="w-[4.5rem]"
+            aria-label="Page size"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="end">
-            {PAGE_SIZE_OPTIONS.map((size) => (
+            {PAGE_SIZE_OPTIONS.map(size => (
               <SelectItem key={size} value={String(size)}>
                 {size}
               </SelectItem>

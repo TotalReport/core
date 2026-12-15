@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button.jsx";
-import { Link } from "@modern-js/runtime/router";
-import { ExternalLink } from "lucide-react";
+import { Link } from '@modern-js/runtime/router';
+import { ExternalLink } from 'lucide-react';
+import { Button } from '@/components/ui/button.jsx';
 
 export type TestsFilterLinkButtonProps = {
   href: string;
@@ -9,7 +9,7 @@ export type TestsFilterLinkButtonProps = {
 
 export const TestsFilterLinkButton = ({
   href,
-  label = "Open filtered tests",
+  label = 'Open filtered tests',
 }: TestsFilterLinkButtonProps) => {
   return (
     <Button
@@ -22,7 +22,7 @@ export const TestsFilterLinkButton = ({
         to={href}
         title={href}
         aria-label={label}
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
       >
         <ExternalLink />
       </Link>

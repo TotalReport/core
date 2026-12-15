@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils.js";
-import { formatDistanceToNow } from "date-fns";
-import type { ReactNode } from "react";
+import { formatDistanceToNow } from 'date-fns';
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils.js';
 
 type CommonRowProps = {
   title: string;
@@ -15,13 +15,13 @@ type CommonRowProps = {
 };
 
 type AnchorRowProps = CommonRowProps & {
-  as: "a";
+  as: 'a';
   href: string;
   onClick: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 };
 
 type ButtonRowProps = CommonRowProps & {
-  as?: "button";
+  as?: 'button';
   href?: never;
   onClick: () => void;
 };
@@ -32,8 +32,8 @@ export function SelectableListRow(props: SelectableListRowProps) {
   const { title, timestamp, selected, meta, body, footer, className } = props;
 
   const rowClassName = cn(
-    "flex w-full flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent/60",
-    selected && "border-border bg-muted/70",
+    'flex w-full flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent/60',
+    selected && 'border-border bg-muted/70',
     className,
   );
 
@@ -46,8 +46,8 @@ export function SelectableListRow(props: SelectableListRowProps) {
         </div>
         <div
           className={cn(
-            "shrink-0 text-xs tabular-nums",
-            selected ? "text-foreground" : "text-muted-foreground",
+            'shrink-0 text-xs tabular-nums',
+            selected ? 'text-foreground' : 'text-muted-foreground',
           )}
         >
           {formatDistanceToNow(new Date(timestamp), { addSuffix: true })}
@@ -58,7 +58,7 @@ export function SelectableListRow(props: SelectableListRowProps) {
     </>
   );
 
-  if (props.as === "a") {
+  if (props.as === 'a') {
     return (
       <a href={props.href} className={rowClassName} onClick={props.onClick}>
         {content}

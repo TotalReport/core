@@ -1,24 +1,24 @@
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import { useQueryClient } from '@tanstack/react-query';
+import type { contract } from '@total-report/core-contract/contract';
+import type { ClientInferResponseBody } from '@ts-rest/core';
 import {
   createContext,
-  PropsWithChildren,
+  type PropsWithChildren,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
-} from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { authenticatedClient, publicClient } from "@/lib/api-client.js";
-import { onUnauthorized } from "@/lib/auth-session.js";
+} from 'react';
+import { authenticatedClient, publicClient } from '@/lib/api-client.js';
+import { onUnauthorized } from '@/lib/auth-session.js';
 import {
   clearTokens,
   getRefreshToken,
   loadTokens,
+  type StoredTokens,
   saveTokens,
-  StoredTokens,
-} from "@/lib/auth-storage.js";
+} from '@/lib/auth-storage.js';
 
 // Works for now, but requires refactoring. Too complex.
 
@@ -39,11 +39,11 @@ type AuthContextValue = {
 
 type LoginResult =
   | { ok: true }
-  | { ok: false; reason: "invalid_credentials" | "forbidden" | "unknown" };
+  | { ok: false; reason: 'invalid_credentials' | 'forbidden' | 'unknown' };
 
 type RegisterResult =
   | { ok: true; needsLogin: boolean }
-  | { ok: false; reason: "email_taken" | "unknown" };
+  | { ok: false; reason: 'email_taken' | 'unknown' };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -93,13 +93,13 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
       const response = await publicClient.login({ body: { email, password } });
 
       if (response.status === 401) {
-        return { ok: false, reason: "invalid_credentials" };
+        return { ok: false, reason: 'invalid_credentials' };
       }
       if (response.status === 403) {
-        return { ok: false, reason: "forbidden" };
+        return { ok: false, reason: 'forbidden' };
       }
       if (response.status !== 200) {
-        return { ok: false, reason: "unknown" };
+        return { ok: false, reason: 'unknown' };
       }
 
       applyTokens(response.body.tokens);
@@ -121,10 +121,10 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
       });
 
       if (response.status === 400) {
-        return { ok: false, reason: "email_taken" };
+        return { ok: false, reason: 'email_taken' };
       }
       if (response.status !== 201) {
-        return { ok: false, reason: "unknown" };
+        return { ok: false, reason: 'unknown' };
       }
 
       if (response.body.isEmailVerified) {
@@ -161,15 +161,13 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     [user, isBootstrapping, login, register, logout],
   );
 
-  return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = (): AuthContextValue => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error("useAuth must be used within AuthProvider");
+    throw new Error('useAuth must be used within AuthProvider');
   }
   return context;
 };

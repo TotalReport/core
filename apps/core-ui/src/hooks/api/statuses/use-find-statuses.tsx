@@ -1,12 +1,12 @@
-import { api } from "@/lib/api-client.js";
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import type { contract } from '@total-report/core-contract/contract';
+import type { ClientInferResponseBody } from '@ts-rest/core';
+import { api } from '@/lib/api-client.js';
 
 export const useFindStatuses = (
-  params?: FindStatusesParams
+  params?: FindStatusesParams,
 ): FindStatusesResponse => {
   const query = api.findTestStatuses.useQuery({
-    queryKey: ["test-statuses"],
+    queryKey: ['test-statuses'],
     enabled: params?.enabled !== false,
   });
 
@@ -60,7 +60,7 @@ export type FindStatusesResponse =
       refetch: () => void;
     };
 
-export type StatusEntity = FindStatusesResponseData["items"][0];
+export type StatusEntity = FindStatusesResponseData['items'][0];
 
 export type FindStatusesResponseData = ClientInferResponseBody<
   typeof contract.findTestStatuses,

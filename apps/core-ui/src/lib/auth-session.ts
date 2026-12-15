@@ -2,17 +2,18 @@ import {
   clearTokens,
   getRefreshToken,
   saveTokens,
-} from "@/lib/auth-storage.js";
+} from '@/lib/auth-storage.js';
 
-const baseUrl =
-  process.env.CORE_SERVICE_BASE_URL || "http://localhost:3030";
+const baseUrl = process.env.CORE_SERVICE_BASE_URL || 'http://localhost:3030';
 
 type UnauthorizedListener = () => void;
 
 const unauthorizedListeners = new Set<UnauthorizedListener>();
 
 /** Subscribe to forced logout (expired/invalid session). Returns unsubscribe. */
-export const onUnauthorized = (listener: UnauthorizedListener): (() => void) => {
+export const onUnauthorized = (
+  listener: UnauthorizedListener,
+): (() => void) => {
   unauthorizedListeners.add(listener);
   return () => {
     unauthorizedListeners.delete(listener);
@@ -51,8 +52,8 @@ const doRefresh = async (): Promise<boolean> => {
 
   try {
     const response = await fetch(`${baseUrl}/v1/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
     });
 
@@ -86,4 +87,4 @@ export const clearSessionTokens = (): void => {
 };
 
 export const isAuthApiPath = (path: string): boolean =>
-  path.includes("/v1/auth/");
+  path.includes('/v1/auth/');

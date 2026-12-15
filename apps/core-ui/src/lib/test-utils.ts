@@ -1,6 +1,6 @@
-import { StatusEntity } from "@/hooks/api/statuses/use-find-statuses.jsx";
-import { StatusGroupEntity } from "@/hooks/api/status-groups/use-find-status-groups.js";
-import { TestEntity } from "@/hooks/api/test-entities/use-find-test-entities.js";
+import type { StatusGroupEntity } from '@/hooks/api/status-groups/use-find-status-groups.js';
+import type { StatusEntity } from '@/hooks/api/statuses/use-find-statuses.jsx';
+import type { TestEntity } from '@/hooks/api/test-entities/use-find-test-entities.js';
 
 export type FormattedTestEntity = {
   id: string;
@@ -27,7 +27,7 @@ export type FormattedTestEntity = {
 export function formatTestEntity(
   test: TestEntity,
   statuses: StatusEntity[],
-  statusGroups: StatusGroupEntity[]
+  statusGroups: StatusGroupEntity[],
 ): FormattedTestEntity {
   return {
     id: test.id,
@@ -42,10 +42,19 @@ export function formatTestEntity(
 }
 
 export function formatTestDetails(
-  test: any,
+  test: Pick<
+    TestEntity,
+    | 'id'
+    | 'title'
+    | 'statusId'
+    | 'startedTimestamp'
+    | 'finishedTimestamp'
+    | 'correlationId'
+    | 'argumentsHash'
+  >,
   statuses: StatusEntity[],
   statusGroups: StatusGroupEntity[],
-  entityType: string
+  entityType: string,
 ): FormattedTestEntity {
   return {
     id: test.id,
@@ -62,14 +71,14 @@ export function formatTestDetails(
 function formatStatus(
   statusId: string | undefined,
   statuses: StatusEntity[],
-  statusGroups: StatusGroupEntity[]
-): FormattedTestEntity["status"] {
+  statusGroups: StatusGroupEntity[],
+): FormattedTestEntity['status'] {
   if (!statusId) return undefined;
-  
-  const status = statuses.find((status) => status.id === statusId);
+
+  const status = statuses.find(status => status.id === statusId);
   if (!status) return undefined;
 
-  const group = statusGroups.find((group) => group.id === status.groupId);
+  const group = statusGroups.find(group => group.id === status.groupId);
   if (!group) return undefined;
 
   return {
@@ -86,7 +95,9 @@ function formatStatus(
   };
 }
 
-export function getTestTypeFromEntityType(entityType: string): 'test' | 'beforeTest' | 'afterTest' {
+export function getTestTypeFromEntityType(
+  entityType: string,
+): 'test' | 'beforeTest' | 'afterTest' {
   switch (entityType) {
     case 'beforeTest':
       return 'beforeTest';
@@ -103,7 +114,6 @@ export function getDisplayNameForEntityType(entityType: string): string {
       return 'Before Test';
     case 'afterTest':
       return 'After Test';
-    case 'test':
     default:
       return 'Test';
   }

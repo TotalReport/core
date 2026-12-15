@@ -1,15 +1,15 @@
-import {
-  toStatusGroupResponse,
-  toStatusResponse,
-} from "@/storybook/converters/status-response.js";
-import { ApiMock } from "@/storybook/mocks/api-mock.js";
-import type { Meta, StoryObj } from "@storybook/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { Meta, StoryObj } from '@storybook/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   DEFAULT_TEST_STATUSES,
   TEST_STATUS_GROUPS,
-} from "@total-report/core-schema/constants";
-import { StatusGroupDetail } from "./status-group-detail.jsx";
+} from '@total-report/core-schema/constants';
+import {
+  toStatusGroupResponse,
+  toStatusResponse,
+} from '@/storybook/converters/status-response.js';
+import { ApiMock } from '@/storybook/mocks/api-mock.js';
+import { StatusGroupDetail } from './status-group-detail.jsx';
 
 const apiMock = new ApiMock();
 
@@ -19,13 +19,13 @@ const queryClient = new QueryClient({
 });
 
 const meta = {
-  title: "Containers/TestsStatistics/StatusGroupDetail",
+  title: 'Containers/TestsStatistics/StatusGroupDetail',
   component: StatusGroupDetail,
   parameters: {
-    layout: "centered",
+    layout: 'centered',
   },
   decorators: [
-    (Story) => {
+    Story => {
       queryClient.clear();
       return (
         <QueryClientProvider client={queryClient}>
@@ -34,7 +34,7 @@ const meta = {
       );
     },
   ],
-  tags: ["autodocs"],
+  tags: ['autodocs'],
 } satisfies Meta<typeof StatusGroupDetail>;
 
 export default meta;
@@ -55,15 +55,15 @@ export const Success: Story = {
       handlers: [
         apiMock.readTestStatusGroup(
           TEST_STATUS_GROUPS.PASSED_GROUP.id,
-          toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP)
+          toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP),
         ),
         apiMock.readTestStatus(
           DEFAULT_TEST_STATUSES.PASSED.id,
-          toStatusResponse(DEFAULT_TEST_STATUSES.PASSED)
+          toStatusResponse(DEFAULT_TEST_STATUSES.PASSED),
         ),
         apiMock.readTestStatus(
           DEFAULT_TEST_STATUSES.FAILED.id,
-          toStatusResponse(DEFAULT_TEST_STATUSES.FAILED)
+          toStatusResponse(DEFAULT_TEST_STATUSES.FAILED),
         ),
       ],
     },
@@ -77,13 +77,15 @@ export const Loading: Story = {
   },
   parameters: {
     msw: {
-      handlers: [apiMock.readTestStatusGroupInfinite(TEST_STATUS_GROUPS.PASSED_GROUP.id),
-      apiMock.readTestStatusInfinite(DEFAULT_TEST_STATUSES.PASSED.id)],
+      handlers: [
+        apiMock.readTestStatusGroupInfinite(TEST_STATUS_GROUPS.PASSED_GROUP.id),
+        apiMock.readTestStatusInfinite(DEFAULT_TEST_STATUSES.PASSED.id),
+      ],
     },
   },
 };
 
-export const Error: Story = {
+export const ErrorState: Story = {
   args: {
     groupId: TEST_STATUS_GROUPS.PASSED_GROUP.id,
     counts: new Map([[DEFAULT_TEST_STATUSES.PASSED.id, 0]]),
@@ -91,9 +93,13 @@ export const Error: Story = {
   parameters: {
     msw: {
       handlers: [
-        apiMock.readTestStatusGroupCustom(TEST_STATUS_GROUPS.PASSED_GROUP.id, 500, {
-          error: "Failed",
-        }),
+        apiMock.readTestStatusGroupCustom(
+          TEST_STATUS_GROUPS.PASSED_GROUP.id,
+          500,
+          {
+            error: 'Failed',
+          },
+        ),
       ],
     },
   },

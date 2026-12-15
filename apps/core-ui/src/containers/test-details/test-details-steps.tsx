@@ -1,23 +1,33 @@
-import { useFindTestSteps } from "@/hooks/api/test-steps/use-find-test-steps.js";
-import { Skeleton } from "../../components/ui/skeleton.jsx";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible.jsx";
-import { Button } from "@/components/ui/button.jsx";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils.js";
-import ErrorRetry from "@/components/ui/error-retry.js";
+import { ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/button.jsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible.jsx';
+import ErrorRetry from '@/components/ui/error-retry.js';
+import { useFindTestSteps } from '@/hooks/api/test-steps/use-find-test-steps.js';
+import { cn } from '@/lib/utils.js';
+import { Skeleton } from '../../components/ui/skeleton.jsx';
 
 type TestsDetailsStepsProps = {
   testId: string | undefined;
   className?: string;
 };
 
-export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) => {
-    const testQuery = useFindTestSteps({ enabled: testId != undefined, filters: { testId: testId ?? "" } });
+export const TestDetailsSteps = ({
+  testId,
+  className,
+}: TestsDetailsStepsProps) => {
+  const testQuery = useFindTestSteps({
+    enabled: testId !== undefined,
+    filters: { testId: testId ?? '' },
+  });
 
   // undefined case: testId not provided
-  if (testId == undefined) {
+  if (testId === undefined) {
     return (
-      <div className={cn("text-muted-foreground text-sm", className)}>
+      <div className={cn('text-muted-foreground text-sm', className)}>
         — / —
       </div>
     );
@@ -26,10 +36,10 @@ export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) 
   const isLoading = Boolean(testQuery.isPending);
   const isError = Boolean(testQuery.isError);
   const hasData = Array.isArray(testQuery.data?.body);
-  const count = hasData ? (testQuery as any).data.body.length : 0;
+  const count = hasData ? (testQuery.data?.body?.length ?? 0) : 0;
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn('flex flex-col gap-3', className)}>
       <Collapsible>
         <div className="flex items-center justify-between">
           <p className="text-muted-foreground">
@@ -42,7 +52,6 @@ export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) 
               // Only show count when query has data and is not loading or errored
               <span className="ml-2">({count})</span>
             ) : null}
-
             {!isError && (
               <CollapsibleTrigger asChild>
                 <Button
@@ -59,7 +68,11 @@ export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) 
 
           {isError ? (
             <div className="ml-3">
-              <ErrorRetry onRetry={() => testQuery!.refetch()} className="text-xs" label={"Err."} />
+              <ErrorRetry
+                onRetry={() => testQuery?.refetch()}
+                className="text-xs"
+                label={'Err.'}
+              />
             </div>
           ) : null}
         </div>
@@ -68,24 +81,28 @@ export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) 
           <CollapsibleContent>
             {testQuery == null ? (
               // If the hook was not initialized because id is undefined, show undefined placeholder
-              <div className={cn("text-muted-foreground text-sm mt-1")}>— / —</div>
+              <div className={cn('text-muted-foreground text-sm mt-1')}>
+                — / —
+              </div>
             ) : testQuery.isPending ? (
               <div className="mt-1 flex items-center gap-2">
                 <Skeleton className="h-3 w-24" />
                 <Skeleton className="h-3 w-24" />
               </div>
             ) : (
-            <ol className="list-decimal ml-4 mt-1">
+              <ol className="list-decimal ml-4 mt-1">
                 {testQuery.data?.body?.length ? (
-                  testQuery.data.body.map((s: any) => (
+                  testQuery.data.body.map(s => (
                     <li key={s.id} className="text-sm mb-2">
                       <Collapsible>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span
                               className={cn(
-                                "inline-block h-2 w-2 rounded-full",
-                                s.isSuccessful ? "bg-step-successfull" : "bg-step-failed"
+                                'inline-block h-2 w-2 rounded-full',
+                                s.isSuccessful
+                                  ? 'bg-step-successfull'
+                                  : 'bg-step-failed',
                               )}
                               aria-hidden
                             />
@@ -99,24 +116,31 @@ export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) 
                               </Button>
                             </CollapsibleTrigger>
                           </div>
-                          <div className="text-xs text-muted-foreground">#{s.id}</div>
+                          <div className="text-xs text-muted-foreground">
+                            #{s.id}
+                          </div>
                         </div>
 
                         <CollapsibleContent>
                           <div className="text-xs text-muted-foreground mt-1">
-                            <div>Thread: {s.thread ?? "-"}</div>
-                            <div>Process: {s.process ?? "-"}</div>
+                            <div>Thread: {s.thread ?? '-'}</div>
+                            <div>Process: {s.process ?? '-'}</div>
                             <div>
-                              Created: {s.createdTimestamp ? new Date(s.createdTimestamp).toLocaleString() : "-"}
+                              Started:{' '}
+                              {s.startedTimestamp
+                                ? new Date(s.startedTimestamp).toLocaleString()
+                                : '-'}
                             </div>
                             <div>
-                              Started: {s.startedTimestamp ? new Date(s.startedTimestamp).toLocaleString() : "-"}
-                            </div>
-                            <div>
-                              Finished: {s.finishedTimestamp ? new Date(s.finishedTimestamp).toLocaleString() : "-"}
+                              Finished:{' '}
+                              {s.finishedTimestamp
+                                ? new Date(s.finishedTimestamp).toLocaleString()
+                                : '-'}
                             </div>
                             {s.errorMessage && (
-                              <div className="text-xs text-error-foreground mt-1">Error: {s.errorMessage}</div>
+                              <div className="text-xs text-error-foreground mt-1">
+                                Error: {s.errorMessage}
+                              </div>
                             )}
                           </div>
                         </CollapsibleContent>
@@ -126,10 +150,10 @@ export const TestDetailsSteps = ({ testId, className }: TestsDetailsStepsProps) 
                 ) : (
                   <li className="text-sm text-muted-foreground">No steps</li>
                 )}
-            </ol>
-          )}
-        </CollapsibleContent>
-      )}
+              </ol>
+            )}
+          </CollapsibleContent>
+        )}
       </Collapsible>
     </div>
   );

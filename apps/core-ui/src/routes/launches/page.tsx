@@ -1,10 +1,10 @@
-import { LaunchesListBlock } from "@/containers/launches-list/launches-list-block.jsx";
-import { useUrlParams } from "@/hooks/url/use-url-params.jsx";
-import { fromAttrQuery, toAttrQuery } from "@/lib/attr.js";
-import LaunchesUrlParams from "@/types/launches-url-params.js";
-import { useNavigate } from "@modern-js/runtime/router";
+import { useNavigate } from '@modern-js/runtime/router';
+import { LaunchesListBlock } from '@/containers/launches-list/launches-list-block.jsx';
+import { useUrlParams } from '@/hooks/url/use-url-params.jsx';
+import { fromAttrQuery, toAttrQuery } from '@/lib/attr.js';
+import type LaunchesUrlParams from '@/types/launches-url-params.js';
 
-export const title = "Launches - Total Report";
+export const title = 'Launches - Total Report';
 
 function LaunchesPageContent() {
   const navigate = useNavigate();
@@ -13,13 +13,13 @@ function LaunchesPageContent() {
   const { urlParams, setUrlParams } = useParams<LaunchesUrlParams>({
     page: {
       defaultValue: 1,
-      constraintFn: (value) => Math.max(1, value),
+      constraintFn: value => Math.max(1, value),
     },
     pageSize: {
       defaultValue: 10,
-      constraintFn: (value) => Math.max(1, value),
+      constraintFn: value => Math.max(1, value),
     },
-    "title~cnt": { defaultValue: undefined },
+    'title~cnt': { defaultValue: undefined },
     attr: { defaultValue: undefined },
     selectedLaunchId: { defaultValue: undefined },
   });
@@ -36,12 +36,12 @@ function LaunchesPageContent() {
         pagination={{
           page,
           pageSize,
-          setPage: (nextPage) => setUrlParams({ page: nextPage }),
-          setPageSize: (nextPageSize) =>
+          setPage: nextPage => setUrlParams({ page: nextPage }),
+          setPageSize: nextPageSize =>
             setUrlParams({ pageSize: nextPageSize, page: 1 }),
         }}
         filters={filters}
-        onFiltersChange={(v) =>
+        onFiltersChange={v =>
           setUrlParams({
             ...v,
             attr: fromAttrQuery(v.attr),
@@ -49,7 +49,7 @@ function LaunchesPageContent() {
         }
         selection={{
           selectedId: urlParams.selectedLaunchId ?? null,
-          onSelect: (launchId) => navigate(`/launches/${launchId}`),
+          onSelect: launchId => navigate(`/launches/${launchId}`),
         }}
       />
     </div>

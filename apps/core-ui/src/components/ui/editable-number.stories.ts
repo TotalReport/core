@@ -8,7 +8,8 @@ const meta = {
     layout: 'centered',
     docs: {
       description: {
-        component: 'An editable number component that displays a whole number and allows inline editing when clicked. All inputs are automatically rounded to integers.',
+        component:
+          'An editable number component that displays a whole number and allows inline editing when clicked. All inputs are automatically rounded to integers.',
       },
     },
   },
@@ -97,7 +98,8 @@ export const WithMinimum: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'The component enforces a minimum value of 0. Try editing to a negative number.',
+        story:
+          'The component enforces a minimum value of 0. Try editing to a negative number.',
       },
     },
   },
@@ -114,7 +116,8 @@ export const WithMaximum: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'The component enforces a maximum value of 100. Try editing to a number above 100.',
+        story:
+          'The component enforces a maximum value of 100. Try editing to a number above 100.',
       },
     },
   },
@@ -150,7 +153,8 @@ export const Disabled: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'When min and max are equal, the component becomes disabled and non-editable.',
+        story:
+          'When min and max are equal, the component becomes disabled and non-editable.',
       },
     },
   },
@@ -220,7 +224,8 @@ export const IntegerOnly: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Component always accepts only whole numbers. Decimal inputs will be automatically rounded.',
+        story:
+          'Component always accepts only whole numbers. Decimal inputs will be automatically rounded.',
       },
     },
   },
@@ -254,7 +259,8 @@ export const IntegerStepping: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Component with integer stepping. Use browser arrow controls to increment/decrement by 1.',
+        story:
+          'Component with integer stepping. Use browser arrow controls to increment/decrement by 1.',
       },
     },
   },
