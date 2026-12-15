@@ -6,7 +6,7 @@ alwaysApply: false
 
 # core-ui
 
-Modern.js 2 + React 18 + Tailwind + Radix (shadcn-style).
+Modern.js 3 + React 18 + Tailwind + Radix (shadcn-style).
 
 ## Structure
 
@@ -16,6 +16,17 @@ Modern.js 2 + React 18 + Tailwind + Radix (shadcn-style).
 - `src/hooks/api/{domain}/` — TanStack Query wrappers per API resource
 - `src/hooks/url/` — URL param sync
 - `src/lib/api-client.ts` — `initTsrReactQuery(contract, { baseUrl })`
+
+## Host primitives (list / detail / filters)
+
+Shared building blocks for list and detail surfaces (plugin-ready host chrome):
+
+- `containers/list-filters/` — `ListFiltersChrome`, chips, shared title/attributes editors; domain configs stay as data (`TEST_ENTITY_FILTERS`, launch filters)
+- `containers/list/` — `EntityListShell`, `SelectableListRow`
+- `containers/detail/` — `DetailPageLayout`, `MetaGrid` / `MetaField`
+- `components/host/dashboard-slot.tsx` — first extension seam; slot id `launch-overview` on launch details
+
+Future dashboard plugins talk via `@total-report/core-contract` (and host slots) — never import `core-service` or Drizzle.
 
 ## Data fetching pattern
 
@@ -28,6 +39,7 @@ export const useFindLaunches = ({ pagination, filters, enabled }: Params) =>
   });
 ```
 
+- Shared test-entity filter query fragments: `hooks/api/test-entities/test-entity-filter-query.ts` (`testEntityFilterQueryParts`).
 - Infer response types via `ClientInferResponseBody<typeof contract.findLaunches, 200>`.
 - API base URL: `CORE_SERVICE_BASE_URL` env (default `http://localhost:3030`).
 - Lint: Biome (`pnpm lint`). Stories: Storybook (`pnpm storybook`).

@@ -1,13 +1,14 @@
+import { DashboardSlot } from "@/components/host/dashboard-slot.js";
 import { AttributeBadges } from "@/components/ui/attribute-badges.js";
+import { Button } from "@/components/ui/button.jsx";
+import { DetailPageLayout } from "@/containers/detail/detail-page-layout.js";
+import { MetaField, MetaGrid } from "@/containers/detail/meta-grid.js";
 import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
 import { buildTestsFilterPath } from "@/lib/test-statistics-utils.js";
 import { format } from "date-fns";
 import { Pencil, Trash2 } from "lucide-react";
 import { TestsFilterLinkButton } from "../test-statistics/tests-filter-link-button.jsx";
 import { TestsStatistics } from "../test-statistics/tests-statistics.jsx";
-import { Button } from "../../components/ui/button.jsx";
-import { Skeleton } from "../../components/ui/skeleton.jsx";
-import ErrorRetry from "@/components/ui/error-retry.js";
 
 interface LaunchDetailsProps {
   launchId: string;
@@ -15,77 +16,34 @@ interface LaunchDetailsProps {
 
 export default function LaunchDetails({ launchId }: LaunchDetailsProps) {
   const launchQuery = useFindLaunch({
-    filters: { id: launchId }
+    filters: { id: launchId },
   });
 
   const launch = launchQuery.data;
-  const launchLoading = launchQuery.isPending;
-  const launchError = launchQuery.isError;
 
-  if (launchLoading) {
-    return (
-      <div className="p-6 h-full overflow-auto">
-        <div className="flex flex-col gap-6">
-          <div>
-            <Skeleton className="h-8 w-48" />
-            <div className="mt-2">
-              <Skeleton className="h-3 w-36" />
-            </div>
-          </div>
+  return (
+    <DetailPageLayout
+      isPending={launchQuery.isPending}
+      isError={launchQuery.isError || (!launchQuery.isPending && !launch)}
+      onRetry={() => {
+        launchQuery.refetch();
+      }}
+    >
+      {launch ? <LaunchDetailsContent launch={launch} /> : null}
+    </DetailPageLayout>
+  );
+}
 
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(270px,1fr))] gap-4 text-sm">
-            <div>
-              <p className="text-muted-foreground">Launch ID</p>
-              <Skeleton className="h-4 w-20 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Report ID</p>
-              <Skeleton className="h-4 w-24 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Created</p>
-              <Skeleton className="h-4 w-40 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Started</p>
-              <Skeleton className="h-4 w-40 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Finished</p>
-              <Skeleton className="h-4 w-40 mt-1" />
-            </div>
-          </div>
-
-          <div>
-            <p className="text-muted-foreground">Arguments</p>
-            <Skeleton className="h-6 w-full mt-2" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (launchError || !launch) {
-    const handleRetry = () => {
-      launchQuery.refetch();
-    };
-
-    return (
-      <div className="p-6 h-full flex items-center justify-center">
-        <div className="text-center">
-          <div className="mt-3">
-            <ErrorRetry onRetry={handleRetry} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+function LaunchDetailsContent({
+  launch,
+}: {
+  launch: NonNullable<ReturnType<typeof useFindLaunch>["data"]>;
+}) {
   const allTestsHref = buildTestsFilterPath({ launchId: launch.body.id });
 
   return (
     <div>
-      <div className="flex items-center justify-between p-2 border-b">
+      <div className="flex items-center justify-between border-b p-2">
         <h2 className="text-xl font-bold">Launch details</h2>
         <div className="flex space-x-2">
           <Button variant="outline" size="icon" aria-label="Edit launch">
@@ -96,47 +54,32 @@ export default function LaunchDetails({ launchId }: LaunchDetailsProps) {
           </Button>
         </div>
       </div>
-      <div className="flex flex-col h-full p-4 overflow-auto">
-        <h1 className="text-xl font-bold pb-2">{launch.body.title}</h1>
+      <div className="flex h-full flex-col overflow-auto p-4">
+        <h1 className="pb-2 text-xl font-bold">{launch.body.title}</h1>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <h3 className="text-sm font-medium text-muted-foreground">
-              Launch ID
-            </h3>
-            <p>{launch.body.id}</p>
-          </div>
-          <div>
-            <h3 className="text-sm font-medium text-muted-foreground">
-              Started
-            </h3>
-            <p>{format(new Date(launch.body.startedTimestamp), "PPpp")}</p>
-          </div>
+        <MetaGrid className="grid-cols-2">
+          <MetaField label="Launch ID">{launch.body.id}</MetaField>
+          <MetaField label="Started">
+            {format(new Date(launch.body.startedTimestamp), "PPpp")}
+          </MetaField>
           {launch.body.finishedTimestamp && (
-            <div>
-              <h3 className="text-sm font-medium text-muted-foreground">
-                Finished
-              </h3>
-              <p>{format(new Date(launch.body.finishedTimestamp), "PPpp")}</p>
-            </div>
+            <MetaField label="Finished">
+              {format(new Date(launch.body.finishedTimestamp), "PPpp")}
+            </MetaField>
           )}
           {launch.body.arguments && (
-            <div className="col-span-2">
-              <h3 className="text-sm font-medium text-muted-foreground">
-                Arguments
-              </h3>
-              <pre className="mt-1 p-2 bg-muted rounded-md text-xs overflow-auto">
+            <MetaField label="Arguments" className="col-span-2">
+              <pre className="mt-1 overflow-auto rounded-md bg-muted p-2 text-xs font-normal">
                 {launch.body.arguments}
               </pre>
-            </div>
+            </MetaField>
           )}
           {launch.body.attributes.length > 0 && (
-            <div className="col-span-2">
-              <h3 className="text-sm font-medium text-muted-foreground pb-2">
-                Attributes
-              </h3>
-              <AttributeBadges attributes={launch.body.attributes} />
-            </div>
+            <MetaField label="Attributes" className="col-span-2">
+              <div className="pt-1 font-normal">
+                <AttributeBadges attributes={launch.body.attributes} />
+              </div>
+            </MetaField>
           )}
 
           <div className="col-span-2">
@@ -151,9 +94,14 @@ export default function LaunchDetails({ launchId }: LaunchDetailsProps) {
                 />
               )}
             </div>
-            <TestsStatistics launchId={launch.body.id} />
+            <DashboardSlot
+              id="launch-overview"
+              context={{ launchId: launch.body.id }}
+            >
+              <TestsStatistics launchId={launch.body.id} />
+            </DashboardSlot>
           </div>
-        </div>
+        </MetaGrid>
       </div>
     </div>
   );

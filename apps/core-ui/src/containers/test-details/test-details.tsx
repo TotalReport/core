@@ -5,8 +5,9 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible.jsx";
-import ErrorRetry from "@/components/ui/error-retry.js";
 import { Separator } from "@/components/ui/separator.js";
+import { DetailPageLayout } from "@/containers/detail/detail-page-layout.js";
+import { MetaField, MetaGrid } from "@/containers/detail/meta-grid.js";
 import {
   ReadTestResponseData,
   useReadTest,
@@ -15,7 +16,6 @@ import { buildTestsIdentityFilterPath } from "@/lib/test-statistics-utils.js";
 import { Link } from "@modern-js/runtime/router";
 import { format } from "date-fns";
 import { ChevronDown } from "lucide-react";
-import { Skeleton } from "../../components/ui/skeleton.jsx";
 import { TestDetailsStatus } from "./test-details-status.jsx";
 import { TestDetailsSteps } from "./test-details-steps.jsx";
 
@@ -31,72 +31,27 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
     testId: entityId,
   });
 
-  if (testQuery.isPending) {
-    return (
-      <div className="p-6 h-full overflow-auto">
-        <div className="flex flex-col gap-6">
-          <div>
-            <Skeleton className="h-8 w-48" />
-            <div className="mt-2">
-              <Skeleton className="h-3 w-36" />
-            </div>
-          </div>
+  return (
+    <DetailPageLayout
+      isPending={testQuery.isPending}
+      isError={testQuery.isError}
+      onRetry={() => {
+        testQuery.refetch();
+      }}
+      contentClassName="p-6"
+    >
+      {testQuery.data ? (
+        <TestDetailsContent test={testQuery.data} />
+      ) : null}
+    </DetailPageLayout>
+  );
+};
 
-          <Separator />
-
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(270px,1fr))] gap-4 text-sm">
-            <div>
-              <p className="text-muted-foreground">ID</p>
-              <Skeleton className="h-4 w-20 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Type</p>
-              <Skeleton className="h-4 w-24 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Created</p>
-              <Skeleton className="h-4 w-40 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Started</p>
-              <Skeleton className="h-4 w-40 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Finished</p>
-              <Skeleton className="h-4 w-40 mt-1" />
-            </div>
-            <div>
-              <p className="text-muted-foreground">Correlation ID</p>
-              <Skeleton className="h-4 w-36 mt-1" />
-            </div>
-          </div>
-
-          <div>
-            <p className="text-muted-foreground">Arguments</p>
-            <Skeleton className="h-6 w-full mt-2" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (testQuery.isError) {
-    const handleRetry = () => {
-      testQuery.refetch();
-    };
-
-    return (
-      <div className="p-6 h-full flex items-center justify-center">
-        <div className="text-center">
-          <div className="mt-3">
-            <ErrorRetry onRetry={handleRetry} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const test = testQuery.data;
+function TestDetailsContent({
+  test,
+}: {
+  test: NonNullable<ReturnType<typeof useReadTest>["data"]>;
+}) {
   const { correlationId, argumentsHash, externalArgumentsHash } = test.body;
   const correlationHref = correlationId
     ? buildTestsIdentityFilterPath({ correlationId })
@@ -115,151 +70,126 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
       : null;
 
   return (
-    <div className="p-6 h-full overflow-auto">
-      <div className="flex flex-col gap-6">
-        <div>
-          <h2 className="text-2xl font-bold">{test.body.title}</h2>
-          <TestDetailsStatus statusId={test.body.statusId} />
-        </div>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 className="text-2xl font-bold">{test.body.title}</h2>
+        <TestDetailsStatus statusId={test.body.statusId} />
+      </div>
 
-        {(uniqueParamsHref || uniqueOverallHref) && (
-          <p className="text-sm text-muted-foreground">
-            History
-            {uniqueParamsHref ? (
-              <>
-                {" · "}
-                <Link
-                  to={uniqueParamsHref}
-                  title="Same correlation ID and arguments hash"
-                  className="text-foreground underline-offset-4 hover:underline"
-                >
-                  Same params
-                </Link>
-              </>
-            ) : null}
-            {uniqueOverallHref ? (
-              <>
-                {" · "}
-                <Link
-                  to={uniqueOverallHref}
-                  title="Same correlation ID, arguments hash, and external arguments hash"
-                  className="text-foreground underline-offset-4 hover:underline"
-                >
-                  Same overall
-                </Link>
-              </>
-            ) : null}
-          </p>
-        )}
-
-        <Separator />
-
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(270px,1fr))] gap-4 text-sm">
-          <div>
-            <p className="text-muted-foreground">ID</p>
-            <p className="font-medium">{test.body.id}</p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">Launch</p>
-            <p className="font-medium">
+      {(uniqueParamsHref || uniqueOverallHref) && (
+        <p className="text-sm text-muted-foreground">
+          History
+          {uniqueParamsHref ? (
+            <>
+              {" · "}
               <Link
-                to={`/launches/${test.body.launchId}`}
-                className="underline-offset-4 hover:underline"
+                to={uniqueParamsHref}
+                title="Same correlation ID and arguments hash"
+                className="text-foreground underline-offset-4 hover:underline"
               >
-                {test.body.launchId}
+                Same params
               </Link>
-            </p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">Type</p>
-            <p className="font-medium">
-              {entityTypeToText(test.body.entityType)}
-            </p>
-          </div>
-          {test.body.businessPath ? (
-            <div>
-              <p className="text-muted-foreground">Business path</p>
-              <p className="font-medium">{test.body.businessPath}</p>
-            </div>
+            </>
           ) : null}
-          <div>
-            <p className="text-muted-foreground">Started</p>
-            <p className="font-medium">
-              {format(new Date(test.body.startedTimestamp), "PPpp")}
-            </p>
-          </div>
-          {test.body.finishedTimestamp && (
-            <div>
-              <p className="text-muted-foreground">Finished</p>
-              <p className="font-medium">
-                {format(new Date(test.body.finishedTimestamp), "PPpp")}
-              </p>
-            </div>
-          )}
-          {correlationId && correlationHref ? (
-            <div>
-              <p className="text-muted-foreground">Correlation ID</p>
+          {uniqueOverallHref ? (
+            <>
+              {" · "}
               <Link
-                to={correlationHref}
-                title="Tests with this correlation ID"
+                to={uniqueOverallHref}
+                title="Same correlation ID, arguments hash, and external arguments hash"
+                className="text-foreground underline-offset-4 hover:underline"
+              >
+                Same overall
+              </Link>
+            </>
+          ) : null}
+        </p>
+      )}
+
+      <Separator />
+
+      <MetaGrid>
+        <MetaField label="ID">{test.body.id}</MetaField>
+        <MetaField label="Launch">
+          <Link
+            to={`/launches/${test.body.launchId}`}
+            className="underline-offset-4 hover:underline"
+          >
+            {test.body.launchId}
+          </Link>
+        </MetaField>
+        <MetaField label="Type">
+          {entityTypeToText(test.body.entityType)}
+        </MetaField>
+        {test.body.businessPath ? (
+          <MetaField label="Business path">{test.body.businessPath}</MetaField>
+        ) : null}
+        <MetaField label="Started">
+          {format(new Date(test.body.startedTimestamp), "PPpp")}
+        </MetaField>
+        {test.body.finishedTimestamp && (
+          <MetaField label="Finished">
+            {format(new Date(test.body.finishedTimestamp), "PPpp")}
+          </MetaField>
+        )}
+        {correlationId && correlationHref ? (
+          <MetaField label="Correlation ID">
+            <Link
+              to={correlationHref}
+              title="Tests with this correlation ID"
+              className={metaLinkClassName}
+            >
+              {correlationId}
+            </Link>
+          </MetaField>
+        ) : null}
+        {argumentsHash ? (
+          <MetaField label="Arguments hash">
+            {uniqueParamsHref ? (
+              <Link
+                to={uniqueParamsHref}
+                title="Tests with this correlation ID and arguments hash"
                 className={metaLinkClassName}
               >
-                {correlationId}
+                {argumentsHash}
               </Link>
-            </div>
-          ) : null}
-          {argumentsHash ? (
-            <div>
-              <p className="text-muted-foreground">Arguments hash</p>
-              {uniqueParamsHref ? (
-                <Link
-                  to={uniqueParamsHref}
-                  title="Tests with this correlation ID and arguments hash"
-                  className={metaLinkClassName}
-                >
-                  {argumentsHash}
-                </Link>
-              ) : (
-                <p className="font-medium break-all">{argumentsHash}</p>
-              )}
-            </div>
-          ) : null}
-          {externalArgumentsHash ? (
-            <div>
-              <p className="text-muted-foreground">External arguments hash</p>
-              {uniqueOverallHref ? (
-                <Link
-                  to={uniqueOverallHref}
-                  title="Tests with this correlation ID, arguments hash, and external arguments hash"
-                  className={metaLinkClassName}
-                >
-                  {externalArgumentsHash}
-                </Link>
-              ) : (
-                <p className="font-medium break-all">
-                  {externalArgumentsHash}
-                </p>
-              )}
-            </div>
-          ) : null}
-        </div>
+            ) : (
+              <span className="break-all">{argumentsHash}</span>
+            )}
+          </MetaField>
+        ) : null}
+        {externalArgumentsHash ? (
+          <MetaField label="External arguments hash">
+            {uniqueOverallHref ? (
+              <Link
+                to={uniqueOverallHref}
+                title="Tests with this correlation ID, arguments hash, and external arguments hash"
+                className={metaLinkClassName}
+              >
+                {externalArgumentsHash}
+              </Link>
+            ) : (
+              <span className="break-all">{externalArgumentsHash}</span>
+            )}
+          </MetaField>
+        ) : null}
+      </MetaGrid>
 
-        {renderArguments("Arguments", test.body.arguments ?? [])}
-        {renderArguments(
-          "External arguments",
-          test.body.externalArguments ?? [],
-        )}
-        {test.body.attributes.length > 0 && (
-          <div>
-            <p className="text-muted-foreground pb-2">Attributes</p>
-            <AttributeBadges attributes={test.body.attributes} />
-          </div>
-        )}
-        <TestDetailsSteps testId={test.body.id} />
-      </div>
+      {renderArguments("Arguments", test.body.arguments ?? [])}
+      {renderArguments(
+        "External arguments",
+        test.body.externalArguments ?? [],
+      )}
+      {test.body.attributes.length > 0 && (
+        <div>
+          <p className="pb-2 text-muted-foreground">Attributes</p>
+          <AttributeBadges attributes={test.body.attributes} />
+        </div>
+      )}
+      <TestDetailsSteps testId={test.body.id} />
     </div>
   );
-};
+}
 
 const entityTypeToText = (entityType: "beforeTest" | "test" | "afterTest") => {
   switch (entityType) {
@@ -291,9 +221,9 @@ const renderArguments = (label: string, testArguments: TestArgument[]) => {
 
       <CollapsibleContent>
         {testArguments.length === 0 ? (
-          <p className="text-xs text-muted-foreground mt-1">None</p>
+          <p className="mt-1 text-xs text-muted-foreground">None</p>
         ) : (
-          <div className="font-mono text-xs bg-muted p-2 rounded mt-1 overflow-auto">
+          <div className="mt-1 overflow-auto rounded bg-muted p-2 font-mono text-xs">
             {testArguments.map((argument) => (
               <div key={argument.name} className="mb-2 last:mb-0">
                 <p>

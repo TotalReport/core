@@ -1,24 +1,20 @@
-import { Badge } from "@/components/ui/badge.js";
-import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet.js";
+  AttributesFilterEditor,
+  TitleContainsFilterEditor,
+} from "@/containers/list-filters/common-filter-editors.jsx";
 import { FilterEditorShell } from "@/containers/list-filters/filter-editor-shell.jsx";
 import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card.jsx";
+import { ListFiltersChrome } from "@/containers/list-filters/list-filters-chrome.jsx";
+import type { ListFilterItem } from "@/containers/list-filters/list-filter-types.js";
 import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
 import { useFindLaunches } from "@/hooks/api/launches/use-find-launches.js";
-import { removeAttrFilter } from "@/lib/attr.js";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
 import type {
   BusinessTreeUniqueness,
   TestUniqueness,
 } from "@total-report/core-contract/tests";
-import { Check, Filter, Search, X } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { ReactNode, useState } from "react";
 
 export type { BusinessTreeUniqueness, TestUniqueness };
@@ -38,54 +34,7 @@ const ENTITY_TYPE_OPTIONS: {
   { id: "afterTest", label: "After Test" },
 ];
 
-type FilterItem<TParams extends TestsUrlFilters = TestsUrlFilters> = {
-  id: string;
-  isFilterActive: (urlParams?: TParams) => boolean;
-  chipLabel: (filters: TParams) => string;
-  clear: (filters: TParams) => TParams;
-  view: (filters: TParams, openEditor: () => void) => ReactNode;
-  editor: (
-    filters: TParams,
-    apply: (v: TParams) => void,
-    close: () => void,
-  ) => ReactNode;
-};
-
-type ActiveFilterChip = {
-  key: string;
-  label: string;
-  clear: () => void;
-};
-
-function expandFilterChips(
-  activeFilters: FilterItem[],
-  filters: TestsUrlFilters,
-  onFiltersChange: (params: TestsUrlFilters) => void,
-): ActiveFilterChip[] {
-  return activeFilters.flatMap((filter) => {
-    if (filter.id === "attributes") {
-      return (filters.attr ?? []).map((attr) => ({
-        key: `attr:${attr}`,
-        label: attr,
-        clear: () =>
-          onFiltersChange({
-            ...filters,
-            attr: removeAttrFilter(filters.attr, attr),
-          }),
-      }));
-    }
-
-    return [
-      {
-        key: filter.id,
-        label: filter.chipLabel(filters),
-        clear: () => onFiltersChange(filter.clear(filters)),
-      },
-    ];
-  });
-}
-
-const TEST_ENTITY_FILTERS: FilterItem[] = [
+const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
   {
     id: "title",
     isFilterActive: (urlParams) =>
@@ -282,86 +231,32 @@ export function TestEntityFiltersChrome({
   uniqueness,
   children,
 }: TestEntityFiltersChromeProps) {
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [openFilter, setOpenFilter] = useState<string | null>(null);
-  const activeFilters = TEST_ENTITY_FILTERS.filter((f) =>
-    f.isFilterActive(filters),
-  );
   const uniquenessDefault =
     uniqueness?.defaultValue ?? (uniqueness?.allowNone ? "none" : "params");
   const uniquenessChipVisible =
     uniqueness !== undefined && uniqueness.value !== uniquenessDefault;
-  const activeChips = expandFilterChips(activeFilters, filters, onFiltersChange);
-  const chipCount =
-    activeChips.length + (uniquenessChipVisible ? 1 : 0);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-3 border-b px-4 py-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
-          {chipCount > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {uniquenessChipVisible ? (
-                <Badge variant="secondary" className="gap-1 pr-1">
-                  <span className="max-w-48 truncate">
-                    {UNIQUENESS_LABELS[uniqueness.value]}
-                  </span>
-                  <button
-                    type="button"
-                    className="rounded-sm p-0.5 hover:bg-muted"
-                    aria-label="Reset uniqueness filter"
-                    onClick={() => uniqueness.onChange(uniquenessDefault)}
-                  >
-                    <X className="size-3" />
-                  </button>
-                </Badge>
-              ) : null}
-              {activeChips.map((chip) => (
-                <Badge
-                  key={chip.key}
-                  variant="secondary"
-                  className="gap-1 pr-1"
-                >
-                  <span className="max-w-48 truncate">{chip.label}</span>
-                  <button
-                    type="button"
-                    className="rounded-sm p-0.5 hover:bg-muted"
-                    aria-label={`Clear ${chip.label} filter`}
-                    onClick={chip.clear}
-                  >
-                    <X className="size-3" />
-                  </button>
-                </Badge>
-              ))}
-            </div>
-          )}
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setFiltersOpen(true)}
-        >
-          <Filter className="size-4" />
-          Filters
-          {chipCount > 0 && (
-            <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground">
-              {chipCount}
-            </span>
-          )}
-        </Button>
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-
-      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md">
-          <SheetHeader>
-            <SheetTitle>Filters</SheetTitle>
-            <SheetDescription>{sheetDescription}</SheetDescription>
-          </SheetHeader>
-          <div className="mt-4 space-y-3 overflow-y-auto px-1 pb-6">
-            {uniqueness ? (
+    <ListFiltersChrome
+      title={title}
+      sheetDescription={sheetDescription}
+      filters={filters}
+      filterItems={TEST_ENTITY_FILTERS}
+      onFiltersChange={onFiltersChange}
+      extraChips={
+        uniquenessChipVisible && uniqueness
+          ? [
+              {
+                key: "uniqueness",
+                label: UNIQUENESS_LABELS[uniqueness.value],
+                clear: () => uniqueness.onChange(uniquenessDefault),
+              },
+            ]
+          : undefined
+      }
+      renderSheetLeading={
+        uniqueness
+          ? ({ openFilter, setOpenFilter }) =>
               openFilter === "uniqueness" ? (
                 <UniquenessFilterEditor
                   value={uniqueness.value}
@@ -381,33 +276,11 @@ export function TestEntityFiltersChrome({
                   onClick={() => setOpenFilter("uniqueness")}
                 />
               )
-            ) : null}
-            {TEST_ENTITY_FILTERS.map((filter) => {
-              const isOpen = openFilter === filter.id;
-              if (!isOpen) {
-                return (
-                  <div key={filter.id}>
-                    {filter.view(filters, () => setOpenFilter(filter.id))}
-                  </div>
-                );
-              }
-              return (
-                <div key={filter.id}>
-                  {filter.editor(
-                    filters,
-                    (v) => {
-                      onFiltersChange(v);
-                      setOpenFilter(null);
-                    },
-                    () => setOpenFilter(null),
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </SheetContent>
-      </Sheet>
-    </div>
+          : undefined
+      }
+    >
+      {children}
+    </ListFiltersChrome>
   );
 }
 
@@ -512,38 +385,6 @@ function LaunchFilterView({
       placeholder="Filter tests by launch"
       onClick={open}
     />
-  );
-}
-
-function TitleContainsFilterEditor({
-  value,
-  apply,
-  close,
-}: {
-  value: TestsUrlFilters;
-  apply: (v: TestsUrlFilters) => void;
-  close: () => void;
-}) {
-  const [filterValue, setFilterValue] = useState<string>(
-    value?.["title~cnt"] ? value["title~cnt"] : "",
-  );
-
-  return (
-    <FilterEditorShell
-      title="Title"
-      onClose={close}
-      onClear={() => setFilterValue("")}
-      onApply={() =>
-        apply({ ...value, "title~cnt": filterValue || undefined })
-      }
-    >
-      <Input
-        type="text"
-        placeholder="Filter by title..."
-        value={filterValue}
-        onChange={(e) => setFilterValue(e.target.value)}
-      />
-    </FilterEditorShell>
   );
 }
 
@@ -752,48 +593,6 @@ function EntityTypesFilterEditor({
           </label>
         ))}
       </div>
-    </FilterEditorShell>
-  );
-}
-
-function AttributesFilterEditor({
-  value,
-  apply,
-  close,
-}: {
-  value: TestsUrlFilters;
-  apply: (v: TestsUrlFilters) => void;
-  close: () => void;
-}) {
-  const [filterValue, setFilterValue] = useState<string>(
-    value?.attr?.join("\n") ?? "",
-  );
-
-  return (
-    <FilterEditorShell
-      title="Attributes"
-      onClose={close}
-      onClear={() => setFilterValue("")}
-      onApply={() => {
-        const attributes = filterValue
-          .split("\n")
-          .map((line) => line.trim())
-          .filter((line) => line.length > 0);
-        apply({
-          ...value,
-          attr: attributes.length > 0 ? attributes : undefined,
-        });
-      }}
-    >
-      <textarea
-        className="flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-        placeholder={"owner=qa\nflaky"}
-        value={filterValue}
-        onChange={(e) => setFilterValue(e.target.value)}
-      />
-      <p className="text-xs text-muted-foreground">
-        One attribute per line. Use key=value, or a bare value for a tag.
-      </p>
     </FilterEditorShell>
   );
 }

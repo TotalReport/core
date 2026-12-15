@@ -31,12 +31,19 @@ Teams compose their own reporting workspace: each squad installs or authors **da
 - Versioned **plugin SDK** package (`@total-report/plugin-sdk` or similar) with minimal surface.
 - Example plugin in monorepo: `plugins/example-dashboard-widget/`.
 
+## Host prep (core-ui, pre-SDK)
+
+Before the SDK lands, the UI host already has shared list/detail chrome and one slot seam:
+
+- Primitives: `apps/core-ui/src/containers/list-filters`, `containers/list`, `containers/detail`
+- First slot: `launch-overview` via `apps/core-ui/src/components/host/dashboard-slot.tsx` (wraps launch statistics today)
+
 ## MVP v1 scope (bounded)
 
 Ship the **smallest slice** that proves the model:
 
 - [ ] SDK package with types + `registerDashboardPlugin()`
-- [ ] **One** dashboard slot on launch or project view
+- [x] **One** dashboard slot on launch view (`launch-overview` host seam; plugins not loaded yet)
 - [ ] One reference plugin (e.g. “warnings summary” using passed-with-warning substatus)
 - [ ] Docs: “Author your first plugin in 15 minutes”
 

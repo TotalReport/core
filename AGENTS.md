@@ -53,6 +53,7 @@ Per-package: `pnpm --filter @total-report/core-service dev`, etc.
 | UI data fetching | `apps/core-ui/src/hooks/api/` (wraps `src/lib/api-client.ts`) |
 | UI pages | `apps/core-ui/src/routes/` |
 | UI components | `apps/core-ui/src/components/ui/` (shadcn-style), `src/containers/` (feature blocks) |
+| UI host primitives | `containers/list-filters`, `containers/list`, `containers/detail`; first dashboard slot `launch-overview` (`components/host/dashboard-slot.tsx`) — see `docs/product/plugin-model.md` |
 | Integration test | `test/tests/{domain}/` — use `test/tools/auth.ts` + `core-entities-generator` |
 | New test factory | `packages/core-entities-generator/src/` |
 

@@ -2,6 +2,7 @@ import { api } from "@/lib/api-client.js";
 import { contract } from "@total-report/core-contract/contract";
 import type { TestUniqueness } from "@total-report/core-contract/tests";
 import { ClientInferResponseBody } from "@ts-rest/core";
+import { testEntityFilterQueryParts } from "./test-entity-filter-query.js";
 
 export const useFindTestEntities = ({
   pagination,
@@ -9,6 +10,7 @@ export const useFindTestEntities = ({
   enabled,
 }: FindTestEntitiesParams) => {
   const uniqueness = filters.uniqueness ?? "none";
+  const filterParts = testEntityFilterQueryParts(filters);
 
   return api.findTests.useQuery({
     queryKey: [
@@ -16,28 +18,18 @@ export const useFindTestEntities = ({
       pagination.offset,
       pagination.limit,
       uniqueness,
-      filters.launchId,
-      filters.correlationId,
+      ...filterParts.queryKey,
       filters.argumentsHash,
       filters.externalArgumentsHash,
-      filters.entityTypes,
-      filters.statusIds,
-      filters["title~cnt"],
-      filters.attr,
     ],
     queryData: {
       query: {
         offset: pagination.offset,
         limit: pagination.limit,
         uniqueness,
-        launchId: filters.launchId,
-        correlationId: filters.correlationId,
+        ...filterParts.query,
         argumentsHash: filters.argumentsHash,
         externalArgumentsHash: filters.externalArgumentsHash,
-        entityTypes: filters.entityTypes,
-        statusIds: filters.statusIds,
-        "title~cnt": filters["title~cnt"],
-        attr: filters.attr,
       },
     },
     enabled: enabled !== false,
