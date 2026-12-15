@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": {
     "enabled": true,
     "defaultBranch": "main",
@@ -18,6 +18,14 @@
       "lineWidth": 80
     }
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "tailwind": {
+    "stylesheet": "./src/styles/globals.css"
+  },
   "linter": {
     "enabled": true,
     "rules": {
@@ -27,11 +35,36 @@
       }
     }
   },
-  "organizeImports": {
-    "enabled": true
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
   },
   "files": {
     "ignoreUnknown": true,
-    "ignore": [".vscode/**/*", "node_modules/**/*", "dist/**/*"]
-  }
+    "includes": [
+      "**",
+      "!**/.vscode/**/*",
+      "!**/node_modules/**/*",
+      "!**/dist/**/*"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.stories.tsx", "**/storybook/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off",
+            "noShadowRestrictedNames": "off"
+          },
+          "complexity": {
+            "noBannedTypes": "off"
+          }
+        }
+      }
+    }
+  ]
 }
