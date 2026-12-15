@@ -1,13 +1,10 @@
 import type { Preview } from '@storybook/react';
-import { initialize, mswLoader } from 'msw-storybook-addon';
+import { mswLoader } from 'msw-storybook-addon/csf3';
 import React from 'react';
 import '../src/styles/globals.css';
 
-// Initialize MSW
-initialize();
-
 const preview: Preview = {
-  loaders: [mswLoader],
+  loaders: [mswLoader()],
   parameters: {
     controls: {
       matchers: {
