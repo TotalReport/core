@@ -11,13 +11,16 @@ import {
   ReadTestResponseData,
   useReadTest,
 } from "@/hooks/api/tests/use-read-test.js";
-import { buildTestsUniquenessFilterPath } from "@/lib/test-statistics-utils.js";
+import { buildTestsIdentityFilterPath } from "@/lib/test-statistics-utils.js";
 import { Link } from "@modern-js/runtime/router";
 import { format } from "date-fns";
 import { ChevronDown } from "lucide-react";
 import { Skeleton } from "../../components/ui/skeleton.jsx";
 import { TestDetailsStatus } from "./test-details-status.jsx";
 import { TestDetailsSteps } from "./test-details-steps.jsx";
+
+const metaLinkClassName =
+  "font-medium break-all underline-offset-4 hover:underline";
 
 type TestDetailsProps = {
   entityId: string;
@@ -94,23 +97,20 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
   }
 
   const test = testQuery.data;
+  const { correlationId, argumentsHash, externalArgumentsHash } = test.body;
+  const correlationHref = correlationId
+    ? buildTestsIdentityFilterPath({ correlationId })
+    : null;
   const uniqueParamsHref =
-    test.body.correlationId && test.body.argumentsHash
-      ? buildTestsUniquenessFilterPath({
-          mode: "params",
-          correlationId: test.body.correlationId,
-          argumentsHash: test.body.argumentsHash,
-        })
+    correlationId && argumentsHash
+      ? buildTestsIdentityFilterPath({ correlationId, argumentsHash })
       : null;
   const uniqueOverallHref =
-    test.body.correlationId &&
-    test.body.argumentsHash &&
-    test.body.externalArgumentsHash
-      ? buildTestsUniquenessFilterPath({
-          mode: "overall",
-          correlationId: test.body.correlationId,
-          argumentsHash: test.body.argumentsHash,
-          externalArgumentsHash: test.body.externalArgumentsHash,
+    correlationId && argumentsHash && externalArgumentsHash
+      ? buildTestsIdentityFilterPath({
+          correlationId,
+          argumentsHash,
+          externalArgumentsHash,
         })
       : null;
 
@@ -160,11 +160,28 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
             <p className="font-medium">{test.body.id}</p>
           </div>
           <div>
+            <p className="text-muted-foreground">Launch</p>
+            <p className="font-medium">
+              <Link
+                to={`/launches/${test.body.launchId}`}
+                className="underline-offset-4 hover:underline"
+              >
+                {test.body.launchId}
+              </Link>
+            </p>
+          </div>
+          <div>
             <p className="text-muted-foreground">Type</p>
             <p className="font-medium">
               {entityTypeToText(test.body.entityType)}
             </p>
           </div>
+          {test.body.businessPath ? (
+            <div>
+              <p className="text-muted-foreground">Business path</p>
+              <p className="font-medium">{test.body.businessPath}</p>
+            </div>
+          ) : null}
           <div>
             <p className="text-muted-foreground">Started</p>
             <p className="font-medium">
@@ -179,32 +196,66 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
               </p>
             </div>
           )}
-          {test.body.correlationId && (
+          {correlationId && correlationHref ? (
             <div>
               <p className="text-muted-foreground">Correlation ID</p>
-              <p className="font-medium">{test.body.correlationId}</p>
+              <Link
+                to={correlationHref}
+                title="Tests with this correlation ID"
+                className={metaLinkClassName}
+              >
+                {correlationId}
+              </Link>
             </div>
-          )}
+          ) : null}
+          {argumentsHash ? (
+            <div>
+              <p className="text-muted-foreground">Arguments hash</p>
+              {uniqueParamsHref ? (
+                <Link
+                  to={uniqueParamsHref}
+                  title="Tests with this correlation ID and arguments hash"
+                  className={metaLinkClassName}
+                >
+                  {argumentsHash}
+                </Link>
+              ) : (
+                <p className="font-medium break-all">{argumentsHash}</p>
+              )}
+            </div>
+          ) : null}
+          {externalArgumentsHash ? (
+            <div>
+              <p className="text-muted-foreground">External arguments hash</p>
+              {uniqueOverallHref ? (
+                <Link
+                  to={uniqueOverallHref}
+                  title="Tests with this correlation ID, arguments hash, and external arguments hash"
+                  className={metaLinkClassName}
+                >
+                  {externalArgumentsHash}
+                </Link>
+              ) : (
+                <p className="font-medium break-all">
+                  {externalArgumentsHash}
+                </p>
+              )}
+            </div>
+          ) : null}
         </div>
 
-        {test.body.argumentsHash && (
-          <div>
-            <p className="text-muted-foreground">Arguments Hash</p>
-            <p className="font-mono text-xs bg-muted p-2 rounded mt-1 overflow-auto">
-              {test.body.argumentsHash}
-            </p>
-          </div>
+        {renderArguments("Arguments", test.body.arguments ?? [])}
+        {renderArguments(
+          "External arguments",
+          test.body.externalArguments ?? [],
         )}
-        {renderArguments(test.body.arguments || [])}
         {test.body.attributes.length > 0 && (
           <div>
             <p className="text-muted-foreground pb-2">Attributes</p>
             <AttributeBadges attributes={test.body.attributes} />
           </div>
         )}
-        {/* <div> */}
         <TestDetailsSteps testId={test.body.id} />
-        {/* </div> */}
       </div>
     </div>
   );
@@ -221,17 +272,17 @@ const entityTypeToText = (entityType: "beforeTest" | "test" | "afterTest") => {
   }
 };
 
-const renderArguments = (testArguments: TestArgument[]) => {
+const renderArguments = (label: string, testArguments: TestArgument[]) => {
   return (
     <Collapsible>
       <p className="text-muted-foreground">
-        Arguments ({renderArgumentsCount(testArguments?.length)})
+        {label} ({renderArgumentsCount(testArguments.length)})
         <CollapsibleTrigger asChild>
           <Button
             variant="ghost"
             size="icon-xs"
             className="ml-1 align-middle"
-            aria-label="Toggle arguments"
+            aria-label={`Toggle ${label.toLowerCase()}`}
           >
             <ChevronDown />
           </Button>
@@ -239,10 +290,12 @@ const renderArguments = (testArguments: TestArgument[]) => {
       </p>
 
       <CollapsibleContent>
-        <p className="font-mono text-xs bg-muted p-2 rounded mt-1 overflow-auto">
-          {testArguments.map((argument) => {
-            return (
-              <div key={argument.name} className="mb-2">
+        {testArguments.length === 0 ? (
+          <p className="text-xs text-muted-foreground mt-1">None</p>
+        ) : (
+          <div className="font-mono text-xs bg-muted p-2 rounded mt-1 overflow-auto">
+            {testArguments.map((argument) => (
+              <div key={argument.name} className="mb-2 last:mb-0">
                 <p>
                   <span className="text-muted-foreground">Argument </span>
                   <span className="text-foreground">{argument.name}</span>{" "}
@@ -252,16 +305,16 @@ const renderArguments = (testArguments: TestArgument[]) => {
                   <span className="text-foreground">{argument.value}</span>
                 </p>
               </div>
-            );
-          })}
-        </p>
+            ))}
+          </div>
+        )}
       </CollapsibleContent>
     </Collapsible>
   );
 };
 
-const renderArgumentsCount = (count: number | undefined) => {
-  if (count === undefined || count === 0) return "No Arguments";
+const renderArgumentsCount = (count: number) => {
+  if (count === 0) return "none";
   return `${count}`;
 };
 

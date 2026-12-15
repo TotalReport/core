@@ -212,6 +212,35 @@ export const buildTestsFilterPath = ({
   return `/tests?${params.toString()}`;
 };
 
+export type TestsIdentityFilterLinkParams = {
+  correlationId: string;
+  argumentsHash?: string;
+  externalArgumentsHash?: string;
+};
+
+/**
+ * Build a /tests deep-link by identity fields.
+ * Does not enable uniqueness dedupe — returns the full matching list (history).
+ * - correlation only
+ * - correlation + argumentsHash (params)
+ * - those plus externalArgumentsHash (overall)
+ */
+export const buildTestsIdentityFilterPath = ({
+  correlationId,
+  argumentsHash,
+  externalArgumentsHash,
+}: TestsIdentityFilterLinkParams): string => {
+  const params = new URLSearchParams();
+  params.set("correlationId", correlationId);
+  if (argumentsHash) {
+    params.set("argumentsHash", argumentsHash);
+  }
+  if (externalArgumentsHash) {
+    params.set("externalArgumentsHash", externalArgumentsHash);
+  }
+  return `/tests?${params.toString()}`;
+};
+
 export type TestsUniquenessFilterLinkParams = {
   mode: "params" | "overall";
   correlationId: string;
@@ -219,23 +248,15 @@ export type TestsUniquenessFilterLinkParams = {
   externalArgumentsHash?: string;
 };
 
-/**
- * Build a /tests deep-link for a test's params or overall identity.
- * Does not enable uniqueness dedupe — returns the full matching list (history).
- * - params: correlationId + argumentsHash
- * - overall: those plus externalArgumentsHash
- */
 export const buildTestsUniquenessFilterPath = ({
   mode,
   correlationId,
   argumentsHash,
   externalArgumentsHash,
-}: TestsUniquenessFilterLinkParams): string => {
-  const params = new URLSearchParams();
-  params.set("correlationId", correlationId);
-  params.set("argumentsHash", argumentsHash);
-  if (mode === "overall" && externalArgumentsHash) {
-    params.set("externalArgumentsHash", externalArgumentsHash);
-  }
-  return `/tests?${params.toString()}`;
-};
+}: TestsUniquenessFilterLinkParams): string =>
+  buildTestsIdentityFilterPath({
+    correlationId,
+    argumentsHash,
+    externalArgumentsHash:
+      mode === "overall" ? externalArgumentsHash : undefined,
+  });

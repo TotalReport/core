@@ -82,7 +82,8 @@ function TestsPageContent() {
         filters={filters}
         onFiltersChange={(next) => {
           setUrlParams({
-            uniqueness: next.uniqueness === "none" ? undefined : next.uniqueness,
+            uniqueness:
+              next.uniqueness === "none" ? undefined : next.uniqueness,
             "title~cnt": next["title~cnt"],
             launchId: next.launchId,
             correlationId: next.correlationId,

@@ -58,7 +58,8 @@ function BusinessPageContent() {
         filters={filters}
         onFiltersChange={(next) => {
           setUrlParams({
-            uniqueness: next.uniqueness === "params" ? undefined : next.uniqueness,
+            uniqueness:
+              next.uniqueness === "params" ? undefined : next.uniqueness,
             "title~cnt": next["title~cnt"],
             launchId: next.launchId,
             correlationId: next.correlationId,

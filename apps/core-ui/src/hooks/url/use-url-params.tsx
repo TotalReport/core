@@ -4,11 +4,22 @@ import { useCallback } from 'react';
 type ParamValue = string | number | null | undefined;
 type ParamGetter<T> = T extends number ? ReturnType<typeof useUrlParams>['getNumericParam'] : ReturnType<typeof useUrlParams>['getParam'];
 
+export type UpdateUrlParamsOptions = {
+  /**
+   * When false (default), pushes a history entry so Back restores prior params.
+   * Pass true only for redirects / silent URL normalization.
+   */
+  replace?: boolean;
+};
+
 export function useUrlParams() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const updateParams = useCallback(
-    (params: Record<string, ParamValue>) => {
+    (
+      params: Record<string, ParamValue>,
+      options: UpdateUrlParamsOptions = {},
+    ) => {
       const newSearchParams = new URLSearchParams(searchParams.toString());
       
       // Process all params
@@ -24,7 +35,9 @@ export function useUrlParams() {
       const query = search ? `?${search}` : '';
       
       // Update the URL without refreshing the page
-      navigate(`${window.location.pathname}${query}`, { replace: true });
+      navigate(`${window.location.pathname}${query}`, {
+        replace: options.replace ?? false,
+      });
     },
     [navigate, searchParams]
   );
@@ -129,7 +142,10 @@ export function useUrlParams() {
       }
     ): {
       urlParams: { [K in keyof T]: T[K] };
-      setUrlParams: (newValues: Partial<{ [K in keyof T]: T[K] }>) => void;
+      setUrlParams: (
+        newValues: Partial<{ [K in keyof T]: T[K] }>,
+        options?: UpdateUrlParamsOptions,
+      ) => void;
     } => {
       // Get current values for all params
       const values = {} as any;
@@ -143,7 +159,10 @@ export function useUrlParams() {
       });
 
       // Function to update multiple params atomically
-      const setValues = (newValues: Partial<{ [K in keyof T]: T[K] }>) => {
+      const setValues = (
+        newValues: Partial<{ [K in keyof T]: T[K] }>,
+        options?: UpdateUrlParamsOptions,
+      ) => {
         const updates: Record<string, ParamValue> = {};
         
         Object.entries(newValues).forEach(([key, value]) => {
@@ -154,7 +173,7 @@ export function useUrlParams() {
           updates[key] = constrainedValue as ParamValue;
         });
         
-        updateParams(updates);
+        updateParams(updates, options);
       };
 
       return { urlParams: values as { [K in keyof T]: T[K] }, setUrlParams: setValues };
