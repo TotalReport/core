@@ -51,3 +51,26 @@ export const useFindLaunches = ({ pagination, filters, enabled }: Params) =>
 - Prefer generated response types (`FindLaunchesResponse`, …) from `@total-report/core-contract/client`.
 - API base URL: `CORE_SERVICE_BASE_URL` env (default `http://localhost:3030`).
 - Lint: Biome (`pnpm lint`). Stories: Storybook (`pnpm storybook`).
+
+## Storybook
+
+CSF3 next to the component: `ComponentName.stories.tsx` (or `.ts` for trivial UI).
+
+### Layout
+
+- `src/storybook/decorators/` — `withQueryClient`, `withRouter`, `withSize` (compose only what the story needs)
+- `src/storybook/fixtures/` — stable IDs and sample entities
+- `src/storybook/mocks/api-mock.ts` — contract-aware MSW helpers (`ApiMock`)
+- `src/storybook/mocks/handlers/` — per-domain handler sets used by list/detail stories
+- `src/storybook/converters/` — map domain/constants → API response shapes for mocks
+
+### Conventions
+
+- `title`: `UI/…` for `components/ui`, `Containers/…` for feature blocks, `Host/…` for host seams
+- `satisfies Meta<typeof Component>`; import the component with the `.jsx` extension used elsewhere
+- Presentational: `layout: 'centered'`; optional `play` + `fn()` for interactions
+- Data containers: `decorators: [withQueryClient(), withRouter(), …]`; wire MSW via `parameters.msw.handlers`
+- Prefer shared handlers (`launchesListSuccessHandlers()`, …) or `apiMock` methods over one-off `http.get` URLs
+- Default story set for data UI: **Success**, **Empty**, **Loading**, **ErrorState** (name Error `ErrorState` — `Error` clashes)
+- Reuse fixtures/IDs; do not invent parallel mock shapes — use generated response types
+- After OpenAPI/hook changes, update handlers/fixtures that assert body shape
