@@ -4,14 +4,16 @@
   "type": "module",
   "description": "",
   "scripts": {
-    "test": "dotenv -e ./setup/test.env -- mocha --require ./setup/hooks.ts './tests/**/*.test.ts'",
+    "test": "dotenv -e ./setup/test.env -- mocha",
     "test:app:up": "docker compose --env-file ./setup/test.env -f ./setup/test-app.docker-compose.yml up --wait -d",
     "test:app:down": "docker compose --env-file ./setup/test.env -f ./setup/test-app.docker-compose.yml down"
   },
   "mocha": {
     "node-option": [
       "import=tsx"
-    ]
+    ],
+    "require": "./setup/hooks.ts",
+    "spec": "tests/**/*.test.ts"
   },
   "engines": {
     "node": ">=26"
@@ -26,7 +28,6 @@
   },
   "devDependencies": {
     "@total-report/typescript-config": "workspace:*",
-    "@ts-rest/core": "^3.52.1",
     "@types/mocha": "10.0.10",
     "@types/node": "26.6.11",
     "earl": "2.0.0",

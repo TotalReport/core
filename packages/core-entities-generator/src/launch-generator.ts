@@ -1,9 +1,14 @@
 import { faker } from "@faker-js/faker";
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferRequest, ClientInferResponseBody } from "@ts-rest/core";
+import type {
+  CreateLaunchData,
+  CreateLaunchResponse,
+} from "@total-report/core-contract/client";
+import { toIso } from "./date-json.js";
 import { ClientType } from "./types.js";
 import { capitalizeFirstLetter } from "./utils-string.js";
 import { assertEquals, firstDefined, newUuidV7 } from "./utils.js";
+
+type LaunchBody = NonNullable<CreateLaunchData["body"]>;
 
 /**
  * This class is responsible for generating launches.
@@ -15,12 +20,6 @@ export class LaunchesGenerator {
     this.client = client;
   }
 
-  /**
-   * Creates a new launch.
-   *
-   * @param args The arguments to create the launch with.
-   * @returns The created launch.
-   */
   async create(
     args: GenerateLaunch | undefined = undefined,
   ): Promise<CreateLaunchResponse> {
@@ -36,16 +35,20 @@ export class LaunchesGenerator {
           faker.word.adverb(),
       );
 
+    const startedTimestamp = toIso(
+      firstDefined(
+        args?.startedTimestamp,
+        args?.finishedTimestamp,
+        new Date(),
+      ),
+    )!;
+
     const response = await this.client.createLaunch({
       body: {
         id: args?.id ?? newUuidV7(),
         title: title,
-        startedTimestamp: firstDefined(
-          args?.startedTimestamp,
-          args?.finishedTimestamp,
-          new Date(),
-        ),
-        finishedTimestamp: args?.finishedTimestamp,
+        startedTimestamp,
+        finishedTimestamp: toIso(args?.finishedTimestamp),
         arguments: args?.arguments,
         attributes: args?.attributes,
       },
@@ -57,16 +60,9 @@ export class LaunchesGenerator {
       `Failed to create launch. Server response status ${response.status}, body ${JSON.stringify(response.body)}`,
     );
 
-    return response.body;
+    return response.body as CreateLaunchResponse;
   }
 
-  /**
-   * Creates multiple launches.
-   *
-   * @param count The number of launches to create.
-   * @param args The arguments to create the launches with.
-   * @returns The created launches.
-   */
   createMany(
     count: number,
     args?: GenerateLaunch,
@@ -76,9 +72,6 @@ export class LaunchesGenerator {
     );
   }
 
-  /**
-   * Deletes all launches.
-   */
   async deleteAll(): Promise<void> {
     const response = await this.client.findLaunches({
       query: { limit: 1000000, offset: 0 },
@@ -89,19 +82,21 @@ export class LaunchesGenerator {
       );
     }
 
-    for (const launch of response.body.items) {
+    const body = response.body as { items: Array<{ id: string }> };
+    for (const launch of body.items) {
       await this.client.deleteLaunch({ params: { id: launch.id } });
     }
   }
 }
 
-export type GenerateLaunch = Partial<CreateLaunchRequest>;
+export type GenerateLaunch = Omit<
+  Partial<LaunchBody>,
+  "startedTimestamp" | "finishedTimestamp"
+> & {
+  startedTimestamp?: Date | string | null;
+  finishedTimestamp?: Date | string | null;
+};
 
-export type CreateLaunchRequest = ClientInferRequest<
-  typeof contract.createLaunch
->["body"];
+export type CreateLaunchRequest = LaunchBody;
 
-export type CreateLaunchResponse = ClientInferResponseBody<
-  typeof contract.createLaunch,
-  201
->;
+export type { CreateLaunchResponse };

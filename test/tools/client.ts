@@ -1,13 +1,12 @@
-import { contract } from "@total-report/core-contract/contract";
-import { initClient } from "@ts-rest/core";
+import { createApiClient } from "@total-report/core-contract/api-client";
 
 const port = process.env["CORE_SERVICE_PORT"];
 const baseUrl = `http://localhost:${port}`;
 
 const createClient = (token?: string) =>
-  initClient(contract, {
+  createApiClient({
     baseUrl,
-    baseHeaders: token ? { Authorization: `Bearer ${token}` } : {},
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 
 /** Client for public routes (register, login, healthcheck, etc.). */

@@ -40,7 +40,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       expect(response).toEqual({
         headers: expect.anything(),
         status: 204,
-        body: expect.a(Blob),
+        body: null,
       });
 
       const testStepByIdAfterDeleteResponse = await client.readTestStep({

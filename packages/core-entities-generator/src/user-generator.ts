@@ -1,8 +1,8 @@
-import { contract } from "@total-report/core-contract/contract";
-import {
-  users
-} from "@total-report/core-schema/schema";
-import { ClientInferRequest, ClientInferResponseBody } from "@ts-rest/core";
+import type {
+  RegisterData,
+  RegisterResponse,
+} from "@total-report/core-contract/client";
+import { users } from "@total-report/core-schema/schema";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
@@ -37,7 +37,9 @@ export class UsersGenerator {
     const password = (args as any)?.password ?? "Passw0rd!";
     const name = (args as any)?.name ?? "Test User";
 
-    const response = await this.client.register({ body: { email, password, name } });
+    const response = await this.client.register({
+      body: { email, password, name },
+    });
 
     assertEquals(
       response.status,
@@ -45,7 +47,7 @@ export class UsersGenerator {
       `Failed to create user. Server response status ${response.status}, body ${JSON.stringify(response.body)}`,
     );
 
-    const user = response.body;
+    const user = response.body as CreateUserResponse;
 
     if (args?.isActive !== undefined || args?.isEmailVerified !== undefined) {
       await this.updateFlags(email, {
@@ -81,11 +83,6 @@ export type GenerateUser = Partial<CreateUserRequest> & {
   isEmailVerified?: boolean;
 };
 
-export type CreateUserRequest = ClientInferRequest<
-  typeof contract.register
->["body"];
+export type CreateUserRequest = NonNullable<RegisterData["body"]>;
 
-export type CreateUserResponse = ClientInferResponseBody<
-  typeof contract.register,
-  201
->;
+export type CreateUserResponse = RegisterResponse;

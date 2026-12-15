@@ -1,9 +1,9 @@
-import { DEFAULT_TEST_STATUSES } from '@total-report/core-schema/constants';
 import type {
-  FindTestsResponseData,
-  ReadTestResponseData,
-  TestStepsResponse,
-} from '@/storybook/mocks/api-mock.js';
+  FindTestStepsResponse,
+  FindTestsResponse,
+  ReadTestResponse,
+} from '@total-report/core-contract/client';
+import { DEFAULT_TEST_STATUSES } from '@total-report/core-schema/constants';
 import { FIXTURE_IDS } from './ids.js';
 
 const now = () => new Date().toISOString();
@@ -14,7 +14,7 @@ const sharedHashes = {
   externalArgumentsHash: FIXTURE_IDS.externalArgumentsHash,
 };
 
-export const sampleTests: FindTestsResponseData = {
+export const sampleTests: FindTestsResponse = {
   pagination: { total: 3, limit: 10, offset: 0 },
   items: [
     {
@@ -50,12 +50,12 @@ export const sampleTests: FindTestsResponseData = {
   ],
 };
 
-export const emptyTests: FindTestsResponseData = {
+export const emptyTests: FindTestsResponse = {
   pagination: { total: 0, limit: 10, offset: 0 },
   items: [],
 };
 
-export const sampleTestDetail: ReadTestResponseData = {
+export const sampleTestDetail: ReadTestResponse = {
   id: FIXTURE_IDS.testDetail,
   entityType: 'test',
   title: 'Example test',
@@ -74,7 +74,7 @@ export const sampleTestDetail: ReadTestResponseData = {
   businessPath: 'Checkout/Cart',
 };
 
-export const sampleTestSteps: TestStepsResponse = [
+export const sampleTestSteps: FindTestStepsResponse = [
   {
     id: FIXTURE_IDS.step1,
     testId: FIXTURE_IDS.testDetail,

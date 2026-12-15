@@ -15,7 +15,8 @@ Modern.js 3 + React 19 + Tailwind + Radix (shadcn-style).
 - `src/components/ui/` — reusable primitives (button, card, tabs, …)
 - `src/hooks/api/{domain}/` — TanStack Query wrappers per API resource
 - `src/hooks/url/` — URL param sync
-- `src/lib/api-client.ts` — `initTsrReactQuery(contract, { baseUrl })`
+- `src/lib/api-client.ts` — Hey API `createClient` + auth-aware fetch; `{ status, body }` helpers for auth
+- `src/lib/use-api-query.ts` — maps Hey API query data to `{ status: 200, body }` for existing containers
 
 ## Host primitives (list / detail / filters)
 
@@ -31,15 +32,22 @@ Future dashboard plugins talk via `@total-report/core-contract` (and host slots)
 ## Data fetching pattern
 
 ```typescript
+import { findLaunchesOptions } from '@total-report/core-contract/client/react-query';
+import type { FindLaunchesResponse } from '@total-report/core-contract/client';
+import { client } from '@/lib/api-client.js';
+import { useApiQuery } from '@/lib/use-api-query.js';
+
 export const useFindLaunches = ({ pagination, filters, enabled }: Params) =>
-  api.findLaunches.useQuery({
-    queryKey: ["launches", pagination.offset, pagination.limit, filters.titleContains],
-    queryData: { query: { offset, limit, "title~cnt": filters.titleContains } },
+  useApiQuery({
+    ...findLaunchesOptions({
+      client,
+      query: { offset, limit, 'title~cnt': filters.titleContains },
+    }),
     enabled: enabled !== false,
   });
 ```
 
 - Shared test-entity filter query fragments: `hooks/api/test-entities/test-entity-filter-query.ts` (`testEntityFilterQueryParts`).
-- Infer response types via `ClientInferResponseBody<typeof contract.findLaunches, 200>`.
+- Prefer generated response types (`FindLaunchesResponse`, …) from `@total-report/core-contract/client`.
 - API base URL: `CORE_SERVICE_BASE_URL` env (default `http://localhost:3030`).
 - Lint: Biome (`pnpm lint`). Stories: Storybook (`pnpm storybook`).

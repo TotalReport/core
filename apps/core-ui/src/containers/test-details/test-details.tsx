@@ -11,10 +11,8 @@ import {
 import { Separator } from '@/components/ui/separator.js';
 import { DetailPageLayout } from '@/containers/detail/detail-page-layout.js';
 import { MetaField, MetaGrid } from '@/containers/detail/meta-grid.js';
-import {
-  type ReadTestResponseData,
-  useReadTest,
-} from '@/hooks/api/tests/use-read-test.js';
+import type { ReadTestResponse } from '@total-report/core-contract/client';
+import { useReadTest } from '@/hooks/api/tests/use-read-test.js';
 import { buildTestsIdentityFilterPath } from '@/lib/test-statistics-utils.js';
 import { TestDetailsStatus } from './test-details-status.jsx';
 import { TestDetailsSteps } from './test-details-steps.jsx';
@@ -243,4 +241,4 @@ const renderArgumentsCount = (count: number) => {
   return `${count}`;
 };
 
-type TestArgument = NonNullable<ReadTestResponseData['arguments']>[0];
+type TestArgument = NonNullable<ReadTestResponse['arguments']>[0];

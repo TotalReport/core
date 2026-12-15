@@ -1,9 +1,6 @@
-import { initClient, InitClientArgs } from "@ts-rest/core";
-import { contract } from "@total-report/core-contract/contract";
+import type { ApiClient } from "@total-report/core-contract/api-client";
 
 /**
  * The REST API client type.
  */
-export type ClientType = ReturnType<
-  typeof initClient<typeof contract, InitClientArgs>
->;
+export type ClientType = ApiClient;

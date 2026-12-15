@@ -1,8 +1,7 @@
-import { contract } from "@total-report/core-contract/contract";
-import { createExpressEndpoints, initServer } from "@ts-rest/express";
 import bodyParser from "body-parser";
 import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
+import * as OpenApiValidator from "express-openapi-validator";
 import { ValidationError } from "./errors/errors.js";
 import { healthCheckRoute, setApiStarted } from "./routes/healthcheck.js";
 import {
@@ -13,7 +12,7 @@ import {
   patchLaunchRoute,
   readLaunchRoute,
 } from "./routes/launches.js";
-import { openapiSchema } from "./routes/openapi_schema.js";
+import { openapiSchema, openapiSpecPath } from "./routes/openapi_schema.js";
 import { authMiddleware } from "./middleware/auth.js";
 import {
   findTestStatusGroupsRoute,
@@ -46,6 +45,7 @@ import {
   patchTestRoute,
   readTestRoute,
 } from "./routes/tests.js";
+import { wrapRoute } from "./utils/route-handler.js";
 
 const { urlencoded, json } = bodyParser;
 
@@ -60,51 +60,72 @@ app.get("/openapi", openapiSchema);
 // Authenticate requests for protected endpoints (whitelist openapi, healthcheck, and auth routes)
 app.use(authMiddleware);
 
-const s = initServer();
+// Query/path params are always type-coerced (e.g. limit/offset to numbers, defaults applied);
+// `coerceTypes` would additionally coerce JSON bodies, so it stays off.
+app.use(
+  OpenApiValidator.middleware({
+    apiSpec: openapiSpecPath,
+    validateRequests: {
+      allowUnknownQueryParameters: true,
+    },
+    validateResponses: false,
+    ignoreUndocumented: true,
+  }),
+);
 
-const router = s.router(contract, {
-  healthCheck: healthCheckRoute,
+app.get("/healthcheck", wrapRoute(healthCheckRoute));
 
-  createLaunch: createLaunchRoute,
-  findLaunchesCount: findLaunchesCountRoute,
-  readLaunch: readLaunchRoute,
-  findLaunches: findLaunchesRoute,
-  patchLaunch: patchLaunchRoute,
-  deleteLaunch: deleteLaunchRoute,
+app.post("/v1/launches", wrapRoute(createLaunchRoute));
+app.get("/v1/launches", wrapRoute(findLaunchesRoute));
+app.get("/v1/launches/count", wrapRoute(findLaunchesCountRoute));
+app.get("/v1/launches/:id", wrapRoute(readLaunchRoute));
+app.patch("/v1/launches/:id", wrapRoute(patchLaunchRoute));
+app.delete("/v1/launches/:id", wrapRoute(deleteLaunchRoute));
 
-  createTest: createTestRoute,
-  findTests: findTestsRoute,
-  findBusinessTree: findBusinessTreeRoute,
-  findTestEntitiesCountsByStatuses: findTestEntitiesCountsByStatusesRoute,
-  readTest: readTestRoute,
-  patchTest: patchTestRoute,
-  deleteTest: deleteTestRoute,
+app.post("/v1/tests", wrapRoute(createTestRoute));
+app.get("/v1/tests", wrapRoute(findTestsRoute));
+app.get("/v1/tests/business-tree", wrapRoute(findBusinessTreeRoute));
+app.get(
+  "/v1/tests/counts/statuses",
+  wrapRoute(findTestEntitiesCountsByStatusesRoute),
+);
+app.get("/v1/tests/:id", wrapRoute(readTestRoute));
+app.patch("/v1/tests/:id", wrapRoute(patchTestRoute));
+app.delete("/v1/tests/:id", wrapRoute(deleteTestRoute));
 
-  createTestStep: createTestStepRoute,
-  readTestStep: readTestStepRoute,
-  findTestSteps: findTestStepsRoute,
-  patchTestStep: patchTestStepRoute,
-  deleteTestStep: deleteTestStepRoute,
+app.post("/v1/test-steps", wrapRoute(createTestStepRoute));
+app.get("/v1/test-steps", wrapRoute(findTestStepsRoute));
+app.get("/v1/test-steps/:id", wrapRoute(readTestStepRoute));
+app.patch("/v1/test-steps/:id", wrapRoute(patchTestStepRoute));
+app.delete("/v1/test-steps/:id", wrapRoute(deleteTestStepRoute));
 
-  findTestStatusGroups: findTestStatusGroupsRoute,
-  findTestStatuses: findTestStatusesRoute,
-  readTestStatusGroup: readTestStatusGroupRoute,
-  readTestStatus: readTestStatusRoute,
-  // Auth
-  register: registerRoute,
-  login: loginRoute,
-  refreshToken: refreshTokenRoute,
-  logout: logoutRoute,
-  me: meRoute,
-  oauthCallback: oauthCallbackRoute,
-  getProviders: getProvidersRoute,
-});
+app.get("/v1/test-status-groups", wrapRoute(findTestStatusGroupsRoute));
+app.get("/v1/test-statuses", wrapRoute(findTestStatusesRoute));
+app.get("/v1/test-status-groups/:id", wrapRoute(readTestStatusGroupRoute));
+app.get("/v1/test-statuses/:id", wrapRoute(readTestStatusRoute));
 
-createExpressEndpoints(contract, router, app);
+app.post("/v1/auth/register", wrapRoute(registerRoute));
+app.post("/v1/auth/login", wrapRoute(loginRoute));
+app.post("/v1/auth/refresh", wrapRoute(refreshTokenRoute));
+app.post("/v1/auth/logout", wrapRoute(logoutRoute));
+app.get("/v1/auth/me", wrapRoute(meRoute));
+app.get("/v1/auth/oauth2/callback", wrapRoute(oauthCallbackRoute));
+app.get("/v1/auth/providers", wrapRoute(getProvidersRoute));
 
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   if (err instanceof ValidationError) {
     res.status(400).send({ message: err.message });
+    return;
+  }
+
+  // express-openapi-validator errors
+  const status = (err as any).status || (err as any).statusCode;
+  if (typeof status === "number" && status >= 400 && status < 600) {
+    res.status(status).send({
+      message: err.message,
+      errors: (err as any).errors,
+    });
+    return;
   }
 
   console.error(err);

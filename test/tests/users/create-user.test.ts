@@ -1,7 +1,6 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
 import { randomEmail } from "@total-report/core-entities-generator/utils";
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferRequest } from "@ts-rest/core";
+import type { RegisterData } from "@total-report/core-contract/client";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { publicClient } from "../../tools/client.js";
@@ -80,4 +79,4 @@ type CreateUserRequestBodyRequiredFields =
   RemoveNullishProps<CreateUserRequestBody>;
 type CreateUserRequestBodyAllFieldsRequired = Required<CreateUserRequestBody>;
 type CreateUserRequestBody = CreateUserRequest["body"];
-type CreateUserRequest = ClientInferRequest<typeof contract.register>;
+type CreateUserRequest = { body: NonNullable<RegisterData["body"]> };

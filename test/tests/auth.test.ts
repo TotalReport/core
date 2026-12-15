@@ -102,7 +102,7 @@ describe("auth", () => {
     expect(logoutResponse).toEqual({
       status: 204,
       headers: expect.anything(),
-      body: expect.a(Blob),
+      body: null,
     });
 
     const refreshAfterLogout = await client.refreshToken({

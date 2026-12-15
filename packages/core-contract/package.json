@@ -8,10 +8,6 @@
     "pnpm": ">=9.5.0"
   },
   "exports": {
-    "./contract": {
-      "default": "./dist/contract.js",
-      "types": "./dist/contract.d.ts"
-    },
     "./defaults": {
       "default": "./dist/defaults.js",
       "types": "./dist/defaults.d.ts"
@@ -19,22 +15,58 @@
     "./tests": {
       "default": "./dist/tests.js",
       "types": "./dist/tests.d.ts"
+    },
+    "./openapi": "./openapi/openapi.yaml",
+    "./openapi.json": "./openapi/openapi.json",
+    "./client": {
+      "default": "./dist/generated/index.js",
+      "types": "./dist/generated/index.d.ts"
+    },
+    "./client/sdk": {
+      "default": "./dist/generated/sdk.gen.js",
+      "types": "./dist/generated/sdk.gen.d.ts"
+    },
+    "./client/types": {
+      "default": "./dist/generated/types.gen.js",
+      "types": "./dist/generated/types.gen.d.ts"
+    },
+    "./client/runtime": {
+      "default": "./dist/generated/client/index.js",
+      "types": "./dist/generated/client/index.d.ts"
+    },
+    "./client/zod": {
+      "default": "./dist/generated/zod.gen.js",
+      "types": "./dist/generated/zod.gen.d.ts"
+    },
+    "./client/react-query": {
+      "default": "./dist/generated/@tanstack/react-query.gen.js",
+      "types": "./dist/generated/@tanstack/react-query.gen.d.ts"
+    },
+    "./overlays": {
+      "default": "./dist/overlays/index.js",
+      "types": "./dist/overlays/index.d.ts"
+    },
+    "./api-client": {
+      "default": "./dist/api-client.js",
+      "types": "./dist/api-client.d.ts"
     }
   },
   "scripts": {
     "clean": "rimraf dist",
+    "finalize-openapi": "node ./scripts/finalize-openapi.mjs",
+    "generate": "openapi-ts",
     "dev": "tsc",
-    "build": "tsc"
+    "build": "pnpm generate && tsc"
   },
   "dependencies": {
-    "@anatine/zod-openapi": "2.2.8",
-    "@ts-rest/core": "^3.52.1",
-    "openapi3-ts": "4.6.2",
+    "@tanstack/react-query": "5.108.4",
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
     "@total-report/typescript-config": "workspace:*",
     "rimraf": "6.1.4",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
   }
 }

@@ -1,10 +1,23 @@
-import { contract } from "@total-report/core-contract/contract";
-import { AppRouteImplementation } from "@ts-rest/express";
+import type {
+  CreateLaunchData,
+  DeleteLaunchData,
+  FindLaunchesCountData,
+  FindLaunchesData,
+  PatchLaunchData,
+  ReadLaunchData,
+} from "@total-report/core-contract/client/types";
+import { PAGINATION_DEFAULTS } from "@total-report/core-contract/defaults";
 import { LaunchesDAO } from "../db/launches.js";
 import { parseAttrParams } from "../utils/attr.js";
+import { toDate, toOptionalDate } from "../utils/dates.js";
+import { RouteHandler } from "../utils/route-handler.js";
 
 export const createLaunchRoute: CreateLaunchRoute = async ({ body }) => {
-  const launch = await new LaunchesDAO().create(body);
+  const launch = await new LaunchesDAO().create({
+    ...body,
+    startedTimestamp: toDate(body.startedTimestamp),
+    finishedTimestamp: toOptionalDate(body.finishedTimestamp ?? undefined),
+  });
   return {
     status: 201,
     body: {
@@ -35,8 +48,8 @@ export const readLaunchRoute: ReadLaunchRoute = async ({ params }) => {
 
 export const findLaunchesRoute: FindLaunchRoute = async ({ query }) => {
   const data = await new LaunchesDAO().find({
-    limit: query.limit,
-    offset: query.offset,
+    limit: query.limit ?? PAGINATION_DEFAULTS.limit,
+    offset: query.offset ?? PAGINATION_DEFAULTS.offset,
     titleContains: query["title~cnt"],
     attr: parseAttrParams(query.attr),
   });
@@ -73,6 +86,8 @@ export const patchLaunchRoute: PatchLaunchRoute = async ({ params, body }) => {
   let result = await new LaunchesDAO().patch({
     ...body,
     id: params.id,
+    startedTimestamp: toOptionalDate(body.startedTimestamp ?? undefined),
+    finishedTimestamp: toOptionalDate(body.finishedTimestamp),
   });
 
   if (result === undefined) {
@@ -100,11 +115,9 @@ export const deleteLaunchRoute: DeleteLaunchRoute = async ({ params }) => {
   };
 };
 
-type CreateLaunchRoute = AppRouteImplementation<typeof contract.createLaunch>;
-type ReadLaunchRoute = AppRouteImplementation<typeof contract.readLaunch>;
-type FindLaunchRoute = AppRouteImplementation<typeof contract.findLaunches>;
-type FindLaunchesCountRoute = AppRouteImplementation<
-  typeof contract.findLaunchesCount
->;
-type DeleteLaunchRoute = AppRouteImplementation<typeof contract.deleteLaunch>;
-type PatchLaunchRoute = AppRouteImplementation<typeof contract.patchLaunch>;
+type CreateLaunchRoute = RouteHandler<CreateLaunchData>;
+type ReadLaunchRoute = RouteHandler<ReadLaunchData>;
+type FindLaunchRoute = RouteHandler<FindLaunchesData>;
+type FindLaunchesCountRoute = RouteHandler<FindLaunchesCountData>;
+type DeleteLaunchRoute = RouteHandler<DeleteLaunchData>;
+type PatchLaunchRoute = RouteHandler<PatchLaunchData>;

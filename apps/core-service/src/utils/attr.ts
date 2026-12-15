@@ -30,10 +30,11 @@ export const parseAttrParam = (
 };
 
 export const parseAttrParams = (
-  raw: string[] | undefined,
+  raw: string | string[] | undefined,
 ): { key?: string; value: string }[] => {
-  if (raw === undefined || raw.length === 0) {
+  if (raw === undefined) {
     return [];
   }
-  return raw.map(parseAttrParam);
+  const values = Array.isArray(raw) ? raw : [raw];
+  return values.map(parseAttrParam);
 };

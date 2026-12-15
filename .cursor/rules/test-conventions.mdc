@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Integration tests
 
-Mocha + earl + ts-rest client. Tests run against a Dockerized stack (`test/setup/test-app.docker-compose.yml`).
+Mocha + earl + generated SDK via `@total-report/core-contract/api-client`. Tests run against a Dockerized stack (`test/setup/test-app.docker-compose.yml`).
 
 ## Rules
 
@@ -14,7 +14,7 @@ Mocha + earl + ts-rest client. Tests run against a Dockerized stack (`test/setup
 - Seed data with `@total-report/core-entities-generator`; add factories there when needed.
 - Random emails / date helpers: `randomEmail`, `after`, `earlier`, `newUuidV7` from `@total-report/core-entities-generator/utils` — do not add `faker` or `date-fns` to `test/`.
 - Auth: `loginVerifiedTestUser()` from `test/tools/auth.ts` (creates verified user, returns `client` + `generator`).
-- Clients: `publicClient` / `authenticatedClient(token)` in `test/tools/client.ts`.
+- Clients: `publicClient` / `authenticatedClient(token)` in `test/tools/client.ts` (`createApiClient`).
 - Earl extensions: `test/tools/earl-extensions.js`; helpers in `test/tools/utils.ts`.
 - Hooks: `test/setup/hooks.ts` starts/stops Docker (`test:app:up` / `test:app:down`).
 
@@ -31,9 +31,10 @@ before(async () => {
 test("...", async () => {
   const launch = await generator.launches.create();
   const response = await client.createTest({ body: { ... } });
-  expect(response).toEqual({ status: 201, headers: expect.anything(), body: { ... } });
+  expect(response.status).toEqual(201);
+  expect(response.body).toEqual({ ... });
 });
 ```
 
-- Mirror contract request types: `ClientInferRequest<typeof contract.createTest>`.
+- Prefer generated request/response types from `@total-report/core-contract/client`.
 - Env: `test/setup/test.env` (port `3334`, DB on `5433`).

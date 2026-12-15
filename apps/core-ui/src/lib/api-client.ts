@@ -1,6 +1,8 @@
-import { contract } from '@total-report/core-contract/contract';
-import { type ApiFetcher, initClient, tsRestFetchApi } from '@ts-rest/core';
-import { initTsrReactQuery } from '@ts-rest/react-query/v5';
+import { createApiClient } from '@total-report/core-contract/api-client';
+import {
+  createClient,
+  createConfig,
+} from '@total-report/core-contract/client/runtime';
 import {
   clearSessionTokens,
   emitUnauthorized,
@@ -11,21 +13,28 @@ import { getAccessToken } from './auth-storage.js';
 
 const baseUrl = process.env.CORE_SERVICE_BASE_URL || 'http://localhost:3030';
 
-const authBaseHeaders = {
-  authorization: () => {
-    const accessToken = getAccessToken();
-    return accessToken ? `Bearer ${accessToken}` : '';
-  },
+const withAuthHeaders = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Request => {
+  const request = new Request(input, init);
+  const headers = new Headers(request.headers);
+  const accessToken = getAccessToken();
+  if (accessToken) {
+    headers.set('Authorization', `Bearer ${accessToken}`);
+  } else {
+    headers.delete('Authorization');
+  }
+  return new Request(request, { headers });
 };
 
-/**
- * On 401: try refresh once, retry the request; if refresh fails, clear session
- * so RequireAuth can send the user to /login.
- */
-const authAwareFetchApi: ApiFetcher = async args => {
-  const response = await tsRestFetchApi(args);
+const authAwareFetch: typeof globalThis.fetch = async (input, init) => {
+  const request = withAuthHeaders(input, init);
+  // The body can only be read once, so keep a copy for the retry.
+  const retryRequest = request.clone();
+  const response = await globalThis.fetch(request);
 
-  if (response.status !== 401 || isAuthApiPath(args.path)) {
+  if (response.status !== 401 || isAuthApiPath(request.url)) {
     return response;
   }
 
@@ -36,14 +45,7 @@ const authAwareFetchApi: ApiFetcher = async args => {
     return response;
   }
 
-  const accessToken = getAccessToken();
-  const retried = await tsRestFetchApi({
-    ...args,
-    headers: {
-      ...args.headers,
-      authorization: accessToken ? `Bearer ${accessToken}` : '',
-    },
-  });
+  const retried = await globalThis.fetch(withAuthHeaders(retryRequest));
 
   if (retried.status === 401) {
     clearSessionTokens();
@@ -53,18 +55,33 @@ const authAwareFetchApi: ApiFetcher = async args => {
   return retried;
 };
 
-export const publicClient = initClient(contract, {
+/** Authenticated Hey API client for React Query options. */
+export const client = createClient(
+  createConfig({
+    baseUrl,
+    fetch: authAwareFetch,
+  }),
+);
+
+// Hey API throws parsed bodies on non-2xx; attach HTTP status so RQ can skip 401 retries.
+client.interceptors.error.use((error, response) => {
+  const status = response?.status;
+  if (status === undefined) {
+    return error;
+  }
+  if (typeof error === 'object' && error !== null) {
+    return Object.assign(error, { status });
+  }
+  return { status, body: error };
+});
+
+/** Public `{ status, body }` client for auth flows. */
+export const publicClient = createApiClient({
   baseUrl,
 });
 
-export const authenticatedClient = initClient(contract, {
+/** Authenticated `{ status, body }` client for auth flows. */
+export const authenticatedClient = createApiClient({
   baseUrl,
-  baseHeaders: authBaseHeaders,
-  api: authAwareFetchApi,
-});
-
-export const api = initTsrReactQuery(contract, {
-  baseUrl,
-  baseHeaders: authBaseHeaders,
-  api: authAwareFetchApi,
+  fetch: authAwareFetch,
 });

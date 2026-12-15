@@ -1,29 +1,17 @@
-import { contract } from "@total-report/core-contract/contract";
-import { AppRouteImplementation } from "@ts-rest/express";
+import type {
+  FindTestStatusGroupsData,
+  FindTestStatusesData,
+  ReadTestStatusData,
+  ReadTestStatusGroupData,
+} from "@total-report/core-contract/client/types";
 import { TestStatusGroupsDAO } from "../db/test-status-groups.js";
 import { TestStatusesDAO } from "../db/test-statuses.js";
+import type { RouteHandler } from "../utils/route-handler.js";
 
-export const findTestStatusGroupsRoute: FindTestStatusGroupsRoute =
-  async ({}) => {
-    const searchResults = await new TestStatusGroupsDAO().find();
-
-    return {
-      status: 200,
-      body: {
-        items: searchResults.map((item) => {
-          return {
-            id: item.id,
-            title: item.title,
-            createdTimestamp: item.createdTimestamp.toISOString(),
-            color: item.color,
-          };
-        }),
-      },
-    };
-  };
-
-export const findTestStatusesRoute: FindTestStatusesRoute = async () => {
-  const searchResults = await new TestStatusesDAO().find();
+export const findTestStatusGroupsRoute: RouteHandler<
+  FindTestStatusGroupsData
+> = async () => {
+  const searchResults = await new TestStatusGroupsDAO().find();
 
   return {
     status: 200,
@@ -33,7 +21,6 @@ export const findTestStatusesRoute: FindTestStatusesRoute = async () => {
           id: item.id,
           title: item.title,
           createdTimestamp: item.createdTimestamp.toISOString(),
-          groupId: item.groupId,
           color: item.color,
         };
       }),
@@ -41,9 +28,29 @@ export const findTestStatusesRoute: FindTestStatusesRoute = async () => {
   };
 };
 
-export const readTestStatusGroupRoute: ReadTestStatusGroupRoute = async ({
-  params,
-}) => {
+export const findTestStatusesRoute: RouteHandler<FindTestStatusesData> =
+  async () => {
+    const searchResults = await new TestStatusesDAO().find();
+
+    return {
+      status: 200,
+      body: {
+        items: searchResults.map((item) => {
+          return {
+            id: item.id,
+            title: item.title,
+            createdTimestamp: item.createdTimestamp.toISOString(),
+            groupId: item.groupId,
+            color: item.color,
+          };
+        }),
+      },
+    };
+  };
+
+export const readTestStatusGroupRoute: RouteHandler<
+  ReadTestStatusGroupData
+> = async ({ params }) => {
   const statusGroup = await new TestStatusGroupsDAO().findById(params.id);
   if (statusGroup === undefined) {
     return {
@@ -62,7 +69,9 @@ export const readTestStatusGroupRoute: ReadTestStatusGroupRoute = async ({
   };
 };
 
-export const readTestStatusRoute: ReadTestStatusRoute = async ({ params }) => {
+export const readTestStatusRoute: RouteHandler<ReadTestStatusData> = async ({
+  params,
+}) => {
   const status = await new TestStatusesDAO().findById(params.id);
   if (status === undefined) {
     return {
@@ -81,19 +90,3 @@ export const readTestStatusRoute: ReadTestStatusRoute = async ({ params }) => {
     },
   };
 };
-
-export type FindTestStatusGroupsRoute = AppRouteImplementation<
-  typeof contract.findTestStatusGroups
->;
-
-export type FindTestStatusesRoute = AppRouteImplementation<
-  typeof contract.findTestStatuses
->;
-
-export type ReadTestStatusGroupRoute = AppRouteImplementation<
-  typeof contract.readTestStatusGroup
->;
-
-export type ReadTestStatusRoute = AppRouteImplementation<
-  typeof contract.readTestStatus
->;

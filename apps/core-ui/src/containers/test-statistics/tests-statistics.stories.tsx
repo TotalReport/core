@@ -6,10 +6,8 @@ import {
   withSize,
 } from '@/storybook/decorators/index.js';
 import { statusHandlers } from '@/storybook/fixtures/statuses.js';
-import {
-  apiMock,
-  type TestEntitiesCountsByStatusesResponse,
-} from '@/storybook/mocks/api-mock.js';
+import type { FindTestEntitiesCountsByStatusesResponse } from '@total-report/core-contract/client';
+import { apiMock } from '@/storybook/mocks/api-mock.js';
 import { TestsStatistics } from './tests-statistics.jsx';
 
 const meta = {
@@ -22,7 +20,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const testEntitiesCounts: TestEntitiesCountsByStatusesResponse = [
+const testEntitiesCounts: FindTestEntitiesCountsByStatusesResponse = [
   {
     entityType: 'test',
     statusGroupId: DEFAULT_TEST_STATUSES.PASSED.groupId,

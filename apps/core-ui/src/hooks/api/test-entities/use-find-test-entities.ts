@@ -1,7 +1,8 @@
-import type { contract } from '@total-report/core-contract/contract';
+import type { FindTestsResponse } from '@total-report/core-contract/client';
+import { findTestsOptions } from '@total-report/core-contract/client/react-query';
 import type { TestUniqueness } from '@total-report/core-contract/tests';
-import type { ClientInferResponseBody } from '@ts-rest/core';
-import { api } from '@/lib/api-client.js';
+import { client } from '@/lib/api-client.js';
+import { useApiQuery } from '@/lib/use-api-query.js';
 import { testEntityFilterQueryParts } from './test-entity-filter-query.js';
 
 export const useFindTestEntities = ({
@@ -12,17 +13,9 @@ export const useFindTestEntities = ({
   const uniqueness = filters.uniqueness ?? 'none';
   const filterParts = testEntityFilterQueryParts(filters);
 
-  return api.findTests.useQuery({
-    queryKey: [
-      'test-entities',
-      pagination.offset,
-      pagination.limit,
-      uniqueness,
-      ...filterParts.queryKey,
-      filters.argumentsHash,
-      filters.externalArgumentsHash,
-    ],
-    queryData: {
+  return useApiQuery({
+    ...findTestsOptions({
+      client,
       query: {
         offset: pagination.offset,
         limit: pagination.limit,
@@ -31,7 +24,7 @@ export const useFindTestEntities = ({
         argumentsHash: filters.argumentsHash,
         externalArgumentsHash: filters.externalArgumentsHash,
       },
-    },
+    }),
     enabled: enabled !== false,
   });
 };
@@ -55,9 +48,4 @@ export type FindTestEntitiesParams = {
   enabled?: boolean;
 };
 
-export type TestEntity = FindTestEntitiesResponseData['items'][0];
-
-export type FindTestEntitiesResponseData = ClientInferResponseBody<
-  typeof contract.findTests,
-  200
->;
+export type TestEntity = FindTestsResponse['items'][0];

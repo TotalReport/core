@@ -1,0 +1,142 @@
+import {
+  createClient,
+  createConfig,
+  type Client,
+  type Config,
+} from "./generated/client/index.js";
+import * as sdk from "./generated/sdk.gen.js";
+
+export type ApiResult<TBody = unknown> = {
+  status: number;
+  body: TBody;
+  headers: Headers;
+};
+
+type CallOptions = {
+  body?: unknown;
+  query?: Record<string, unknown>;
+  /** ts-rest-compatible alias for path params */
+  params?: Record<string, unknown>;
+  path?: Record<string, unknown>;
+  headers?: Record<string, string>;
+};
+
+type SdkFn = (
+  options?: Record<string, unknown>,
+) => Promise<{
+  data?: unknown;
+  error?: unknown;
+  response?: Response;
+}>;
+
+const toHeyOptions = (options?: CallOptions) => {
+  if (!options) {
+    return {};
+  }
+  const { params, path, ...rest } = options;
+  return {
+    ...rest,
+    path: path ?? params,
+  };
+};
+
+const wrap = async <TBody>(
+  run: () => ReturnType<SdkFn>,
+): Promise<ApiResult<TBody>> => {
+  const result = await run();
+  const status =
+    result.response?.status ?? (result.error !== undefined ? 500 : 200);
+  const body = (
+    result.data !== undefined ? result.data : result.error
+  ) as TBody;
+  const headers = result.response?.headers ?? new Headers();
+  return { status, body, headers };
+};
+
+const bind =
+  (client: Client, fn: SdkFn) =>
+  (options?: CallOptions): Promise<ApiResult> =>
+    wrap(() => fn({ ...toHeyOptions(options), client }));
+
+/**
+ * Thin client over the Hey API SDK that keeps the `{ status, body, headers }`
+ * shape and `params` option used by tests / entities-generator / seed.
+ */
+export const createApiClient = (
+  config: Config & { baseUrl: string },
+): ApiClient => {
+  const client = createClient(createConfig(config));
+
+  return {
+    client,
+    healthCheck: bind(client, sdk.healthCheck as SdkFn),
+    createLaunch: bind(client, sdk.createLaunch as SdkFn),
+    findLaunches: bind(client, sdk.findLaunches as SdkFn),
+    findLaunchesCount: bind(client, sdk.findLaunchesCount as SdkFn),
+    readLaunch: bind(client, sdk.readLaunch as SdkFn),
+    patchLaunch: bind(client, sdk.patchLaunch as SdkFn),
+    deleteLaunch: bind(client, sdk.deleteLaunch as SdkFn),
+    createTest: bind(client, sdk.createTest as SdkFn),
+    findTests: bind(client, sdk.findTests as SdkFn),
+    findBusinessTree: bind(client, sdk.findBusinessTree as SdkFn),
+    findTestEntitiesCountsByStatuses: bind(
+      client,
+      sdk.findTestEntitiesCountsByStatuses as SdkFn,
+    ),
+    readTest: bind(client, sdk.readTest as SdkFn),
+    patchTest: bind(client, sdk.patchTest as SdkFn),
+    deleteTest: bind(client, sdk.deleteTest as SdkFn),
+    createTestStep: bind(client, sdk.createTestStep as SdkFn),
+    findTestSteps: bind(client, sdk.findTestSteps as SdkFn),
+    readTestStep: bind(client, sdk.readTestStep as SdkFn),
+    patchTestStep: bind(client, sdk.patchTestStep as SdkFn),
+    deleteTestStep: bind(client, sdk.deleteTestStep as SdkFn),
+    findTestStatusGroups: bind(client, sdk.findTestStatusGroups as SdkFn),
+    findTestStatuses: bind(client, sdk.findTestStatuses as SdkFn),
+    readTestStatusGroup: bind(client, sdk.readTestStatusGroup as SdkFn),
+    readTestStatus: bind(client, sdk.readTestStatus as SdkFn),
+    register: bind(client, sdk.register as SdkFn),
+    login: bind(client, sdk.login as SdkFn),
+    refreshToken: bind(client, sdk.refreshToken as SdkFn),
+    logout: bind(client, sdk.logout as SdkFn),
+    me: bind(client, sdk.me as SdkFn),
+    oauthCallback: bind(client, sdk.oauthCallback as SdkFn),
+    getProviders: bind(client, sdk.getProviders as SdkFn),
+  };
+};
+
+export type ApiClient = {
+  client: Client;
+  healthCheck: (options?: CallOptions) => Promise<ApiResult>;
+  createLaunch: (options?: CallOptions) => Promise<ApiResult>;
+  findLaunches: (options?: CallOptions) => Promise<ApiResult>;
+  findLaunchesCount: (options?: CallOptions) => Promise<ApiResult>;
+  readLaunch: (options?: CallOptions) => Promise<ApiResult>;
+  patchLaunch: (options?: CallOptions) => Promise<ApiResult>;
+  deleteLaunch: (options?: CallOptions) => Promise<ApiResult>;
+  createTest: (options?: CallOptions) => Promise<ApiResult>;
+  findTests: (options?: CallOptions) => Promise<ApiResult>;
+  findBusinessTree: (options?: CallOptions) => Promise<ApiResult>;
+  findTestEntitiesCountsByStatuses: (
+    options?: CallOptions,
+  ) => Promise<ApiResult>;
+  readTest: (options?: CallOptions) => Promise<ApiResult>;
+  patchTest: (options?: CallOptions) => Promise<ApiResult>;
+  deleteTest: (options?: CallOptions) => Promise<ApiResult>;
+  createTestStep: (options?: CallOptions) => Promise<ApiResult>;
+  findTestSteps: (options?: CallOptions) => Promise<ApiResult>;
+  readTestStep: (options?: CallOptions) => Promise<ApiResult>;
+  patchTestStep: (options?: CallOptions) => Promise<ApiResult>;
+  deleteTestStep: (options?: CallOptions) => Promise<ApiResult>;
+  findTestStatusGroups: (options?: CallOptions) => Promise<ApiResult>;
+  findTestStatuses: (options?: CallOptions) => Promise<ApiResult>;
+  readTestStatusGroup: (options?: CallOptions) => Promise<ApiResult>;
+  readTestStatus: (options?: CallOptions) => Promise<ApiResult>;
+  register: (options?: CallOptions) => Promise<ApiResult>;
+  login: (options?: CallOptions) => Promise<ApiResult>;
+  refreshToken: (options?: CallOptions) => Promise<ApiResult>;
+  logout: (options?: CallOptions) => Promise<ApiResult>;
+  me: (options?: CallOptions) => Promise<ApiResult>;
+  oauthCallback: (options?: CallOptions) => Promise<ApiResult>;
+  getProviders: (options?: CallOptions) => Promise<ApiResult>;
+};

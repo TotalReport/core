@@ -4,9 +4,21 @@ packages:
   - "test"
   - "utils/*"
 
-# pnpm 10 blocks dependency lifecycle scripts by default.
-onlyBuiltDependencies:
-  - "@swc/core"
-  - core-js
-  - esbuild
-  - simple-git-hooks
+# Docker `pnpm deploy` without inject-workspace-packages (keeps linked workspace DX).
+forceLegacyDeploy: true
+
+# Dependency lifecycle scripts (pnpm 12: allowBuilds replaces onlyBuiltDependencies).
+allowBuilds:
+  "@swc/core": true
+  core-js: true
+  esbuild: true
+  simple-git-hooks: true
+
+overrides:
+  "@types/react": "19.3.3"
+  "@types/react-dom": "19.3.0"
+
+peerDependencyRules:
+  allowedVersions:
+    react: "19"
+    react-dom: "19"

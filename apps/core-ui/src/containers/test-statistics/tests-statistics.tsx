@@ -70,7 +70,9 @@ export const TestsStatistics = ({
   }
 
   const data =
-    isPending || isError ? [] : testEntitiesStatusesCountsResponse.data.body;
+    isPending || isError
+      ? []
+      : (testEntitiesStatusesCountsResponse.data?.body ?? []);
   const structuredData = data.reduce((acc, curr) => {
     const groupMap =
       acc.get(curr.entityType) || new Map<string, Map<null | string, number>>();

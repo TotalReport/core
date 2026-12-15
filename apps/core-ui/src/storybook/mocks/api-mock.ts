@@ -1,52 +1,16 @@
-import { contract } from '@total-report/core-contract/contract';
-import type { ClientInferResponseBody } from '@ts-rest/core';
+import type {
+  FindBusinessTreeResponse,
+  FindLaunchesCountResponse,
+  FindLaunchesResponse,
+  FindTestEntitiesCountsByStatusesResponse,
+  FindTestStepsResponse,
+  FindTestsResponse,
+  ReadLaunchResponse,
+  ReadTestResponse,
+  ReadTestStatusGroupResponse,
+  ReadTestStatusResponse,
+} from '@total-report/core-contract/client';
 import { delay, HttpResponse, http } from 'msw';
-
-export type StatusResponse = ClientInferResponseBody<
-  typeof contract.readTestStatus,
-  200
->;
-export type StatusGroupResponse = ClientInferResponseBody<
-  typeof contract.readTestStatusGroup,
-  200
->;
-export type TestStepsResponse = ClientInferResponseBody<
-  typeof contract.findTestSteps,
-  200
->;
-export type TestResponse = ClientInferResponseBody<
-  typeof contract.readTest,
-  200
->;
-export type TestEntitiesCountsByStatusesResponse = ClientInferResponseBody<
-  typeof contract.findTestEntitiesCountsByStatuses,
-  200
->;
-export type LaunchResponse = ClientInferResponseBody<
-  typeof contract.readLaunch,
-  200
->;
-export type FindLaunchesResponse = ClientInferResponseBody<
-  typeof contract.findLaunches,
-  200
->;
-export type LaunchesCountResponse = ClientInferResponseBody<
-  typeof contract.findLaunchesCount,
-  200
->;
-export type FindTestsResponseData = ClientInferResponseBody<
-  typeof contract.findTests,
-  200
->;
-export type ReadTestResponseData = ClientInferResponseBody<
-  typeof contract.readTest,
-  200
->;
-export type BusinessTreeResponse = ClientInferResponseBody<
-  typeof contract.findBusinessTree,
-  200
->;
-export type TestEntity = FindTestsResponseData['items'][0];
 
 type JsonBody = Record<string, unknown> | unknown[] | null;
 
@@ -73,11 +37,11 @@ export class ApiMock {
   }
 
   private idPath(template: string, id: string) {
-    return this.url(template.replace(':id', id));
+    return this.url(template.replace('{id}', id));
   }
 
-  readTestStatus(statusId: string, response: StatusResponse) {
-    return http.get(this.idPath(contract.readTestStatus.path, statusId), () =>
+  readTestStatus(statusId: string, response: ReadTestStatusResponse) {
+    return http.get(this.idPath('/v1/test-statuses/{id}', statusId), () =>
       HttpResponse.json(response),
     );
   }
@@ -87,14 +51,14 @@ export class ApiMock {
     responseCode: number,
     responseBody: JsonBody = null,
   ) {
-    return http.get(this.idPath(contract.readTestStatus.path, statusId), () =>
+    return http.get(this.idPath('/v1/test-statuses/{id}', statusId), () =>
       HttpResponse.json(responseBody, { status: responseCode }),
     );
   }
 
   readTestStatusInfinite(statusId: string) {
     return http.get(
-      this.idPath(contract.readTestStatus.path, statusId),
+      this.idPath('/v1/test-statuses/{id}', statusId),
       async () => {
         await delay('infinite');
         return HttpResponse.json({});
@@ -102,9 +66,12 @@ export class ApiMock {
     );
   }
 
-  readTestStatusGroup(statusGroupId: string, response: StatusGroupResponse) {
+  readTestStatusGroup(
+    statusGroupId: string,
+    response: ReadTestStatusGroupResponse,
+  ) {
     return http.get(
-      this.idPath(contract.readTestStatusGroup.path, statusGroupId),
+      this.idPath('/v1/test-status-groups/{id}', statusGroupId),
       () => HttpResponse.json(response),
     );
   }
@@ -115,14 +82,14 @@ export class ApiMock {
     responseBody: JsonBody = null,
   ) {
     return http.get(
-      this.idPath(contract.readTestStatusGroup.path, statusGroupId),
+      this.idPath('/v1/test-status-groups/{id}', statusGroupId),
       () => HttpResponse.json(responseBody, { status: responseCode }),
     );
   }
 
   readTestStatusGroupInfinite(statusGroupId: string) {
     return http.get(
-      this.idPath(contract.readTestStatusGroup.path, statusGroupId),
+      this.idPath('/v1/test-status-groups/{id}', statusGroupId),
       async () => {
         await delay('infinite');
         return HttpResponse.json({});
@@ -130,8 +97,8 @@ export class ApiMock {
     );
   }
 
-  findTestSteps(testId: string, response: TestStepsResponse) {
-    return http.get(this.url(contract.findTestSteps.path), ({ request }) => {
+  findTestSteps(testId: string, response: FindTestStepsResponse) {
+    return http.get(this.url('/v1/test-steps'), ({ request }) => {
       const url = new URL(request.url);
       if (!matchQuery(url, { testId })) return;
       return HttpResponse.json(response);
@@ -143,7 +110,7 @@ export class ApiMock {
     responseCode: number,
     responseBody: JsonBody = null,
   ) {
-    return http.get(this.url(contract.findTestSteps.path), ({ request }) => {
+    return http.get(this.url('/v1/test-steps'), ({ request }) => {
       const url = new URL(request.url);
       if (!matchQuery(url, { testId })) return;
       return HttpResponse.json(responseBody, { status: responseCode });
@@ -151,36 +118,30 @@ export class ApiMock {
   }
 
   findTestStepsInfinite(testId: string) {
-    return http.get(
-      this.url(contract.findTestSteps.path),
-      async ({ request }) => {
-        const url = new URL(request.url);
-        if (!matchQuery(url, { testId })) return;
-        await delay('infinite');
-        return HttpResponse.json({});
-      },
-    );
+    return http.get(this.url('/v1/test-steps'), async ({ request }) => {
+      const url = new URL(request.url);
+      if (!matchQuery(url, { testId })) return;
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
   }
 
   findTestEntitiesCountsByStatuses(
     filters: { distinct?: boolean; launchId?: string } | undefined,
-    response: TestEntitiesCountsByStatusesResponse,
+    response: FindTestEntitiesCountsByStatusesResponse,
   ) {
-    return http.get(
-      this.url(contract.findTestEntitiesCountsByStatuses.path),
-      ({ request }) => {
-        const url = new URL(request.url);
-        if (
-          !matchQuery(url, {
-            distinct: filters?.distinct ?? false,
-            launchId: filters?.launchId,
-          })
-        ) {
-          return;
-        }
-        return HttpResponse.json(response);
-      },
-    );
+    return http.get(this.url('/v1/tests/counts/statuses'), ({ request }) => {
+      const url = new URL(request.url);
+      if (
+        !matchQuery(url, {
+          distinct: filters?.distinct ?? false,
+          launchId: filters?.launchId,
+        })
+      ) {
+        return;
+      }
+      return HttpResponse.json(response);
+    });
   }
 
   findTestEntitiesCountsByStatusesCustom(
@@ -188,28 +149,25 @@ export class ApiMock {
     responseCode: number,
     responseBody: JsonBody = null,
   ) {
-    return http.get(
-      this.url(contract.findTestEntitiesCountsByStatuses.path),
-      ({ request }) => {
-        const url = new URL(request.url);
-        if (
-          !matchQuery(url, {
-            distinct: filters?.distinct ?? false,
-            launchId: filters?.launchId,
-          })
-        ) {
-          return;
-        }
-        return HttpResponse.json(responseBody, { status: responseCode });
-      },
-    );
+    return http.get(this.url('/v1/tests/counts/statuses'), ({ request }) => {
+      const url = new URL(request.url);
+      if (
+        !matchQuery(url, {
+          distinct: filters?.distinct ?? false,
+          launchId: filters?.launchId,
+        })
+      ) {
+        return;
+      }
+      return HttpResponse.json(responseBody, { status: responseCode });
+    });
   }
 
   findTestEntitiesCountsByStatusesInfinite(
     filters: { distinct?: boolean; launchId?: string } | undefined,
   ) {
     return http.get(
-      this.url(contract.findTestEntitiesCountsByStatuses.path),
+      this.url('/v1/tests/counts/statuses'),
       async ({ request }) => {
         const url = new URL(request.url);
         if (
@@ -226,8 +184,8 @@ export class ApiMock {
     );
   }
 
-  readTest(testId: string, response: TestResponse) {
-    return http.get(this.idPath(contract.readTest.path, testId), () =>
+  readTest(testId: string, response: ReadTestResponse) {
+    return http.get(this.idPath('/v1/tests/{id}', testId), () =>
       HttpResponse.json(response),
     );
   }
@@ -237,20 +195,20 @@ export class ApiMock {
     responseCode: number,
     responseBody: JsonBody = null,
   ) {
-    return http.get(this.idPath(contract.readTest.path, testId), () =>
+    return http.get(this.idPath('/v1/tests/{id}', testId), () =>
       HttpResponse.json(responseBody, { status: responseCode }),
     );
   }
 
   readTestInfinite(testId: string) {
-    return http.get(this.idPath(contract.readTest.path, testId), async () => {
+    return http.get(this.idPath('/v1/tests/{id}', testId), async () => {
       await delay('infinite');
       return HttpResponse.json({});
     });
   }
 
-  readLaunch(launchId: string, response: LaunchResponse) {
-    return http.get(this.idPath(contract.readLaunch.path, launchId), () =>
+  readLaunch(launchId: string, response: ReadLaunchResponse) {
+    return http.get(this.idPath('/v1/launches/{id}', launchId), () =>
       HttpResponse.json(response),
     );
   }
@@ -260,23 +218,20 @@ export class ApiMock {
     responseCode: number,
     responseBody: JsonBody = null,
   ) {
-    return http.get(this.idPath(contract.readLaunch.path, launchId), () =>
+    return http.get(this.idPath('/v1/launches/{id}', launchId), () =>
       HttpResponse.json(responseBody, { status: responseCode }),
     );
   }
 
   readLaunchInfinite(launchId: string) {
-    return http.get(
-      this.idPath(contract.readLaunch.path, launchId),
-      async () => {
-        await delay('infinite');
-        return HttpResponse.json({});
-      },
-    );
+    return http.get(this.idPath('/v1/launches/{id}', launchId), async () => {
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
   }
 
-  findLaunchesCount(_filters: object, response: LaunchesCountResponse) {
-    return http.get(this.url(contract.findLaunchesCount.path), () =>
+  findLaunchesCount(_filters: object, response: FindLaunchesCountResponse) {
+    return http.get(this.url('/v1/launches/count'), () =>
       HttpResponse.json(response),
     );
   }
@@ -287,7 +242,7 @@ export class ApiMock {
       | undefined,
     response: FindLaunchesResponse,
   ) {
-    return http.get(this.url(contract.findLaunches.path), ({ request }) => {
+    return http.get(this.url('/v1/launches'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
@@ -307,23 +262,20 @@ export class ApiMock {
     offset?: number;
     'title~cnt'?: string;
   }) {
-    return http.get(
-      this.url(contract.findLaunches.path),
-      async ({ request }) => {
-        const url = new URL(request.url);
-        if (
-          !matchQuery(url, {
-            limit: filters.limit ?? 25,
-            offset: filters.offset ?? 0,
-            'title~cnt': filters['title~cnt'],
-          })
-        ) {
-          return;
-        }
-        await delay('infinite');
-        return HttpResponse.json({});
-      },
-    );
+    return http.get(this.url('/v1/launches'), async ({ request }) => {
+      const url = new URL(request.url);
+      if (
+        !matchQuery(url, {
+          limit: filters.limit ?? 25,
+          offset: filters.offset ?? 0,
+          'title~cnt': filters['title~cnt'],
+        })
+      ) {
+        return;
+      }
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
   }
 
   findLaunchesCustom(
@@ -333,7 +285,7 @@ export class ApiMock {
     responseCode: number,
     responseBody: JsonBody = null,
   ) {
-    return http.get(this.url(contract.findLaunches.path), ({ request }) => {
+    return http.get(this.url('/v1/launches'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
@@ -357,9 +309,9 @@ export class ApiMock {
           'title~cnt'?: string;
         }
       | undefined,
-    response: FindTestsResponseData,
+    response: FindTestsResponse,
   ) {
-    return http.get(this.url(contract.findTests.path), ({ request }) => {
+    return http.get(this.url('/v1/tests'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
@@ -381,7 +333,7 @@ export class ApiMock {
     launchId?: string;
     'title~cnt'?: string;
   }) {
-    return http.get(this.url(contract.findTests.path), async ({ request }) => {
+    return http.get(this.url('/v1/tests'), async ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
@@ -410,7 +362,7 @@ export class ApiMock {
     responseCode: number,
     responseBody: JsonBody = null,
   ) {
-    return http.get(this.url(contract.findTests.path), ({ request }) => {
+    return http.get(this.url('/v1/tests'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
@@ -431,23 +383,23 @@ export class ApiMock {
     responseCode: number,
     responseBody: JsonBody = null,
   ) {
-    return http.get(this.url(contract.findLaunchesCount.path), () =>
+    return http.get(this.url('/v1/launches/count'), () =>
       HttpResponse.json(responseBody, { status: responseCode }),
     );
   }
 
   findLaunchesCountInfinite(_filters: object) {
-    return http.get(this.url(contract.findLaunchesCount.path), async () => {
+    return http.get(this.url('/v1/launches/count'), async () => {
       await delay('infinite');
       return HttpResponse.json({});
     });
   }
 
   findBusinessTree(
-    response: BusinessTreeResponse,
+    response: FindBusinessTreeResponse,
     filters: { uniqueness?: string; businessPathPrefix?: string } = {},
   ) {
-    return http.get(this.url(contract.findBusinessTree.path), ({ request }) => {
+    return http.get(this.url('/v1/tests/business-tree'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
@@ -465,7 +417,7 @@ export class ApiMock {
     filters: { uniqueness?: string; businessPathPrefix?: string } = {},
   ) {
     return http.get(
-      this.url(contract.findBusinessTree.path),
+      this.url('/v1/tests/business-tree'),
       async ({ request }) => {
         const url = new URL(request.url);
         if (
@@ -487,7 +439,7 @@ export class ApiMock {
     responseBody: JsonBody = null,
     filters: { uniqueness?: string; businessPathPrefix?: string } = {},
   ) {
-    return http.get(this.url(contract.findBusinessTree.path), ({ request }) => {
+    return http.get(this.url('/v1/tests/business-tree'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {

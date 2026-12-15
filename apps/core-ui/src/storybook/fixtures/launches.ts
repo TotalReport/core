@@ -1,7 +1,7 @@
 import type {
   FindLaunchesResponse,
-  LaunchResponse,
-} from '@/storybook/mocks/api-mock.js';
+  ReadLaunchResponse,
+} from '@total-report/core-contract/client';
 import { FIXTURE_IDS } from './ids.js';
 
 const now = () => new Date().toISOString();
@@ -35,7 +35,7 @@ export const emptyLaunches: FindLaunchesResponse = {
   items: [],
 };
 
-export const sampleLaunchDetail: LaunchResponse = {
+export const sampleLaunchDetail: ReadLaunchResponse = {
   id: FIXTURE_IDS.launchA,
   title: 'Launch A',
   startedTimestamp: now(),

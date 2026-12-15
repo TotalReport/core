@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import type { contract } from '@total-report/core-contract/contract';
-import type { ClientInferResponseBody } from '@ts-rest/core';
+import type { MeResponse } from '@total-report/core-contract/client';
 import {
   createContext,
   type PropsWithChildren,
@@ -22,7 +21,7 @@ import {
 
 // Works for now, but requires refactoring. Too complex.
 
-export type AuthUser = ClientInferResponseBody<typeof contract.me, 200>;
+export type AuthUser = MeResponse;
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -70,7 +69,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
 
     const response = await authenticatedClient.me();
     if (response.status === 200) {
-      setUser(response.body);
+      setUser(response.body as AuthUser);
       return;
     }
 
@@ -102,8 +101,12 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
         return { ok: false, reason: 'unknown' };
       }
 
-      applyTokens(response.body.tokens);
-      setUser(response.body.user);
+      const body = response.body as {
+        user: AuthUser;
+        tokens: StoredTokens;
+      };
+      applyTokens(body.tokens);
+      setUser(body.user);
       await queryClient.invalidateQueries();
       return { ok: true };
     },
@@ -127,7 +130,8 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
         return { ok: false, reason: 'unknown' };
       }
 
-      if (response.body.isEmailVerified) {
+      const body = response.body as AuthUser;
+      if (body.isEmailVerified) {
         const loginResult = await login(email, password);
         if (loginResult.ok) {
           return { ok: true, needsLogin: false };

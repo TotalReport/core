@@ -3,9 +3,10 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 # Pre-activate the same pnpm as package.json "packageManager" so runtime stages
 # (which don't copy the monorepo package.json) still have pnpm on PATH.
-# Corepack issue #612 (npm signing-key mismatch) is fixed in Corepack ≥0.31,
-# which ships with Node 26 — no need to pin an old pnpm@10.0.0 for signatures.
-RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
+# Node 26+ images no longer bundle Corepack — install it via npm first.
+RUN npm install -g corepack@0.36.0 \
+  && corepack enable \
+  && corepack prepare pnpm@12.25.1 --activate
 
 FROM base AS build
 COPY . /usr/src/app

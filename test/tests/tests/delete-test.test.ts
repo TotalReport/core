@@ -51,7 +51,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       expect(deleteTestResponse).toEqual({
         headers: expect.anything(),
         status: 204,
-        body: expect.a(Blob),
+        body: null,
       });
 
       const testByIdAfterDeleteResponse = await client.readTest({

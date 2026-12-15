@@ -1,12 +1,13 @@
-import type { contract } from '@total-report/core-contract/contract';
-import type { ClientInferResponseBody } from '@ts-rest/core';
-import { api } from '@/lib/api-client.js';
+import type { FindTestStatusesResponse } from '@total-report/core-contract/client';
+import { findTestStatusesOptions } from '@total-report/core-contract/client/react-query';
+import { client } from '@/lib/api-client.js';
+import { useApiQuery } from '@/lib/use-api-query.js';
 
 export const useFindStatuses = (
   params?: FindStatusesParams,
-): FindStatusesResponse => {
-  const query = api.findTestStatuses.useQuery({
-    queryKey: ['test-statuses'],
+): FindStatusesResult => {
+  const query = useApiQuery({
+    ...findTestStatusesOptions({ client }),
     enabled: params?.enabled !== false,
   });
 
@@ -40,7 +41,7 @@ export type FindStatusesParams = {
   enabled?: boolean;
 };
 
-export type FindStatusesResponse =
+export type FindStatusesResult =
   | {
       isPending: true;
       isError: false;
@@ -56,13 +57,8 @@ export type FindStatusesResponse =
   | {
       isPending: false;
       isError: false;
-      data: FindStatusesResponseData;
+      data: FindTestStatusesResponse;
       refetch: () => void;
     };
 
-export type StatusEntity = FindStatusesResponseData['items'][0];
-
-export type FindStatusesResponseData = ClientInferResponseBody<
-  typeof contract.findTestStatuses,
-  200
->;
+export type StatusEntity = FindTestStatusesResponse['items'][0];

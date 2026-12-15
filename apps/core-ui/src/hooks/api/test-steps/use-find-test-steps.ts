@@ -1,14 +1,16 @@
-import { api } from '@/lib/api-client.js';
+import { findTestStepsOptions } from '@total-report/core-contract/client/react-query';
+import { client } from '@/lib/api-client.js';
+import { useApiQuery } from '@/lib/use-api-query.js';
 
 export const useFindTestSteps = (params: FindTestStepsParams) => {
-  return api.findTestSteps.useQuery({
-    queryKey: ['test-steps', params.filters.testId],
-    enabled: params?.enabled !== false,
-    queryData: {
+  return useApiQuery({
+    ...findTestStepsOptions({
+      client,
       query: {
         testId: params.filters.testId,
       },
-    },
+    }),
+    enabled: params?.enabled !== false,
   });
 };
 

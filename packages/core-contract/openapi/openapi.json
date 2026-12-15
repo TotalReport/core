@@ -1,0 +1,3211 @@
+{
+  "openapi": "3.0.2",
+  "paths": {
+    "/healthcheck": {
+      "get": {
+        "summary": "Get a health check status.",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "apiStarted": {
+                      "type": "boolean"
+                    },
+                    "databaseAccessible": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "apiStarted",
+                    "databaseAccessible"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "apiStarted": {
+                      "type": "boolean"
+                    },
+                    "databaseAccessible": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "apiStarted",
+                    "databaseAccessible"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/launches": {
+      "post": {
+        "summary": "Create the launch.",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Client-provided launch ID (prefer UUIDv7)."
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "arguments": {
+                    "type": "string",
+                    "description": "The arguments which were used to start the run."
+                  },
+                  "startedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "finishedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "attributes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "description": "Attribute key. Omit for a value-only tag analog."
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "description": "Attribute value. Required."
+                        }
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    },
+                    "description": "Custom key=value labels. Omit `key` for a tag analog."
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "startedTimestamp"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "arguments": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute key. Omit for a value-only tag analog."
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute value. Required."
+                          }
+                        },
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "startedTimestamp",
+                    "attributes"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Find the launches.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "nullable": true
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "nullable": true
+            }
+          },
+          {
+            "name": "title~cnt",
+            "in": "query",
+            "description": "Search by substring in the title.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attr",
+            "in": "query",
+            "description": "Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "limit",
+                        "offset"
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "startedTimestamp": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "finishedTimestamp": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "arguments": {
+                            "type": "string"
+                          },
+                          "attributes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "description": "Attribute key. Omit for a value-only tag analog."
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "description": "Attribute value. Required."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "startedTimestamp",
+                          "attributes"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "pagination",
+                    "items"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/launches/count": {
+      "get": {
+        "summary": "Find the launches count.",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/launches/{id}": {
+      "get": {
+        "summary": "Read the launch by ID.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "arguments": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute key. Omit for a value-only tag analog."
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute value. Required."
+                          }
+                        },
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "startedTimestamp",
+                    "attributes"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Patch the launch fields.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "startedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "finishedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "attributes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "description": "Attribute key. Omit for a value-only tag analog."
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "description": "Attribute value. Required."
+                        }
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    },
+                    "description": "Replaces all launch attributes when provided. Empty array clears them."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "arguments": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute key. Omit for a value-only tag analog."
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute value. Required."
+                          }
+                        },
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "startedTimestamp",
+                    "attributes"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete the launch by ID.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tests": {
+      "post": {
+        "summary": "Create the test.",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Client-provided test ID (prefer UUIDv7)."
+                  },
+                  "launchId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "entityType": {
+                    "type": "string",
+                    "enum": [
+                      "beforeTest",
+                      "test",
+                      "afterTest"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "startedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "finishedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "statusId": {
+                    "type": "string"
+                  },
+                  "arguments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "type",
+                        "value"
+                      ]
+                    }
+                  },
+                  "externalArguments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "type",
+                        "value"
+                      ]
+                    }
+                  },
+                  "correlationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The correlation ID is used together with arguments hash to identify the tests suitable for compare. If the correlation ID is not provided, it will be generated from the title."
+                  },
+                  "argumentsHash": {
+                    "type": "string",
+                    "description": "The hash of the arguments. Together with the correlation ID, it is used to identify the tests suitable for compare. If the arguments hash is not provided, it will be generated from the arguments."
+                  },
+                  "externalArgumentsHash": {
+                    "type": "string",
+                    "description": "The hash of the external arguments. Together with the correlation ID, it is used to identify the tests suitable for compare. If the external arguments hash is not provided, it will be generated from the external arguments."
+                  },
+                  "attributes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "description": "Attribute key. Omit for a value-only tag analog."
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "description": "Attribute value. Required."
+                        }
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    },
+                    "description": "Custom key=value labels. Omit `key` for a tag analog."
+                  },
+                  "businessPath": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "description": "Business ancestry for the business tree. Omit or empty for none."
+                  }
+                },
+                "required": [
+                  "id",
+                  "launchId",
+                  "entityType",
+                  "title",
+                  "startedTimestamp"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "launchId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "entityType": {
+                      "type": "string",
+                      "enum": [
+                        "beforeTest",
+                        "test",
+                        "afterTest"
+                      ]
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "statusId": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type",
+                          "value"
+                        ]
+                      }
+                    },
+                    "externalArguments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type",
+                          "value"
+                        ]
+                      }
+                    },
+                    "correlationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "argumentsHash": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "externalArgumentsHash": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute key. Omit for a value-only tag analog."
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute value. Required."
+                          }
+                        },
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    },
+                    "businessPath": {
+                      "type": "string",
+                      "maxLength": 1024,
+                      "description": "Slash-separated business path (e.g. \"Checkout/Cart\"). Empty = none."
+                    }
+                  },
+                  "required": [
+                    "launchId",
+                    "id",
+                    "entityType",
+                    "title",
+                    "startedTimestamp",
+                    "correlationId",
+                    "argumentsHash",
+                    "externalArgumentsHash",
+                    "attributes",
+                    "businessPath"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Find the tests.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "title~cnt",
+            "in": "query",
+            "description": "The title of the test entity contains the string.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attr",
+            "in": "query",
+            "description": "Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "entityTypes",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "beforeTest",
+                  "test",
+                  "afterTest"
+                ]
+              }
+            }
+          },
+          {
+            "name": "launchId",
+            "in": "query",
+            "description": "The launch ID the tests belong to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "statusIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          {
+            "name": "correlationId",
+            "in": "query",
+            "description": "The correlation ID the tests have.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "argumentsHash",
+            "in": "query",
+            "description": "The arguments hash the tests have.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          {
+            "name": "externalArgumentsHash",
+            "in": "query",
+            "description": "The external arguments hash the tests have.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          {
+            "name": "uniqueness",
+            "in": "query",
+            "description": "Deduping mode. none = every matching entity; params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
+            "schema": {
+              "default": "none",
+              "type": "string",
+              "enum": [
+                "none",
+                "params",
+                "overall"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of items to return.",
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "nullable": true
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "The number of items to skip.",
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "limit",
+                        "offset"
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "launchId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "entityType": {
+                            "type": "string",
+                            "enum": [
+                              "beforeTest",
+                              "test",
+                              "afterTest"
+                            ]
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "startedTimestamp": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "finishedTimestamp": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "statusId": {
+                            "type": "string"
+                          },
+                          "arguments": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "type",
+                                "value"
+                              ]
+                            }
+                          },
+                          "externalArguments": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "type",
+                                "value"
+                              ]
+                            }
+                          },
+                          "correlationId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "argumentsHash": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "externalArgumentsHash": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "attributes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "description": "Attribute key. Omit for a value-only tag analog."
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "description": "Attribute value. Required."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ]
+                            }
+                          },
+                          "businessPath": {
+                            "type": "string",
+                            "maxLength": 1024,
+                            "description": "Slash-separated business path (e.g. \"Checkout/Cart\"). Empty = none."
+                          }
+                        },
+                        "required": [
+                          "launchId",
+                          "id",
+                          "entityType",
+                          "title",
+                          "startedTimestamp",
+                          "correlationId",
+                          "argumentsHash",
+                          "externalArgumentsHash",
+                          "attributes",
+                          "businessPath"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "pagination",
+                    "items"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tests/business-tree": {
+      "get": {
+        "summary": "Immediate children of a business-path prefix within a filtered test set (lazy tree).",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "title~cnt",
+            "in": "query",
+            "description": "The title of the test entity contains the string.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attr",
+            "in": "query",
+            "description": "Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "entityTypes",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "beforeTest",
+                  "test",
+                  "afterTest"
+                ]
+              }
+            }
+          },
+          {
+            "name": "launchId",
+            "in": "query",
+            "description": "The launch ID the tests belong to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "statusIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          {
+            "name": "correlationId",
+            "in": "query",
+            "description": "The correlation ID the tests have.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "argumentsHash",
+            "in": "query",
+            "description": "The arguments hash the tests have.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          {
+            "name": "externalArgumentsHash",
+            "in": "query",
+            "description": "The external arguments hash the tests have.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          {
+            "name": "uniqueness",
+            "in": "query",
+            "description": "Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
+            "schema": {
+              "default": "params",
+              "type": "string",
+              "enum": [
+                "params",
+                "overall"
+              ]
+            }
+          },
+          {
+            "name": "businessPathPrefix",
+            "in": "query",
+            "description": "Parent business path to expand. Omit or empty for the root level.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "businessPathPrefix": {
+                      "type": "string",
+                      "maxLength": 1024,
+                      "description": "Slash-separated business path (e.g. \"Checkout/Cart\"). Empty = none."
+                    },
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "discriminator": {
+                          "propertyName": "type"
+                        },
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "branch"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "businessPath": {
+                                "type": "string",
+                                "maxLength": 1024,
+                                "description": "Slash-separated business path (e.g. \"Checkout/Cart\"). Empty = none."
+                              },
+                              "statusCounts": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "integer"
+                                }
+                              },
+                              "hasChildren": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "name",
+                              "businessPath",
+                              "statusCounts",
+                              "hasChildren"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "test"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "businessPath": {
+                                "type": "string",
+                                "maxLength": 1024,
+                                "description": "Slash-separated business path (e.g. \"Checkout/Cart\"). Empty = none."
+                              },
+                              "testId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "launchId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "statusId": {
+                                "type": "string"
+                              },
+                              "entityType": {
+                                "type": "string",
+                                "enum": [
+                                  "beforeTest",
+                                  "test",
+                                  "afterTest"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "name",
+                              "businessPath",
+                              "testId",
+                              "launchId",
+                              "entityType"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "businessPathPrefix",
+                    "nodes"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tests/counts/statuses": {
+      "get": {
+        "summary": "Get the tests counts grouped by status and test entity type.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "launchId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "distinct",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "entityType": {
+                        "type": "string",
+                        "enum": [
+                          "beforeTest",
+                          "test",
+                          "afterTest"
+                        ]
+                      },
+                      "statusGroupId": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "statusId": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "entityType",
+                      "statusGroupId",
+                      "statusId",
+                      "count"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tests/{id}": {
+      "get": {
+        "summary": "Read the test by ID.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "launchId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "entityType": {
+                      "type": "string",
+                      "enum": [
+                        "beforeTest",
+                        "test",
+                        "afterTest"
+                      ]
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "statusId": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type",
+                          "value"
+                        ]
+                      }
+                    },
+                    "externalArguments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type",
+                          "value"
+                        ]
+                      }
+                    },
+                    "correlationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "argumentsHash": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "externalArgumentsHash": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute key. Omit for a value-only tag analog."
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute value. Required."
+                          }
+                        },
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    },
+                    "businessPath": {
+                      "type": "string",
+                      "maxLength": 1024,
+                      "description": "Slash-separated business path (e.g. \"Checkout/Cart\"). Empty = none."
+                    }
+                  },
+                  "required": [
+                    "launchId",
+                    "id",
+                    "entityType",
+                    "title",
+                    "startedTimestamp",
+                    "correlationId",
+                    "argumentsHash",
+                    "externalArgumentsHash",
+                    "attributes",
+                    "businessPath"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Patch the test fields.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "startedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "finishedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "statusId": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "attributes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "description": "Attribute key. Omit for a value-only tag analog."
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "description": "Attribute value. Required."
+                        }
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    },
+                    "description": "Replaces all test attributes when provided. Empty array clears them."
+                  },
+                  "businessPath": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "description": "Replaces the business path when provided."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "launchId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "entityType": {
+                      "type": "string",
+                      "enum": [
+                        "beforeTest",
+                        "test",
+                        "afterTest"
+                      ]
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "statusId": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type",
+                          "value"
+                        ]
+                      }
+                    },
+                    "externalArguments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type",
+                          "value"
+                        ]
+                      }
+                    },
+                    "correlationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "argumentsHash": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "externalArgumentsHash": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute key. Omit for a value-only tag analog."
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "description": "Attribute value. Required."
+                          }
+                        },
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    },
+                    "businessPath": {
+                      "type": "string",
+                      "maxLength": 1024,
+                      "description": "Slash-separated business path (e.g. \"Checkout/Cart\"). Empty = none."
+                    }
+                  },
+                  "required": [
+                    "launchId",
+                    "id",
+                    "entityType",
+                    "title",
+                    "startedTimestamp",
+                    "correlationId",
+                    "argumentsHash",
+                    "externalArgumentsHash",
+                    "attributes",
+                    "businessPath"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete the test by ID.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/test-steps": {
+      "post": {
+        "summary": "Create the test step.",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Client-provided step ID (prefer UUIDv7)."
+                  },
+                  "testId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "startedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "finishedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "isSuccessful": {
+                    "type": "boolean"
+                  },
+                  "errorMessage": {
+                    "type": "string"
+                  },
+                  "thread": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "process": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "id",
+                  "testId",
+                  "title",
+                  "startedTimestamp"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "testId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "isSuccessful": {
+                      "type": "boolean"
+                    },
+                    "errorMessage": {
+                      "type": "string"
+                    },
+                    "thread": {
+                      "type": "string",
+                      "maxLength": 256
+                    },
+                    "process": {
+                      "type": "string",
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "testId",
+                    "id",
+                    "title",
+                    "startedTimestamp"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Find test steps.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "testId",
+            "in": "query",
+            "description": "Filter by test ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "testId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "startedTimestamp": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "finishedTimestamp": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "isSuccessful": {
+                        "type": "boolean"
+                      },
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "thread": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "process": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "testId",
+                      "id",
+                      "title",
+                      "startedTimestamp"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/test-steps/{id}": {
+      "get": {
+        "summary": "Get the test step by ID.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "testId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "isSuccessful": {
+                      "type": "boolean"
+                    },
+                    "errorMessage": {
+                      "type": "string"
+                    },
+                    "thread": {
+                      "type": "string",
+                      "maxLength": 256
+                    },
+                    "process": {
+                      "type": "string",
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "testId",
+                    "id",
+                    "title",
+                    "startedTimestamp"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Patch the test step fields.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "startedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "finishedTimestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "isSuccessful": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "errorMessage": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "thread": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "nullable": true
+                  },
+                  "process": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "testId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "startedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "finishedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "isSuccessful": {
+                      "type": "boolean"
+                    },
+                    "errorMessage": {
+                      "type": "string"
+                    },
+                    "thread": {
+                      "type": "string",
+                      "maxLength": 256
+                    },
+                    "process": {
+                      "type": "string",
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "testId",
+                    "id",
+                    "title",
+                    "startedTimestamp"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete the test step by ID.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/test-status-groups": {
+      "get": {
+        "summary": "Find all test status groups.",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "createdTimestamp": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "color": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "createdTimestamp",
+                          "color"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/test-statuses": {
+      "get": {
+        "summary": "Find all test statuses.",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "createdTimestamp": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "groupId": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "createdTimestamp",
+                          "groupId",
+                          "color"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/test-status-groups/{id}": {
+      "get": {
+        "summary": "Read the test status group by ID.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "createdTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "color": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "createdTimestamp",
+                    "color"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/test-statuses/{id}": {
+      "get": {
+        "summary": "Read the test status by ID.",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "createdTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "groupId": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "createdTimestamp",
+                    "groupId",
+                    "color"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "summary": "Register a new user with email and password.",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "isEmailVerified": {
+                      "type": "boolean"
+                    },
+                    "createdTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "isActive",
+                    "isEmailVerified",
+                    "createdTimestamp"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "summary": "Login with email and password.",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "isActive": {
+                          "type": "boolean"
+                        },
+                        "isEmailVerified": {
+                          "type": "boolean"
+                        },
+                        "createdTimestamp": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedTimestamp": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "email",
+                        "isActive",
+                        "isEmailVerified",
+                        "createdTimestamp"
+                      ]
+                    },
+                    "tokens": {
+                      "type": "object",
+                      "properties": {
+                        "accessToken": {
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "type": "string"
+                        },
+                        "expiresIn": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "accessToken",
+                        "refreshToken",
+                        "expiresIn"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "user",
+                    "tokens"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "summary": "Refresh authentication tokens using a refresh token.",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refreshToken"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "accessToken",
+                    "refreshToken",
+                    "expiresIn"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "summary": "Logout and revoke refresh token.",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "description": "Body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refreshToken"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "204",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "summary": "Get current authenticated user.",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "isEmailVerified": {
+                      "type": "boolean"
+                    },
+                    "createdTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedTimestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "isActive",
+                    "isEmailVerified",
+                    "createdTimestamp"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/oauth2/callback": {
+      "get": {
+        "summary": "OAuth2 callback endpoint (exchanges code for tokens).",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "isActive": {
+                          "type": "boolean"
+                        },
+                        "isEmailVerified": {
+                          "type": "boolean"
+                        },
+                        "createdTimestamp": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedTimestamp": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "email",
+                        "isActive",
+                        "isEmailVerified",
+                        "createdTimestamp"
+                      ]
+                    },
+                    "tokens": {
+                      "type": "object",
+                      "properties": {
+                        "accessToken": {
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "type": "string"
+                        },
+                        "expiresIn": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "accessToken",
+                        "refreshToken",
+                        "expiresIn"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "user",
+                    "tokens"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/providers": {
+      "get": {
+        "summary": "List available OAuth providers and authorization URL info.",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string"
+                      },
+                      "authorizationUrl": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "provider",
+                      "authorizationUrl"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Total Report API",
+    "version": "1.0.0"
+  }
+}

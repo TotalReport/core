@@ -1,7 +1,7 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
 import { newUuidV7 } from "@total-report/core-entities-generator/utils";
 import { DEFAULT_TEST_STATUSES } from "@total-report/core-schema/constants";
-import { contract } from "@total-report/core-contract/contract";
+import type { CreateTestData } from "@total-report/core-contract/client";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { loginVerifiedTestUser } from "../../tools/auth.js";
@@ -9,8 +9,6 @@ import type { VerifiedTestUserSession } from "../../tools/auth.js";
 import "../../tools/earl-extensions.js";
 import { expect_toBe } from "../../tools/utils.js";
 import { RemoveNullishProps } from "../../tools/utils.js";
-import { ClientInferRequest } from "@ts-rest/core";
-
 let client: VerifiedTestUserSession["client"];
 let generator: CoreEntititesGenerator;
 
@@ -282,4 +280,4 @@ type CreateTestRequestBodyRequiredFields =
 type CreateTestRequestBodyAllFieldsRequired = Required<CreateTestRequestBody>;
 type Argument = NonNullable<CreateTestRequestBody["arguments"]>[0];
 type CreateTestRequestBody = CreateTestRequest["body"];
-type CreateTestRequest = ClientInferRequest<typeof contract.createTest>;
+type CreateTestRequest = { body: NonNullable<CreateTestData["body"]> };

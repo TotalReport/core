@@ -2,8 +2,11 @@ import { faker } from "@faker-js/faker";
 import { ClientType } from "./types.js";
 import { LaunchesGenerator } from "./launch-generator.js";
 import { assertEquals, firstDefined, newUuidV7 } from "./utils.js";
-import { ClientInferRequest, ClientInferResponseBody } from "@ts-rest/core";
-import { contract } from "@total-report/core-contract/contract";
+import type {
+  CreateTestData,
+  CreateTestResponse,
+} from "@total-report/core-contract/client";
+import { toIso } from "./date-json.js";
 import { capitalizeFirstLetter } from "./utils-string.js";
 
 /**
@@ -86,24 +89,22 @@ export class TestsGenerator {
       );
 
     const now = new Date();
+    const startedTimestamp = firstDefined(
+      args?.startedTimestamp,
+      args?.finishedTimestamp,
+      now,
+    );
+    const finishedTimestamp =
+      args?.statusId === undefined
+        ? args?.finishedTimestamp
+        : firstDefined(args?.finishedTimestamp, args?.startedTimestamp, now);
 
     const response = await this.client.createTest({
       body: {
         ...args,
         id: args?.id ?? newUuidV7(),
-        startedTimestamp: firstDefined(
-          args?.startedTimestamp,
-          args?.finishedTimestamp,
-          now,
-        ),
-        finishedTimestamp:
-          args?.statusId === undefined
-            ? args?.finishedTimestamp
-            : firstDefined(
-                args?.finishedTimestamp,
-                args?.startedTimestamp,
-                now,
-              ),
+        startedTimestamp: toIso(startedTimestamp as Date | string)!,
+        finishedTimestamp: toIso(finishedTimestamp as Date | string | undefined),
         launchId: launchId,
         title: title,
       },
@@ -115,7 +116,7 @@ export class TestsGenerator {
       `Failed to create test. Server response status ${response.status}, body ${JSON.stringify(response.body)}`,
     );
 
-    return response.body;
+    return response.body as CreateTestResponse;
   }
 
   /**
@@ -242,19 +243,22 @@ type Finished = {
   statusId: string;
 };
 
+type TestBody = NonNullable<CreateTestData["body"]>;
+
 /**
  * The arguments to create a test with.
  */
-export type GenerateTestEntityArgs = Partial<CreateTestRequest> &
-  Pick<CreateTestRequest, "entityType">;
+export type GenerateTestEntityArgs = Omit<
+  Partial<TestBody>,
+  "startedTimestamp" | "finishedTimestamp" | "entityType"
+> &
+  Pick<TestBody, "entityType"> & {
+    startedTimestamp?: Date | string;
+    finishedTimestamp?: Date | string;
+  };
 
-export type GenerateTestArgs = Omit<Partial<CreateTestRequest>, "entityType">;
+export type GenerateTestArgs = Omit<GenerateTestEntityArgs, "entityType">;
 
-export type CreateTestRequest = ClientInferRequest<
-  typeof contract.createTest
->["body"];
+export type CreateTestRequest = TestBody;
 
-export type CreateTestResponse = ClientInferResponseBody<
-  typeof contract.createTest,
-  201
->;
+export type { CreateTestResponse };

@@ -1,19 +1,26 @@
-import { contract } from "@total-report/core-contract/contract";
-import { ClientInferResponseBody, ServerInferRequest } from "@ts-rest/core";
-import { AppRouteImplementation } from "@ts-rest/express";
+import type {
+  CreateTestStepData,
+  DeleteTestStepData,
+  FindTestStepsData,
+  PatchTestStepData,
+  ReadTestStepData,
+  ReadTestStepResponses,
+} from "@total-report/core-contract/client/types";
 import {
   PatchTestStep,
   TestStepEntity,
   TestStepsDAO
 } from "../db/test-steps.js";
+import { toDate, toOptionalDate } from "../utils/dates.js";
+import { RouteHandler, RouteRequest } from "../utils/route-handler.js";
 
 export const createTestStepRoute: CreateTestStepRoute = async ({ body }) => {
   const createdStep = await new TestStepsDAO().create({
     id: body.id,
     testId: body.testId,
     title: body.title,
-    startedTimestamp: body.startedTimestamp,
-    finishedTimestamp: body.finishedTimestamp,
+    startedTimestamp: toDate(body.startedTimestamp),
+    finishedTimestamp: toOptionalDate(body.finishedTimestamp ?? undefined),
     isSuccessful: body.isSuccessful,
     errorMessage: body.errorMessage,
     process: body.process,
@@ -71,24 +78,17 @@ export const deleteTestStepRoute: DeleteTestStepRoute = async ({ params }) => {
   };
 };
 
-type CreateTestStepRoute = AppRouteImplementation<
-  typeof contract.createTestStep
->;
+type CreateTestStepRoute = RouteHandler<CreateTestStepData>;
 
-type ReadTestStepRoute = AppRouteImplementation<typeof contract.readTestStep>;
+type ReadTestStepRoute = RouteHandler<ReadTestStepData>;
 
-type FindTestStepsRoute = AppRouteImplementation<typeof contract.findTestSteps>;
+type FindTestStepsRoute = RouteHandler<FindTestStepsData>;
 
-type PatchTestStepRoute = AppRouteImplementation<typeof contract.patchTestStep>;
+type PatchTestStepRoute = RouteHandler<PatchTestStepData>;
 
-type DeleteTestStepRoute = AppRouteImplementation<
-  typeof contract.deleteTestStep
->;
+type DeleteTestStepRoute = RouteHandler<DeleteTestStepData>;
 
-type TestStepResponseBody = ClientInferResponseBody<
-  typeof contract.readTestStep,
-  200
->;
+type TestStepResponseBody = ReadTestStepResponses[200];
 
 export const convertToResponseBody = (
   testStep: TestStepEntity,
@@ -106,14 +106,14 @@ export const convertToResponseBody = (
   };
 };
 
-type PatchTestStepInput = ServerInferRequest<typeof contract.patchTestStep>;
+type PatchTestStepInput = RouteRequest<PatchTestStepData>;
 
 const patchRequestToPatchArgs = (input: PatchTestStepInput): PatchTestStep => {
   return {
     id: input.params.id,
     title: input.body.title,
-    startedTimestamp: input.body.startedTimestamp,
-    finishedTimestamp: input.body.finishedTimestamp,
+    startedTimestamp: toOptionalDate(input.body.startedTimestamp ?? undefined),
+    finishedTimestamp: toOptionalDate(input.body.finishedTimestamp),
     isSuccessful: input.body.isSuccessful,
     errorMessage: input.body.errorMessage,
     process: input.body.process,

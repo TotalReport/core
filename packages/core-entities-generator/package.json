@@ -69,7 +69,6 @@
     "@faker-js/faker": "10.6.0",
     "@total-report/core-contract": "workspace:*",
     "@total-report/core-schema": "workspace:*",
-    "@ts-rest/core": "^3.52.1",
     "@types/pg": "^8.23.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",

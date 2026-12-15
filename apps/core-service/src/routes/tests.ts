@@ -1,13 +1,25 @@
-import { contract } from "@total-report/core-contract/contract";
-import { AppRouteImplementation } from "@ts-rest/express";
+import type {
+  CreateTestData,
+  DeleteTestData,
+  FindBusinessTreeData,
+  FindTestEntitiesCountsByStatusesData,
+  FindTestsData,
+  PatchTestData,
+  ReadTestData,
+} from "@total-report/core-contract/client/types";
+import { PAGINATION_DEFAULTS } from "@total-report/core-contract/defaults";
 import { TestEntity, TestsDAO } from "../db/tests.js";
 import { parseAttrParams } from "../utils/attr.js";
 import { normalizeBusinessPath } from "../utils/business-path.js";
+import { toDate, toOptionalDate } from "../utils/dates.js";
+import { RouteHandler } from "../utils/route-handler.js";
 import { MD5 } from "object-hash";
 
 export const createTestRoute: CreateTestRoute = async ({ body }) => {
   const request = {
     ...body,
+    startedTimestamp: toDate(body.startedTimestamp),
+    finishedTimestamp: toOptionalDate(body.finishedTimestamp ?? undefined),
     correlationId: body.correlationId ?? MD5(body.title),
     argumentsHash: body.argumentsHash ?? MD5(body.arguments ?? null),
     externalArgumentsHash:
@@ -58,13 +70,16 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
       titleContains,
       launchId,
       correlationId,
-      argumentsHash,
-      externalArgumentsHash,
+      argumentsHash: argumentsHash ?? undefined,
+      externalArgumentsHash: externalArgumentsHash ?? undefined,
       entityTypes,
-      statusIds,
+      statusIds: statusIds?.map(String),
       attr: parseAttrParams(attributeFilter),
     },
-    { limit, offset },
+    {
+      limit: limit ?? PAGINATION_DEFAULTS.limit,
+      offset: offset ?? PAGINATION_DEFAULTS.offset,
+    },
   );
 
   return {
@@ -84,6 +99,8 @@ export const patchTestRoute: PatchTestRoute = async ({ params, body }) => {
   let updatedTest = await new TestsDAO().patch({
     ...body,
     id: params.id,
+    startedTimestamp: toOptionalDate(body.startedTimestamp ?? undefined),
+    finishedTimestamp: toOptionalDate(body.finishedTimestamp),
   });
 
   return {
@@ -119,10 +136,10 @@ export const findBusinessTreeRoute: FindBusinessTreeRoute = async ({
       titleContains,
       launchId,
       correlationId,
-      argumentsHash,
-      externalArgumentsHash,
+      argumentsHash: argumentsHash ?? undefined,
+      externalArgumentsHash: externalArgumentsHash ?? undefined,
       entityTypes,
-      statusIds,
+      statusIds: statusIds?.map(String),
       attr: parseAttrParams(attributeFilter),
     },
     businessPathPrefix,
@@ -158,7 +175,7 @@ export const findTestEntitiesCountsByStatusesRoute: FindTestEntitiesStatusesCoun
   async ({ query }) => {
     const search = {
       launchId: query.launchId,
-      distinct: query.distinct,
+      distinct: query.distinct === true || query.distinct === "true",
     };
 
     const searchResults = await new TestsDAO().countsByStatuses(search);
@@ -174,18 +191,16 @@ export const findTestEntitiesCountsByStatusesRoute: FindTestEntitiesStatusesCoun
   };
 
 export type FindTestEntitiesStatusesCountsByStatusesRoute =
-  AppRouteImplementation<typeof contract.findTestEntitiesCountsByStatuses>;
+  RouteHandler<FindTestEntitiesCountsByStatusesData>;
 
-type CreateTestRoute = AppRouteImplementation<typeof contract.createTest>;
+type CreateTestRoute = RouteHandler<CreateTestData>;
 
-type ReadTestRoute = AppRouteImplementation<typeof contract.readTest>;
+type ReadTestRoute = RouteHandler<ReadTestData>;
 
-type FindTestsRoute = AppRouteImplementation<typeof contract.findTests>;
+type FindTestsRoute = RouteHandler<FindTestsData>;
 
-type FindBusinessTreeRoute = AppRouteImplementation<
-  typeof contract.findBusinessTree
->;
+type FindBusinessTreeRoute = RouteHandler<FindBusinessTreeData>;
 
-type PatchTestRoute = AppRouteImplementation<typeof contract.patchTest>;
+type PatchTestRoute = RouteHandler<PatchTestData>;
 
-type DeleteTestRoute = AppRouteImplementation<typeof contract.deleteTest>;
+type DeleteTestRoute = RouteHandler<DeleteTestData>;

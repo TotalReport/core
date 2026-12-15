@@ -2,9 +2,11 @@ import { CoreEntititesGenerator } from "@total-report/core-entities-generator/co
 import { describe, test } from "mocha";
 import { loginVerifiedTestUser } from "../../tools/auth.js";
 import type { VerifiedTestUserSession } from "../../tools/auth.js";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import type {
+  CreateTestResponse,
+  FindTestsResponse,
+} from "@total-report/core-contract/client";
 import { expect } from "earl";
-import { contract } from "@total-report/core-contract/contract";
 import { DEFAULT_TEST_STATUSES } from "@total-report/core-schema/constants";
 import "../../tools/earl-extensions.js";
 
@@ -551,10 +553,7 @@ const afterTestToEntity = (entity: AfterTest): TestEntity => {
   };
 };
 
-type TestEntity = ClientInferResponseBody<
-  typeof contract.findTests,
-  200
->["items"][0];
-type BeforeTest = ClientInferResponseBody<typeof contract.createTest, 201>;
-type Test = ClientInferResponseBody<typeof contract.createTest, 201>;
-type AfterTest = ClientInferResponseBody<typeof contract.createTest, 201>;
+type TestEntity = FindTestsResponse["items"][0];
+type BeforeTest = CreateTestResponse;
+type Test = CreateTestResponse;
+type AfterTest = CreateTestResponse;

@@ -1,12 +1,13 @@
-import type { contract } from '@total-report/core-contract/contract';
-import type { ClientInferResponseBody } from '@ts-rest/core';
-import { api } from '@/lib/api-client.js';
+import type { FindTestStatusGroupsResponse } from '@total-report/core-contract/client';
+import { findTestStatusGroupsOptions } from '@total-report/core-contract/client/react-query';
+import { client } from '@/lib/api-client.js';
+import { useApiQuery } from '@/lib/use-api-query.js';
 
 export const useFindStatusGroups = (
   params?: FindStatusGroupsParams,
-): FindStatusGroupsResponse => {
-  const query = api.findTestStatusGroups.useQuery({
-    queryKey: ['test-status-groups'],
+): FindStatusGroupsResult => {
+  const query = useApiQuery({
+    ...findTestStatusGroupsOptions({ client }),
     enabled: params?.enabled !== false,
   });
 
@@ -37,7 +38,7 @@ export type FindStatusGroupsParams = {
   enabled?: boolean;
 };
 
-export type FindStatusGroupsResponse =
+export type FindStatusGroupsResult =
   | {
       isPending: true;
       isError: false;
@@ -51,12 +52,7 @@ export type FindStatusGroupsResponse =
   | {
       isPending: false;
       isError: false;
-      data: FindStatusGroupsResponseData;
+      data: FindTestStatusGroupsResponse;
     };
 
-export type StatusGroupEntity = FindStatusGroupsResponseData['items'][0];
-
-export type FindStatusGroupsResponseData = ClientInferResponseBody<
-  typeof contract.findTestStatusGroups,
-  200
->;
+export type StatusGroupEntity = FindTestStatusGroupsResponse['items'][0];

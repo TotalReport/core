@@ -1,20 +1,13 @@
-import type { contract } from '@total-report/core-contract/contract';
-import type { ClientInferResponseBody } from '@ts-rest/core';
-
-export type StatusResponse = ClientInferResponseBody<
-  typeof contract.readTestStatus,
-  200
->;
-export type StatusGroupResponse = ClientInferResponseBody<
-  typeof contract.readTestStatusGroup,
-  200
->;
+import type {
+  ReadTestStatusGroupResponse,
+  ReadTestStatusResponse,
+} from '@total-report/core-contract/client';
 
 export function toStatusGroupResponse(group: {
   id: string;
   title: string;
   color: string;
-}): StatusGroupResponse {
+}): ReadTestStatusGroupResponse {
   return {
     id: group.id,
     title: group.title,
@@ -28,7 +21,7 @@ export function toStatusResponse(status: {
   title: string;
   groupId: string;
   color: string;
-}): StatusResponse {
+}): ReadTestStatusResponse {
   return {
     id: status.id,
     title: status.title,

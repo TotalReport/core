@@ -1,5 +1,12 @@
-import { contract } from "@total-report/core-contract/contract";
-import { AppRouteImplementation } from "@ts-rest/express";
+import type {
+  GetProvidersData,
+  LoginData,
+  LogoutData,
+  MeData,
+  OauthCallbackData,
+  RefreshTokenData,
+  RegisterData,
+} from "@total-report/core-contract/client/types";
 import { UsersDAO } from "../db/users.js";
 import {
   hashPassword,
@@ -9,6 +16,7 @@ import {
   verifyAccessToken,
 } from "../utils/auth-utils.js";
 import { canUseSystem } from "../utils/user-access.js";
+import type { RouteHandler } from "../utils/route-handler.js";
 import { v4 as uuidv4 } from "uuid";
 
 const AUTH_SECRET = process.env.AUTH_SECRET || "dev-secret";
@@ -296,10 +304,10 @@ export const getProvidersRoute: GetProvidersRoute = async () => {
   };
 };
 
-type RegisterRoute = AppRouteImplementation<typeof contract.register>;
-type LoginRoute = AppRouteImplementation<typeof contract.login>;
-type RefreshTokenRoute = AppRouteImplementation<typeof contract.refreshToken>;
-type LogoutRoute = AppRouteImplementation<typeof contract.logout>;
-type MeRoute = AppRouteImplementation<typeof contract.me>;
-type OAuthCallbackRoute = AppRouteImplementation<typeof contract.oauthCallback>;
-type GetProvidersRoute = AppRouteImplementation<typeof contract.getProviders>;
+type RegisterRoute = RouteHandler<RegisterData>;
+type LoginRoute = RouteHandler<LoginData>;
+type RefreshTokenRoute = RouteHandler<RefreshTokenData>;
+type LogoutRoute = RouteHandler<LogoutData>;
+type MeRoute = RouteHandler<MeData>;
+type OAuthCallbackRoute = RouteHandler<OauthCallbackData>;
+type GetProvidersRoute = RouteHandler<GetProvidersData>;

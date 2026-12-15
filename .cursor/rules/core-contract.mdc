@@ -1,28 +1,30 @@
 ---
-description: API contract and Zod schema conventions
+description: OpenAPI contract and Hey API codegen conventions
 globs: packages/core-contract/**
 alwaysApply: false
 ---
 
 # core-contract
 
-Defines the ts-rest API consumed by `core-service`, `core-ui`, and `test/`.
+OpenAPI-first API contract consumed by `core-service`, `core-ui`, and `test/`.
 
 ## File layout
 
-- `src/contract.ts` — aggregates all routes into one router
-- `src/{domain}.ts` — per-domain Zod schemas + route definitions (launches, tests, test-steps, statuses, auth)
-- `src/defaults.ts` — shared defaults (pagination)
-- `src/utils/z-types.ts` — custom Zod helpers (e.g. query booleans)
+- `openapi/openapi.yaml` — **source of truth** (paths, params, bodies, responses, `components.schemas`)
+- `openapi/openapi.json` — JSON twin used for bootstrap / serving
+- `openapi-ts.config.ts` — Hey API (`@hey-api/openapi-ts`) config; use `importFileExtension: ".js"` for NodeNext
+- `src/generated/` — committed generated SDK, types, Zod, React Query helpers (**do not edit by hand**)
+- `src/overlays/` — optional hand Zod refinements over generated schemas
+- `src/api-client.ts` — thin `{ status, body }` + `params` adapter for tests/seed/generators
+- `src/tests.ts` / `src/defaults.ts` / `src/attributes.ts` — shared domain helpers (not the HTTP contract)
 
 ## Patterns
 
-- Export both Zod schemas (`CreateXSchema`) and route objects used by `initContract()`.
-- Response timestamps are ISO strings (`z.string().datetime({ offset: true })`); request bodies may use `z.coerce.date()`.
-- Pagination query params: `offset`, `limit` with defaults from `PAGINATION_DEFAULTS`.
-- Filter params use `~cnt` suffix for contains (e.g. `"title~cnt"`). Attribute exact match uses `attr`.
-- Use `extendZodWithOpenApi(z)` where OpenAPI metadata is needed.
+- Name shared types under `components.schemas` (e.g. `Launch`, not `LaunchSchema`).
+- Stable `operationId`s drive generated function names (`createLaunch`, `findTests`, …).
+- Path params in the SDK use `path: { id }` (the `api-client` adapter still accepts `params`).
+- After YAML edits: `pnpm generate` (also run as part of `pnpm build`).
 
 ## After changing contract
 
-Rebuild dependents: `core-service`, `core-ui`, `test` all import `@total-report/core-contract/contract`.
+Rebuild dependents: `core-service`, `core-ui`, `test`, `core-entities-generator` import `@total-report/core-contract/client` (and related exports).

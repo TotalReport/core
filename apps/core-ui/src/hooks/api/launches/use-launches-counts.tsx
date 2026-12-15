@@ -1,18 +1,13 @@
-import type { contract } from '@total-report/core-contract/contract';
-import type { ClientInferResponseBody } from '@ts-rest/core';
-import { api } from '@/lib/api-client.js';
+import type { FindLaunchesCountResponse } from '@total-report/core-contract/client';
+import { findLaunchesCountOptions } from '@total-report/core-contract/client/react-query';
+import { client } from '@/lib/api-client.js';
+import { useApiQuery } from '@/lib/use-api-query.js';
 
 export const useFindLaunchesCount = ({
-  filters: { reportId },
   enabled = true,
-}: FindLaunchesCountParams): FindLaunchesCountResponse => {
-  const query = api.findLaunchesCount.useQuery({
-    queryKey: ['launches/count/', reportId],
-    queryData: {
-      query: {
-        reportId: reportId,
-      },
-    },
+}: FindLaunchesCountParams): FindLaunchesCountResult => {
+  const query = useApiQuery({
+    ...findLaunchesCountOptions({ client }),
     enabled: enabled !== false,
   });
   return {
@@ -23,19 +18,11 @@ export const useFindLaunchesCount = ({
 };
 
 export type FindLaunchesCountParams = {
-  filters: {
-    reportId?: number;
-  };
   enabled?: boolean;
 };
 
-export type FindLaunchesCountResponse = {
+export type FindLaunchesCountResult = {
   isPending: boolean;
   isError: boolean;
-  data: FindLaunchesCountResponseData | null;
+  data: FindLaunchesCountResponse | null;
 };
-
-export type FindLaunchesCountResponseData = ClientInferResponseBody<
-  typeof contract.findLaunchesCount,
-  200
->;

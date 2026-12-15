@@ -1,4 +1,3 @@
-import { contract } from "@total-report/core-contract/contract";
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
 import {
   DEFAULT_TEST_STATUSES
@@ -7,7 +6,7 @@ import {
   after,
   earlier,
 } from "@total-report/core-entities-generator/utils";
-import { ClientInferResponseBody } from "@ts-rest/core";
+import type { FindTestEntitiesCountsByStatusesResponse } from "@total-report/core-contract/client";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { loginVerifiedTestUser } from "../../tools/auth.js";
@@ -468,10 +467,7 @@ describe("find test entities counts by statuses", () => {
   });
 });
 
-type StatusesCountsResponse = ClientInferResponseBody<
-  typeof contract.findTestEntitiesCountsByStatuses,
-  200
->;
+type StatusesCountsResponse = FindTestEntitiesCountsByStatusesResponse;
 
 function sortCounts(arr: StatusesCountsResponse) {
   return arr.sort((a, b) => {

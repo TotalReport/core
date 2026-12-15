@@ -6,7 +6,7 @@ alwaysApply: false
 
 # core-service
 
-Express + `@ts-rest/express`. Keep HTTP, persistence, and shared helpers in separate folders.
+Express + `express-openapi-validator` against `@total-report/core-contract/openapi`. Keep HTTP, persistence, and shared helpers in separate folders.
 
 ## Layers (do not mix)
 
@@ -19,19 +19,23 @@ Express + `@ts-rest/express`. Keep HTTP, persistence, and shared helpers in sepa
 - Routes call DAOs with **already-parsed** values (`{ key, value }[]`, not `attr=env=prod`).
 - DAOs do not parse query strings, set HTTP status, or import route/contract HTTP types beyond what they persist.
 - Do not put SQL or table imports in routes.
+- Coerce OpenAPI date-time strings to `Date` before DAO calls (`src/utils/dates.ts`).
 
 ```typescript
-type CreateTestRoute = AppRouteImplementation<typeof contract.createTest>;
+import type { RouteHandler } from "../utils/route-handler.js";
 
-export const createTestRoute: CreateTestRoute = async ({ body }) => {
-  const created = await new TestsDAO().create(body);
+export const createTestRoute: RouteHandler = async ({ body }) => {
+  const created = await new TestsDAO().create({
+    ...body,
+    startedTimestamp: toDate(body.startedTimestamp),
+  });
   return { status: 201, body: convertToResponseBody(created) };
 };
 ```
 
-- Map DB entities → contract response shapes in local `convertToResponseBody` helpers.
+- Map DB entities → response shapes in local `convertToResponseBody` helpers.
 - Return `{ status: 404, body: {} }` for not found; validation errors throw `ValidationError` (→ 400).
-- Type alias at bottom of file: `AppRouteImplementation<typeof contract.x>`.
+- Wire routes with `wrapRoute` in `src/index.ts`; OpenAPI validator runs after auth middleware.
 
 ## DAOs (`src/db/`)
 

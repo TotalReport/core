@@ -1,11 +1,10 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
 import { closeUserGeneratorDb } from "@total-report/core-entities-generator/user-generator";
 
-import { contract } from "@total-report/core-contract/contract";
+import { createApiClient } from "@total-report/core-contract/api-client";
 import { CreateTestResponse } from "@total-report/core-entities-generator/test";
 import { after } from "@total-report/core-entities-generator/utils";
 import { DEFAULT_TEST_STATUSES } from "@total-report/core-schema/constants";
-import { initClient } from "@ts-rest/core";
 import { sub } from "date-fns";
 
 const coreServiceBaseUrl = process.env["CORE_SERVICE_BASE_URL"]!;
@@ -18,15 +17,14 @@ const SEED_USER = {
 
 const S = DEFAULT_TEST_STATUSES;
 
-const publicClient = initClient(contract, {
+const publicClient = createApiClient({
   baseUrl: coreServiceBaseUrl,
-  baseHeaders: {},
 });
 
 const createAuthenticatedClient = (accessToken: string) =>
-  initClient(contract, {
+  createApiClient({
     baseUrl: coreServiceBaseUrl,
-    baseHeaders: { Authorization: `Bearer ${accessToken}` },
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
 
 async function ensureAuthenticatedClient() {
@@ -36,7 +34,10 @@ async function ensureAuthenticatedClient() {
 
   if (loginExisting.status === 200) {
     console.log(`Logged in as existing seed user ${SEED_USER.email}`);
-    return createAuthenticatedClient(loginExisting.body.tokens.accessToken);
+    const tokens = (
+      loginExisting.body as { tokens: { accessToken: string } }
+    ).tokens;
+    return createAuthenticatedClient(tokens.accessToken);
   }
 
   console.log(`Creating seed user ${SEED_USER.email}`);
@@ -60,7 +61,10 @@ async function ensureAuthenticatedClient() {
   }
 
   console.log(`Logged in as new seed user ${SEED_USER.email}`);
-  return createAuthenticatedClient(loginCreated.body.tokens.accessToken);
+  const tokens = (
+    loginCreated.body as { tokens: { accessToken: string } }
+  ).tokens;
+  return createAuthenticatedClient(tokens.accessToken);
 }
 
 type StatusId = string;

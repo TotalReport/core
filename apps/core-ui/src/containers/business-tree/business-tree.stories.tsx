@@ -8,13 +8,11 @@ import {
 } from '@/storybook/decorators/index.js';
 import { FIXTURE_IDS } from '@/storybook/fixtures/ids.js';
 import { statusHandlers } from '@/storybook/fixtures/statuses.js';
-import {
-  apiMock,
-  type BusinessTreeResponse,
-} from '@/storybook/mocks/api-mock.js';
+import type { FindBusinessTreeResponse } from '@total-report/core-contract/client';
+import { apiMock } from '@/storybook/mocks/api-mock.js';
 import { BusinessTree } from './business-tree.jsx';
 
-const sampleTree: BusinessTreeResponse = {
+const sampleTree: FindBusinessTreeResponse = {
   businessPathPrefix: '',
   nodes: [
     {

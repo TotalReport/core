@@ -6,21 +6,21 @@ Proof-of-concept test reporting platform (monorepo). Read this before exploring 
 
 | Layer | Location | Tech |
 |-------|----------|------|
-| API contract | `packages/core-contract` | ts-rest + Zod |
+| API contract | `packages/core-contract` | OpenAPI 3 YAML + Hey API codegen (SDK / Zod / React Query) |
 | DB schema | `packages/core-schema` | Drizzle ORM (PostgreSQL) |
-| API server | `apps/core-service` | Express + ts-rest |
+| API server | `apps/core-service` | Express + express-openapi-validator |
 | Migrations | `apps/core-schema-migrator` | drizzle-kit |
 | UI | `apps/core-ui` | Modern.js, React 19, TanStack Query, Tailwind, Radix |
-| Integration tests | `test/` | Mocha + earl + ts-rest client |
+| Integration tests | `test/` | Mocha + earl + generated SDK (`api-client` adapter) |
 | Test data | `packages/core-entities-generator` | API-based factories |
 
-## Data flow (contract-first)
+## Data flow (OpenAPI-first)
 
 ```
-core-schema (tables) → core-contract (Zod + ts-rest routes) → core-service (routes + DAOs) → test/ + core-ui
+core-schema (tables) → core-contract/openapi/openapi.yaml → Hey API generate → core-service / core-ui / test
 ```
 
-Never implement API shapes only in `core-service` or tests — define them in `core-contract` first.
+Never implement API shapes only in `core-service` or tests — edit the OpenAPI YAML in `core-contract` first, then `pnpm generate`.
 
 ## Domain model (short)
 
@@ -42,15 +42,16 @@ pnpm test             # Docker test stack + integration tests
 ```
 
 Per-package: `pnpm --filter @total-report/core-service dev`, etc.
+Contract codegen: `pnpm --filter @total-report/core-contract generate`
 
 ## Where to change what
 
 | Task | Start here |
 |------|------------|
-| New API endpoint | `packages/core-contract/src/{domain}.ts` → `contract.ts` → `apps/core-service/src/routes/` + `db/` |
+| New API endpoint | `packages/core-contract/openapi/openapi.yaml` → `pnpm generate` → `apps/core-service/src/routes/` + `db/` → wire in `index.ts` |
 | DB table/column | `packages/core-schema/src/schema.ts` → `apps/core-schema-migrator` (`pnpm generate` / `migrate`) |
 | Auth / access rules | `apps/core-service/src/middleware/auth.ts`, `utils/user-access.ts` |
-| UI data fetching | `apps/core-ui/src/hooks/api/` (wraps `src/lib/api-client.ts`) |
+| UI data fetching | `apps/core-ui/src/hooks/api/` (wraps `src/lib/api-client.ts` + generated React Query options) |
 | UI pages | `apps/core-ui/src/routes/` |
 | UI components | `apps/core-ui/src/components/ui/` (shadcn-style), `src/containers/` (feature blocks) |
 | UI host primitives | `containers/list-filters`, `containers/list`, `containers/detail`; first dashboard slot `launch-overview` (`components/host/dashboard-slot.tsx`) — see `docs/product/plugin-model.md` |
@@ -60,7 +61,7 @@ Per-package: `pnpm --filter @total-report/core-service dev`, etc.
 ## Cursor rules (auto-loaded by glob)
 
 - `.cursor/rules/architecture.mdc` — always on; monorepo map and workflows
-- `.cursor/rules/core-contract.mdc` — contract / Zod changes
+- `.cursor/rules/core-contract.mdc` — OpenAPI / codegen changes
 - `.cursor/rules/core-service.mdc` — backend routes and DAOs
 - `.cursor/rules/core-ui.mdc` — frontend
 - `.cursor/rules/core-schema.mdc` — schema and migrations
@@ -69,8 +70,8 @@ Per-package: `pnpm --filter @total-report/core-service dev`, etc.
 ## Do not index or edit
 
 - `**/dist/**`, `**/node_modules/**`, `**/.turbo/**`, `coverage/`
-- Generated OpenAPI at runtime: `GET /openapi`
 - Prefer source over compiled output in `apps/*/dist` and `packages/*/dist`
+- Never edit `packages/core-contract/src/generated/**` by hand — regenerate from OpenAPI
 
 ## Conventions
 

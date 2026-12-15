@@ -1,11 +1,10 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
 import { randomEmail } from "@total-report/core-entities-generator/utils";
-import { contract } from "@total-report/core-contract/contract";
-import { InitClientReturn } from "@ts-rest/core";
+import type { ApiClient } from "@total-report/core-contract/api-client";
 import { authenticatedClient, publicClient } from "./client.js";
 
 export type VerifiedTestUserSession = {
-  client: InitClientReturn<typeof contract, { baseUrl: string }>;
+  client: ApiClient;
   generator: CoreEntititesGenerator;
   email: string;
   password: string;
@@ -35,13 +34,23 @@ export async function loginVerifiedTestUser(): Promise<VerifiedTestUserSession> 
     );
   }
 
-  const client = authenticatedClient(loginResponse.body.tokens.accessToken);
+  const tokens = (
+    loginResponse.body as {
+      tokens: {
+        accessToken: string;
+        refreshToken: string;
+        expiresIn: number;
+      };
+    }
+  ).tokens;
+
+  const client = authenticatedClient(tokens.accessToken);
 
   return {
     client,
     generator: new CoreEntititesGenerator(client),
     email,
     password,
-    tokens: loginResponse.body.tokens,
+    tokens,
   };
 }

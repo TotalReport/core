@@ -1,14 +1,16 @@
-import { api } from '@/lib/api-client.js';
+import { readLaunchOptions } from '@total-report/core-contract/client/react-query';
+import { client } from '@/lib/api-client.js';
+import { useApiQuery } from '@/lib/use-api-query.js';
 
 export const useFindLaunch = ({
   filters: { id },
   enabled,
 }: FindLaunchParams) => {
-  return api.readLaunch.useQuery({
-    queryKey: ['launch', id],
-    queryData: {
-      params: { id },
-    },
+  return useApiQuery({
+    ...readLaunchOptions({
+      client,
+      path: { id },
+    }),
     enabled: enabled !== false,
   });
 };

@@ -87,7 +87,7 @@ describe("launches", () => {
     expect(deleteLaunchResponse).toEqual({
       headers: expect.anything(),
       status: 204,
-      body: expect.a(Blob),
+      body: null,
     });
 
     const launchByIdAfterDeleteResponse = await client.readLaunch({

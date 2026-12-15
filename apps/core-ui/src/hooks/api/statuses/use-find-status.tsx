@@ -1,14 +1,14 @@
-import { api } from '@/lib/api-client.js';
+import { readTestStatusOptions } from '@total-report/core-contract/client/react-query';
+import { client } from '@/lib/api-client.js';
+import { useApiQuery } from '@/lib/use-api-query.js';
 
 export const useFindStatus = (params: FindStatusParams) => {
-  return api.readTestStatus.useQuery({
-    queryKey: ['test-status', params.filters.id],
+  return useApiQuery({
+    ...readTestStatusOptions({
+      client,
+      path: { id: params.filters.id },
+    }),
     enabled: params?.enabled !== false,
-    queryData: {
-      params: {
-        id: params.filters.id,
-      },
-    },
   });
 };
 
