@@ -29,6 +29,15 @@ import {
   likePrefixPattern,
   normalizeBusinessPath,
 } from "../utils/business-path.js";
+import {
+  childCanonical,
+  firstCanonicalSegment,
+  formatCodePathHead,
+  normalizeCodePath,
+  resolveCodeTreePrefix,
+  resolveStoredCodePath,
+} from "../utils/code-path.js";
+import { CodeLanguagesDAO } from "./code-languages.js";
 import { descNullsLast, sqlColumns } from "./sql-helpers.js";
 import {
   validateTimestampsAndStatus,
@@ -60,6 +69,14 @@ export class TestsDAO {
     const result = await this.db.transaction(async (tx) => {
       validate(args);
 
+      const codeLocation = normalizeCodePath(
+        {
+          codeLanguage: args.codeLanguage,
+          codePath: args.codePath,
+        },
+        await new CodeLanguagesDAO(tx).catalog(),
+      );
+
       const test = await (
         await tx
           .insert(testEntities)
@@ -77,6 +94,10 @@ export class TestsDAO {
             argumentsHash: args.argumentsHash,
             externalArgumentsHash: args.externalArgumentsHash,
             businessPath: normalizeBusinessPath(args.businessPath),
+            codeLanguage: codeLocation.codeLanguage,
+            codePath: codeLocation.codePath,
+            codeHead: codeLocation.head,
+            codeMethod: codeLocation.method,
           })
           .returning()
       ).at(0)!;
@@ -137,14 +158,22 @@ export class TestsDAO {
         throw new TestNotFoundError(args.id);
       }
 
+      const codeLocation = resolveStoredCodePath(
+        testRow,
+        args,
+        await new CodeLanguagesDAO(tx).catalog(),
+      );
+      const rowPatch = {
+        ...takeTestRowUpdateableFields(args),
+        ...codeLocation,
+      };
+
       const expectedRow = applyPatchToTestRow({
         row: testRow,
-        patch: takeTestRowUpdateableFields(args),
+        patch: rowPatch,
       });
 
       validate(expectedRow);
-
-      const rowPatch = takeTestRowUpdateableFields(args);
       const hasRowUpdates = Object.values(rowPatch).some(
         (value) => value !== undefined,
       );
@@ -166,10 +195,7 @@ export class TestsDAO {
       const attributesByTest = await new TestAttributesDAO(tx).findByTestIds([
         args.id,
       ]);
-      return convertToEntity(
-        updatedTest,
-        attributesByTest.get(args.id) ?? [],
-      );
+      return convertToEntity(updatedTest, attributesByTest.get(args.id) ?? []);
     });
   }
 
@@ -319,6 +345,10 @@ export class TestsDAO {
           argumentsHash: testEntities.argumentsHash,
           externalArgumentsHash: testEntities.externalArgumentsHash,
           businessPath: testEntities.businessPath,
+          codeLanguage: testEntities.codeLanguage,
+          codePath: testEntities.codePath,
+          codeHead: testEntities.codeHead,
+          codeMethod: testEntities.codeMethod,
         })
         .from(testEntities)
         .where(and(...filters));
@@ -340,6 +370,10 @@ export class TestsDAO {
               argumentsHash: testEntities.argumentsHash,
               externalArgumentsHash: testEntities.externalArgumentsHash,
               businessPath: testEntities.businessPath,
+              codeLanguage: testEntities.codeLanguage,
+              codePath: testEntities.codePath,
+              codeHead: testEntities.codeHead,
+              codeMethod: testEntities.codeMethod,
               rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.startedTimestamp)}, ${desc(testEntities.id)})`.as(
                 "rank",
               ),
@@ -363,6 +397,10 @@ export class TestsDAO {
               argumentsHash: subquery.argumentsHash,
               externalArgumentsHash: subquery.externalArgumentsHash,
               businessPath: subquery.businessPath,
+              codeLanguage: subquery.codeLanguage,
+              codePath: subquery.codePath,
+              codeHead: subquery.codeHead,
+              codeMethod: subquery.codeMethod,
             })
             .from(subquery)
             .where(eq(subquery.rank, 1))
@@ -449,8 +487,7 @@ export class TestsDAO {
 
     return await this.db.transaction(async (tx) => {
       const filters = buildTestEntityFilters(tx, search);
-      const whereClause =
-        filters.length > 0 ? and(...filters) : sql`true`;
+      const whereClause = filters.length > 0 ? and(...filters) : sql`true`;
 
       const partitionBy =
         uniqueness === "overall"
@@ -585,7 +622,256 @@ export class TestsDAO {
       };
     });
   }
+
+  /**
+   * Immediate children under a code-path head within a filtered test set.
+   * The root (no language) lists languages. Branches are head segments.
+   * A test whose head equals the prefix is a leaf named by its method.
+   * Always deduped by uniqueness mode.
+   */
+  async findCodeTree(
+    search: TestEntitySearch,
+    codeLanguageRaw: string | undefined,
+    codePathPrefixRaw: string | undefined,
+    uniqueness: BusinessTreeUniqueness = "params",
+  ): Promise<CodeTreeResult> {
+    const catalog = await new CodeLanguagesDAO(this.db).catalog();
+    const prefix = resolveCodeTreePrefix(
+      codeLanguageRaw,
+      codePathPrefixRaw,
+      catalog,
+    );
+
+    return await this.db.transaction(async (tx) => {
+      const filters = buildTestEntityFilters(tx, search);
+      if (prefix.codeLanguage !== "") {
+        filters.push(eq(testEntities.codeLanguage, prefix.codeLanguage));
+      }
+      const whereClause = filters.length > 0 ? and(...filters) : sql`true`;
+
+      const partitionBy =
+        uniqueness === "overall"
+          ? sqlColumns(
+              testEntities.entityType,
+              testEntities.titleHash,
+              testEntities.argumentsHash,
+              testEntities.externalArgumentsHash,
+            )
+          : sqlColumns(
+              testEntities.entityType,
+              testEntities.titleHash,
+              testEntities.argumentsHash,
+            );
+
+      const ranked = tx
+        .select({
+          id: testEntities.id,
+          title: testEntities.title,
+          launchId: testEntities.launchId,
+          statusId: testEntities.statusId,
+          entityType: testEntities.entityType,
+          codeLanguage: testEntities.codeLanguage,
+          codePath: testEntities.codePath,
+          codeHead: testEntities.codeHead,
+          codeMethod: testEntities.codeMethod,
+          rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
+            "rank",
+          ),
+        })
+        .from(testEntities)
+        .where(whereClause)
+        .as("ranked_code_tests");
+
+      const uniqueTests = tx
+        .select({
+          id: ranked.id,
+          title: ranked.title,
+          launchId: ranked.launchId,
+          statusId: ranked.statusId,
+          entityType: ranked.entityType,
+          codeLanguage: ranked.codeLanguage,
+          codePath: ranked.codePath,
+          codeHead: ranked.codeHead,
+          codeMethod: ranked.codeMethod,
+        })
+        .from(ranked)
+        .where(eq(ranked.rank, 1))
+        .as("unique_code_tests");
+
+      if (prefix.codeLanguage === "") {
+        const rows = await tx
+          .select({
+            id: uniqueTests.id,
+            title: uniqueTests.title,
+            launchId: uniqueTests.launchId,
+            statusId: uniqueTests.statusId,
+            entityType: uniqueTests.entityType,
+            codeLanguage: uniqueTests.codeLanguage,
+            codePath: uniqueTests.codePath,
+          })
+          .from(uniqueTests);
+
+        return {
+          codeLanguage: "",
+          codePathPrefix: "",
+          nodes: codeTreeRootNodes(rows),
+        };
+      }
+
+      const leafRows = await tx
+        .select({
+          id: uniqueTests.id,
+          title: uniqueTests.title,
+          launchId: uniqueTests.launchId,
+          statusId: uniqueTests.statusId,
+          entityType: uniqueTests.entityType,
+          codeLanguage: uniqueTests.codeLanguage,
+          codePath: uniqueTests.codePath,
+          codeMethod: uniqueTests.codeMethod,
+        })
+        .from(uniqueTests)
+        .where(eq(uniqueTests.codeHead, prefix.head));
+
+      const underPrefixFilter =
+        prefix.head === ""
+          ? ne(uniqueTests.codeHead, "")
+          : like(uniqueTests.codeHead, likePrefixPattern(prefix.head));
+
+      const descendantRows = await tx
+        .select({
+          codeHead: uniqueTests.codeHead,
+          statusId: uniqueTests.statusId,
+        })
+        .from(uniqueTests)
+        .where(underPrefixFilter);
+
+      const branchMap = new Map<
+        string,
+        {
+          name: string;
+          codePath: string;
+          statusCounts: Record<string, number>;
+        }
+      >();
+
+      for (const row of descendantRows) {
+        const relative =
+          prefix.head === ""
+            ? row.codeHead
+            : row.codeHead.slice(prefix.head.length + 1);
+        const segment = firstCanonicalSegment(relative);
+        if (!segment) {
+          continue;
+        }
+        const branchPath = childCanonical(prefix.head, segment);
+        let branch = branchMap.get(branchPath);
+        if (!branch) {
+          branch = {
+            name: segment,
+            codePath: formatCodePathHead(
+              prefix.codeLanguage,
+              branchPath,
+              catalog,
+            ),
+            statusCounts: {},
+          };
+          branchMap.set(branchPath, branch);
+        }
+        const statusKey = row.statusId ?? "";
+        branch.statusCounts[statusKey] =
+          (branch.statusCounts[statusKey] ?? 0) + 1;
+      }
+
+      const language = prefix.codeLanguage;
+      const branchNodes: CodeTreeBranchNode[] = [...branchMap.values()]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((branch) => ({
+          type: "branch" as const,
+          name: branch.name,
+          codeLanguage: language,
+          codePath: branch.codePath,
+          statusCounts: branch.statusCounts,
+          hasChildren: true,
+        }));
+
+      const testNodes: CodeTreeTestNode[] = leafRows
+        .slice()
+        .sort((a, b) =>
+          (a.codeMethod || a.title).localeCompare(b.codeMethod || b.title),
+        )
+        .map((row) => ({
+          type: "test" as const,
+          name: row.codeMethod || row.title,
+          codeLanguage: language,
+          codePath: row.codePath,
+          testId: row.id,
+          launchId: row.launchId,
+          statusId: row.statusId ?? undefined,
+          entityType: row.entityType,
+        }));
+
+      return {
+        codeLanguage: language,
+        codePathPrefix: prefix.display,
+        nodes: [...branchNodes, ...testNodes],
+      };
+    });
+  }
 }
+
+const codeTreeRootNodes = (
+  rows: {
+    id: string;
+    title: string;
+    launchId: string;
+    statusId: string | null;
+    entityType: "beforeTest" | "test" | "afterTest";
+    codeLanguage: string;
+    codePath: string;
+  }[],
+): (CodeTreeBranchNode | CodeTreeTestNode)[] => {
+  const branches = new Map<string, { statusCounts: Record<string, number> }>();
+
+  for (const row of rows) {
+    if (row.codeLanguage === "") {
+      continue;
+    }
+    let branch = branches.get(row.codeLanguage);
+    if (!branch) {
+      branch = { statusCounts: {} };
+      branches.set(row.codeLanguage, branch);
+    }
+    const statusKey = row.statusId ?? "";
+    branch.statusCounts[statusKey] = (branch.statusCounts[statusKey] ?? 0) + 1;
+  }
+
+  const branchNodes: CodeTreeBranchNode[] = [...branches.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([language, branch]) => ({
+      type: "branch" as const,
+      name: language,
+      codeLanguage: language,
+      codePath: "",
+      statusCounts: branch.statusCounts,
+      hasChildren: true,
+    }));
+
+  const testNodes: CodeTreeTestNode[] = rows
+    .filter((row) => row.codeLanguage === "")
+    .sort((a, b) => a.title.localeCompare(b.title))
+    .map((row) => ({
+      type: "test" as const,
+      name: row.title,
+      codeLanguage: "",
+      codePath: "",
+      testId: row.id,
+      launchId: row.launchId,
+      statusId: row.statusId ?? undefined,
+      entityType: row.entityType,
+    }));
+
+  return [...branchNodes, ...testNodes];
+};
 
 const buildTestEntityFilters = (
   tx: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
@@ -652,15 +938,14 @@ const distinctFilterTestEntities = (
           titleHash: testEntities.titleHash,
           argumentsHash: testEntities.argumentsHash,
           externalArgumentsHash: testEntities.externalArgumentsHash,
-          repeatCounter:
-            sql`ROW_NUMBER() over (partition by ${sqlColumns(
-              testEntities.entityType,
-              testEntities.externalArgumentsHash,
-              testEntities.titleHash,
-              testEntities.argumentsHash,
-            )} order by ${desc(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
-              "repeat_counter",
-            ),
+          repeatCounter: sql`ROW_NUMBER() over (partition by ${sqlColumns(
+            testEntities.entityType,
+            testEntities.externalArgumentsHash,
+            testEntities.titleHash,
+            testEntities.argumentsHash,
+          )} order by ${desc(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
+            "repeat_counter",
+          ),
         })
         .from(testEntities)
         .innerJoin(launches, eq(testEntities.launchId, launches.id))
@@ -728,6 +1013,10 @@ export type CreateTestArguments = {
   externalArgumentsHash: string;
   attributes?: Attribute[];
   businessPath?: string;
+  /** Notation family. The original path is stored as sent. */
+  codeLanguage?: string;
+  /** Original path. Split into a head and a method on write. */
+  codePath?: string;
 };
 
 export type TestEntity = ReplaceNullWithUndefined<TestsRow> & {
@@ -742,6 +1031,10 @@ export type PatchTest = {
   statusId?: string | null;
   attributes?: Attribute[];
   businessPath?: string;
+  /** Notation family. The original path is stored as sent. */
+  codeLanguage?: string;
+  /** Original path. Split into a head and a method on write. */
+  codePath?: string;
 };
 
 const validate = (args: TestEntity | TestsRow | CreateTestArguments) => {
@@ -767,6 +1060,10 @@ const convertToEntity = (
     argumentsHash: testRow.argumentsHash,
     externalArgumentsHash: testRow.externalArgumentsHash,
     businessPath: testRow.businessPath,
+    codeLanguage: testRow.codeLanguage,
+    codePath: testRow.codePath,
+    codeHead: testRow.codeHead,
+    codeMethod: testRow.codeMethod,
     attributes,
   };
 };
@@ -823,6 +1120,13 @@ export const applyPatchToTestRow = (args: {
       args.patch.businessPath,
       args.row.businessPath,
     ),
+    codeLanguage: firstNotUndefined(
+      args.patch.codeLanguage,
+      args.row.codeLanguage,
+    ),
+    codePath: firstNotUndefined(args.patch.codePath, args.row.codePath),
+    codeHead: firstNotUndefined(args.patch.codeHead, args.row.codeHead),
+    codeMethod: firstNotUndefined(args.patch.codeMethod, args.row.codeMethod),
   };
 };
 
@@ -841,6 +1145,10 @@ export type TestRowUpdateableFields = {
   finishedTimestamp: Date | null | undefined;
   statusId: string | null | undefined;
   businessPath: string | undefined;
+  codeLanguage?: string;
+  codePath?: string;
+  codeHead?: string;
+  codeMethod?: string;
 };
 
 export type BusinessTreeBranchNode = {
@@ -864,6 +1172,32 @@ export type BusinessTreeTestNode = {
 export type BusinessTreeResult = {
   businessPathPrefix: string;
   nodes: (BusinessTreeBranchNode | BusinessTreeTestNode)[];
+};
+
+export type CodeTreeBranchNode = {
+  type: "branch";
+  name: string;
+  codeLanguage: string;
+  codePath: string;
+  statusCounts: Record<string, number>;
+  hasChildren: boolean;
+};
+
+export type CodeTreeTestNode = {
+  type: "test";
+  name: string;
+  codeLanguage: string;
+  codePath: string;
+  testId: string;
+  launchId: string;
+  statusId?: string;
+  entityType: "beforeTest" | "test" | "afterTest";
+};
+
+export type CodeTreeResult = {
+  codeLanguage: string;
+  codePathPrefix: string;
+  nodes: (CodeTreeBranchNode | CodeTreeTestNode)[];
 };
 
 export type TestStepRowUpdateableFields = {
@@ -899,16 +1233,20 @@ type TestEntityRow = {
   launchId: string;
   id: string;
   title: string;
-  arguments: {
-    name: string;
-    type: string;
-    value: string | null;
-  }[] | null;
-  externalArguments: {
-    name: string;
-    type: string;
-    value: string | null;
-  }[] | null;
+  arguments:
+    | {
+        name: string;
+        type: string;
+        value: string | null;
+      }[]
+    | null;
+  externalArguments:
+    | {
+        name: string;
+        type: string;
+        value: string | null;
+      }[]
+    | null;
   startedTimestamp: Date;
   finishedTimestamp: Date | null;
   entityType: "beforeTest" | "test" | "afterTest";
@@ -917,6 +1255,10 @@ type TestEntityRow = {
   argumentsHash: string;
   externalArgumentsHash: string;
   businessPath: string;
+  codeLanguage: string;
+  codePath: string;
+  codeHead: string;
+  codeMethod: string;
 };
 
 type CountsByStatusesFilter = {
@@ -939,6 +1281,10 @@ const rowToEntitty = (row: TestEntityRow, attributes: Attribute[] = []) => {
     argumentsHash: row.argumentsHash,
     externalArgumentsHash: row.externalArgumentsHash,
     businessPath: row.businessPath,
+    codeLanguage: row.codeLanguage,
+    codePath: row.codePath,
+    codeHead: row.codeHead,
+    codeMethod: row.codeMethod,
     attributes,
   };
 };

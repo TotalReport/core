@@ -1,5 +1,6 @@
 import type {
   FindBusinessTreeResponse,
+  FindCodeTreeResponse,
   FindLaunchesCountResponse,
   FindLaunchesResponse,
   FindTestEntitiesCountsByStatusesResponse,
@@ -181,6 +182,12 @@ export class ApiMock {
         await delay('infinite');
         return HttpResponse.json({});
       },
+    );
+  }
+
+  findCodeLanguages(response: { items: unknown[] }) {
+    return http.get(this.url('/v1/code-languages'), () =>
+      HttpResponse.json(response),
     );
   }
 
@@ -392,6 +399,76 @@ export class ApiMock {
     return http.get(this.url('/v1/launches/count'), async () => {
       await delay('infinite');
       return HttpResponse.json({});
+    });
+  }
+
+  findCodeTree(
+    response: FindCodeTreeResponse,
+    filters: {
+      uniqueness?: string;
+      codeLanguage?: string;
+      codePathPrefix?: string;
+    } = {},
+  ) {
+    return http.get(this.url('/v1/tests/code-tree'), ({ request }) => {
+      const url = new URL(request.url);
+      if (
+        !matchQuery(url, {
+          uniqueness: filters.uniqueness ?? 'params',
+          codeLanguage: filters.codeLanguage,
+          codePathPrefix: filters.codePathPrefix,
+        })
+      ) {
+        return;
+      }
+      return HttpResponse.json(response);
+    });
+  }
+
+  findCodeTreeInfinite(
+    filters: {
+      uniqueness?: string;
+      codeLanguage?: string;
+      codePathPrefix?: string;
+    } = {},
+  ) {
+    return http.get(this.url('/v1/tests/code-tree'), async ({ request }) => {
+      const url = new URL(request.url);
+      if (
+        !matchQuery(url, {
+          uniqueness: filters.uniqueness ?? 'params',
+          codeLanguage: filters.codeLanguage,
+          codePathPrefix: filters.codePathPrefix,
+        })
+      ) {
+        return;
+      }
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
+  }
+
+  findCodeTreeCustom(
+    responseCode: number,
+    responseBody: JsonBody = null,
+    filters: {
+      uniqueness?: string;
+      codeLanguage?: string;
+      codePathPrefix?: string;
+    } = {},
+  ) {
+    return http.get(this.url('/v1/tests/code-tree'), ({ request }) => {
+      const url = new URL(request.url);
+      if (
+        !matchQuery(url, {
+          uniqueness: filters.uniqueness ?? 'params',
+          codeLanguage: filters.codeLanguage,
+          codePathPrefix: filters.codePathPrefix,
+        })
+      ) {
+        return;
+      }
+      return HttpResponse.json(responseBody, { status: responseCode });
     });
   }
 

@@ -19,7 +19,7 @@ Example: `Checkout/Cart`.
 | `businessPath` | Business taxonomy for the Business tree UI |
 | Correlation IDs / hashes | Same logical test across launches — **not** derived from `businessPath` |
 
-A future **structure** tree (packages/classes/files) will use a separate field (e.g. `structurePath`), not this one.
+Code location uses `codeLanguage` and `codePath` (see [`07-code-path.md`](./07-code-path.md)), not this field.
 
 ## Tree API
 

@@ -84,6 +84,9 @@ type Scenario = {
   attributes?: Attribute[];
   /** Slash-separated business ancestry for the Business tree. */
   businessPath?: string;
+  /** Native code location. Both fields are set together. */
+  codeLanguage?: CreateTestResponse["codeLanguage"];
+  codePath?: string;
 };
 
 /**
@@ -99,6 +102,8 @@ const SCENARIOS: Scenario[] = [
   {
     title: "Always passes — checkout happy path",
     businessPath: "Checkout/Cart",
+    codeLanguage: "java",
+    codePath: "com.example.checkout.CartTest#addsItem",
     statusAt: () => S.PASSED.id,
     attributes: [
       tag("stable"),
@@ -112,6 +117,8 @@ const SCENARIOS: Scenario[] = [
   {
     title: "Always fails — broken assertion",
     businessPath: "Checkout/Cart",
+    codeLanguage: "java",
+    codePath: "com.example.checkout.CartTest#removesItem",
     statusAt: () => S.FAILED.id,
     attributes: [
       tag("stable"),
@@ -125,6 +132,8 @@ const SCENARIOS: Scenario[] = [
   {
     title: "Always product bug — price rounding",
     businessPath: "Catalog/Pricing",
+    codeLanguage: "python",
+    codePath: "tests/test_pricing.py::TestRounding::test_half_up",
     statusAt: () => S.PRODUCT_BUG.id,
     attributes: [
       tag("stable"),
@@ -151,6 +160,8 @@ const SCENARIOS: Scenario[] = [
   {
     title: "Always automation bug — brittle selector",
     businessPath: "Storefront/UI",
+    codeLanguage: "javascript",
+    codePath: "src/storefront/cart.test.ts > Cart > selects a line",
     statusAt: () => S.AUTOMATION_BUG.id,
     attributes: [
       tag("stable"),
@@ -190,6 +201,8 @@ const SCENARIOS: Scenario[] = [
   {
     title: "Always aborted — suite timeout",
     businessPath: "CI/Timeouts",
+    codeLanguage: "go",
+    codePath: "github.com/example/repo/ci.TestSuite/timeout",
     statusAt: () => S.ABORTED.id,
     attributes: [
       tag("stable"),
@@ -203,6 +216,8 @@ const SCENARIOS: Scenario[] = [
   {
     title: "Always passed with warning — soft console errors",
     businessPath: "Storefront/Frontend",
+    codeLanguage: "javascript",
+    codePath: "src/storefront/home.test.ts > Home > logs a warning",
     statusAt: () => S.PASSED_WITH_WARNING.id,
     attributes: [
       tag("stable"),
@@ -640,6 +655,8 @@ async function upsertScenario(
           externalArguments,
           attributes,
           businessPath: scenario.businessPath,
+          codeLanguage: scenario.codeLanguage,
+          codePath: scenario.codePath,
         })
       : await entities.tests.create({
           launchId: launch.id,
@@ -651,6 +668,8 @@ async function upsertScenario(
           externalArguments,
           attributes,
           businessPath: sample.businessPath,
+          codeLanguage: sample.codeLanguage,
+          codePath: sample.codePath,
           statusId,
           startedTimestamp,
           finishedTimestamp,

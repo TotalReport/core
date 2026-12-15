@@ -21,9 +21,7 @@ type CallOptions = {
   headers?: Record<string, string>;
 };
 
-type SdkFn = (
-  options?: Record<string, unknown>,
-) => Promise<{
+type SdkFn = (options?: Record<string, unknown>) => Promise<{
   data?: unknown;
   error?: unknown;
   response?: Response;
@@ -79,6 +77,7 @@ export const createApiClient = (
     createTest: bind(client, sdk.createTest as SdkFn),
     findTests: bind(client, sdk.findTests as SdkFn),
     findBusinessTree: bind(client, sdk.findBusinessTree as SdkFn),
+    findCodeTree: bind(client, sdk.findCodeTree as SdkFn),
     findTestEntitiesCountsByStatuses: bind(
       client,
       sdk.findTestEntitiesCountsByStatuses as SdkFn,
@@ -91,6 +90,11 @@ export const createApiClient = (
     readTestStep: bind(client, sdk.readTestStep as SdkFn),
     patchTestStep: bind(client, sdk.patchTestStep as SdkFn),
     deleteTestStep: bind(client, sdk.deleteTestStep as SdkFn),
+    findCodeLanguages: bind(client, sdk.findCodeLanguages as SdkFn),
+    createCodeLanguage: bind(client, sdk.createCodeLanguage as SdkFn),
+    readCodeLanguage: bind(client, sdk.readCodeLanguage as SdkFn),
+    patchCodeLanguage: bind(client, sdk.patchCodeLanguage as SdkFn),
+    deleteCodeLanguage: bind(client, sdk.deleteCodeLanguage as SdkFn),
     findTestStatusGroups: bind(client, sdk.findTestStatusGroups as SdkFn),
     findTestStatuses: bind(client, sdk.findTestStatuses as SdkFn),
     readTestStatusGroup: bind(client, sdk.readTestStatusGroup as SdkFn),
@@ -117,6 +121,7 @@ export type ApiClient = {
   createTest: (options?: CallOptions) => Promise<ApiResult>;
   findTests: (options?: CallOptions) => Promise<ApiResult>;
   findBusinessTree: (options?: CallOptions) => Promise<ApiResult>;
+  findCodeTree: (options?: CallOptions) => Promise<ApiResult>;
   findTestEntitiesCountsByStatuses: (
     options?: CallOptions,
   ) => Promise<ApiResult>;
@@ -128,6 +133,11 @@ export type ApiClient = {
   readTestStep: (options?: CallOptions) => Promise<ApiResult>;
   patchTestStep: (options?: CallOptions) => Promise<ApiResult>;
   deleteTestStep: (options?: CallOptions) => Promise<ApiResult>;
+  findCodeLanguages: (options?: CallOptions) => Promise<ApiResult>;
+  createCodeLanguage: (options?: CallOptions) => Promise<ApiResult>;
+  readCodeLanguage: (options?: CallOptions) => Promise<ApiResult>;
+  patchCodeLanguage: (options?: CallOptions) => Promise<ApiResult>;
+  deleteCodeLanguage: (options?: CallOptions) => Promise<ApiResult>;
   findTestStatusGroups: (options?: CallOptions) => Promise<ApiResult>;
   findTestStatuses: (options?: CallOptions) => Promise<ApiResult>;
   readTestStatusGroup: (options?: CallOptions) => Promise<ApiResult>;

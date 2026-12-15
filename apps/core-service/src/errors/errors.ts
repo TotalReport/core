@@ -10,6 +10,12 @@ export class InvalidBusinessPathError extends ValidationError {
   }
 }
 
+export class InvalidCodePathError extends ValidationError {
+  constructor(message: string) {
+    super(message);
+  }
+}
+
 export class TitleIsEmptyError extends ValidationError {
   constructor() {
     super("Title is empty.");

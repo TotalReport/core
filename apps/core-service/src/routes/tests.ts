@@ -2,6 +2,7 @@ import type {
   CreateTestData,
   DeleteTestData,
   FindBusinessTreeData,
+  FindCodeTreeData,
   FindTestEntitiesCountsByStatusesData,
   FindTestsData,
   PatchTestData,
@@ -152,6 +153,43 @@ export const findBusinessTreeRoute: FindBusinessTreeRoute = async ({
   };
 };
 
+export const findCodeTreeRoute: FindCodeTreeRoute = async ({ query }) => {
+  const {
+    uniqueness,
+    "title~cnt": titleContains,
+    attr: attributeFilter,
+    launchId,
+    correlationId,
+    argumentsHash,
+    externalArgumentsHash,
+    entityTypes,
+    statusIds,
+    codeLanguage,
+    codePathPrefix,
+  } = query;
+
+  const result = await new TestsDAO().findCodeTree(
+    {
+      titleContains,
+      launchId,
+      correlationId,
+      argumentsHash: argumentsHash ?? undefined,
+      externalArgumentsHash: externalArgumentsHash ?? undefined,
+      entityTypes,
+      statusIds: statusIds?.map(String),
+      attr: parseAttrParams(attributeFilter),
+    },
+    codeLanguage,
+    codePathPrefix,
+    uniqueness,
+  );
+
+  return {
+    status: 200,
+    body: result,
+  };
+};
+
 const convertToResponseBody = (response: TestEntity) => {
   return {
     launchId: response.launchId,
@@ -168,6 +206,8 @@ const convertToResponseBody = (response: TestEntity) => {
     correlationId: response.titleHash,
     attributes: response.attributes,
     businessPath: response.businessPath,
+    codeLanguage: response.codeLanguage,
+    codePath: response.codePath,
   };
 };
 
@@ -200,6 +240,8 @@ type ReadTestRoute = RouteHandler<ReadTestData>;
 type FindTestsRoute = RouteHandler<FindTestsData>;
 
 type FindBusinessTreeRoute = RouteHandler<FindBusinessTreeData>;
+
+type FindCodeTreeRoute = RouteHandler<FindCodeTreeData>;
 
 type PatchTestRoute = RouteHandler<PatchTestData>;
 

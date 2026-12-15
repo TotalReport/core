@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { CreateLaunchData, CreateLaunchResponses, CreateTestData, CreateTestResponses, CreateTestStepData, CreateTestStepResponses, DeleteLaunchData, DeleteLaunchErrors, DeleteLaunchResponses, DeleteTestData, DeleteTestErrors, DeleteTestResponses, DeleteTestStepData, DeleteTestStepErrors, DeleteTestStepResponses, FindBusinessTreeData, FindBusinessTreeResponses, FindLaunchesCountData, FindLaunchesCountResponses, FindLaunchesData, FindLaunchesResponses, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesErrors, FindTestEntitiesCountsByStatusesResponses, FindTestsData, FindTestsResponses, FindTestStatusesData, FindTestStatusesResponses, FindTestStatusGroupsData, FindTestStatusGroupsResponses, FindTestStepsData, FindTestStepsResponses, GetProvidersData, GetProvidersResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, PatchLaunchData, PatchLaunchErrors, PatchLaunchResponses, PatchTestData, PatchTestErrors, PatchTestResponses, PatchTestStepData, PatchTestStepErrors, PatchTestStepResponses, ReadLaunchData, ReadLaunchErrors, ReadLaunchResponses, ReadTestData, ReadTestErrors, ReadTestResponses, ReadTestStatusData, ReadTestStatusErrors, ReadTestStatusGroupData, ReadTestStatusGroupErrors, ReadTestStatusGroupResponses, ReadTestStatusResponses, ReadTestStepData, ReadTestStepResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterResponses } from './types.gen.js';
+import type { CreateCodeLanguageData, CreateCodeLanguageResponses, CreateLaunchData, CreateLaunchResponses, CreateTestData, CreateTestResponses, CreateTestStepData, CreateTestStepResponses, DeleteCodeLanguageData, DeleteCodeLanguageErrors, DeleteCodeLanguageResponses, DeleteLaunchData, DeleteLaunchErrors, DeleteLaunchResponses, DeleteTestData, DeleteTestErrors, DeleteTestResponses, DeleteTestStepData, DeleteTestStepErrors, DeleteTestStepResponses, FindBusinessTreeData, FindBusinessTreeResponses, FindCodeLanguagesData, FindCodeLanguagesResponses, FindCodeTreeData, FindCodeTreeResponses, FindLaunchesCountData, FindLaunchesCountResponses, FindLaunchesData, FindLaunchesResponses, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesErrors, FindTestEntitiesCountsByStatusesResponses, FindTestsData, FindTestsResponses, FindTestStatusesData, FindTestStatusesResponses, FindTestStatusGroupsData, FindTestStatusGroupsResponses, FindTestStepsData, FindTestStepsResponses, GetProvidersData, GetProvidersResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, PatchCodeLanguageData, PatchCodeLanguageErrors, PatchCodeLanguageResponses, PatchLaunchData, PatchLaunchErrors, PatchLaunchResponses, PatchTestData, PatchTestErrors, PatchTestResponses, PatchTestStepData, PatchTestStepErrors, PatchTestStepResponses, ReadCodeLanguageData, ReadCodeLanguageErrors, ReadCodeLanguageResponses, ReadLaunchData, ReadLaunchErrors, ReadLaunchResponses, ReadTestData, ReadTestErrors, ReadTestResponses, ReadTestStatusData, ReadTestStatusErrors, ReadTestStatusGroupData, ReadTestStatusGroupErrors, ReadTestStatusGroupResponses, ReadTestStatusResponses, ReadTestStepData, ReadTestStepResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -90,6 +90,11 @@ export const createTest = <ThrowOnError extends boolean = false>(options?: Optio
 export const findBusinessTree = <ThrowOnError extends boolean = false>(options?: Options<FindBusinessTreeData, ThrowOnError>): RequestResult<FindBusinessTreeResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindBusinessTreeResponses, unknown, ThrowOnError>({ url: '/v1/tests/business-tree', ...options });
 
 /**
+ * Immediate children of a code-path prefix within a filtered test set (lazy tree).
+ */
+export const findCodeTree = <ThrowOnError extends boolean = false>(options?: Options<FindCodeTreeData, ThrowOnError>): RequestResult<FindCodeTreeResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindCodeTreeResponses, unknown, ThrowOnError>({ url: '/v1/tests/code-tree', ...options });
+
+/**
  * Get the tests counts grouped by status and test entity type.
  */
 export const findTestEntitiesCountsByStatuses = <ThrowOnError extends boolean = false>(options: Options<FindTestEntitiesCountsByStatusesData, ThrowOnError>): RequestResult<FindTestEntitiesCountsByStatusesResponses, FindTestEntitiesCountsByStatusesErrors, ThrowOnError> => (options.client ?? client).get<FindTestEntitiesCountsByStatusesResponses, FindTestEntitiesCountsByStatusesErrors, ThrowOnError>({ url: '/v1/tests/counts/statuses', ...options });
@@ -159,6 +164,45 @@ export const patchTestStep = <ThrowOnError extends boolean = false>(options: Opt
  * Find all test status groups.
  */
 export const findTestStatusGroups = <ThrowOnError extends boolean = false>(options?: Options<FindTestStatusGroupsData, ThrowOnError>): RequestResult<FindTestStatusGroupsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindTestStatusGroupsResponses, unknown, ThrowOnError>({ url: '/v1/test-status-groups', ...options });
+
+/**
+ * List code language notations.
+ */
+export const findCodeLanguages = <ThrowOnError extends boolean = false>(options?: Options<FindCodeLanguagesData, ThrowOnError>): RequestResult<FindCodeLanguagesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindCodeLanguagesResponses, unknown, ThrowOnError>({ url: '/v1/code-languages', ...options });
+
+/**
+ * Add a code language notation.
+ */
+export const createCodeLanguage = <ThrowOnError extends boolean = false>(options: Options<CreateCodeLanguageData, ThrowOnError>): RequestResult<CreateCodeLanguageResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateCodeLanguageResponses, unknown, ThrowOnError>({
+    url: '/v1/code-languages',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a user-added code language that no test uses.
+ */
+export const deleteCodeLanguage = <ThrowOnError extends boolean = false>(options: Options<DeleteCodeLanguageData, ThrowOnError>): RequestResult<DeleteCodeLanguageResponses, DeleteCodeLanguageErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCodeLanguageResponses, DeleteCodeLanguageErrors, ThrowOnError>({ url: '/v1/code-languages/{id}', ...options });
+
+/**
+ * Read a code language notation.
+ */
+export const readCodeLanguage = <ThrowOnError extends boolean = false>(options: Options<ReadCodeLanguageData, ThrowOnError>): RequestResult<ReadCodeLanguageResponses, ReadCodeLanguageErrors, ThrowOnError> => (options.client ?? client).get<ReadCodeLanguageResponses, ReadCodeLanguageErrors, ThrowOnError>({ url: '/v1/code-languages/{id}', ...options });
+
+/**
+ * Update a code language notation.
+ */
+export const patchCodeLanguage = <ThrowOnError extends boolean = false>(options: Options<PatchCodeLanguageData, ThrowOnError>): RequestResult<PatchCodeLanguageResponses, PatchCodeLanguageErrors, ThrowOnError> => (options.client ?? client).patch<PatchCodeLanguageResponses, PatchCodeLanguageErrors, ThrowOnError>({
+    url: '/v1/code-languages/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Find all test statuses.

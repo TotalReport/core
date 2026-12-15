@@ -547,6 +547,15 @@ paths:
                   type: string
                   maxLength: 1024
                   description: Business ancestry for the business tree. Omit or empty for none.
+                codeLanguage:
+                  type: string
+                  maxLength: 32
+                  pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                  description: Id from the code language catalog. Required when codePath is set. Empty when there is no code location.
+                codePath:
+                  type: string
+                  maxLength: 2048
+                  description: Code location in that language's notation. Omit or empty for none. See the code-path feature doc.
               required:
                 - id
                 - launchId
@@ -647,6 +656,15 @@ paths:
                     type: string
                     maxLength: 1024
                     description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+                  codeLanguage:
+                    type: string
+                    maxLength: 32
+                    pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                    description: Id from the code language catalog. Empty when there is no code location.
+                  codePath:
+                    type: string
+                    maxLength: 2048
+                    description: Original code location in that language's notation. Empty when there is no code location.
                 required:
                   - launchId
                   - id
@@ -658,6 +676,8 @@ paths:
                   - externalArgumentsHash
                   - attributes
                   - businessPath
+                  - codeLanguage
+                  - codePath
       operationId: createTest
     get:
       summary: Find the tests.
@@ -856,6 +876,15 @@ paths:
                           type: string
                           maxLength: 1024
                           description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+                        codeLanguage:
+                          type: string
+                          maxLength: 32
+                          pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                          description: Id from the code language catalog. Empty when there is no code location.
+                        codePath:
+                          type: string
+                          maxLength: 2048
+                          description: Original code location in that language's notation. Empty when there is no code location.
                       required:
                         - launchId
                         - id
@@ -867,6 +896,8 @@ paths:
                         - externalArgumentsHash
                         - attributes
                         - businessPath
+                        - codeLanguage
+                        - codePath
                 required:
                   - pagination
                   - items
@@ -1027,6 +1058,185 @@ paths:
                   - businessPathPrefix
                   - nodes
       operationId: findBusinessTree
+  /v1/tests/code-tree:
+    get:
+      summary: Immediate children of a code-path prefix within a filtered test set (lazy tree).
+      tags: []
+      parameters:
+        - name: title~cnt
+          in: query
+          description: The title of the test entity contains the string.
+          schema:
+            type: string
+        - name: attr
+          in: query
+          description: Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values
+            are AND-ed.
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+        - name: entityTypes
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - beforeTest
+                - test
+                - afterTest
+        - name: launchId
+          in: query
+          description: The launch ID the tests belong to.
+          schema:
+            type: string
+            format: uuid
+        - name: statusIds
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              nullable: true
+        - name: correlationId
+          in: query
+          description: The correlation ID the tests have.
+          schema:
+            type: string
+            format: uuid
+        - name: argumentsHash
+          in: query
+          description: The arguments hash the tests have.
+          schema:
+            type: string
+            nullable: true
+        - name: externalArgumentsHash
+          in: query
+          description: The external arguments hash the tests have.
+          schema:
+            type: string
+            nullable: true
+        - name: uniqueness
+          in: query
+          description: Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall
+            also includes externalArgumentsHash.
+          schema:
+            default: params
+            type: string
+            enum:
+              - params
+              - overall
+        - name: codeLanguage
+          in: query
+          description: Language of the parent to expand. Omit to list languages at the root.
+          schema:
+            type: string
+            maxLength: 32
+            pattern: "^[a-z][a-z0-9-]{0,31}$"
+            description: Code language id from the code language catalog.
+        - name: codePathPrefix
+          in: query
+          description: Parent head in that language's notation, without the method. Omit or empty for the language root. Requires codeLanguage when set.
+          schema:
+            type: string
+            maxLength: 2048
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  codeLanguage:
+                    type: string
+                    maxLength: 32
+                    pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                    description: Language being expanded. Empty at the root.
+                  codePathPrefix:
+                    type: string
+                    maxLength: 2048
+                    description: Normalized native prefix that was expanded. Empty at the root and at a language root.
+                  nodes:
+                    type: array
+                    items:
+                      discriminator:
+                        propertyName: type
+                      oneOf:
+                        - type: object
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                                - branch
+                            name:
+                              type: string
+                            codeLanguage:
+                              type: string
+                              maxLength: 32
+                              pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                            codePath:
+                              type: string
+                              maxLength: 2048
+                              description: Prefix to send when expanding this branch. Empty for a language branch.
+                            statusCounts:
+                              type: object
+                              additionalProperties:
+                                type: integer
+                            hasChildren:
+                              type: boolean
+                          required:
+                            - type
+                            - name
+                            - codeLanguage
+                            - codePath
+                            - statusCounts
+                            - hasChildren
+                        - type: object
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                                - test
+                            name:
+                              type: string
+                            codeLanguage:
+                              type: string
+                              maxLength: 32
+                              pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                            codePath:
+                              type: string
+                              maxLength: 2048
+                            testId:
+                              type: string
+                              format: uuid
+                            launchId:
+                              type: string
+                              format: uuid
+                            statusId:
+                              type: string
+                            entityType:
+                              type: string
+                              enum:
+                                - beforeTest
+                                - test
+                                - afterTest
+                          required:
+                            - type
+                            - name
+                            - codeLanguage
+                            - codePath
+                            - testId
+                            - launchId
+                            - entityType
+                required:
+                  - codeLanguage
+                  - codePathPrefix
+                  - nodes
+      operationId: findCodeTree
   /v1/tests/counts/statuses:
     get:
       summary: Get the tests counts grouped by status and test entity type.
@@ -1191,6 +1401,15 @@ paths:
                     type: string
                     maxLength: 1024
                     description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+                  codeLanguage:
+                    type: string
+                    maxLength: 32
+                    pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                    description: Id from the code language catalog. Empty when there is no code location.
+                  codePath:
+                    type: string
+                    maxLength: 2048
+                    description: Original code location in that language's notation. Empty when there is no code location.
                 required:
                   - launchId
                   - id
@@ -1202,6 +1421,8 @@ paths:
                   - externalArgumentsHash
                   - attributes
                   - businessPath
+                  - codeLanguage
+                  - codePath
         "404":
           description: "404"
           content:
@@ -1264,6 +1485,15 @@ paths:
                   type: string
                   maxLength: 1024
                   description: Replaces the business path when provided.
+                codeLanguage:
+                  type: string
+                  maxLength: 32
+                  pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                  description: Replaces the code language id from the catalog. Send "" together with an empty codePath to clear the code location.
+                codePath:
+                  type: string
+                  maxLength: 2048
+                  description: Replaces the code path when provided. Parsed with codeLanguage (or the path's current language when language is omitted).
       responses:
         "200":
           description: "200"
@@ -1358,6 +1588,15 @@ paths:
                     type: string
                     maxLength: 1024
                     description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+                  codeLanguage:
+                    type: string
+                    maxLength: 32
+                    pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
+                    description: Id from the code language catalog. Empty when there is no code location.
+                  codePath:
+                    type: string
+                    maxLength: 2048
+                    description: Original code location in that language's notation. Empty when there is no code location.
                 required:
                   - launchId
                   - id
@@ -1369,6 +1608,8 @@ paths:
                   - externalArgumentsHash
                   - attributes
                   - businessPath
+                  - codeLanguage
+                  - codePath
         "404":
           description: "404"
           content:
@@ -1730,6 +1971,125 @@ paths:
                 required:
                   - items
       operationId: findTestStatusGroups
+  /v1/code-languages:
+    get:
+      summary: List code language notations.
+      tags: []
+      parameters: []
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CodeLanguage"
+                required:
+                  - items
+      operationId: findCodeLanguages
+    post:
+      summary: Add a code language notation.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeLanguageWrite"
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeLanguage"
+      operationId: createCodeLanguage
+  /v1/code-languages/{id}:
+    get:
+      summary: Read a code language notation.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeLanguage"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readCodeLanguage
+    patch:
+      summary: Update a code language notation.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeLanguagePatch"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeLanguage"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: patchCodeLanguage
+    delete:
+      summary: Delete a user-added code language that no test uses.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+      responses:
+        "204":
+          description: "204"
+          content:
+            application/json:
+              schema: {}
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteCodeLanguage
   /v1/test-statuses:
     get:
       summary: Find all test statuses.
@@ -2245,3 +2605,291 @@ info:
   version: 1.0.0
   description: Contract source of truth for Total Report. Edit this document; regenerate clients with
     `pnpm generate`.
+components:
+  schemas:
+    CodeLanguage:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        label:
+          type: string
+          minLength: 1
+          maxLength: 64
+        separators:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        fallbackSeparators:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        titleSeparator:
+          type: string
+          nullable: true
+          maxLength: 16
+        headSeparator:
+          type: string
+          minLength: 1
+          maxLength: 16
+        pathSeparator:
+          type: string
+          minLength: 1
+          maxLength: 16
+        afterFileSeparator:
+          type: string
+          nullable: true
+          maxLength: 16
+        fileExtensions:
+          type: array
+          maxItems: 16
+          items:
+            type: string
+            minLength: 2
+            maxLength: 16
+        methodRule:
+          type: string
+          enum:
+            - last
+            - go-test
+        stripCalls:
+          type: boolean
+        stripIndexes:
+          type: boolean
+        parameterStyle:
+          type: string
+          enum:
+            - declaration
+            - named
+            - call
+            - pytest
+        pytestMarkers:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        nullLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+        trueLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+        falseLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+        builtin:
+          type: boolean
+        createdTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - label
+        - separators
+        - fallbackSeparators
+        - titleSeparator
+        - headSeparator
+        - pathSeparator
+        - afterFileSeparator
+        - fileExtensions
+        - methodRule
+        - stripCalls
+        - stripIndexes
+        - parameterStyle
+        - pytestMarkers
+        - nullLiteral
+        - trueLiteral
+        - falseLiteral
+        - builtin
+        - createdTimestamp
+    CodeLanguageWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        label:
+          type: string
+          minLength: 1
+          maxLength: 64
+        separators:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        fallbackSeparators:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        titleSeparator:
+          type: string
+          nullable: true
+          maxLength: 16
+        headSeparator:
+          type: string
+          minLength: 1
+          maxLength: 16
+        pathSeparator:
+          type: string
+          minLength: 1
+          maxLength: 16
+        afterFileSeparator:
+          type: string
+          nullable: true
+          maxLength: 16
+        fileExtensions:
+          type: array
+          maxItems: 16
+          items:
+            type: string
+            minLength: 2
+            maxLength: 16
+        methodRule:
+          type: string
+          enum:
+            - last
+            - go-test
+        stripCalls:
+          type: boolean
+        stripIndexes:
+          type: boolean
+        parameterStyle:
+          type: string
+          enum:
+            - declaration
+            - named
+            - call
+            - pytest
+        pytestMarkers:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        nullLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+        trueLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+        falseLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+      required:
+        - id
+        - label
+        - separators
+        - headSeparator
+        - methodRule
+        - stripCalls
+        - stripIndexes
+        - parameterStyle
+        - nullLiteral
+        - trueLiteral
+        - falseLiteral
+    CodeLanguagePatch:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 64
+        separators:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        fallbackSeparators:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        titleSeparator:
+          type: string
+          nullable: true
+          maxLength: 16
+        headSeparator:
+          type: string
+          minLength: 1
+          maxLength: 16
+        pathSeparator:
+          type: string
+          minLength: 1
+          maxLength: 16
+        afterFileSeparator:
+          type: string
+          nullable: true
+          maxLength: 16
+        fileExtensions:
+          type: array
+          maxItems: 16
+          items:
+            type: string
+            minLength: 2
+            maxLength: 16
+        methodRule:
+          type: string
+          enum:
+            - last
+            - go-test
+        stripCalls:
+          type: boolean
+        stripIndexes:
+          type: boolean
+        parameterStyle:
+          type: string
+          enum:
+            - declaration
+            - named
+            - call
+            - pytest
+        pytestMarkers:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 16
+        nullLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+        trueLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+        falseLiteral:
+          type: string
+          minLength: 1
+          maxLength: 16
+

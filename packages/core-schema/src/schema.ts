@@ -1,26 +1,83 @@
-import { bigint, bigserial, boolean, index, json, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  bigserial,
+  boolean,
+  index,
+  json,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
 
 export const testStatusGroups = pgTable("test_status_groups", {
   id: varchar("id", { length: 4 }).primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
-  createdTimestamp: timestamp("created_timestamp", { withTimezone: false, mode: "date" }).notNull(),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
   color: varchar("color", { length: 7 }).notNull(),
 });
 
 export const testStatuses = pgTable("test_statuses", {
   id: varchar("id", { length: 4 }).primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
-  createdTimestamp: timestamp("created_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-  groupId: varchar("group_id").references(() => testStatusGroups.id).notNull(),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  groupId: varchar("group_id")
+    .references(() => testStatusGroups.id)
+    .notNull(),
   color: varchar("color", { length: 7 }).notNull(),
+});
+
+/**
+ * How a code language splits a path and prints arguments.
+ * Shipped rows are seeded. Users add further rows through the API.
+ */
+export const codeLanguages = pgTable("code_languages", {
+  id: varchar("id", { length: 32 }).primaryKey(),
+  label: varchar("label", { length: 64 }).notNull(),
+  separators: json("separators").$type<string[]>().notNull(),
+  fallbackSeparators: json("fallback_separators").$type<string[]>().notNull(),
+  titleSeparator: varchar("title_separator", { length: 16 }),
+  headSeparator: varchar("head_separator", { length: 16 }).notNull(),
+  pathSeparator: varchar("path_separator", { length: 16 }).notNull(),
+  afterFileSeparator: varchar("after_file_separator", { length: 16 }),
+  fileExtensions: json("file_extensions").$type<string[]>().notNull(),
+  methodRule: varchar("method_rule", { length: 16 }).notNull(),
+  stripCalls: boolean("strip_calls").notNull(),
+  stripIndexes: boolean("strip_indexes").notNull(),
+  parameterStyle: varchar("parameter_style", { length: 16 }).notNull(),
+  pytestMarkers: json("pytest_markers").$type<string[]>().notNull(),
+  nullLiteral: varchar("null_literal", { length: 16 }).notNull(),
+  trueLiteral: varchar("true_literal", { length: 16 }).notNull(),
+  falseLiteral: varchar("false_literal", { length: 16 }).notNull(),
+  /** True for a language inserted from the product catalog. User-added languages are false. */
+  builtin: boolean("builtin").notNull().default(false),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
 });
 
 export const launches = pgTable("launches", {
   id: uuid("id").primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
   arguments: text("arguments"),
-  startedTimestamp: timestamp("started_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-  finishedTimestamp: timestamp("finished_timestamp", { withTimezone: false, mode: "date" }),
+  startedTimestamp: timestamp("started_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  finishedTimestamp: timestamp("finished_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }),
 });
 
 /**
@@ -48,27 +105,63 @@ export const launchAttributes = pgTable(
   ],
 );
 
-export const testEntityTypes = pgEnum("test_entity_types", ["beforeTest", "test", "afterTest"]);
+export const testEntityTypes = pgEnum("test_entity_types", [
+  "beforeTest",
+  "test",
+  "afterTest",
+]);
 
-export const testEntities = pgTable("test_entities", {
+export const testEntities = pgTable(
+  "test_entities",
+  {
     //TODO: Indexed cascade deletes; revisit if large datasets show delete latency issues.
-    launchId: uuid("launch_id").references(() => launches.id, { onDelete: "cascade" }).notNull(),
+    launchId: uuid("launch_id")
+      .references(() => launches.id, { onDelete: "cascade" })
+      .notNull(),
     id: uuid("id").primaryKey(),
     entityType: testEntityTypes("entity_type").notNull(),
     title: varchar("title", { length: 256 }).notNull(),
-    arguments: json("arguments").$type<{ name: string; type: string; value: string | null }[]>(),
-    externalArguments: json("external_arguments").$type<{ name: string; type: string; value: string | null }[]>(),
-    startedTimestamp: timestamp("started_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-    finishedTimestamp: timestamp("finished_timestamp", { withTimezone: false, mode: "date" }),
+    arguments:
+      json("arguments").$type<
+        { name: string; type: string; value: string | null }[]
+      >(),
+    externalArguments:
+      json("external_arguments").$type<
+        { name: string; type: string; value: string | null }[]
+      >(),
+    startedTimestamp: timestamp("started_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+    finishedTimestamp: timestamp("finished_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }),
     statusId: varchar("status_id").references(() => testStatuses.id),
     titleHash: uuid("title_hash").notNull(),
     argumentsHash: uuid("arguments_hash").notNull(),
     externalArgumentsHash: uuid("external_arguments_hash").notNull(),
-    businessPath: varchar("business_path", { length: 1024 }).notNull().default(""),
+    businessPath: varchar("business_path", { length: 1024 })
+      .notNull()
+      .default(""),
+    /**
+     * Id from `code_languages`. Empty when the test has no code location.
+     * Not a foreign key: the empty string means "no language".
+     */
+    codeLanguage: varchar("code_language", { length: 32 })
+      .notNull()
+      .default(""),
+    /** Original code path as sent. Empty when the test has no code location. */
+    codePath: varchar("code_path", { length: 2048 }).notNull().default(""),
+    /** Canonical head (segments before the method) joined by `/`. Used by the code tree. */
+    codeHead: varchar("code_head", { length: 2048 }).notNull().default(""),
+    /** Method label shown as the code-tree leaf. */
+    codeMethod: varchar("code_method", { length: 1024 }).notNull().default(""),
   },
   (table) => [
     index("test_entities_launch_id_idx").on(table.launchId),
     index("test_entities_business_path_idx").on(table.businessPath),
+    index("test_entities_code_head_idx").on(table.codeHead),
   ],
 );
 
@@ -97,12 +190,22 @@ export const testEntityAttributes = pgTable(
   ],
 );
 
-export const testEntitySteps = pgTable("test_entity_steps", {
-    testId: uuid("test_id").references(() => testEntities.id, { onDelete: "cascade" }).notNull(),
+export const testEntitySteps = pgTable(
+  "test_entity_steps",
+  {
+    testId: uuid("test_id")
+      .references(() => testEntities.id, { onDelete: "cascade" })
+      .notNull(),
     id: uuid("id").primaryKey(),
     title: varchar("title", { length: 256 }).notNull(),
-    startedTimestamp: timestamp("started_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-    finishedTimestamp: timestamp("finished_timestamp", { withTimezone: false, mode: "date" }),
+    startedTimestamp: timestamp("started_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+    finishedTimestamp: timestamp("finished_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }),
     isSuccessful: boolean("is_successful"),
     errorMessage: text("error_message"),
     thread: varchar("thread", { length: 256 }),
@@ -118,25 +221,50 @@ export const users = pgTable("users", {
   name: varchar("name", { length: 256 }),
   isActive: boolean("is_active").notNull(),
   isEmailVerified: boolean("is_email_verified").notNull(),
-  createdTimestamp: timestamp("created_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-  updatedTimestamp: timestamp("updated_timestamp", { withTimezone: false, mode: "date" }),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }),
 });
 
 export const authProviders = pgTable("auth_providers", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
-  userId: bigint("user_id", { mode: "number" }).references(() => users.id).notNull(),
+  userId: bigint("user_id", { mode: "number" })
+    .references(() => users.id)
+    .notNull(),
   provider: varchar("provider", { length: 64 }).notNull(),
   providerId: varchar("provider_id", { length: 256 }).notNull(),
   profile: json("profile").$type<Record<string, unknown>>(),
-  createdTimestamp: timestamp("created_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-  updatedTimestamp: timestamp("updated_timestamp", { withTimezone: false, mode: "date" }),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }),
 });
 
 export const sessions = pgTable("sessions", {
   id: uuid("id").primaryKey(),
-  userId: bigint("user_id", { mode: "number" }).references(() => users.id).notNull(),
+  userId: bigint("user_id", { mode: "number" })
+    .references(() => users.id)
+    .notNull(),
   tokenHash: varchar("token_hash", { length: 256 }).notNull(),
-  expiresTimestamp: timestamp("expires_timestamp", { withTimezone: false, mode: "date" }),
-  createdTimestamp: timestamp("created_timestamp", { withTimezone: false, mode: "date" }).notNull(),
-  lastUsedTimestamp: timestamp("last_used_timestamp", { withTimezone: false, mode: "date" }),
+  expiresTimestamp: timestamp("expires_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  lastUsedTimestamp: timestamp("last_used_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }),
 });

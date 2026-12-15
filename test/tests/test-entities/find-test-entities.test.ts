@@ -512,6 +512,8 @@ const beforeTestToEntity = (entity: BeforeTest): TestEntity => {
     externalArgumentsHash: entity.externalArgumentsHash,
     attributes: entity.attributes,
     businessPath: entity.businessPath,
+    codeLanguage: entity.codeLanguage,
+    codePath: entity.codePath,
   };
 };
 
@@ -531,6 +533,8 @@ const testToEntity = (entity: Test): TestEntity => {
     externalArgumentsHash: entity.externalArgumentsHash,
     attributes: entity.attributes,
     businessPath: entity.businessPath,
+    codeLanguage: entity.codeLanguage,
+    codePath: entity.codePath,
   };
 };
 
@@ -550,6 +554,8 @@ const afterTestToEntity = (entity: AfterTest): TestEntity => {
     externalArgumentsHash: entity.externalArgumentsHash,
     attributes: entity.attributes,
     businessPath: entity.businessPath,
+    codeLanguage: entity.codeLanguage,
+    codePath: entity.codePath,
   };
 };
 

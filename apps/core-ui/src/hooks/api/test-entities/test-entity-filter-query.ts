@@ -1,6 +1,6 @@
 /**
  * Shared filter key + query fragments for test-entity list/tree hooks.
- * Keeps `useFindTestEntities` and `useFindBusinessTree` in sync on common fields.
+ * Keeps the test list and the business and code trees in sync on common fields.
  */
 export type TestEntityFilterQueryFields = {
   launchId?: string;

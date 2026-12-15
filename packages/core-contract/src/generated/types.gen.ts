@@ -4,6 +4,67 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type CodeLanguage = {
+    id: string;
+    label: string;
+    separators: Array<string>;
+    fallbackSeparators: Array<string>;
+    titleSeparator: string | null;
+    headSeparator: string;
+    pathSeparator: string;
+    afterFileSeparator: string | null;
+    fileExtensions: Array<string>;
+    methodRule: 'last' | 'go-test';
+    stripCalls: boolean;
+    stripIndexes: boolean;
+    parameterStyle: 'declaration' | 'named' | 'call' | 'pytest';
+    pytestMarkers: Array<string>;
+    nullLiteral: string;
+    trueLiteral: string;
+    falseLiteral: string;
+    builtin: boolean;
+    createdTimestamp: string;
+};
+
+export type CodeLanguageWrite = {
+    id: string;
+    label: string;
+    separators: Array<string>;
+    fallbackSeparators?: Array<string>;
+    titleSeparator?: string | null;
+    headSeparator: string;
+    pathSeparator?: string;
+    afterFileSeparator?: string | null;
+    fileExtensions?: Array<string>;
+    methodRule: 'last' | 'go-test';
+    stripCalls: boolean;
+    stripIndexes: boolean;
+    parameterStyle: 'declaration' | 'named' | 'call' | 'pytest';
+    pytestMarkers?: Array<string>;
+    nullLiteral: string;
+    trueLiteral: string;
+    falseLiteral: string;
+};
+
+export type CodeLanguagePatch = {
+    label?: string;
+    separators?: Array<string>;
+    fallbackSeparators?: Array<string>;
+    titleSeparator?: string | null;
+    headSeparator?: string;
+    pathSeparator?: string;
+    afterFileSeparator?: string | null;
+    fileExtensions?: Array<string>;
+    methodRule?: 'last' | 'go-test';
+    stripCalls?: boolean;
+    stripIndexes?: boolean;
+    parameterStyle?: 'declaration' | 'named' | 'call' | 'pytest';
+    pytestMarkers?: Array<string>;
+    nullLiteral?: string;
+    trueLiteral?: string;
+    falseLiteral?: string;
+};
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -391,6 +452,14 @@ export type FindTestsResponses = {
              * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
              */
             businessPath: string;
+            /**
+             * Id from the code language catalog. Empty when there is no code location.
+             */
+            codeLanguage: string;
+            /**
+             * Original code location in that language's notation. Empty when there is no code location.
+             */
+            codePath: string;
         }>;
     };
 };
@@ -451,6 +520,14 @@ export type CreateTestData = {
          * Business ancestry for the business tree. Omit or empty for none.
          */
         businessPath?: string;
+        /**
+         * Id from the code language catalog. Required when codePath is set. Empty when there is no code location.
+         */
+        codeLanguage?: string;
+        /**
+         * Code location in that language's notation. Omit or empty for none. See the code-path feature doc.
+         */
+        codePath?: string;
     };
     path?: never;
     query?: never;
@@ -496,6 +573,14 @@ export type CreateTestResponses = {
          * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
          */
         businessPath: string;
+        /**
+         * Id from the code language catalog. Empty when there is no code location.
+         */
+        codeLanguage: string;
+        /**
+         * Original code location in that language's notation. Empty when there is no code location.
+         */
+        codePath: string;
     };
 };
 
@@ -579,6 +664,92 @@ export type FindBusinessTreeResponses = {
 };
 
 export type FindBusinessTreeResponse = FindBusinessTreeResponses[keyof FindBusinessTreeResponses];
+
+export type FindCodeTreeData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The title of the test entity contains the string.
+         */
+        'title~cnt'?: string;
+        /**
+         * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
+         */
+        attr?: string | Array<string>;
+        entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
+        /**
+         * The launch ID the tests belong to.
+         */
+        launchId?: string;
+        statusIds?: Array<string | null>;
+        /**
+         * The correlation ID the tests have.
+         */
+        correlationId?: string;
+        /**
+         * The arguments hash the tests have.
+         */
+        argumentsHash?: string | null;
+        /**
+         * The external arguments hash the tests have.
+         */
+        externalArgumentsHash?: string | null;
+        /**
+         * Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall also includes externalArgumentsHash.
+         */
+        uniqueness?: 'params' | 'overall';
+        /**
+         * Code language id from the code language catalog.
+         */
+        codeLanguage?: string;
+        /**
+         * Parent head in that language's notation, without the method. Omit or empty for the language root. Requires codeLanguage when set.
+         */
+        codePathPrefix?: string;
+    };
+    url: '/v1/tests/code-tree';
+};
+
+export type FindCodeTreeResponses = {
+    /**
+     * 200
+     */
+    200: {
+        /**
+         * Language being expanded. Empty at the root.
+         */
+        codeLanguage: string;
+        /**
+         * Normalized native prefix that was expanded. Empty at the root and at a language root.
+         */
+        codePathPrefix: string;
+        nodes: Array<{
+            type: 'branch';
+            name: string;
+            codeLanguage: string;
+            /**
+             * Prefix to send when expanding this branch. Empty for a language branch.
+             */
+            codePath: string;
+            statusCounts: {
+                [key: string]: number;
+            };
+            hasChildren: boolean;
+        } | {
+            type: 'test';
+            name: string;
+            codeLanguage: string;
+            codePath: string;
+            testId: string;
+            launchId: string;
+            statusId?: string;
+            entityType: 'beforeTest' | 'test' | 'afterTest';
+        }>;
+    };
+};
+
+export type FindCodeTreeResponse = FindCodeTreeResponses[keyof FindCodeTreeResponses];
 
 export type FindTestEntitiesCountsByStatusesData = {
     body?: never;
@@ -701,6 +872,14 @@ export type ReadTestResponses = {
          * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
          */
         businessPath: string;
+        /**
+         * Id from the code language catalog. Empty when there is no code location.
+         */
+        codeLanguage: string;
+        /**
+         * Original code location in that language's notation. Empty when there is no code location.
+         */
+        codePath: string;
     };
 };
 
@@ -732,6 +911,14 @@ export type PatchTestData = {
          * Replaces the business path when provided.
          */
         businessPath?: string;
+        /**
+         * Replaces the code language id from the catalog. Send "" together with an empty codePath to clear the code location.
+         */
+        codeLanguage?: string;
+        /**
+         * Replaces the code path when provided. Parsed with codeLanguage (or the path's current language when language is omitted).
+         */
+        codePath?: string;
     };
     path: {
         id: string;
@@ -790,6 +977,14 @@ export type PatchTestResponses = {
          * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
          */
         businessPath: string;
+        /**
+         * Id from the code language catalog. Empty when there is no code location.
+         */
+        codeLanguage: string;
+        /**
+         * Original code location in that language's notation. Empty when there is no code location.
+         */
+        codePath: string;
     };
 };
 
@@ -995,6 +1190,125 @@ export type FindTestStatusGroupsResponses = {
 };
 
 export type FindTestStatusGroupsResponse = FindTestStatusGroupsResponses[keyof FindTestStatusGroupsResponses];
+
+export type FindCodeLanguagesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/code-languages';
+};
+
+export type FindCodeLanguagesResponses = {
+    /**
+     * 200
+     */
+    200: {
+        items: Array<CodeLanguage>;
+    };
+};
+
+export type FindCodeLanguagesResponse = FindCodeLanguagesResponses[keyof FindCodeLanguagesResponses];
+
+export type CreateCodeLanguageData = {
+    body: CodeLanguageWrite;
+    path?: never;
+    query?: never;
+    url: '/v1/code-languages';
+};
+
+export type CreateCodeLanguageResponses = {
+    /**
+     * 201
+     */
+    201: CodeLanguage;
+};
+
+export type CreateCodeLanguageResponse = CreateCodeLanguageResponses[keyof CreateCodeLanguageResponses];
+
+export type DeleteCodeLanguageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/code-languages/{id}';
+};
+
+export type DeleteCodeLanguageErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteCodeLanguageError = DeleteCodeLanguageErrors[keyof DeleteCodeLanguageErrors];
+
+export type DeleteCodeLanguageResponses = {
+    /**
+     * 204
+     */
+    204: unknown;
+};
+
+export type ReadCodeLanguageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/code-languages/{id}';
+};
+
+export type ReadCodeLanguageErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadCodeLanguageError = ReadCodeLanguageErrors[keyof ReadCodeLanguageErrors];
+
+export type ReadCodeLanguageResponses = {
+    /**
+     * 200
+     */
+    200: CodeLanguage;
+};
+
+export type ReadCodeLanguageResponse = ReadCodeLanguageResponses[keyof ReadCodeLanguageResponses];
+
+export type PatchCodeLanguageData = {
+    body: CodeLanguagePatch;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/code-languages/{id}';
+};
+
+export type PatchCodeLanguageErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type PatchCodeLanguageError = PatchCodeLanguageErrors[keyof PatchCodeLanguageErrors];
+
+export type PatchCodeLanguageResponses = {
+    /**
+     * 200
+     */
+    200: CodeLanguage;
+};
+
+export type PatchCodeLanguageResponse = PatchCodeLanguageResponses[keyof PatchCodeLanguageResponses];
 
 export type FindTestStatusesData = {
     body?: never;

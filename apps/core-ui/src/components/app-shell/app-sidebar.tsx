@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@modern-js/runtime/router';
-import { ListChecks, Network, Rocket, Settings } from 'lucide-react';
+import { Code2, ListChecks, Network, Rocket, Settings } from 'lucide-react';
 import { ThemeToggle } from '@/components/app-shell/theme-toggle.js';
 import {
   Sidebar,
@@ -21,6 +21,7 @@ const NAV_ITEMS = [
   { title: 'Launches', href: '/launches', icon: Rocket },
   { title: 'Tests', href: '/tests', icon: ListChecks },
   { title: 'Business', href: '/business', icon: Network },
+  { title: 'Code', href: '/code', icon: Code2 },
 ] as const;
 
 const FOOTER_ITEMS = [

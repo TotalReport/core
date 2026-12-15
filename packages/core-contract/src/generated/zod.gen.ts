@@ -2,6 +2,82 @@
 
 import { z } from 'zod';
 
+export const zCodeLanguage = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    label: z.string().min(1).max(64),
+    separators: z.array(z.string().min(1).max(16)).min(1).max(8),
+    fallbackSeparators: z.array(z.string().min(1).max(16)).max(8),
+    titleSeparator: z.string().max(16).nullable(),
+    headSeparator: z.string().min(1).max(16),
+    pathSeparator: z.string().min(1).max(16),
+    afterFileSeparator: z.string().max(16).nullable(),
+    fileExtensions: z.array(z.string().min(2).max(16)).max(16),
+    methodRule: z.enum(['last', 'go-test']),
+    stripCalls: z.boolean(),
+    stripIndexes: z.boolean(),
+    parameterStyle: z.enum([
+        'declaration',
+        'named',
+        'call',
+        'pytest'
+    ]),
+    pytestMarkers: z.array(z.string().min(1).max(16)).max(8),
+    nullLiteral: z.string().min(1).max(16),
+    trueLiteral: z.string().min(1).max(16),
+    falseLiteral: z.string().min(1).max(16),
+    builtin: z.boolean(),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zCodeLanguageWrite = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    label: z.string().min(1).max(64),
+    separators: z.array(z.string().min(1).max(16)).min(1).max(8),
+    fallbackSeparators: z.array(z.string().min(1).max(16)).max(8).optional(),
+    titleSeparator: z.string().max(16).nullish(),
+    headSeparator: z.string().min(1).max(16),
+    pathSeparator: z.string().min(1).max(16).optional(),
+    afterFileSeparator: z.string().max(16).nullish(),
+    fileExtensions: z.array(z.string().min(2).max(16)).max(16).optional(),
+    methodRule: z.enum(['last', 'go-test']),
+    stripCalls: z.boolean(),
+    stripIndexes: z.boolean(),
+    parameterStyle: z.enum([
+        'declaration',
+        'named',
+        'call',
+        'pytest'
+    ]),
+    pytestMarkers: z.array(z.string().min(1).max(16)).max(8).optional(),
+    nullLiteral: z.string().min(1).max(16),
+    trueLiteral: z.string().min(1).max(16),
+    falseLiteral: z.string().min(1).max(16)
+});
+
+export const zCodeLanguagePatch = z.object({
+    label: z.string().min(1).max(64).optional(),
+    separators: z.array(z.string().min(1).max(16)).min(1).max(8).optional(),
+    fallbackSeparators: z.array(z.string().min(1).max(16)).max(8).optional(),
+    titleSeparator: z.string().max(16).nullish(),
+    headSeparator: z.string().min(1).max(16).optional(),
+    pathSeparator: z.string().min(1).max(16).optional(),
+    afterFileSeparator: z.string().max(16).nullish(),
+    fileExtensions: z.array(z.string().min(2).max(16)).max(16).optional(),
+    methodRule: z.enum(['last', 'go-test']).optional(),
+    stripCalls: z.boolean().optional(),
+    stripIndexes: z.boolean().optional(),
+    parameterStyle: z.enum([
+        'declaration',
+        'named',
+        'call',
+        'pytest'
+    ]).optional(),
+    pytestMarkers: z.array(z.string().min(1).max(16)).max(8).optional(),
+    nullLiteral: z.string().min(1).max(16).optional(),
+    trueLiteral: z.string().min(1).max(16).optional(),
+    falseLiteral: z.string().min(1).max(16).optional()
+});
+
 /**
  * 200
  */
@@ -197,7 +273,9 @@ export const zFindTestsResponse = z.object({
             key: z.string().min(1).max(256).optional(),
             value: z.string().min(1).max(256)
         })),
-        businessPath: z.string().max(1024)
+        businessPath: z.string().max(1024),
+        codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+        codePath: z.string().max(2048)
     }))
 });
 
@@ -233,7 +311,9 @@ export const zCreateTestBody = z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })).optional(),
-    businessPath: z.string().max(1024).optional()
+    businessPath: z.string().max(1024).optional(),
+    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/).optional(),
+    codePath: z.string().max(2048).optional()
 });
 
 /**
@@ -268,7 +348,9 @@ export const zCreateTestResponse = z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })),
-    businessPath: z.string().max(1024)
+    businessPath: z.string().max(1024),
+    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+    codePath: z.string().max(2048)
 });
 
 export const zFindBusinessTreeQuery = z.object({
@@ -306,6 +388,56 @@ export const zFindBusinessTreeResponse = z.object({
             type: z.enum(['test']),
             name: z.string(),
             businessPath: z.string().max(1024),
+            testId: z.string().uuid(),
+            launchId: z.string().uuid(),
+            statusId: z.string().optional(),
+            entityType: z.enum([
+                'beforeTest',
+                'test',
+                'afterTest'
+            ])
+        })]))
+});
+
+export const zFindCodeTreeQuery = z.object({
+    'title~cnt': z.string().optional(),
+    attr: z.union([
+        z.string(),
+        z.array(z.string())
+    ]).optional(),
+    entityTypes: z.array(z.enum([
+        'beforeTest',
+        'test',
+        'afterTest'
+    ])).optional(),
+    launchId: z.string().uuid().optional(),
+    statusIds: z.array(z.string().nullable()).optional(),
+    correlationId: z.string().uuid().optional(),
+    argumentsHash: z.string().nullish(),
+    externalArgumentsHash: z.string().nullish(),
+    uniqueness: z.enum(['params', 'overall']).optional().default('params'),
+    codeLanguage: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/).optional(),
+    codePathPrefix: z.string().max(2048).optional()
+});
+
+/**
+ * 200
+ */
+export const zFindCodeTreeResponse = z.object({
+    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+    codePathPrefix: z.string().max(2048),
+    nodes: z.array(z.union([z.object({
+            type: z.enum(['branch']),
+            name: z.string(),
+            codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+            codePath: z.string().max(2048),
+            statusCounts: z.record(z.number().int()),
+            hasChildren: z.boolean()
+        }), z.object({
+            type: z.enum(['test']),
+            name: z.string(),
+            codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+            codePath: z.string().max(2048),
             testId: z.string().uuid(),
             launchId: z.string().uuid(),
             statusId: z.string().optional(),
@@ -380,7 +512,9 @@ export const zReadTestResponse = z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })),
-    businessPath: z.string().max(1024)
+    businessPath: z.string().max(1024),
+    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+    codePath: z.string().max(2048)
 });
 
 /**
@@ -395,7 +529,9 @@ export const zPatchTestBody = z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })).optional(),
-    businessPath: z.string().max(1024).optional()
+    businessPath: z.string().max(1024).optional(),
+    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/).optional(),
+    codePath: z.string().max(2048).optional()
 });
 
 export const zPatchTestPath = z.object({
@@ -434,7 +570,9 @@ export const zPatchTestResponse = z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })),
-    businessPath: z.string().max(1024)
+    businessPath: z.string().max(1024),
+    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+    codePath: z.string().max(2048)
 });
 
 export const zFindTestStepsQuery = z.object({
@@ -552,6 +690,44 @@ export const zFindTestStatusGroupsResponse = z.object({
         color: z.string()
     }))
 });
+
+/**
+ * 200
+ */
+export const zFindCodeLanguagesResponse = z.object({
+    items: z.array(zCodeLanguage)
+});
+
+export const zCreateCodeLanguageBody = zCodeLanguageWrite;
+
+/**
+ * 201
+ */
+export const zCreateCodeLanguageResponse = zCodeLanguage;
+
+export const zDeleteCodeLanguagePath = z.object({
+    id: z.string().max(32)
+});
+
+export const zReadCodeLanguagePath = z.object({
+    id: z.string().max(32)
+});
+
+/**
+ * 200
+ */
+export const zReadCodeLanguageResponse = zCodeLanguage;
+
+export const zPatchCodeLanguageBody = zCodeLanguagePatch;
+
+export const zPatchCodeLanguagePath = z.object({
+    id: z.string().max(32)
+});
+
+/**
+ * 200
+ */
+export const zPatchCodeLanguageResponse = zCodeLanguage;
 
 /**
  * 200

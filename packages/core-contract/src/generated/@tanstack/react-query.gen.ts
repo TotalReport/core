@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { createLaunch, createTest, createTestStep, deleteLaunch, deleteTest, deleteTestStep, findBusinessTree, findLaunches, findLaunchesCount, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, oauthCallback, type Options, patchLaunch, patchTest, patchTestStep, readLaunch, readTest, readTestStatus, readTestStatusGroup, readTestStep, refreshToken, register } from '../sdk.gen.js';
-import type { CreateLaunchData, CreateLaunchResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteLaunchData, DeleteLaunchError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindBusinessTreeData, FindBusinessTreeResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse } from '../types.gen.js';
+import { createCodeLanguage, createLaunch, createTest, createTestStep, deleteCodeLanguage, deleteLaunch, deleteTest, deleteTestStep, findBusinessTree, findCodeLanguages, findCodeTree, findLaunches, findLaunchesCount, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, oauthCallback, type Options, patchCodeLanguage, patchLaunch, patchTest, patchTestStep, readCodeLanguage, readLaunch, readTest, readTestStatus, readTestStatusGroup, readTestStep, refreshToken, register } from '../sdk.gen.js';
+import type { CreateCodeLanguageData, CreateCodeLanguageResponse, CreateLaunchData, CreateLaunchResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteLaunchData, DeleteLaunchError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindBusinessTreeData, FindBusinessTreeResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindCodeTreeData, FindCodeTreeResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -304,6 +304,24 @@ export const findBusinessTreeOptions = (options?: Options<FindBusinessTreeData>)
     queryKey: findBusinessTreeQueryKey(options)
 });
 
+export const findCodeTreeQueryKey = (options?: Options<FindCodeTreeData>) => createQueryKey('findCodeTree', options);
+
+/**
+ * Immediate children of a code-path prefix within a filtered test set (lazy tree).
+ */
+export const findCodeTreeOptions = (options?: Options<FindCodeTreeData>) => queryOptions<FindCodeTreeResponse, DefaultError, FindCodeTreeResponse, ReturnType<typeof findCodeTreeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findCodeTree({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findCodeTreeQueryKey(options)
+});
+
 export const findTestEntitiesCountsByStatusesQueryKey = (options: Options<FindTestEntitiesCountsByStatusesData>) => createQueryKey('findTestEntitiesCountsByStatuses', options);
 
 /**
@@ -478,6 +496,93 @@ export const findTestStatusGroupsOptions = (options?: Options<FindTestStatusGrou
     },
     queryKey: findTestStatusGroupsQueryKey(options)
 });
+
+export const findCodeLanguagesQueryKey = (options?: Options<FindCodeLanguagesData>) => createQueryKey('findCodeLanguages', options);
+
+/**
+ * List code language notations.
+ */
+export const findCodeLanguagesOptions = (options?: Options<FindCodeLanguagesData>) => queryOptions<FindCodeLanguagesResponse, DefaultError, FindCodeLanguagesResponse, ReturnType<typeof findCodeLanguagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findCodeLanguages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findCodeLanguagesQueryKey(options)
+});
+
+/**
+ * Add a code language notation.
+ */
+export const createCodeLanguageMutation = (options?: Partial<Options<CreateCodeLanguageData>>): UseMutationOptions<CreateCodeLanguageResponse, DefaultError, Options<CreateCodeLanguageData>> => {
+    const mutationOptions: UseMutationOptions<CreateCodeLanguageResponse, DefaultError, Options<CreateCodeLanguageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createCodeLanguage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a user-added code language that no test uses.
+ */
+export const deleteCodeLanguageMutation = (options?: Partial<Options<DeleteCodeLanguageData>>): UseMutationOptions<unknown, DeleteCodeLanguageError, Options<DeleteCodeLanguageData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DeleteCodeLanguageError, Options<DeleteCodeLanguageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteCodeLanguage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readCodeLanguageQueryKey = (options: Options<ReadCodeLanguageData>) => createQueryKey('readCodeLanguage', options);
+
+/**
+ * Read a code language notation.
+ */
+export const readCodeLanguageOptions = (options: Options<ReadCodeLanguageData>) => queryOptions<ReadCodeLanguageResponse, ReadCodeLanguageError, ReadCodeLanguageResponse, ReturnType<typeof readCodeLanguageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readCodeLanguage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readCodeLanguageQueryKey(options)
+});
+
+/**
+ * Update a code language notation.
+ */
+export const patchCodeLanguageMutation = (options?: Partial<Options<PatchCodeLanguageData>>): UseMutationOptions<PatchCodeLanguageResponse, PatchCodeLanguageError, Options<PatchCodeLanguageData>> => {
+    const mutationOptions: UseMutationOptions<PatchCodeLanguageResponse, PatchCodeLanguageError, Options<PatchCodeLanguageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await patchCodeLanguage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const findTestStatusesQueryKey = (options?: Options<FindTestStatusesData>) => createQueryKey('findTestStatuses', options);
 

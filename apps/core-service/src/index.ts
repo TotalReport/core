@@ -15,6 +15,13 @@ import {
 import { openapiSchema, openapiSpecPath } from "./routes/openapi_schema.js";
 import { authMiddleware } from "./middleware/auth.js";
 import {
+  createCodeLanguageRoute,
+  deleteCodeLanguageRoute,
+  findCodeLanguagesRoute,
+  patchCodeLanguageRoute,
+  readCodeLanguageRoute,
+} from "./routes/code-languages.js";
+import {
   findTestStatusGroupsRoute,
   findTestStatusesRoute,
   readTestStatusGroupRoute,
@@ -40,6 +47,7 @@ import {
   createTestRoute,
   deleteTestRoute,
   findBusinessTreeRoute,
+  findCodeTreeRoute,
   findTestEntitiesCountsByStatusesRoute,
   findTestsRoute,
   patchTestRoute,
@@ -85,6 +93,7 @@ app.delete("/v1/launches/:id", wrapRoute(deleteLaunchRoute));
 app.post("/v1/tests", wrapRoute(createTestRoute));
 app.get("/v1/tests", wrapRoute(findTestsRoute));
 app.get("/v1/tests/business-tree", wrapRoute(findBusinessTreeRoute));
+app.get("/v1/tests/code-tree", wrapRoute(findCodeTreeRoute));
 app.get(
   "/v1/tests/counts/statuses",
   wrapRoute(findTestEntitiesCountsByStatusesRoute),
@@ -98,6 +107,12 @@ app.get("/v1/test-steps", wrapRoute(findTestStepsRoute));
 app.get("/v1/test-steps/:id", wrapRoute(readTestStepRoute));
 app.patch("/v1/test-steps/:id", wrapRoute(patchTestStepRoute));
 app.delete("/v1/test-steps/:id", wrapRoute(deleteTestStepRoute));
+
+app.get("/v1/code-languages", wrapRoute(findCodeLanguagesRoute));
+app.post("/v1/code-languages", wrapRoute(createCodeLanguageRoute));
+app.get("/v1/code-languages/:id", wrapRoute(readCodeLanguageRoute));
+app.patch("/v1/code-languages/:id", wrapRoute(patchCodeLanguageRoute));
+app.delete("/v1/code-languages/:id", wrapRoute(deleteCodeLanguageRoute));
 
 app.get("/v1/test-status-groups", wrapRoute(findTestStatusGroupsRoute));
 app.get("/v1/test-statuses", wrapRoute(findTestStatusesRoute));

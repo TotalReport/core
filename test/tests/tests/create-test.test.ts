@@ -50,6 +50,8 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
           attributes: [],
           businessPath: "",
+          codeLanguage: "",
+          codePath: "",
         },
       });
     });
@@ -118,6 +120,8 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           externalArgumentsHash: request.externalArgumentsHash,
           attributes: request.attributes,
           businessPath: "Checkout/Cart",
+          codeLanguage: "",
+          codePath: "",
         },
       });
     });
@@ -202,6 +206,8 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
           attributes: [],
           businessPath: "",
+          codeLanguage: "",
+          codePath: "",
         },
       });
     });

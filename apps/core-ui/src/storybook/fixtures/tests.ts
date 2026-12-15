@@ -26,6 +26,8 @@ export const sampleTests: FindTestsResponse = {
       ...sharedHashes,
       attributes: [],
       businessPath: '',
+      codeLanguage: '',
+      codePath: '',
     },
     {
       launchId: FIXTURE_IDS.launchA,
@@ -36,6 +38,8 @@ export const sampleTests: FindTestsResponse = {
       ...sharedHashes,
       attributes: [],
       businessPath: '',
+      codeLanguage: '',
+      codePath: '',
     },
     {
       launchId: FIXTURE_IDS.launchA,
@@ -46,6 +50,8 @@ export const sampleTests: FindTestsResponse = {
       ...sharedHashes,
       attributes: [],
       businessPath: '',
+      codeLanguage: '',
+      codePath: '',
     },
   ],
 };
@@ -72,6 +78,8 @@ export const sampleTestDetail: ReadTestResponse = {
   ],
   attributes: [{ key: 'owner', value: 'qa' }, { value: 'smoke' }],
   businessPath: 'Checkout/Cart',
+  codeLanguage: 'java',
+  codePath: 'com.example.checkout.CartTest.addsItem',
 };
 
 export const sampleTestSteps: FindTestStepsResponse = [

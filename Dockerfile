@@ -13,6 +13,8 @@ COPY . /usr/src/app
 WORKDIR /usr/src/app
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+RUN pnpm --filter "@total-report/core-schema" run build
+RUN pnpm --filter "@total-report/core-contract" run build
 RUN pnpm --filter "@total-report/core-service" run build
 RUN pnpm --filter "@total-report/core-schema-migrator" run build
 # RUN pnpm run -r build

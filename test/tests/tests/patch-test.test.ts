@@ -73,6 +73,8 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           externalArgumentsHash: test.externalArgumentsHash,
           attributes: test.attributes,
           businessPath: test.businessPath,
+          codeLanguage: test.codeLanguage,
+          codePath: test.codePath,
         },
       });
     });

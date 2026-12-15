@@ -27,3 +27,4 @@ Business/domain concepts — use when designing APIs and UI, not for sprint prio
 - [`features/04-launches.md`](./features/04-launches.md)
 - [`features/05-attributes.md`](./features/05-attributes.md)
 - [`features/06-business-path.md`](./features/06-business-path.md)
+- [`features/07-code-path.md`](./features/07-code-path.md)
