@@ -13,11 +13,20 @@ import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card
 import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
 import { useFindLaunches } from "@/hooks/api/launches/use-find-launches.js";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
-import type { BusinessTreeUniqueness } from "@total-report/core-contract/tests";
+import type {
+  BusinessTreeUniqueness,
+  TestUniqueness,
+} from "@total-report/core-contract/tests";
 import { Check, Filter, Search, X } from "lucide-react";
 import { ReactNode, useState } from "react";
 
-export type { BusinessTreeUniqueness };
+export type { BusinessTreeUniqueness, TestUniqueness };
+
+const UNIQUENESS_LABELS: Record<TestUniqueness, string> = {
+  none: "No uniqueness",
+  params: "Unique params",
+  overall: "Unique overall",
+};
 
 const ENTITY_TYPE_OPTIONS: {
   id: "beforeTest" | "test" | "afterTest";
@@ -163,8 +172,12 @@ const TEST_ENTITY_FILTERS: FilterItem[] = [
 ];
 
 type UniquenessControl = {
-  value: BusinessTreeUniqueness;
-  onChange: (value: BusinessTreeUniqueness) => void;
+  value: TestUniqueness;
+  onChange: (value: TestUniqueness) => void;
+  /** When true, offer "No uniqueness" (tests list). Business tree omits it. */
+  allowNone?: boolean;
+  /** Value used when clearing the chip / Clear in editor. */
+  defaultValue?: TestUniqueness;
 };
 
 type TestEntityFiltersChromeProps = {
@@ -189,8 +202,10 @@ export function TestEntityFiltersChrome({
   const activeFilters = TEST_ENTITY_FILTERS.filter((f) =>
     f.isFilterActive(filters),
   );
+  const uniquenessDefault =
+    uniqueness?.defaultValue ?? (uniqueness?.allowNone ? "none" : "params");
   const uniquenessChipVisible =
-    uniqueness !== undefined && uniqueness.value !== "params";
+    uniqueness !== undefined && uniqueness.value !== uniquenessDefault;
   const chipCount =
     activeFilters.length + (uniquenessChipVisible ? 1 : 0);
 
@@ -203,12 +218,14 @@ export function TestEntityFiltersChrome({
             <div className="mt-2 flex flex-wrap gap-1.5">
               {uniquenessChipVisible ? (
                 <Badge variant="secondary" className="gap-1 pr-1">
-                  <span className="max-w-48 truncate">Unique: overall</span>
+                  <span className="max-w-48 truncate">
+                    {UNIQUENESS_LABELS[uniqueness.value]}
+                  </span>
                   <button
                     type="button"
                     className="rounded-sm p-0.5 hover:bg-muted"
-                    aria-label="Reset uniqueness to params"
-                    onClick={() => uniqueness.onChange("params")}
+                    aria-label="Reset uniqueness filter"
+                    onClick={() => uniqueness.onChange(uniquenessDefault)}
                   >
                     <X className="size-3" />
                   </button>
@@ -264,6 +281,8 @@ export function TestEntityFiltersChrome({
               openFilter === "uniqueness" ? (
                 <UniquenessFilterEditor
                   value={uniqueness.value}
+                  allowNone={uniqueness.allowNone === true}
+                  defaultValue={uniquenessDefault}
                   apply={(v) => {
                     uniqueness.onChange(v);
                     setOpenFilter(null);
@@ -273,12 +292,8 @@ export function TestEntityFiltersChrome({
               ) : (
                 <FilterSummaryCard
                   label="Uniqueness"
-                  value={
-                    uniqueness.value === "overall"
-                      ? "Unique overall"
-                      : "Unique params"
-                  }
-                  placeholder="Unique params"
+                  value={UNIQUENESS_LABELS[uniqueness.value]}
+                  placeholder={UNIQUENESS_LABELS[uniquenessDefault]}
                   onClick={() => setOpenFilter("uniqueness")}
                 />
               )
@@ -316,21 +331,42 @@ function UniquenessFilterEditor({
   value,
   apply,
   close,
+  allowNone,
+  defaultValue,
 }: {
-  value: BusinessTreeUniqueness;
-  apply: (v: BusinessTreeUniqueness) => void;
+  value: TestUniqueness;
+  apply: (v: TestUniqueness) => void;
   close: () => void;
+  allowNone: boolean;
+  defaultValue: TestUniqueness;
 }) {
-  const [selected, setSelected] = useState<BusinessTreeUniqueness>(value);
+  const [selected, setSelected] = useState<TestUniqueness>(value);
 
   return (
     <FilterEditorShell
       title="Uniqueness"
       onClose={close}
-      onClear={() => setSelected("params")}
+      onClear={() => setSelected(defaultValue)}
       onApply={() => apply(selected)}
     >
       <div className="space-y-2">
+        {allowNone ? (
+          <label className="flex items-start gap-2">
+            <input
+              type="radio"
+              name="uniqueness"
+              checked={selected === "none"}
+              onChange={() => setSelected("none")}
+              className="mt-1"
+            />
+            <span>
+              <span className="block text-sm font-medium">No uniqueness</span>
+              <span className="block text-xs text-muted-foreground">
+                Show every matching test entity.
+              </span>
+            </span>
+          </label>
+        ) : null}
         <label className="flex items-start gap-2">
           <input
             type="radio"
@@ -342,7 +378,8 @@ function UniquenessFilterEditor({
           <span>
             <span className="block text-sm font-medium">Unique params</span>
             <span className="block text-xs text-muted-foreground">
-              One row per correlation ID + arguments hash (default).
+              One row per correlation ID + arguments hash
+              {allowNone ? "" : " (default)"}.
             </span>
           </span>
         </label>

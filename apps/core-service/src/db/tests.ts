@@ -18,7 +18,10 @@ import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated, PaginationParams } from "../db-common/types.js";
 import { TestNotFoundError } from "../errors/errors.js";
-import type { BusinessTreeUniqueness } from "@total-report/core-contract/tests";
+import type {
+  BusinessTreeUniqueness,
+  TestUniqueness,
+} from "@total-report/core-contract/tests";
 import {
   childBusinessPath,
   likePrefixPattern,
@@ -254,14 +257,27 @@ export class TestsDAO {
         filters.push(new TestAttributesDAO(tx).exists(attribute));
       }
 
+      const uniqueness: TestUniqueness = search.uniqueness ?? "none";
+      const partitionBy =
+        uniqueness === "overall"
+          ? sql`${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}, ${testEntities.externalArgumentsHash}`
+          : uniqueness === "params"
+            ? sql`${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}`
+            : null;
+
       const entitiesCount = (
         await tx
           .select({
-            value: search.distinct
-              ? countDistinct(
-                  sql` (${testEntities.titleHash}, ${testEntities.argumentsHash}, ${testEntities.externalArgumentsHash})`,
-                )
-              : count(),
+            value:
+              uniqueness === "overall"
+                ? countDistinct(
+                    sql` (${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}, ${testEntities.externalArgumentsHash})`,
+                  )
+                : uniqueness === "params"
+                  ? countDistinct(
+                      sql` (${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash})`,
+                    )
+                  : count(),
           })
           .from(testEntities)
           .where(and(...filters))
@@ -287,7 +303,7 @@ export class TestsDAO {
         .where(and(...filters));
 
       const queryItems = () => {
-        if (search.distinct == true) {
+        if (partitionBy !== null) {
           const subquery = tx
             .select({
               launchId: testEntities.launchId,
@@ -303,7 +319,7 @@ export class TestsDAO {
               argumentsHash: testEntities.argumentsHash,
               externalArgumentsHash: testEntities.externalArgumentsHash,
               businessPath: testEntities.businessPath,
-              rank: sql`rank() over (partition by ${testEntities.titleHash},${testEntities.argumentsHash},${testEntities.externalArgumentsHash} order by ${testEntities.finishedTimestamp} desc, ${testEntities.id} desc)`.as(
+              rank: sql`rank() over (partition by ${partitionBy} order by ${testEntities.finishedTimestamp} desc nulls last, ${testEntities.id} desc)`.as(
                 "rank",
               ),
             })
@@ -827,7 +843,7 @@ export type TestEntitySearch = {
   argumentsHash?: string;
   statusIds?: string[];
   externalArgumentsHash?: string;
-  distinct?: boolean;
+  uniqueness?: TestUniqueness;
   titleContains?: string;
   attr?: Attribute[];
 };

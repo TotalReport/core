@@ -89,7 +89,11 @@ export const Success: Story = {
       setPageSize: () => {},
     },
     selection: { selectedId: null, onSelect: () => {} },
-    filters: { "title~cnt": undefined, launchId: undefined },
+    filters: {
+      uniqueness: "none",
+      "title~cnt": undefined,
+      launchId: undefined,
+    },
     onFiltersChange: () => {},
   },
   parameters: {
@@ -117,7 +121,11 @@ export const Empty: Story = {
       setPageSize: () => {},
     },
     selection: { selectedId: null, onSelect: () => {} },
-    filters: { "title~cnt": "no-match", launchId: undefined },
+    filters: {
+      uniqueness: "none",
+      "title~cnt": "no-match",
+      launchId: undefined,
+    },
     onFiltersChange: () => {},
   },
   parameters: {
@@ -146,6 +154,7 @@ export const Loading: Story = {
     },
     selection: { selectedId: null, onSelect: () => {} },
     filters: {
+      uniqueness: "none",
       "title~cnt": undefined,
       launchId: undefined,
       entityTypes: undefined,
@@ -175,6 +184,7 @@ export const Error: Story = {
     },
     selection: { selectedId: null, onSelect: () => {} },
     filters: {
+      uniqueness: "none",
       "title~cnt": undefined,
       launchId: undefined,
       entityTypes: undefined,

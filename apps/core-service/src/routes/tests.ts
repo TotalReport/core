@@ -42,7 +42,7 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
   const {
     offset,
     limit,
-    distinct,
+    uniqueness,
     "title~cnt": titleContains,
     attr: attributeFilter,
     launchId,
@@ -54,7 +54,7 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
   } = query;
   const { items, pagination } = await new TestsDAO().find(
     {
-      distinct,
+      uniqueness,
       titleContains,
       launchId,
       correlationId,

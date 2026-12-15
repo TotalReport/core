@@ -34,7 +34,13 @@ export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
       }
       uniqueness={{
         value: filters.uniqueness,
-        onChange: (uniqueness) => onFiltersChange({ ...filters, uniqueness }),
+        onChange: (uniqueness) =>
+          onFiltersChange({
+            ...filters,
+            uniqueness: uniqueness === "none" ? "params" : uniqueness,
+          }),
+        allowNone: false,
+        defaultValue: "params",
       }}
     >
       <div className="min-h-0 flex-1 overflow-auto">

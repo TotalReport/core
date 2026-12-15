@@ -118,6 +118,27 @@ export const PatchTestSchema = z.object({
   ),
 });
 
+export const TestUniquenessValues = ["none", "params", "overall"] as const;
+export type TestUniqueness = (typeof TestUniquenessValues)[number];
+
+export const TestUniquenessSchema = z
+  .enum(TestUniquenessValues)
+  .default("none")
+  .describe(
+    "Deduping mode. none = every matching entity; params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
+  );
+
+export const BusinessTreeUniquenessValues = ["params", "overall"] as const;
+export type BusinessTreeUniqueness =
+  (typeof BusinessTreeUniquenessValues)[number];
+
+export const BusinessTreeUniquenessSchema = z
+  .enum(BusinessTreeUniquenessValues)
+  .default("params")
+  .describe(
+    "Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
+  );
+
 const TestFiltersQuerySchema = z.object({
   "title~cnt": z
     .string()
@@ -146,7 +167,7 @@ const TestFiltersQuerySchema = z.object({
     .string()
     .optional()
     .describe("The external arguments hash the tests have."),
-  distinct: zBoolean(z).default("false"),
+  uniqueness: TestUniquenessSchema,
 });
 
 export const BusinessTreeBranchNodeSchema = z.object({
@@ -232,23 +253,12 @@ export const findTests = contract.query({
   },
 });
 
-export const BusinessTreeUniquenessValues = ["params", "overall"] as const;
-export type BusinessTreeUniqueness =
-  (typeof BusinessTreeUniquenessValues)[number];
-
-export const BusinessTreeUniquenessSchema = z
-  .enum(BusinessTreeUniquenessValues)
-  .default("params")
-  .describe(
-    "Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
-  );
-
 export const findBusinessTree = contract.query({
   summary:
     "Immediate children of a business-path prefix within a filtered test set (lazy tree).",
   method: "GET",
   path: "/v1/tests/business-tree",
-  query: TestFiltersQuerySchema.omit({ distinct: true }).extend({
+  query: TestFiltersQuerySchema.extend({
     businessPathPrefix: BusinessPathSchema.optional().describe(
       "Parent business path to expand. Omit or empty for the root level.",
     ),

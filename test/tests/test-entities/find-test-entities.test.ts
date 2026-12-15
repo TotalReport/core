@@ -272,7 +272,13 @@ describe("test entities", () => {
     const offset = 0;
 
     const response = await client.findTests({
-      query: { correlationId, argumentsHash, distinct: true, limit, offset },
+      query: {
+        correlationId,
+        argumentsHash,
+        uniqueness: "overall",
+        limit,
+        offset,
+      },
     });
 
     expect(response).toEqual({

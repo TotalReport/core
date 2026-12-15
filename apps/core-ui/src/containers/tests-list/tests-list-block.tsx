@@ -1,6 +1,13 @@
-import { TestEntityFiltersChrome } from "@/containers/list-filters/test-entity-filters.jsx";
+import {
+  TestEntityFiltersChrome,
+  type TestUniqueness,
+} from "@/containers/list-filters/test-entity-filters.jsx";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
 import { TestsList } from "./tests-list.jsx";
+
+export type TestsListFilters = TestsUrlFilters & {
+  uniqueness: TestUniqueness;
+};
 
 export const TestsListBlock: React.FC<TestsListBlockProps> = ({
   pagination: { page, pageSize, setPage, setPageSize },
@@ -11,9 +18,15 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
   return (
     <TestEntityFiltersChrome
       title="Tests"
-      sheetDescription="Narrow the tests list by title, launch, type, or attributes."
+      sheetDescription="Narrow the tests list by uniqueness, correlation, title, launch, type, or attributes."
       filters={filters}
-      onFiltersChange={onFiltersChange}
+      onFiltersChange={(next) => onFiltersChange({ ...filters, ...next })}
+      uniqueness={{
+        value: filters.uniqueness,
+        onChange: (uniqueness) => onFiltersChange({ ...filters, uniqueness }),
+        allowNone: true,
+        defaultValue: "none",
+      }}
     >
       <TestsList
         pagination={{ page, pageSize, setPage, setPageSize }}
@@ -39,8 +52,8 @@ interface TestsListBlockProps {
     setPage: (page: number) => void;
     setPageSize: (pageSize: number) => void;
   };
-  filters: TestsUrlFilters;
-  onFiltersChange: (params: TestsUrlFilters) => void;
+  filters: TestsListFilters;
+  onFiltersChange: (params: TestsListFilters) => void;
   selection: {
     selectedId: string | null;
     onSelect: (testId: SelectedTest) => void;
