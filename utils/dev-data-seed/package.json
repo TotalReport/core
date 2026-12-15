@@ -18,8 +18,8 @@
   },
   "devDependencies": {
     "@total-report/typescript-config": "workspace:*",
-    "@types/node": "^22.14.1",
-    "tsx": "^4.16.2",
-    "typescript": "5.5.3"
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
   }
 }

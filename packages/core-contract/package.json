@@ -27,13 +27,14 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@anatine/zod-openapi": "^2.2.6",
+    "@anatine/zod-openapi": "2.2.8",
     "@ts-rest/core": "^3.52.1",
+    "openapi3-ts": "4.6.2",
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "@total-report/typescript-config": "workspace:*",
-    "rimraf": "^6.0.1",
-    "typescript": "5.5.3"
+    "rimraf": "6.1.4",
+    "typescript": "5.9.3"
   }
 }

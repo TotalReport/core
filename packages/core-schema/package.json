@@ -29,7 +29,7 @@
   "devDependencies": {
     "@total-report/typescript-config": "workspace:*",
     "@types/pg": "^8.23.1",
-    "rimraf": "^6.0.1",
-    "typescript": "5.5.3"
+    "rimraf": "6.1.4",
+    "typescript": "5.9.3"
   }
 }
