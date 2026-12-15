@@ -100,15 +100,15 @@ describe("test entities", () => {
       status: 200,
       body: {
         items: [
-          beforeTestToEntity(beforeTest1Launch1),
-          beforeTestToEntity(beforeTest2Launch1),
-          beforeTestToEntity(beforeTest3Launch1),
-          testToEntity(test1Launch1),
-          testToEntity(test2Launch1),
-          testToEntity(test3Launch1),
-          afterTestToEntity(afterTest1Launch1),
-          afterTestToEntity(afterTest2Launch1),
           afterTestToEntity(afterTest3Launch1),
+          afterTestToEntity(afterTest2Launch1),
+          afterTestToEntity(afterTest1Launch1),
+          testToEntity(test3Launch1),
+          testToEntity(test2Launch1),
+          testToEntity(test1Launch1),
+          beforeTestToEntity(beforeTest3Launch1),
+          beforeTestToEntity(beforeTest2Launch1),
+          beforeTestToEntity(beforeTest1Launch1),
         ],
         pagination: {
           limit: 20,
@@ -505,10 +505,11 @@ const beforeTestToEntity = (entity: BeforeTest): TestEntity => {
       ? { finishedTimestamp: entity.finishedTimestamp }
       : undefined),
     ...(entity.statusId ? { statusId: entity.statusId } : undefined),
-    ...{ correlationId: entity.correlationId },
-    ...{ argumentsHash: entity.argumentsHash },
-    ...{ externalArgumentsHash: entity.externalArgumentsHash },
+    correlationId: entity.correlationId,
+    argumentsHash: entity.argumentsHash,
+    externalArgumentsHash: entity.externalArgumentsHash,
     attributes: entity.attributes,
+    businessPath: entity.businessPath,
   };
 };
 
@@ -523,10 +524,11 @@ const testToEntity = (entity: Test): TestEntity => {
       ? { finishedTimestamp: entity.finishedTimestamp }
       : undefined),
     ...(entity.statusId ? { statusId: entity.statusId } : undefined),
-    ...{ correlationId: entity.correlationId },
-    ...{ argumentsHash: entity.argumentsHash },
-    ...{ externalArgumentsHash: entity.externalArgumentsHash },
+    correlationId: entity.correlationId,
+    argumentsHash: entity.argumentsHash,
+    externalArgumentsHash: entity.externalArgumentsHash,
     attributes: entity.attributes,
+    businessPath: entity.businessPath,
   };
 };
 
@@ -541,10 +543,11 @@ const afterTestToEntity = (entity: AfterTest): TestEntity => {
       ? { finishedTimestamp: entity.finishedTimestamp }
       : undefined),
     ...(entity.statusId ? { statusId: entity.statusId } : undefined),
-    ...{ correlationId: entity.correlationId },
-    ...{ argumentsHash: entity.argumentsHash },
-    ...{ externalArgumentsHash: entity.externalArgumentsHash },
+    correlationId: entity.correlationId,
+    argumentsHash: entity.argumentsHash,
+    externalArgumentsHash: entity.externalArgumentsHash,
     attributes: entity.attributes,
+    businessPath: entity.businessPath,
   };
 };
 
