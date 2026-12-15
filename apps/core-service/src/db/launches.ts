@@ -1,5 +1,5 @@
 import { launches } from "@total-report/core-schema/schema";
-import { and, count, desc, eq, ilike, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated } from "../db-common/types.js";
@@ -7,6 +7,7 @@ import { validateTimestamps } from "../validations/validations.js";
 import { Attribute } from "./attributes.js";
 import { LaunchAttributesDAO } from "./launch-attributes.js";
 import { db as defaultDB } from "./setup.js";
+import { descNullsLast } from "./sql-helpers.js";
 
 export class LaunchesDAO {
   db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>;
@@ -78,7 +79,7 @@ export class LaunchesDAO {
         .from(launches)
         .where(whereClause)
         .orderBy(
-          sql`${launches.finishedTimestamp} desc nulls last`,
+          descNullsLast(launches.finishedTimestamp),
           desc(launches.startedTimestamp),
           desc(launches.id),
         )

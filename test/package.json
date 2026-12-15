@@ -20,7 +20,7 @@
     "@total-report/core-contract": "workspace:*",
     "@total-report/core-entities-generator": "workspace:*",
     "@total-report/core-schema": "workspace:*",
-    "date-fns": "^4.1.0"
+    "date-fns": "^4.4.0"
   },
   "devDependencies": {
     "@faker-js/faker": "^8.4.1",

@@ -12,6 +12,7 @@ import {
   ilike,
   inArray,
   like,
+  ne,
   sql,
   SQLWrapper,
 } from "drizzle-orm";
@@ -28,6 +29,7 @@ import {
   likePrefixPattern,
   normalizeBusinessPath,
 } from "../utils/business-path.js";
+import { descNullsLast, sqlColumns } from "./sql-helpers.js";
 import {
   validateTimestampsAndStatus,
   validateTitle,
@@ -261,9 +263,18 @@ export class TestsDAO {
       const uniqueness: TestUniqueness = search.uniqueness ?? "none";
       const partitionBy =
         uniqueness === "overall"
-          ? sql`${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}, ${testEntities.externalArgumentsHash}`
+          ? sqlColumns(
+              testEntities.entityType,
+              testEntities.titleHash,
+              testEntities.argumentsHash,
+              testEntities.externalArgumentsHash,
+            )
           : uniqueness === "params"
-            ? sql`${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}`
+            ? sqlColumns(
+                testEntities.entityType,
+                testEntities.titleHash,
+                testEntities.argumentsHash,
+              )
             : null;
 
       const entitiesCount = (
@@ -272,11 +283,20 @@ export class TestsDAO {
             value:
               uniqueness === "overall"
                 ? countDistinct(
-                    sql` (${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}, ${testEntities.externalArgumentsHash})`,
+                    sql`(${sqlColumns(
+                      testEntities.entityType,
+                      testEntities.titleHash,
+                      testEntities.argumentsHash,
+                      testEntities.externalArgumentsHash,
+                    )})`,
                   )
                 : uniqueness === "params"
                   ? countDistinct(
-                      sql` (${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash})`,
+                      sql`(${sqlColumns(
+                        testEntities.entityType,
+                        testEntities.titleHash,
+                        testEntities.argumentsHash,
+                      )})`,
                     )
                   : count(),
           })
@@ -320,7 +340,7 @@ export class TestsDAO {
               argumentsHash: testEntities.argumentsHash,
               externalArgumentsHash: testEntities.externalArgumentsHash,
               businessPath: testEntities.businessPath,
-              rank: sql`rank() over (partition by ${partitionBy} order by ${testEntities.finishedTimestamp} desc nulls last, ${testEntities.startedTimestamp} desc, ${testEntities.id} desc)`.as(
+              rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.startedTimestamp)}, ${desc(testEntities.id)})`.as(
                 "rank",
               ),
             })
@@ -347,7 +367,7 @@ export class TestsDAO {
             .from(subquery)
             .where(eq(subquery.rank, 1))
             .orderBy(
-              sql`${subquery.finishedTimestamp} desc nulls last`,
+              descNullsLast(subquery.finishedTimestamp),
               desc(subquery.startedTimestamp),
               desc(subquery.id),
             )
@@ -356,7 +376,7 @@ export class TestsDAO {
         } else {
           return selectItems
             .orderBy(
-              sql`${testEntities.finishedTimestamp} desc nulls last`,
+              descNullsLast(testEntities.finishedTimestamp),
               desc(testEntities.startedTimestamp),
               desc(testEntities.id),
             )
@@ -434,8 +454,17 @@ export class TestsDAO {
 
       const partitionBy =
         uniqueness === "overall"
-          ? sql`${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}, ${testEntities.externalArgumentsHash}`
-          : sql`${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}`;
+          ? sqlColumns(
+              testEntities.entityType,
+              testEntities.titleHash,
+              testEntities.argumentsHash,
+              testEntities.externalArgumentsHash,
+            )
+          : sqlColumns(
+              testEntities.entityType,
+              testEntities.titleHash,
+              testEntities.argumentsHash,
+            );
 
       const ranked = tx
         .select({
@@ -445,7 +474,7 @@ export class TestsDAO {
           statusId: testEntities.statusId,
           entityType: testEntities.entityType,
           businessPath: testEntities.businessPath,
-          rank: sql`rank() over (partition by ${partitionBy} order by ${testEntities.finishedTimestamp} desc nulls last, ${testEntities.id} desc)`.as(
+          rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
             "rank",
           ),
         })
@@ -480,7 +509,7 @@ export class TestsDAO {
 
       const underPrefixFilter =
         businessPathPrefix === ""
-          ? sql`${uniqueTests.businessPath} <> ''`
+          ? ne(uniqueTests.businessPath, "")
           : like(
               uniqueTests.businessPath,
               likePrefixPattern(businessPathPrefix),
@@ -624,7 +653,12 @@ const distinctFilterTestEntities = (
           argumentsHash: testEntities.argumentsHash,
           externalArgumentsHash: testEntities.externalArgumentsHash,
           repeatCounter:
-            sql`ROW_NUMBER() over (partition by ${testEntities.entityType}, ${testEntities.externalArgumentsHash}, ${testEntities.titleHash}, ${testEntities.argumentsHash} order by ${testEntities.finishedTimestamp} desc, ${testEntities.id} desc)`.as(
+            sql`ROW_NUMBER() over (partition by ${sqlColumns(
+              testEntities.entityType,
+              testEntities.externalArgumentsHash,
+              testEntities.titleHash,
+              testEntities.argumentsHash,
+            )} order by ${desc(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
               "repeat_counter",
             ),
         })

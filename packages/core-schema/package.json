@@ -23,12 +23,12 @@
     "build": "tsc"
   },
   "dependencies": {
-    "drizzle-orm": "^0.38.3",
-    "pg": "^8.13.0"
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@total-report/typescript-config": "workspace:*",
-    "@types/pg": "^8.11.10",
+    "@types/pg": "^8.23.1",
     "rimraf": "^6.0.1",
     "typescript": "5.5.3"
   }

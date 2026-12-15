@@ -14,7 +14,7 @@
     "@total-report/core-entities-generator": "workspace:*",
     "@total-report/core-schema": "workspace:*",
     "@ts-rest/core": "^3.52.1",
-    "date-fns": "^4.1.0"
+    "date-fns": "^4.4.0"
   },
   "devDependencies": {
     "@total-report/typescript-config": "workspace:*",
