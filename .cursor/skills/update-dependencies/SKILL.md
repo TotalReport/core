@@ -41,10 +41,9 @@ Use `@major` when staying on a line (required when `latest` is a newer major you
 |------------|--------|
 | `@ts-rest/*` unmaintained; last stable `3.52.1` | Stay; do not take `3.53` RCs. Plan future oRPC/OpenAPI migration separately. |
 | ts-rest peers Zod 3 + Express 4 | Keep **Zod 3** and **Express 4** (not Zod 4 / Express 5). |
-| React | Stay on **React 18** until an intentional React 19 + Modern.js peer pass. |
+| React | On **19.3.1** (aged). `@ts-rest/react-query` + `react-side-effect` still peer-declare ≤18 — allowed via `peerDependencyRules`. |
 | Biome 2 | Dedicated pass only: `biome migrate`, enable CSS `tailwindDirectives`, then `biome check --write` in a focused PR (mass reformat). |
 | msw-storybook-addon 3 | Breaking Storybook API — dedicated migrate. |
-| React 19 | Intentional pass with Modern.js peers (`react@^19.3.1`). |
 | Modern.js / Storybook | Already on recent lines; do not downgrade to satisfy age; do not pull builds &lt; 14 days old. |
 
 Contract-first stack: bump `@total-report/core-contract` peers carefully; UI/tests talk via contract only.

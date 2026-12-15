@@ -10,7 +10,7 @@ Proof-of-concept test reporting platform (monorepo). Read this before exploring 
 | DB schema | `packages/core-schema` | Drizzle ORM (PostgreSQL) |
 | API server | `apps/core-service` | Express + ts-rest |
 | Migrations | `apps/core-schema-migrator` | drizzle-kit |
-| UI | `apps/core-ui` | Modern.js, React 18, TanStack Query, Tailwind, Radix |
+| UI | `apps/core-ui` | Modern.js, React 19, TanStack Query, Tailwind, Radix |
 | Integration tests | `test/` | Mocha + earl + ts-rest client |
 | Test data | `packages/core-entities-generator` | API-based factories |
 

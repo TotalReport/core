@@ -6,7 +6,7 @@ alwaysApply: false
 
 # core-ui
 
-Modern.js 3 + React 18 + Tailwind + Radix (shadcn-style).
+Modern.js 3 + React 19 + Tailwind + Radix (shadcn-style).
 
 ## Structure
 
