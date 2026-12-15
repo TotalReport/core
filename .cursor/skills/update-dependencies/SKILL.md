@@ -48,7 +48,7 @@ Use `@major` when staying on a line (required when `latest` is a newer major you
 | packageManager | **pnpm@12.25.1** (aged on 12.x; newer 12.29 still &lt; 14 days). Keep Dockerfile `corepack prepare` in sync. Node 26+ images omit Corepack — install via `npm i -g corepack@…` before `corepack enable`. Lifecycle scripts: `allowBuilds` in `pnpm-workspace.yaml` (replaces removed `onlyBuiltDependencies`). |
 | msw-storybook-addon | On **3.0.3** (CSF3 `mswLoader()`). Optional for the app; only Storybook MSW. |
 | Modern.js / Storybook | Already on recent lines; do not downgrade to satisfy age; do not pull builds &lt; 14 days old. |
-| lint-staged 17 / mocha 12 | Engines OK on Node 26; optional follow-up bumps. |
+| lint-staged / mocha | **lint-staged 17.6.3**, **mocha 12.0.3** (aged; skip lint-staged 17.7 until ≥14 days). `@types/mocha` stays **10.0.10**. |
 
 Contract-first stack: bump `@total-report/core-contract` peers carefully; UI/tests talk via contract only.
 

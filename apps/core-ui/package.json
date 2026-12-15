@@ -50,7 +50,7 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "lint-staged": "16.4.0",
+    "lint-staged": "17.6.3",
     "msw": "3.0.8",
     "msw-storybook-addon": "3.0.3",
     "rimraf": "6.1.4",
