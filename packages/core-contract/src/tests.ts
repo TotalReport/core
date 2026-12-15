@@ -232,15 +232,27 @@ export const findTests = contract.query({
   },
 });
 
+export const BusinessTreeUniquenessValues = ["params", "overall"] as const;
+export type BusinessTreeUniqueness =
+  (typeof BusinessTreeUniquenessValues)[number];
+
+export const BusinessTreeUniquenessSchema = z
+  .enum(BusinessTreeUniquenessValues)
+  .default("params")
+  .describe(
+    "Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
+  );
+
 export const findBusinessTree = contract.query({
   summary:
     "Immediate children of a business-path prefix within a filtered test set (lazy tree).",
   method: "GET",
   path: "/v1/tests/business-tree",
-  query: TestFiltersQuerySchema.extend({
+  query: TestFiltersQuerySchema.omit({ distinct: true }).extend({
     businessPathPrefix: BusinessPathSchema.optional().describe(
       "Parent business path to expand. Omit or empty for the root level.",
     ),
+    uniqueness: BusinessTreeUniquenessSchema,
   }),
   responses: {
     200: BusinessTreeResponseSchema,

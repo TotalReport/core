@@ -13,6 +13,7 @@ export const useFindTestEntities = ({
       pagination.offset,
       pagination.limit,
       filters.launchId,
+      filters.correlationId,
       filters.entityTypes,
       filters.statusIds,
       filters["title~cnt"],
@@ -23,6 +24,7 @@ export const useFindTestEntities = ({
         offset: pagination.offset,
         limit: pagination.limit,
         launchId: filters.launchId,
+        correlationId: filters.correlationId,
         entityTypes: filters.entityTypes,
         statusIds: filters.statusIds,
         "title~cnt": filters["title~cnt"],
@@ -38,6 +40,7 @@ export type FindTestEntitiesParams = {
     "title~cnt"?: string;
     attr?: string[];
     launchId?: string;
+    correlationId?: string;
     entityTypes?: ("beforeTest" | "test" | "afterTest")[];
     statusIds?: string[];
   };

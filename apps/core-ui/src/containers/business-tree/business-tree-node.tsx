@@ -2,6 +2,7 @@ import { StatusDot } from "@/containers/test-statistics/status-dot.js";
 import {
   useFindBusinessTree,
   type BusinessTreeNode,
+  type BusinessTreeUniqueness,
 } from "@/hooks/api/tests/use-find-business-tree.js";
 import { useFindStatuses } from "@/hooks/api/statuses/use-find-statuses.js";
 import { cn } from "@/lib/utils.js";
@@ -10,9 +11,11 @@ import { ChevronDown, ChevronRight, Folder, FileText } from "lucide-react";
 import { useState } from "react";
 
 type Filters = {
+  uniqueness?: BusinessTreeUniqueness;
   "title~cnt"?: string;
   attr?: string[];
   launchId?: string;
+  correlationId?: string;
   entityTypes?: ("beforeTest" | "test" | "afterTest")[];
   statusIds?: string[];
 };

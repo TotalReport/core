@@ -4,6 +4,7 @@ export type TestsUrlParams = {
   'title~cnt': string | undefined;
   attr: string | undefined;
   launchId: string | undefined;
+  correlationId: string | undefined;
   entityTypes: string | undefined; // comma-separated list in URL
   statusIds: string | undefined; // comma-separated list in URL
   testId: string | undefined;
@@ -23,8 +24,10 @@ export type TestsUrlFilters = Omit<
   | 'entityTypes'
   | 'statusIds'
   | 'attr'
+  | 'correlationId'
 > & {
   entityTypes?: ('beforeTest' | 'test' | 'afterTest')[] | undefined;
   statusIds?: string[] | undefined;
   attr?: string[];
+  correlationId?: string | undefined;
 };

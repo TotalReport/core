@@ -13,8 +13,11 @@ import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card
 import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
 import { useFindLaunches } from "@/hooks/api/launches/use-find-launches.js";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
+import type { BusinessTreeUniqueness } from "@total-report/core-contract/tests";
 import { Check, Filter, Search, X } from "lucide-react";
 import { ReactNode, useState } from "react";
+
+export type { BusinessTreeUniqueness };
 
 const ENTITY_TYPE_OPTIONS: {
   id: "beforeTest" | "test" | "afterTest";
@@ -66,6 +69,24 @@ const TEST_ENTITY_FILTERS: FilterItem[] = [
     view: (value, open) => <LaunchFilterView open={open} value={value} />,
     editor: (value, apply, close) => (
       <LaunchFilterEditor value={value} apply={apply} close={close} />
+    ),
+  },
+  {
+    id: "correlationId",
+    isFilterActive: (urlParams) =>
+      urlParams?.correlationId !== undefined && urlParams?.correlationId !== "",
+    chipLabel: (filters) => `Correlation: ${filters.correlationId}`,
+    clear: (filters) => ({ ...filters, correlationId: undefined }),
+    view: (value, open) => (
+      <FilterSummaryCard
+        label="Correlation ID"
+        value={value?.correlationId}
+        placeholder="Filter tests by correlation ID"
+        onClick={open}
+      />
+    ),
+    editor: (value, apply, close) => (
+      <CorrelationIdFilterEditor value={value} apply={apply} close={close} />
     ),
   },
   {
@@ -141,11 +162,17 @@ const TEST_ENTITY_FILTERS: FilterItem[] = [
   },
 ];
 
+type UniquenessControl = {
+  value: BusinessTreeUniqueness;
+  onChange: (value: BusinessTreeUniqueness) => void;
+};
+
 type TestEntityFiltersChromeProps = {
   title: string;
   sheetDescription: string;
   filters: TestsUrlFilters;
   onFiltersChange: (params: TestsUrlFilters) => void;
+  uniqueness?: UniquenessControl;
   children: ReactNode;
 };
 
@@ -154,6 +181,7 @@ export function TestEntityFiltersChrome({
   sheetDescription,
   filters,
   onFiltersChange,
+  uniqueness,
   children,
 }: TestEntityFiltersChromeProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -161,14 +189,31 @@ export function TestEntityFiltersChrome({
   const activeFilters = TEST_ENTITY_FILTERS.filter((f) =>
     f.isFilterActive(filters),
   );
+  const uniquenessChipVisible =
+    uniqueness !== undefined && uniqueness.value !== "params";
+  const chipCount =
+    activeFilters.length + (uniquenessChipVisible ? 1 : 0);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-3 border-b px-4 py-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
-          {activeFilters.length > 0 && (
+          {chipCount > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
+              {uniquenessChipVisible ? (
+                <Badge variant="secondary" className="gap-1 pr-1">
+                  <span className="max-w-48 truncate">Unique: overall</span>
+                  <button
+                    type="button"
+                    className="rounded-sm p-0.5 hover:bg-muted"
+                    aria-label="Reset uniqueness to params"
+                    onClick={() => uniqueness.onChange("params")}
+                  >
+                    <X className="size-3" />
+                  </button>
+                </Badge>
+              ) : null}
               {activeFilters.map((filter) => (
                 <Badge
                   key={filter.id}
@@ -198,9 +243,9 @@ export function TestEntityFiltersChrome({
         >
           <Filter className="size-4" />
           Filters
-          {activeFilters.length > 0 && (
+          {chipCount > 0 && (
             <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground">
-              {activeFilters.length}
+              {chipCount}
             </span>
           )}
         </Button>
@@ -215,6 +260,29 @@ export function TestEntityFiltersChrome({
             <SheetDescription>{sheetDescription}</SheetDescription>
           </SheetHeader>
           <div className="mt-4 space-y-3 overflow-y-auto px-1 pb-6">
+            {uniqueness ? (
+              openFilter === "uniqueness" ? (
+                <UniquenessFilterEditor
+                  value={uniqueness.value}
+                  apply={(v) => {
+                    uniqueness.onChange(v);
+                    setOpenFilter(null);
+                  }}
+                  close={() => setOpenFilter(null)}
+                />
+              ) : (
+                <FilterSummaryCard
+                  label="Uniqueness"
+                  value={
+                    uniqueness.value === "overall"
+                      ? "Unique overall"
+                      : "Unique params"
+                  }
+                  placeholder="Unique params"
+                  onClick={() => setOpenFilter("uniqueness")}
+                />
+              )
+            ) : null}
             {TEST_ENTITY_FILTERS.map((filter) => {
               const isOpen = openFilter === filter.id;
               if (!isOpen) {
@@ -241,6 +309,60 @@ export function TestEntityFiltersChrome({
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+function UniquenessFilterEditor({
+  value,
+  apply,
+  close,
+}: {
+  value: BusinessTreeUniqueness;
+  apply: (v: BusinessTreeUniqueness) => void;
+  close: () => void;
+}) {
+  const [selected, setSelected] = useState<BusinessTreeUniqueness>(value);
+
+  return (
+    <FilterEditorShell
+      title="Uniqueness"
+      onClose={close}
+      onClear={() => setSelected("params")}
+      onApply={() => apply(selected)}
+    >
+      <div className="space-y-2">
+        <label className="flex items-start gap-2">
+          <input
+            type="radio"
+            name="uniqueness"
+            checked={selected === "params"}
+            onChange={() => setSelected("params")}
+            className="mt-1"
+          />
+          <span>
+            <span className="block text-sm font-medium">Unique params</span>
+            <span className="block text-xs text-muted-foreground">
+              One row per correlation ID + arguments hash (default).
+            </span>
+          </span>
+        </label>
+        <label className="flex items-start gap-2">
+          <input
+            type="radio"
+            name="uniqueness"
+            checked={selected === "overall"}
+            onChange={() => setSelected("overall")}
+            className="mt-1"
+          />
+          <span>
+            <span className="block text-sm font-medium">Unique overall</span>
+            <span className="block text-xs text-muted-foreground">
+              Also include external arguments hash.
+            </span>
+          </span>
+        </label>
+      </div>
+    </FilterEditorShell>
   );
 }
 
@@ -300,6 +422,45 @@ function TitleContainsFilterEditor({
         value={filterValue}
         onChange={(e) => setFilterValue(e.target.value)}
       />
+    </FilterEditorShell>
+  );
+}
+
+function CorrelationIdFilterEditor({
+  value,
+  apply,
+  close,
+}: {
+  value: TestsUrlFilters;
+  apply: (v: TestsUrlFilters) => void;
+  close: () => void;
+}) {
+  const [filterValue, setFilterValue] = useState<string>(
+    value?.correlationId ?? "",
+  );
+
+  return (
+    <FilterEditorShell
+      title="Correlation ID"
+      onClose={close}
+      onClear={() => setFilterValue("")}
+      onApply={() =>
+        apply({
+          ...value,
+          correlationId: filterValue.trim() || undefined,
+        })
+      }
+    >
+      <Input
+        type="text"
+        placeholder="UUID correlation ID…"
+        value={filterValue}
+        onChange={(e) => setFilterValue(e.target.value)}
+      />
+      <p className="text-xs text-muted-foreground">
+        Exact match on the test correlation ID (same logical test across
+        launches).
+      </p>
     </FilterEditorShell>
   );
 }

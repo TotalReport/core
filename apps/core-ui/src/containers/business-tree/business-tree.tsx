@@ -1,9 +1,14 @@
 import { BusinessTreeNodeRow } from "@/containers/business-tree/business-tree-node.js";
-import { TestEntityFiltersChrome } from "@/containers/list-filters/test-entity-filters.jsx";
+import {
+  TestEntityFiltersChrome,
+  type BusinessTreeUniqueness,
+} from "@/containers/list-filters/test-entity-filters.jsx";
 import { useFindBusinessTree } from "@/hooks/api/tests/use-find-business-tree.js";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
 
-export type BusinessTreeFilters = TestsUrlFilters;
+export type BusinessTreeFilters = TestsUrlFilters & {
+  uniqueness: BusinessTreeUniqueness;
+};
 
 type BusinessTreeProps = {
   filters: BusinessTreeFilters;
@@ -22,9 +27,15 @@ export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
   return (
     <TestEntityFiltersChrome
       title="Business"
-      sheetDescription="Narrow the business tree by title, launch, type, or attributes."
+      sheetDescription="Narrow the business tree by uniqueness, correlation, title, launch, type, or attributes."
       filters={filters}
-      onFiltersChange={onFiltersChange}
+      onFiltersChange={(next) =>
+        onFiltersChange({ ...filters, ...next })
+      }
+      uniqueness={{
+        value: filters.uniqueness,
+        onChange: (uniqueness) => onFiltersChange({ ...filters, uniqueness }),
+      }}
     >
       <div className="min-h-0 flex-1 overflow-auto">
         {rootQuery.isPending ? (

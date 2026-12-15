@@ -18,6 +18,7 @@ import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated, PaginationParams } from "../db-common/types.js";
 import { TestNotFoundError } from "../errors/errors.js";
+import type { BusinessTreeUniqueness } from "@total-report/core-contract/tests";
 import {
   childBusinessPath,
   likePrefixPattern,
@@ -388,17 +389,26 @@ export class TestsDAO {
 
   /**
    * Immediate children under a business-path prefix within a filtered test set.
+   * Always deduped by uniqueness mode (params | overall).
    */
   async findBusinessTree(
     search: TestEntitySearch,
     businessPathPrefixRaw: string | undefined,
+    uniqueness: BusinessTreeUniqueness = "params",
   ): Promise<BusinessTreeResult> {
     const businessPathPrefix = normalizeBusinessPath(businessPathPrefixRaw);
 
     return await this.db.transaction(async (tx) => {
       const filters = buildTestEntityFilters(tx, search);
+      const whereClause =
+        filters.length > 0 ? and(...filters) : sql`true`;
 
-      const leafRows = await tx
+      const partitionBy =
+        uniqueness === "overall"
+          ? sql`${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}, ${testEntities.externalArgumentsHash}`
+          : sql`${testEntities.entityType}, ${testEntities.titleHash}, ${testEntities.argumentsHash}`;
+
+      const ranked = tx
         .select({
           id: testEntities.id,
           title: testEntities.title,
@@ -406,31 +416,62 @@ export class TestsDAO {
           statusId: testEntities.statusId,
           entityType: testEntities.entityType,
           businessPath: testEntities.businessPath,
+          rank: sql`rank() over (partition by ${partitionBy} order by ${testEntities.finishedTimestamp} desc nulls last, ${testEntities.id} desc)`.as(
+            "rank",
+          ),
         })
         .from(testEntities)
-        .where(
-          and(...filters, eq(testEntities.businessPath, businessPathPrefix)),
-        );
+        .where(whereClause)
+        .as("ranked_business_tests");
+
+      const uniqueTests = tx
+        .select({
+          id: ranked.id,
+          title: ranked.title,
+          launchId: ranked.launchId,
+          statusId: ranked.statusId,
+          entityType: ranked.entityType,
+          businessPath: ranked.businessPath,
+        })
+        .from(ranked)
+        .where(eq(ranked.rank, 1))
+        .as("unique_business_tests");
+
+      const leafRows = await tx
+        .select({
+          id: uniqueTests.id,
+          title: uniqueTests.title,
+          launchId: uniqueTests.launchId,
+          statusId: uniqueTests.statusId,
+          entityType: uniqueTests.entityType,
+          businessPath: uniqueTests.businessPath,
+        })
+        .from(uniqueTests)
+        .where(eq(uniqueTests.businessPath, businessPathPrefix));
 
       const underPrefixFilter =
         businessPathPrefix === ""
-          ? sql`${testEntities.businessPath} <> ''`
+          ? sql`${uniqueTests.businessPath} <> ''`
           : like(
-              testEntities.businessPath,
+              uniqueTests.businessPath,
               likePrefixPattern(businessPathPrefix),
             );
 
       const descendantRows = await tx
         .select({
-          businessPath: testEntities.businessPath,
-          statusId: testEntities.statusId,
+          businessPath: uniqueTests.businessPath,
+          statusId: uniqueTests.statusId,
         })
-        .from(testEntities)
-        .where(and(...filters, underPrefixFilter));
+        .from(uniqueTests)
+        .where(underPrefixFilter);
 
       const branchMap = new Map<
         string,
-        { name: string; businessPath: string; statusCounts: Record<string, number> }
+        {
+          name: string;
+          businessPath: string;
+          statusCounts: Record<string, number>;
+        }
       >();
 
       for (const row of descendantRows) {

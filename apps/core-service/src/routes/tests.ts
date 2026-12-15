@@ -102,7 +102,7 @@ export const findBusinessTreeRoute: FindBusinessTreeRoute = async ({
   query,
 }) => {
   const {
-    distinct,
+    uniqueness,
     "title~cnt": titleContains,
     attr: attributeFilter,
     launchId,
@@ -116,7 +116,6 @@ export const findBusinessTreeRoute: FindBusinessTreeRoute = async ({
 
   const result = await new TestsDAO().findBusinessTree(
     {
-      distinct,
       titleContains,
       launchId,
       correlationId,
@@ -127,6 +126,7 @@ export const findBusinessTreeRoute: FindBusinessTreeRoute = async ({
       attr: parseAttrParams(attributeFilter),
     },
     businessPathPrefix,
+    uniqueness,
   );
 
   return {

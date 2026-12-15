@@ -16,6 +16,7 @@ function TestsPageContent() {
     "title~cnt": { defaultValue: undefined },
     attr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
+    correlationId: { defaultValue: undefined },
     entityTypes: { defaultValue: undefined },
     statusIds: { defaultValue: undefined },
     testId: { defaultValue: undefined },
@@ -29,6 +30,7 @@ function TestsPageContent() {
     "title~cnt": urlParams["title~cnt"],
     attr: toAttrQuery(urlParams.attr),
     launchId: urlParams.launchId,
+    correlationId: urlParams.correlationId,
     entityTypes: urlParams.entityTypes
       ? (urlParams.entityTypes.split(",") as (
           | "beforeTest"
@@ -63,6 +65,7 @@ function TestsPageContent() {
           setUrlParams({
             "title~cnt": next["title~cnt"],
             launchId: next.launchId,
+            correlationId: next.correlationId,
             entityTypes: next.entityTypes?.join(","),
             statusIds:
               next.statusIds && next.statusIds.length > 0

@@ -15,6 +15,10 @@
     "./defaults": {
       "default": "./dist/defaults.js",
       "types": "./dist/defaults.d.ts"
+    },
+    "./tests": {
+      "default": "./dist/tests.js",
+      "types": "./dist/tests.d.ts"
     }
   },
   "scripts": {

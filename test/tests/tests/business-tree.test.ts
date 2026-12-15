@@ -178,6 +178,82 @@ describe("business tree", () => {
     });
   });
 
+  test("uniqueness params collapses same correlation+arguments across launches", async () => {
+    const launchA = await generator.launches.create();
+    const launchB = await generator.launches.create();
+    const correlationId = "123e4567-e89b-12d3-a456-426614174010";
+    const argumentsHash = "123e4567-e89b-12d3-a456-426614174011";
+    const externalA = "123e4567-e89b-12d3-a456-426614174012";
+    const externalB = "123e4567-e89b-12d3-a456-426614174013";
+
+    const older = await generator.tests.createTest({
+      launchId: launchA.id,
+      title: "Same logical test",
+      correlationId,
+      argumentsHash,
+      externalArgumentsHash: externalA,
+      statusId: DEFAULT_TEST_STATUSES.FAILED.id,
+      finishedTimestamp: new Date("2026-01-01T00:00:00.000Z"),
+      businessPath: "",
+      attributes: [{ key: "uniq", value: "params-case" }],
+    });
+
+    const newer = await generator.tests.createTest({
+      launchId: launchB.id,
+      title: "Same logical test",
+      correlationId,
+      argumentsHash,
+      externalArgumentsHash: externalB,
+      statusId: DEFAULT_TEST_STATUSES.PASSED.id,
+      finishedTimestamp: new Date("2026-02-01T00:00:00.000Z"),
+      businessPath: "",
+      attributes: [{ key: "uniq", value: "params-case" }],
+    });
+
+    const byParams = await client.findBusinessTree({
+      query: {
+        attr: ["uniq=params-case"],
+        uniqueness: "params",
+      },
+    });
+
+    expect(byParams.status).toEqual(200);
+    if (byParams.status !== 200) {
+      return;
+    }
+
+    const paramLeaves = byParams.body.nodes.filter((n) => n.type === "test");
+    expect(paramLeaves).toEqual([
+      {
+        type: "test",
+        name: "Same logical test",
+        businessPath: "",
+        testId: newer.id,
+        launchId: launchB.id,
+        statusId: DEFAULT_TEST_STATUSES.PASSED.id,
+        entityType: "test",
+      },
+    ]);
+
+    const byOverall = await client.findBusinessTree({
+      query: {
+        attr: ["uniq=params-case"],
+        uniqueness: "overall",
+      },
+    });
+
+    expect(byOverall.status).toEqual(200);
+    if (byOverall.status !== 200) {
+      return;
+    }
+
+    const overallLeaves = byOverall.body.nodes
+      .filter((n) => n.type === "test")
+      .map((n) => (n.type === "test" ? n.testId : ""))
+      .sort();
+    expect(overallLeaves).toEqual([older.id, newer.id].sort());
+  });
+
   test("PATCH businessPath moves the leaf", async () => {
     const launch = await generator.launches.create();
     const created = await generator.tests.createTest({

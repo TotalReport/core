@@ -25,8 +25,11 @@ A future **structure** tree (packages/classes/files) will use a separate field (
 
 `GET /v1/tests/business-tree` returns **one level** of children for a filtered test set:
 
-- Same filters as `GET /v1/tests` (attributes, `launchId`, statuses, …) — **no** pagination.
+- Same filters as `GET /v1/tests` (attributes, `launchId`, statuses, …) except `distinct` — **no** pagination.
+- **Always unique**: `uniqueness` is required conceptually (`params` | `overall`, default **`params`**). There is no “show all duplicates” mode.
+  - `params` — one row per `(correlationId, argumentsHash)` (+ entity type); latest finished wins.
+  - `overall` — also includes `externalArgumentsHash` in the key.
 - `businessPathPrefix` (optional, default `""`) — parent path to expand.
-- Response: flat `nodes` — `branch` (next segment + status rollups) and `test` (leaves whose path equals the prefix).
+- Response: flat `nodes` — `branch` (next segment + status rollups) and `test` (leaves whose path equals the prefix). Branch counts use the same uniqueness rules as leaves.
 
 UI loads the root first, then expands branches by calling again with that node’s `businessPath` as `businessPathPrefix`.
