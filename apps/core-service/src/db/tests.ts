@@ -7,6 +7,7 @@ import {
   and,
   count,
   countDistinct,
+  desc,
   eq,
   ilike,
   inArray,
@@ -319,7 +320,7 @@ export class TestsDAO {
               argumentsHash: testEntities.argumentsHash,
               externalArgumentsHash: testEntities.externalArgumentsHash,
               businessPath: testEntities.businessPath,
-              rank: sql`rank() over (partition by ${partitionBy} order by ${testEntities.finishedTimestamp} desc nulls last, ${testEntities.id} desc)`.as(
+              rank: sql`rank() over (partition by ${partitionBy} order by ${testEntities.finishedTimestamp} desc nulls last, ${testEntities.startedTimestamp} desc, ${testEntities.id} desc)`.as(
                 "rank",
               ),
             })
@@ -345,10 +346,22 @@ export class TestsDAO {
             })
             .from(subquery)
             .where(eq(subquery.rank, 1))
+            .orderBy(
+              sql`${subquery.finishedTimestamp} desc nulls last`,
+              desc(subquery.startedTimestamp),
+              desc(subquery.id),
+            )
             .limit(pagination.limit)
             .offset(pagination.offset);
         } else {
-          return selectItems.limit(pagination.limit).offset(pagination.offset);
+          return selectItems
+            .orderBy(
+              sql`${testEntities.finishedTimestamp} desc nulls last`,
+              desc(testEntities.startedTimestamp),
+              desc(testEntities.id),
+            )
+            .limit(pagination.limit)
+            .offset(pagination.offset);
         }
       };
 

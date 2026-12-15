@@ -1,5 +1,5 @@
 import { launches } from "@total-report/core-schema/schema";
-import { and, count, eq, ilike } from "drizzle-orm";
+import { and, count, desc, eq, ilike, sql } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated } from "../db-common/types.js";
@@ -77,9 +77,13 @@ export class LaunchesDAO {
         .select()
         .from(launches)
         .where(whereClause)
+        .orderBy(
+          sql`${launches.finishedTimestamp} desc nulls last`,
+          desc(launches.startedTimestamp),
+          desc(launches.id),
+        )
         .limit(params.limit)
-        .offset(params.offset)
-        .orderBy(launches.finishedTimestamp, launches.startedTimestamp);
+        .offset(params.offset);
 
       const total =
         (await tx.select({ value: count() }).from(launches).where(whereClause)).at(0)

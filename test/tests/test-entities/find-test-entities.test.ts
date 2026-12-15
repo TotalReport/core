@@ -397,7 +397,7 @@ describe("test entities", () => {
           limit,
           offset,
         },
-        items: [testToEntity(test1), testToEntity(test2)],
+        items: [testToEntity(test2), testToEntity(test1)],
       },
     });
 
@@ -488,7 +488,7 @@ describe("test entities", () => {
           limit,
           offset,
         },
-        items: [testToEntity(failedTest), testToEntity(productBugTest)],
+        items: [testToEntity(productBugTest), testToEntity(failedTest)],
       },
     });
   });

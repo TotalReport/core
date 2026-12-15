@@ -55,7 +55,7 @@ describe("find launches", () => {
           limit,
           offset,
         },
-        items: [launch1, launch2, launch3],
+        items: [launch3, launch2, launch1],
       },
     });
 
