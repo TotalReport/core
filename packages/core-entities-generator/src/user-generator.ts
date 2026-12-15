@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { contract } from "@total-report/core-contract/contract";
 import {
   users
@@ -8,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { ClientType } from "./types.js";
-import { assertEquals } from "./utils.js";
+import { assertEquals, randomEmail } from "./utils.js";
 
 const { Pool } = pg;
 
@@ -34,7 +33,7 @@ export class UsersGenerator {
   async create(
     args: GenerateUser | undefined = undefined,
   ): Promise<CreateUserResponse> {
-    const email = (args as any)?.email ?? faker.internet.email().toLowerCase();
+    const email = (args as any)?.email ?? randomEmail();
     const password = (args as any)?.password ?? "Passw0rd!";
     const name = (args as any)?.name ?? "Test User";
 

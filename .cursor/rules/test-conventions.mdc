@@ -12,6 +12,7 @@ Mocha + earl + ts-rest client. Tests run against a Dockerized stack (`test/setup
 
 - Assert via `@total-report/core-contract` types/clients — not `core-service` internals.
 - Seed data with `@total-report/core-entities-generator`; add factories there when needed.
+- Random emails / date helpers: `randomEmail`, `after`, `earlier`, `newUuidV7` from `@total-report/core-entities-generator/utils` — do not add `faker` or `date-fns` to `test/`.
 - Auth: `loginVerifiedTestUser()` from `test/tools/auth.ts` (creates verified user, returns `client` + `generator`).
 - Clients: `publicClient` / `authenticatedClient(token)` in `test/tools/client.ts`.
 - Earl extensions: `test/tools/earl-extensions.js`; helpers in `test/tools/utils.ts`.

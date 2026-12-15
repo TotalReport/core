@@ -1,15 +1,15 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
+import { randomEmail } from "@total-report/core-entities-generator/utils";
 import { publicClient as client } from "../tools/client.js";
 import { describe, test } from "mocha";
 import { expect } from "earl";
-import { faker } from "@faker-js/faker";
 import { authenticatedClient } from "../tools/client.js";
 
 const generator = new CoreEntititesGenerator(client);
 
 describe("auth", () => {
   test("register -> verify -> login -> me -> refresh -> logout", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const password = "Passw0rd!";
 
     const registerResponse = await client.register({

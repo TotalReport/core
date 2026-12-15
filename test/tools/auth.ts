@@ -1,6 +1,6 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
+import { randomEmail } from "@total-report/core-entities-generator/utils";
 import { contract } from "@total-report/core-contract/contract";
-import { faker } from "@faker-js/faker";
 import { InitClientReturn } from "@ts-rest/core";
 import { authenticatedClient, publicClient } from "./client.js";
 
@@ -17,7 +17,7 @@ export type VerifiedTestUserSession = {
 };
 
 export async function loginVerifiedTestUser(): Promise<VerifiedTestUserSession> {
-  const email = faker.internet.email().toLowerCase();
+  const email = randomEmail();
   const password = "Passw0rd!";
   const generator = new CoreEntititesGenerator(publicClient);
 

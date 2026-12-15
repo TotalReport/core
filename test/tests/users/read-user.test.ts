@@ -1,5 +1,5 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
-import { faker } from "@faker-js/faker";
+import { randomEmail } from "@total-report/core-entities-generator/utils";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { authenticatedClient, publicClient } from "../../tools/client.js";
@@ -10,7 +10,7 @@ const generator = new CoreEntititesGenerator(publicClient);
 
 describe("read user", () => {
   test("me", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const password = "Passw0rd!";
     const created = await generator.users.create({
       email,

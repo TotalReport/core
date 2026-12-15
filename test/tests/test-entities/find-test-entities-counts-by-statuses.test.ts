@@ -3,9 +3,11 @@ import { CoreEntititesGenerator } from "@total-report/core-entities-generator/co
 import {
   DEFAULT_TEST_STATUSES
 } from "@total-report/core-schema/constants";
+import {
+  after,
+  earlier,
+} from "@total-report/core-entities-generator/utils";
 import { ClientInferResponseBody } from "@ts-rest/core";
-import { add } from "date-fns/add";
-import { sub } from "date-fns/sub";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { loginVerifiedTestUser } from "../../tools/auth.js";
@@ -183,14 +185,20 @@ describe("find test entities counts by statuses", () => {
     const testArgumentsHash = "af8d4b15-56b1-455f-8f3c-c8bd15f9c7fe";
     const passedStatusId = DEFAULT_TEST_STATUSES.PASSED.id;
     const timestampBefore = new Date("2023-01-01T00:00:01Z");
-    const timestampAfter = add(timestampBefore, { seconds: 3 });
+    const timestampAfter = after({
+      timestamp: timestampBefore,
+      delayMilliseconds: 3000,
+    });
 
     await generator.tests.createTest({
       launchId: launch.id,
       correlationId: testCorrelationId,
       argumentsHash: testArgumentsHash,
       startedTimestamp: timestampBefore,
-      finishedTimestamp: add(timestampBefore, { seconds: 1 }),
+      finishedTimestamp: after({
+        timestamp: timestampBefore,
+        delayMilliseconds: 1000,
+      }),
       statusId: passedStatusId,
     });
 
@@ -259,14 +267,20 @@ describe("find test entities counts by statuses", () => {
     const passedStatusId = DEFAULT_TEST_STATUSES.PASSED.id;
     const failedStatusId = DEFAULT_TEST_STATUSES.FAILED.id;
     const timestampBefore = new Date("2023-01-01T00:00:01Z");
-    const timestampAfter = add(timestampBefore, { seconds: 3 });
+    const timestampAfter = after({
+      timestamp: timestampBefore,
+      delayMilliseconds: 3000,
+    });
 
     await generator.tests.createTest({
       launchId: launch.id,
       correlationId: testCorrelationId,
       argumentsHash: testArgumentsHash,
       startedTimestamp: timestampBefore,
-      finishedTimestamp: sub(timestampAfter, { seconds: 1 }),
+      finishedTimestamp: earlier({
+        timestamp: timestampAfter,
+        delayMilliseconds: 1000,
+      }),
       statusId: passedStatusId,
     });
 

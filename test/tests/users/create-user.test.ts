@@ -1,7 +1,7 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
+import { randomEmail } from "@total-report/core-entities-generator/utils";
 import { contract } from "@total-report/core-contract/contract";
 import { ClientInferRequest } from "@ts-rest/core";
-import { faker } from "@faker-js/faker";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { publicClient } from "../../tools/client.js";
@@ -12,7 +12,7 @@ const generator = new CoreEntititesGenerator(publicClient);
 
 describe("create user", () => {
   test("with minimum fields", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const request: CreateUserRequestBodyRequiredFields = {
       email,
       password: "Passw0rd!",
@@ -34,7 +34,7 @@ describe("create user", () => {
   });
 
   test("with all fields", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const request: CreateUserRequestBodyAllFieldsRequired = {
       email,
       password: "Passw0rd!",

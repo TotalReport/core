@@ -1,6 +1,8 @@
 import { CoreEntititesGenerator } from "@total-report/core-entities-generator/core-entities";
-import { newUuidV7 } from "@total-report/core-entities-generator/utils";
-import { faker } from "@faker-js/faker";
+import {
+  newUuidV7,
+  randomEmail,
+} from "@total-report/core-entities-generator/utils";
 import { expect } from "earl";
 import { describe, test } from "mocha";
 import { authenticatedClient, publicClient } from "../../tools/client.js";
@@ -10,7 +12,7 @@ const generator = new CoreEntititesGenerator(publicClient);
 
 describe("user system access", () => {
   test("login is forbidden when email is not verified", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const password = "Passw0rd!";
 
     await generator.users.create({ email, password });
@@ -25,7 +27,7 @@ describe("user system access", () => {
   });
 
   test("login is forbidden when user is disabled", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const password = "Passw0rd!";
 
     await generator.users.create({
@@ -45,7 +47,7 @@ describe("user system access", () => {
   });
 
   test("protected routes are forbidden when email is not verified", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const password = "Passw0rd!";
 
     await generator.users.create({
@@ -80,7 +82,7 @@ describe("user system access", () => {
   });
 
   test("protected routes are forbidden when user is disabled", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const password = "Passw0rd!";
 
     await generator.users.create({
@@ -115,7 +117,7 @@ describe("user system access", () => {
   });
 
   test("refresh is forbidden when email is not verified", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const password = "Passw0rd!";
 
     await generator.users.create({ email, password, isEmailVerified: true });
@@ -139,7 +141,7 @@ describe("user system access", () => {
   });
 
   test("verified active user can use protected routes", async () => {
-    const email = faker.internet.email().toLowerCase();
+    const email = randomEmail();
     const password = "Passw0rd!";
 
     await generator.users.create({ email, password, isEmailVerified: true });
