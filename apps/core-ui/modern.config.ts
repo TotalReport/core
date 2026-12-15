@@ -8,19 +8,10 @@ export default defineConfig({
       'process.env.CORE_SERVICE_BASE_URL': process.env.CORE_SERVICE_BASE_URL,
     },
   },
-  runtime: {
-    router: true,
-  },
-  plugins: [
-    appTools({
-      bundler: 'rspack', // Set to 'webpack' to enable webpack
-    }),
-  ],
+  plugins: [appTools()],
   tools: {
-    postcss: {
-      postcssOptions: {
-        plugins: [tailwindcss],
-      },
+    postcss: (_opts, { addPlugins }) => {
+      addPlugins(tailwindcss);
     },
   },
 });
