@@ -211,3 +211,31 @@ export const buildTestsFilterPath = ({
   }
   return `/tests?${params.toString()}`;
 };
+
+export type TestsUniquenessFilterLinkParams = {
+  mode: "params" | "overall";
+  correlationId: string;
+  argumentsHash: string;
+  externalArgumentsHash?: string;
+};
+
+/**
+ * Build a /tests deep-link for a test's params or overall identity.
+ * Does not enable uniqueness dedupe — returns the full matching list (history).
+ * - params: correlationId + argumentsHash
+ * - overall: those plus externalArgumentsHash
+ */
+export const buildTestsUniquenessFilterPath = ({
+  mode,
+  correlationId,
+  argumentsHash,
+  externalArgumentsHash,
+}: TestsUniquenessFilterLinkParams): string => {
+  const params = new URLSearchParams();
+  params.set("correlationId", correlationId);
+  params.set("argumentsHash", argumentsHash);
+  if (mode === "overall" && externalArgumentsHash) {
+    params.set("externalArgumentsHash", externalArgumentsHash);
+  }
+  return `/tests?${params.toString()}`;
+};

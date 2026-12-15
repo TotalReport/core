@@ -11,8 +11,10 @@ import {
   ReadTestResponseData,
   useReadTest,
 } from "@/hooks/api/tests/use-read-test.js";
+import { buildTestsUniquenessFilterPath } from "@/lib/test-statistics-utils.js";
+import { Link } from "@modern-js/runtime/router";
 import { format } from "date-fns";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ListChecks } from "lucide-react";
 import { Skeleton } from "../../components/ui/skeleton.jsx";
 import { TestDetailsStatus } from "./test-details-status.jsx";
 import { TestDetailsSteps } from "./test-details-steps.jsx";
@@ -92,6 +94,25 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
   }
 
   const test = testQuery.data;
+  const uniqueParamsHref =
+    test.body.correlationId && test.body.argumentsHash
+      ? buildTestsUniquenessFilterPath({
+          mode: "params",
+          correlationId: test.body.correlationId,
+          argumentsHash: test.body.argumentsHash,
+        })
+      : null;
+  const uniqueOverallHref =
+    test.body.correlationId &&
+    test.body.argumentsHash &&
+    test.body.externalArgumentsHash
+      ? buildTestsUniquenessFilterPath({
+          mode: "overall",
+          correlationId: test.body.correlationId,
+          argumentsHash: test.body.argumentsHash,
+          externalArgumentsHash: test.body.externalArgumentsHash,
+        })
+      : null;
 
   return (
     <div className="p-6 h-full overflow-auto">
@@ -100,6 +121,27 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
           <h2 className="text-2xl font-bold">{test.body.title}</h2>
           <TestDetailsStatus statusId={test.body.statusId} />
         </div>
+
+        {(uniqueParamsHref || uniqueOverallHref) && (
+          <div className="flex flex-wrap gap-2">
+            {uniqueParamsHref ? (
+              <Button asChild variant="outline" size="sm">
+                <Link to={uniqueParamsHref} title={uniqueParamsHref}>
+                  <ListChecks />
+                  Unique params
+                </Link>
+              </Button>
+            ) : null}
+            {uniqueOverallHref ? (
+              <Button asChild variant="outline" size="sm">
+                <Link to={uniqueOverallHref} title={uniqueOverallHref}>
+                  <ListChecks />
+                  Unique overall
+                </Link>
+              </Button>
+            ) : null}
+          </div>
+        )}
 
         <Separator />
 

@@ -18,6 +18,8 @@ export const useFindTestEntities = ({
       uniqueness,
       filters.launchId,
       filters.correlationId,
+      filters.argumentsHash,
+      filters.externalArgumentsHash,
       filters.entityTypes,
       filters.statusIds,
       filters["title~cnt"],
@@ -30,6 +32,8 @@ export const useFindTestEntities = ({
         uniqueness,
         launchId: filters.launchId,
         correlationId: filters.correlationId,
+        argumentsHash: filters.argumentsHash,
+        externalArgumentsHash: filters.externalArgumentsHash,
         entityTypes: filters.entityTypes,
         statusIds: filters.statusIds,
         "title~cnt": filters["title~cnt"],
@@ -47,6 +51,8 @@ export type FindTestEntitiesParams = {
     attr?: string[];
     launchId?: string;
     correlationId?: string;
+    argumentsHash?: string;
+    externalArgumentsHash?: string;
     entityTypes?: ("beforeTest" | "test" | "afterTest")[];
     statusIds?: string[];
   };

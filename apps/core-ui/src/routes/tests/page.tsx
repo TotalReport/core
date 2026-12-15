@@ -30,6 +30,8 @@ function TestsPageContent() {
     attr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
     correlationId: { defaultValue: undefined },
+    argumentsHash: { defaultValue: undefined },
+    externalArgumentsHash: { defaultValue: undefined },
     entityTypes: { defaultValue: undefined },
     statusIds: { defaultValue: undefined },
     testId: { defaultValue: undefined },
@@ -46,6 +48,8 @@ function TestsPageContent() {
     attr: toAttrQuery(urlParams.attr),
     launchId: urlParams.launchId,
     correlationId: urlParams.correlationId,
+    argumentsHash: urlParams.argumentsHash,
+    externalArgumentsHash: urlParams.externalArgumentsHash,
     entityTypes: urlParams.entityTypes
       ? (urlParams.entityTypes.split(",") as (
           | "beforeTest"
@@ -82,6 +86,8 @@ function TestsPageContent() {
             "title~cnt": next["title~cnt"],
             launchId: next.launchId,
             correlationId: next.correlationId,
+            argumentsHash: next.argumentsHash,
+            externalArgumentsHash: next.externalArgumentsHash,
             entityTypes: next.entityTypes?.join(","),
             statusIds:
               next.statusIds && next.statusIds.length > 0

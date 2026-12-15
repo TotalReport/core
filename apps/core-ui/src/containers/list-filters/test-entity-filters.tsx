@@ -99,6 +99,56 @@ const TEST_ENTITY_FILTERS: FilterItem[] = [
     ),
   },
   {
+    id: "argumentsHash",
+    isFilterActive: (urlParams) =>
+      urlParams?.argumentsHash !== undefined &&
+      urlParams?.argumentsHash !== "",
+    chipLabel: (filters) => `Args hash: ${filters.argumentsHash}`,
+    clear: (filters) => ({ ...filters, argumentsHash: undefined }),
+    view: (value, open) => (
+      <FilterSummaryCard
+        label="Arguments hash"
+        value={value?.argumentsHash}
+        placeholder="Filter tests by arguments hash"
+        onClick={open}
+      />
+    ),
+    editor: (value, apply, close) => (
+      <HashFilterEditor
+        title="Arguments hash"
+        field="argumentsHash"
+        value={value}
+        apply={apply}
+        close={close}
+      />
+    ),
+  },
+  {
+    id: "externalArgumentsHash",
+    isFilterActive: (urlParams) =>
+      urlParams?.externalArgumentsHash !== undefined &&
+      urlParams?.externalArgumentsHash !== "",
+    chipLabel: (filters) => `Ext. hash: ${filters.externalArgumentsHash}`,
+    clear: (filters) => ({ ...filters, externalArgumentsHash: undefined }),
+    view: (value, open) => (
+      <FilterSummaryCard
+        label="External arguments hash"
+        value={value?.externalArgumentsHash}
+        placeholder="Filter tests by external arguments hash"
+        onClick={open}
+      />
+    ),
+    editor: (value, apply, close) => (
+      <HashFilterEditor
+        title="External arguments hash"
+        field="externalArgumentsHash"
+        value={value}
+        apply={apply}
+        close={close}
+      />
+    ),
+  },
+  {
     id: "entityTypes",
     isFilterActive: (urlParams) =>
       urlParams?.entityTypes !== undefined &&
@@ -498,6 +548,43 @@ function CorrelationIdFilterEditor({
         Exact match on the test correlation ID (same logical test across
         launches).
       </p>
+    </FilterEditorShell>
+  );
+}
+
+function HashFilterEditor({
+  title,
+  field,
+  value,
+  apply,
+  close,
+}: {
+  title: string;
+  field: "argumentsHash" | "externalArgumentsHash";
+  value: TestsUrlFilters;
+  apply: (v: TestsUrlFilters) => void;
+  close: () => void;
+}) {
+  const [filterValue, setFilterValue] = useState<string>(value?.[field] ?? "");
+
+  return (
+    <FilterEditorShell
+      title={title}
+      onClose={close}
+      onClear={() => setFilterValue("")}
+      onApply={() =>
+        apply({
+          ...value,
+          [field]: filterValue.trim() || undefined,
+        })
+      }
+    >
+      <Input
+        type="text"
+        placeholder="Hash value…"
+        value={filterValue}
+        onChange={(e) => setFilterValue(e.target.value)}
+      />
     </FilterEditorShell>
   );
 }
