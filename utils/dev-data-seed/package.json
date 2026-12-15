@@ -6,6 +6,9 @@
   "scripts": {
     "seed": "dotenv -e ../../.env.dev -- tsx src/seed.ts"
   },
+  "engines": {
+    "node": ">=26"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -18,7 +21,7 @@
   },
   "devDependencies": {
     "@total-report/typescript-config": "workspace:*",
-    "@types/node": "22.20.7",
+    "@types/node": "26.6.11",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
   }

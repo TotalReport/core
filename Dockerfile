@@ -1,14 +1,15 @@
-FROM node:22-slim AS base
+FROM node:26-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+# Pre-activate the same pnpm as package.json "packageManager" so runtime stages
+# (which don't copy the monorepo package.json) still have pnpm on PATH.
+# Corepack issue #612 (npm signing-key mismatch) is fixed in Corepack ≥0.31,
+# which ships with Node 26 — no need to pin an old pnpm@10.0.0 for signatures.
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 FROM base AS build
 COPY . /usr/src/app
 WORKDIR /usr/src/app
-
-# Next line is the workaround for the issue https://github.com/nodejs/corepack/issues/612
-RUN corepack prepare pnpm@10.0.0 --activate
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm --filter "@total-report/core-service" run build
@@ -19,17 +20,11 @@ RUN pnpm deploy --filter=core-service --prod /prod/total-report-core-service
 
 FROM base AS total-report-core-schema-migrator
 
-# Next line is the workaround for the issue https://github.com/nodejs/corepack/issues/612
-RUN corepack prepare pnpm@10.0.0 --activate
-
 COPY --from=build /prod/total-report-core-schema-migrator /prod/total-report-core-schema-migrator
 WORKDIR /prod/total-report-core-schema-migrator
 CMD [ "pnpm", "migrate" ]
 
 FROM base AS total-report-core-service
-
-# Next line is the workaround for the issue https://github.com/nodejs/corepack/issues/612
-RUN corepack prepare pnpm@10.0.0 --activate
 
 COPY --from=build /prod/total-report-core-service /prod/total-report-core-service
 WORKDIR /prod/total-report-core-service

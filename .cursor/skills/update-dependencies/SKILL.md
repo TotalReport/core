@@ -43,8 +43,13 @@ Use `@major` when staying on a line (required when `latest` is a newer major you
 | ts-rest peers Zod 3 + Express 4 | Keep **Zod 3** and **Express 4** (not Zod 4 / Express 5). |
 | React | On **19.3.1** (aged). `@ts-rest/react-query` + `react-side-effect` still peer-declare ≤18 — allowed via `peerDependencyRules`. |
 | Biome | On **2.6.9** in `core-ui` (`css.parser.tailwindDirectives`, Storybook overrides for `any` / story names). Prefer aged patch on 2.x; expect mass format on major bumps. |
+| lucide-react | On **1.85.0** (aged). Pin exact while newer 1.x is &lt; 14 days. |
+| Node | Repo floor **≥26** (LTS Lithium). Docker `node:26-slim`; `.nvmrc` `lts/lithium`. `@types/node` **26.6.11** (aged). |
+| msw | On **3.0.8** (aged). Addon stays 3.0.3; peers `msw >= 2`. |
+| packageManager | **pnpm@10.34.9** (aged). Keep Dockerfile `corepack prepare` in sync. Node 26 Corepack ≥0.31 — no #612 signature pin. Lifecycle scripts: `onlyBuiltDependencies` in `pnpm-workspace.yaml`. |
 | msw-storybook-addon | On **3.0.3** (CSF3 `mswLoader()`). Optional for the app; only Storybook MSW. |
 | Modern.js / Storybook | Already on recent lines; do not downgrade to satisfy age; do not pull builds &lt; 14 days old. |
+| lint-staged 17 / mocha 12 | Engines OK on Node 26; optional follow-up bumps. |
 
 Contract-first stack: bump `@total-report/core-contract` peers carefully; UI/tests talk via contract only.
 

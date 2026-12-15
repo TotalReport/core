@@ -13,6 +13,9 @@
       "import=tsx"
     ]
   },
+  "engines": {
+    "node": ">=26"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -25,7 +28,7 @@
     "@total-report/typescript-config": "workspace:*",
     "@ts-rest/core": "^3.52.1",
     "@types/mocha": "10.0.10",
-    "@types/node": "22.20.7",
+    "@types/node": "26.6.11",
     "earl": "2.0.0",
     "mocha": "11.8.0",
     "tsx": "4.23.15",

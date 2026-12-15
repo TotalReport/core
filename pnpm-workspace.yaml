@@ -3,3 +3,10 @@ packages:
   - "packages/*"
   - "test"
   - "utils/*"
+
+# pnpm 10 blocks dependency lifecycle scripts by default.
+onlyBuiltDependencies:
+  - "@swc/core"
+  - core-js
+  - esbuild
+  - simple-git-hooks

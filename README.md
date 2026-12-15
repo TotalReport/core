@@ -38,7 +38,7 @@ Think of the platform as a composable reporting workspace where organizations ca
 
 Prerequisites
 
-- Node.js (LTS) and a PNPM package manager.
+- Node.js 26 (LTS “Lithium”) and a PNPM package manager.
 - Docker and Docker Compose when running services that depend on a local database (migration tooling is included).
 
 Local development
