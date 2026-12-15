@@ -14,7 +14,7 @@ import {
 import { buildTestsUniquenessFilterPath } from "@/lib/test-statistics-utils.js";
 import { Link } from "@modern-js/runtime/router";
 import { format } from "date-fns";
-import { ChevronDown, ListChecks } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Skeleton } from "../../components/ui/skeleton.jsx";
 import { TestDetailsStatus } from "./test-details-status.jsx";
 import { TestDetailsSteps } from "./test-details-steps.jsx";
@@ -123,24 +123,33 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
         </div>
 
         {(uniqueParamsHref || uniqueOverallHref) && (
-          <div className="flex flex-wrap gap-2">
+          <p className="text-sm text-muted-foreground">
+            History
             {uniqueParamsHref ? (
-              <Button asChild variant="outline" size="sm">
-                <Link to={uniqueParamsHref} title={uniqueParamsHref}>
-                  <ListChecks />
-                  Unique params
+              <>
+                {" · "}
+                <Link
+                  to={uniqueParamsHref}
+                  title="Same correlation ID and arguments hash"
+                  className="text-foreground underline-offset-4 hover:underline"
+                >
+                  Same params
                 </Link>
-              </Button>
+              </>
             ) : null}
             {uniqueOverallHref ? (
-              <Button asChild variant="outline" size="sm">
-                <Link to={uniqueOverallHref} title={uniqueOverallHref}>
-                  <ListChecks />
-                  Unique overall
+              <>
+                {" · "}
+                <Link
+                  to={uniqueOverallHref}
+                  title="Same correlation ID, arguments hash, and external arguments hash"
+                  className="text-foreground underline-offset-4 hover:underline"
+                >
+                  Same overall
                 </Link>
-              </Button>
+              </>
             ) : null}
-          </div>
+          </p>
         )}
 
         <Separator />
