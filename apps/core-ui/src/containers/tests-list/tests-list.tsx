@@ -27,12 +27,14 @@ interface TestsListProps {
     onSelect: (launchId: SelectedTest) => void;
   };
   filters: TestsUrlFilters;
+  onAttributeClick?: (attribute: { key?: string; value: string }) => void;
 }
 
 export const TestsList = ({
   pagination: { page, pageSize, setPage, setPageSize },
   selection: { selectedId, onSelect },
   filters,
+  onAttributeClick,
 }: TestsListProps) => {
   const testEntitiesQuery = useFindTestEntities({
     pagination: {
@@ -112,6 +114,7 @@ export const TestsList = ({
                       type: getTestTypeFromEntityType(test.entityType),
                     })
                   }
+                  onAttributeClick={onAttributeClick}
                 />
               ))}
             </div>
@@ -137,12 +140,14 @@ type TestListItemProps = {
   test: TestEntity;
   selected: boolean;
   onClick: () => void;
+  onAttributeClick?: (attribute: { key?: string; value: string }) => void;
 };
 
 export const TestsListItem = ({
   test,
   selected,
   onClick,
+  onAttributeClick,
 }: TestListItemProps) => {
   const handleClick = (e: any) => {
     // If it's not a plain left-click (middle-click, cmd/ctrl/shift/alt modifiers),
@@ -199,7 +204,10 @@ export const TestsListItem = ({
             })}
           </div>
         </div>
-        <AttributeBadges attributes={test.attributes} />
+        <AttributeBadges
+          attributes={test.attributes}
+          onAttributeClick={onAttributeClick}
+        />
       </a>
     </div>
   );

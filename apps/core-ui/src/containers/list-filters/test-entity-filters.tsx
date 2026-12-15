@@ -12,6 +12,7 @@ import { FilterEditorShell } from "@/containers/list-filters/filter-editor-shell
 import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card.jsx";
 import { useFindLaunch } from "@/hooks/api/launches/use-find-launch.js";
 import { useFindLaunches } from "@/hooks/api/launches/use-find-launches.js";
+import { removeAttrFilter } from "@/lib/attr.js";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
 import type {
   BusinessTreeUniqueness,
@@ -49,6 +50,40 @@ type FilterItem<TParams extends TestsUrlFilters = TestsUrlFilters> = {
     close: () => void,
   ) => ReactNode;
 };
+
+type ActiveFilterChip = {
+  key: string;
+  label: string;
+  clear: () => void;
+};
+
+function expandFilterChips(
+  activeFilters: FilterItem[],
+  filters: TestsUrlFilters,
+  onFiltersChange: (params: TestsUrlFilters) => void,
+): ActiveFilterChip[] {
+  return activeFilters.flatMap((filter) => {
+    if (filter.id === "attributes") {
+      return (filters.attr ?? []).map((attr) => ({
+        key: `attr:${attr}`,
+        label: attr,
+        clear: () =>
+          onFiltersChange({
+            ...filters,
+            attr: removeAttrFilter(filters.attr, attr),
+          }),
+      }));
+    }
+
+    return [
+      {
+        key: filter.id,
+        label: filter.chipLabel(filters),
+        clear: () => onFiltersChange(filter.clear(filters)),
+      },
+    ];
+  });
+}
 
 const TEST_ENTITY_FILTERS: FilterItem[] = [
   {
@@ -256,8 +291,9 @@ export function TestEntityFiltersChrome({
     uniqueness?.defaultValue ?? (uniqueness?.allowNone ? "none" : "params");
   const uniquenessChipVisible =
     uniqueness !== undefined && uniqueness.value !== uniquenessDefault;
+  const activeChips = expandFilterChips(activeFilters, filters, onFiltersChange);
   const chipCount =
-    activeFilters.length + (uniquenessChipVisible ? 1 : 0);
+    activeChips.length + (uniquenessChipVisible ? 1 : 0);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -281,20 +317,18 @@ export function TestEntityFiltersChrome({
                   </button>
                 </Badge>
               ) : null}
-              {activeFilters.map((filter) => (
+              {activeChips.map((chip) => (
                 <Badge
-                  key={filter.id}
+                  key={chip.key}
                   variant="secondary"
                   className="gap-1 pr-1"
                 >
-                  <span className="max-w-48 truncate">
-                    {filter.chipLabel(filters)}
-                  </span>
+                  <span className="max-w-48 truncate">{chip.label}</span>
                   <button
                     type="button"
                     className="rounded-sm p-0.5 hover:bg-muted"
-                    aria-label={`Clear ${filter.id} filter`}
-                    onClick={() => onFiltersChange(filter.clear(filters))}
+                    aria-label={`Clear ${chip.label} filter`}
+                    onClick={chip.clear}
                   >
                     <X className="size-3" />
                   </button>

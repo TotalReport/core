@@ -2,6 +2,7 @@ import {
   TestEntityFiltersChrome,
   type TestUniqueness,
 } from "@/containers/list-filters/test-entity-filters.jsx";
+import { appendAttrFilter } from "@/lib/attr.js";
 import { TestsUrlFilters } from "@/types/tests-url-params.js";
 import { TestsList } from "./tests-list.jsx";
 
@@ -35,6 +36,12 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
           selectedId: selectedTestId ?? undefined,
           onSelect: onTestClick,
         }}
+        onAttributeClick={(attribute) =>
+          onFiltersChange({
+            ...filters,
+            attr: appendAttrFilter(filters.attr, attribute),
+          })
+        }
       />
     </TestEntityFiltersChrome>
   );

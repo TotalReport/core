@@ -24,3 +24,24 @@ export function formatAttributeLabel(attribute: {
     ? `${attribute.key}=${attribute.value}`
     : attribute.value;
 }
+
+/** Append an attribute filter token if it is not already present. */
+export function appendAttrFilter(
+  current: string[] | undefined,
+  attribute: { key?: string; value: string },
+): string[] {
+  const label = formatAttributeLabel(attribute);
+  if (current?.includes(label)) {
+    return current;
+  }
+  return [...(current ?? []), label];
+}
+
+/** Remove one attribute filter token; returns undefined when none remain. */
+export function removeAttrFilter(
+  current: string[] | undefined,
+  label: string,
+): string[] | undefined {
+  const next = (current ?? []).filter((value) => value !== label);
+  return next.length > 0 ? next : undefined;
+}

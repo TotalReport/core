@@ -30,12 +30,14 @@ interface LaunchesListContainerProps {
     onSelect: (launchId: string) => void;
   };
   filters: LaunchesUrlFilters;
+  onAttributeClick?: (attribute: { key?: string; value: string }) => void;
 }
 
 export default function LaunchesListContainer({
   pagination: { page, pageSize, setPage, setPageSize },
   selection: { selectedId, onSelect },
   filters: { "title~cnt": titleContains, attr },
+  onAttributeClick,
 }: LaunchesListContainerProps) {
   const launchesQuery = useFindLaunches({
     pagination: {
@@ -113,6 +115,7 @@ export default function LaunchesListContainer({
                   launch={launch}
                   selected={launch.id === selectedId}
                   onClick={() => onSelect(launch.id)}
+                  onAttributeClick={onAttributeClick}
                 />
               ))}
             </div>
@@ -138,9 +141,15 @@ interface LaunchItemProps {
   launch: LaunchEntity;
   selected: boolean;
   onClick: () => void;
+  onAttributeClick?: (attribute: { key?: string; value: string }) => void;
 }
 
-function LaunchesListItem({ launch, selected, onClick }: LaunchItemProps) {
+function LaunchesListItem({
+  launch,
+  selected,
+  onClick,
+  onAttributeClick,
+}: LaunchItemProps) {
   const testsHref = buildTestsFilterPath({ launchId: launch.id });
 
   return (
@@ -169,7 +178,10 @@ function LaunchesListItem({ launch, selected, onClick }: LaunchItemProps) {
       </div>
       <LaunchStatusesSummary launchId={launch.id} />
       <div className="flex items-center justify-between gap-2">
-        <AttributeBadges attributes={launch.attributes} />
+        <AttributeBadges
+          attributes={launch.attributes}
+          onAttributeClick={onAttributeClick}
+        />
         {testsHref != null && (
           <Button
             asChild

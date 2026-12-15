@@ -13,7 +13,42 @@ import { FilterSummaryCard } from "@/containers/list-filters/filter-summary-card
 import { LaunchesUrlFilters } from "@/types/launches-url-params.js";
 import { Filter, X } from "lucide-react";
 import { useState } from "react";
+import { appendAttrFilter, removeAttrFilter } from "@/lib/attr.js";
 import LaunchesList from "./launches-list.jsx";
+
+type ActiveFilterChip = {
+  key: string;
+  label: string;
+  clear: () => void;
+};
+
+function expandFilterChips(
+  activeFilters: FilterItem[],
+  filters: LaunchesUrlFilters,
+  onFiltersChange: (params: Partial<LaunchesUrlFilters>) => void,
+): ActiveFilterChip[] {
+  return activeFilters.flatMap((filter) => {
+    if (filter.id === "attributes") {
+      return (filters.attr ?? []).map((attr) => ({
+        key: `attr:${attr}`,
+        label: attr,
+        clear: () =>
+          onFiltersChange({
+            ...filters,
+            attr: removeAttrFilter(filters.attr, attr),
+          }),
+      }));
+    }
+
+    return [
+      {
+        key: filter.id,
+        label: filter.chipLabel(filters),
+        clear: () => onFiltersChange(filter.clear(filters)),
+      },
+    ];
+  });
+}
 
 const LAUNCH_FILTERS: FilterItem[] = [
   {
@@ -64,28 +99,31 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
   const [openFilter, setOpenFilter] = useState<string | null>(null);
 
   const activeFilters = LAUNCH_FILTERS.filter((f) => f.isFilterActive(filters));
+  const activeChips = expandFilterChips(
+    activeFilters,
+    filters,
+    (next) => onFiltersChange?.(next),
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-3 border-b px-4 py-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-semibold tracking-tight">Launches</h1>
-          {activeFilters.length > 0 && (
+          {activeChips.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {activeFilters.map((filter) => (
+              {activeChips.map((chip) => (
                 <Badge
-                  key={filter.id}
+                  key={chip.key}
                   variant="secondary"
                   className="gap-1 pr-1"
                 >
-                  <span className="max-w-48 truncate">
-                    {filter.chipLabel(filters)}
-                  </span>
+                  <span className="max-w-48 truncate">{chip.label}</span>
                   <button
                     type="button"
                     className="rounded-sm p-0.5 hover:bg-muted"
-                    aria-label={`Clear ${filter.id} filter`}
-                    onClick={() => onFiltersChange?.(filter.clear(filters))}
+                    aria-label={`Clear ${chip.label} filter`}
+                    onClick={chip.clear}
                   >
                     <X className="size-3" />
                   </button>
@@ -101,9 +139,9 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
         >
           <Filter className="size-4" />
           Filters
-          {activeFilters.length > 0 && (
+          {activeChips.length > 0 && (
             <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground">
-              {activeFilters.length}
+              {activeChips.length}
             </span>
           )}
         </Button>
@@ -117,6 +155,12 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
             selectedId: selectedLaunchId ?? undefined,
             onSelect: onLaunchClick,
           }}
+          onAttributeClick={(attribute) =>
+            onFiltersChange?.({
+              ...filters,
+              attr: appendAttrFilter(filters.attr, attribute),
+            })
+          }
         />
       </div>
 
