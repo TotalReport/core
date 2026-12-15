@@ -1,0 +1,15 @@
+/** Stable UUIDs shared across Storybook fixtures and MSW handlers. */
+export const FIXTURE_IDS = {
+  launchA: '018f0000-0000-7000-8000-000000000001',
+  launchB: '018f0000-0000-7000-8000-000000000002',
+  launchC: '018f0000-0000-7000-8000-000000000003',
+  testA: '018f0000-0000-7000-8000-000000000011',
+  testB: '018f0000-0000-7000-8000-000000000012',
+  testC: '018f0000-0000-7000-8000-000000000013',
+  testDetail: '018f0000-0000-7000-8000-00000000000a',
+  step1: '018f0000-0000-7000-8000-000000000065',
+  step2: '018f0000-0000-7000-8000-000000000066',
+  correlation: 'a9351d88-1632-4a7b-890c-df7466d81c30',
+  argumentsHash: 'b7c7276b-3190-4be5-b0af-21b2850f5693',
+  externalArgumentsHash: '2b6b4e2d-ca40-45a3-a3f6-74ef481c7aa0',
+} as const;

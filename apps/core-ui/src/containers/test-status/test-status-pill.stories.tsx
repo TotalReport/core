@@ -1,27 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   DEFAULT_TEST_STATUSES,
   TEST_STATUS_GROUPS,
 } from '@total-report/core-schema/constants';
-import {
-  toStatusGroupResponse,
-  toStatusResponse,
-} from '@/storybook/converters/status-response.js';
-import { ApiMock } from '@/storybook/mocks/api-mock.js';
+import { toStatusResponse } from '@/storybook/converters/status-response.js';
+import { withQueryClient } from '@/storybook/decorators/index.js';
+import { statusPairHandlers } from '@/storybook/fixtures/statuses.js';
+import { apiMock } from '@/storybook/mocks/api-mock.js';
 import { StatusPill } from './test-status-pill.jsx';
-
-const apiMock = new ApiMock();
-
-// Single QueryClient instance for all stories
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-      staleTime: 0,
-    },
-  },
-});
 
 const meta = {
   title: 'Containers/Status/StatusPill',
@@ -35,17 +21,8 @@ const meta = {
       },
     },
   },
-  decorators: [
-    Story => {
-      queryClient.clear();
-
-      return (
-        <QueryClientProvider client={queryClient}>
-          <Story />
-        </QueryClientProvider>
-      );
-    },
-  ],
+  decorators: [withQueryClient()],
+  args: { statusId: DEFAULT_TEST_STATUSES.PASSED.id, size: 'md' },
   argTypes: {
     statusId: {
       control: { type: 'text' },
@@ -61,7 +38,6 @@ const meta = {
       description: 'Additional CSS classes',
     },
   },
-  tags: ['autodocs'],
 } satisfies Meta<typeof StatusPill>;
 
 export default meta;
@@ -71,23 +47,9 @@ type Story = StoryObj<typeof meta>;
  * Status pill with success status
  */
 export const Success: Story = {
-  args: {
-    statusId: DEFAULT_TEST_STATUSES.PASSED.id,
-    size: 'sm',
-  },
+  args: { size: 'sm' },
   parameters: {
-    msw: {
-      handlers: [
-        apiMock.readTestStatus(
-          DEFAULT_TEST_STATUSES.PASSED.id,
-          toStatusResponse(DEFAULT_TEST_STATUSES.PASSED),
-        ),
-        apiMock.readTestStatusGroup(
-          TEST_STATUS_GROUPS.PASSED_GROUP.id,
-          toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP),
-        ),
-      ],
-    },
+    msw: { handlers: statusPairHandlers(DEFAULT_TEST_STATUSES.PASSED) },
     docs: {
       description: {
         story:
@@ -101,10 +63,7 @@ export const Success: Story = {
  * Status pill in loading state with skeleton
  */
 export const Loading: Story = {
-  args: {
-    statusId: 'status-loading',
-    size: 'md',
-  },
+  args: { statusId: 'status-loading' },
   parameters: {
     msw: {
       handlers: [
@@ -125,10 +84,7 @@ export const Loading: Story = {
  * Status pill with error state
  */
 export const StatusError: Story = {
-  args: {
-    statusId: 'PS',
-    size: 'md',
-  },
+  args: { statusId: 'PS' },
   parameters: {
     msw: {
       handlers: [
@@ -145,10 +101,6 @@ export const StatusError: Story = {
 };
 
 export const StatusGroupError: Story = {
-  args: {
-    statusId: DEFAULT_TEST_STATUSES.PASSED.id,
-    size: 'md',
-  },
   parameters: {
     msw: {
       handlers: [
@@ -159,14 +111,14 @@ export const StatusGroupError: Story = {
         apiMock.readTestStatusGroupCustom(
           TEST_STATUS_GROUPS.PASSED_GROUP.id,
           404,
-          { error: 'Status not found' },
+          { error: 'Status group not found' },
         ),
       ],
     },
     docs: {
       description: {
         story:
-          'Error state when status data cannot be loaded. Shows "Err." with a retry button (↻).',
+          'Error state when the status loads but its status group cannot be loaded. Shows "Err." with a retry button (↻).',
       },
     },
   },
@@ -176,10 +128,7 @@ export const StatusGroupError: Story = {
  * Status pill with undefined status ID
  */
 export const UndefinedStatus: Story = {
-  args: {
-    statusId: undefined,
-    size: 'md',
-  },
+  args: { statusId: undefined },
   parameters: {
     docs: {
       description: {
@@ -193,27 +142,8 @@ export const UndefinedStatus: Story = {
  * All sizes comparison
  */
 export const AllSizes: Story = {
-  args: {
-    statusId: 'status-1',
-  },
   parameters: {
-    msw: {
-      handlers: [
-        apiMock.readTestStatus('status-1', {
-          id: 'status-1',
-          title: 'Passed',
-          createdTimestamp: '2024-01-01T10:00:00Z',
-          groupId: 'group-1',
-          color: '#22c55e',
-        }),
-        apiMock.readTestStatusGroup('group-1', {
-          id: 'group-1',
-          title: 'Success',
-          createdTimestamp: '2024-01-01T09:00:00Z',
-          color: '#16a34a',
-        }),
-      ],
-    },
+    msw: { handlers: statusPairHandlers(DEFAULT_TEST_STATUSES.PASSED) },
     docs: {
       description: {
         story: 'Comparison of all available sizes side by side.',

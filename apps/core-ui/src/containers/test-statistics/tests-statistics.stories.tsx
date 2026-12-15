@@ -1,47 +1,26 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DEFAULT_TEST_STATUSES } from '@total-report/core-schema/constants';
 import {
-  DEFAULT_TEST_STATUSES,
-  TEST_STATUS_GROUPS,
-} from '@total-report/core-schema/constants';
+  withQueryClient,
+  withRouter,
+  withSize,
+} from '@/storybook/decorators/index.js';
+import { statusHandlers } from '@/storybook/fixtures/statuses.js';
 import {
-  toStatusGroupResponse,
-  toStatusResponse,
-} from '@/storybook/converters/status-response.js';
-import {
-  ApiMock,
+  apiMock,
   type TestEntitiesCountsByStatusesResponse,
 } from '@/storybook/mocks/api-mock.js';
 import { TestsStatistics } from './tests-statistics.jsx';
 
-const apiMock = new ApiMock();
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false, staleTime: 0 } },
-});
-
-const meta: Meta<typeof TestsStatistics> = {
+const meta = {
   title: 'Containers/TestsStatistics/TestsStatistics',
   component: TestsStatistics,
-  decorators: [
-    Story => {
-      queryClient.clear();
-      return (
-        <QueryClientProvider client={queryClient}>
-          <div style={{ width: 420 }}>
-            <Story />
-          </div>
-        </QueryClientProvider>
-      );
-    },
-  ],
-  parameters: {
-    layout: 'padded',
-  },
-};
+  decorators: [withQueryClient(), withRouter(), withSize({ width: 420 })],
+  parameters: { layout: 'padded' },
+} satisfies Meta<typeof TestsStatistics>;
 
 export default meta;
-type Story = StoryObj<typeof TestsStatistics>;
+type Story = StoryObj<typeof meta>;
 
 const testEntitiesCounts: TestEntitiesCountsByStatusesResponse = [
   {
@@ -66,7 +45,6 @@ const testEntitiesCounts: TestEntitiesCountsByStatusesResponse = [
 ];
 
 export const Success: Story = {
-  args: {},
   parameters: {
     msw: {
       handlers: [
@@ -74,22 +52,7 @@ export const Success: Story = {
           { distinct: true },
           testEntitiesCounts,
         ),
-        apiMock.readTestStatus(
-          DEFAULT_TEST_STATUSES.PASSED.id,
-          toStatusResponse(DEFAULT_TEST_STATUSES.PASSED),
-        ),
-        apiMock.readTestStatus(
-          DEFAULT_TEST_STATUSES.FAILED.id,
-          toStatusResponse(DEFAULT_TEST_STATUSES.FAILED),
-        ),
-        apiMock.readTestStatusGroup(
-          TEST_STATUS_GROUPS.PASSED_GROUP.id,
-          toStatusGroupResponse(TEST_STATUS_GROUPS.PASSED_GROUP),
-        ),
-        apiMock.readTestStatusGroup(
-          TEST_STATUS_GROUPS.FAILED_GROUP.id,
-          toStatusGroupResponse(TEST_STATUS_GROUPS.FAILED_GROUP),
-        ),
+        ...statusHandlers('PASSED', 'FAILED'),
       ],
     },
     docs: {
@@ -101,11 +64,9 @@ export const Success: Story = {
 };
 
 export const Loading: Story = {
-  args: {},
   parameters: {
     msw: {
       handlers: [
-        // infinite loading for counts
         apiMock.findTestEntitiesCountsByStatusesInfinite({ distinct: true }),
       ],
     },
@@ -114,7 +75,6 @@ export const Loading: Story = {
 };
 
 export const ErrorState: Story = {
-  args: {},
   parameters: {
     msw: {
       handlers: [

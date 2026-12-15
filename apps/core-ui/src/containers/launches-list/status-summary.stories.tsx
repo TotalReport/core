@@ -1,15 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DEFAULT_TEST_STATUSES } from '@total-report/core-schema/constants';
-import { toStatusResponse } from '@/storybook/converters/status-response.js';
-import { ApiMock } from '@/storybook/mocks/api-mock.js';
+import { withQueryClient } from '@/storybook/decorators/index.js';
+import { statusHandlers } from '@/storybook/fixtures/statuses.js';
+import { apiMock } from '@/storybook/mocks/api-mock.js';
 import StatusSummary from './status-summary.jsx';
-
-const apiMock = new ApiMock();
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false, staleTime: 0 } },
-});
 
 const meta = {
   title: 'Containers/Launches/StatusSummary',
@@ -22,16 +16,11 @@ const meta = {
       },
     },
   },
-  decorators: [
-    Story => {
-      queryClient.clear();
-      return (
-        <QueryClientProvider client={queryClient}>
-          <Story />
-        </QueryClientProvider>
-      );
-    },
-  ],
+  decorators: [withQueryClient()],
+  args: {
+    statusId: DEFAULT_TEST_STATUSES.PASSED.id,
+    size: 'w-3 h-3',
+  },
   argTypes: {
     statusId: { control: { type: 'text' }, description: 'Status ID to fetch' },
     size: {
@@ -40,26 +29,14 @@ const meta = {
     },
     className: { control: { type: 'text' }, description: 'Additional classes' },
   },
-  tags: ['autodocs'],
 } satisfies Meta<typeof StatusSummary>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  args: {
-    statusId: DEFAULT_TEST_STATUSES.PASSED.id,
-    size: 'w-3 h-3',
-  },
   parameters: {
-    msw: {
-      handlers: [
-        apiMock.readTestStatus(
-          DEFAULT_TEST_STATUSES.PASSED.id,
-          toStatusResponse(DEFAULT_TEST_STATUSES.PASSED),
-        ),
-      ],
-    },
+    msw: { handlers: statusHandlers('PASSED') },
     docs: {
       description: { story: 'Default status summary for passed status.' },
     },
@@ -67,7 +44,7 @@ export const Default: Story = {
 };
 
 export const Loading: Story = {
-  args: { statusId: 'status-loading', size: 'w-3 h-3' },
+  args: { statusId: 'status-loading' },
   parameters: {
     msw: { handlers: [apiMock.readTestStatusInfinite('status-loading')] },
     docs: { description: { story: 'Loading state showing skeleton.' } },
@@ -75,7 +52,7 @@ export const Loading: Story = {
 };
 
 export const ErrorState: Story = {
-  args: { statusId: 'PS', size: 'w-3 h-3' },
+  args: { statusId: 'PS' },
   parameters: {
     msw: {
       handlers: [
@@ -89,7 +66,7 @@ export const ErrorState: Story = {
 };
 
 export const NotSet: Story = {
-  args: { statusId: null, size: 'w-3 h-3' },
+  args: { statusId: null },
   parameters: {
     docs: {
       description: { story: 'Renders fallback when no status ID provided.' },
