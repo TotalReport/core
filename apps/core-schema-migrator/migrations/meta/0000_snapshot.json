@@ -1,5 +1,5 @@
 {
-  "id": "7144448a-9525-42e6-b2f8-8a0f0e50f4c1",
+  "id": "b66a130e-2022-443e-a6c7-04780f2d33dc",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -761,8 +761,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "title": {
-          "name": "title",
+        "name": {
+          "name": "name",
           "type": "varchar(256)",
           "primaryKey": false,
           "notNull": true
@@ -1228,20 +1228,20 @@
           "primaryKey": false,
           "notNull": true
         },
-        "title": {
-          "name": "title",
+        "name": {
+          "name": "name",
           "type": "varchar(256)",
           "primaryKey": false,
           "notNull": true
         },
-        "arguments": {
-          "name": "arguments",
+        "parameters": {
+          "name": "parameters",
           "type": "json",
           "primaryKey": false,
           "notNull": false
         },
-        "external_arguments": {
-          "name": "external_arguments",
+        "external_parameters": {
+          "name": "external_parameters",
           "type": "json",
           "primaryKey": false,
           "notNull": false
@@ -1264,54 +1264,54 @@
           "primaryKey": false,
           "notNull": false
         },
-        "title_hash": {
-          "name": "title_hash",
+        "test_case_id": {
+          "name": "test_case_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "arguments_hash": {
-          "name": "arguments_hash",
+        "parameters_hash": {
+          "name": "parameters_hash",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "external_arguments_hash": {
-          "name": "external_arguments_hash",
+        "external_parameters_hash": {
+          "name": "external_parameters_hash",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "business_path": {
-          "name": "business_path",
+        "behavior": {
+          "name": "behavior",
           "type": "varchar(1024)",
           "primaryKey": false,
           "notNull": true,
           "default": "''"
         },
-        "code_language": {
-          "name": "code_language",
+        "language": {
+          "name": "language",
           "type": "varchar(32)",
           "primaryKey": false,
           "notNull": true,
           "default": "''"
         },
-        "code_path": {
-          "name": "code_path",
+        "code_ref": {
+          "name": "code_ref",
           "type": "varchar(2048)",
           "primaryKey": false,
           "notNull": true,
           "default": "''"
         },
-        "code_head": {
-          "name": "code_head",
+        "code_ref_parent": {
+          "name": "code_ref_parent",
           "type": "varchar(2048)",
           "primaryKey": false,
           "notNull": true,
           "default": "''"
         },
-        "code_method": {
-          "name": "code_method",
+        "test_method": {
+          "name": "test_method",
           "type": "varchar(1024)",
           "primaryKey": false,
           "notNull": true,
@@ -1334,11 +1334,11 @@
           "method": "btree",
           "with": {}
         },
-        "test_entities_business_path_idx": {
-          "name": "test_entities_business_path_idx",
+        "test_entities_behavior_idx": {
+          "name": "test_entities_behavior_idx",
           "columns": [
             {
-              "expression": "business_path",
+              "expression": "behavior",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1349,11 +1349,11 @@
           "method": "btree",
           "with": {}
         },
-        "test_entities_code_head_idx": {
-          "name": "test_entities_code_head_idx",
+        "test_entities_code_ref_parent_idx": {
+          "name": "test_entities_code_ref_parent_idx",
           "columns": [
             {
-              "expression": "code_head",
+              "expression": "code_ref_parent",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1531,8 +1531,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "title": {
-          "name": "title",
+        "name": {
+          "name": "name",
           "type": "varchar(256)",
           "primaryKey": false,
           "notNull": true

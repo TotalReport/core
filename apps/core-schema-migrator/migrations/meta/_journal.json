@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797456820445,
+      "when": 1797459633149,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797458533173,
-      "tag": "0001_align_domain_names",
       "breakpoints": true
     }
   ]

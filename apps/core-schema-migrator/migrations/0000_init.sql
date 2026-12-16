@@ -101,7 +101,7 @@ CREATE TABLE "launch_attributes" (
 --> statement-breakpoint
 CREATE TABLE "launches" (
 	"id" uuid PRIMARY KEY NOT NULL,
-	"title" varchar(256) NOT NULL,
+	"name" varchar(256) NOT NULL,
 	"arguments" text,
 	"started_timestamp" timestamp NOT NULL,
 	"finished_timestamp" timestamp
@@ -147,20 +147,20 @@ CREATE TABLE "test_entities" (
 	"launch_id" uuid NOT NULL,
 	"id" uuid PRIMARY KEY NOT NULL,
 	"entity_type" "test_entity_types" NOT NULL,
-	"title" varchar(256) NOT NULL,
-	"arguments" json,
-	"external_arguments" json,
+	"name" varchar(256) NOT NULL,
+	"parameters" json,
+	"external_parameters" json,
 	"started_timestamp" timestamp NOT NULL,
 	"finished_timestamp" timestamp,
 	"status_id" varchar,
-	"title_hash" uuid NOT NULL,
-	"arguments_hash" uuid NOT NULL,
-	"external_arguments_hash" uuid NOT NULL,
-	"business_path" varchar(1024) DEFAULT '' NOT NULL,
-	"code_language" varchar(32) DEFAULT '' NOT NULL,
-	"code_path" varchar(2048) DEFAULT '' NOT NULL,
-	"code_head" varchar(2048) DEFAULT '' NOT NULL,
-	"code_method" varchar(1024) DEFAULT '' NOT NULL
+	"test_case_id" uuid NOT NULL,
+	"parameters_hash" uuid NOT NULL,
+	"external_parameters_hash" uuid NOT NULL,
+	"behavior" varchar(1024) DEFAULT '' NOT NULL,
+	"language" varchar(32) DEFAULT '' NOT NULL,
+	"code_ref" varchar(2048) DEFAULT '' NOT NULL,
+	"code_ref_parent" varchar(2048) DEFAULT '' NOT NULL,
+	"test_method" varchar(1024) DEFAULT '' NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "test_entity_attributes" (
@@ -173,7 +173,7 @@ CREATE TABLE "test_entity_attributes" (
 CREATE TABLE "test_entity_steps" (
 	"test_id" uuid NOT NULL,
 	"id" uuid PRIMARY KEY NOT NULL,
-	"title" varchar(256) NOT NULL,
+	"name" varchar(256) NOT NULL,
 	"started_timestamp" timestamp NOT NULL,
 	"finished_timestamp" timestamp,
 	"is_successful" boolean,
@@ -238,8 +238,8 @@ CREATE INDEX "test_artifacts_type_id_created_timestamp_idx" ON "test_artifacts" 
 CREATE INDEX "test_attachments_test_id_idx" ON "test_attachments" USING btree ("test_id");--> statement-breakpoint
 CREATE INDEX "test_attachments_storage_id_idx" ON "test_attachments" USING btree ("storage_id");--> statement-breakpoint
 CREATE INDEX "test_entities_launch_id_idx" ON "test_entities" USING btree ("launch_id");--> statement-breakpoint
-CREATE INDEX "test_entities_business_path_idx" ON "test_entities" USING btree ("business_path");--> statement-breakpoint
-CREATE INDEX "test_entities_code_head_idx" ON "test_entities" USING btree ("code_head");--> statement-breakpoint
+CREATE INDEX "test_entities_behavior_idx" ON "test_entities" USING btree ("behavior");--> statement-breakpoint
+CREATE INDEX "test_entities_code_ref_parent_idx" ON "test_entities" USING btree ("code_ref_parent");--> statement-breakpoint
 CREATE INDEX "test_entity_attributes_test_id_idx" ON "test_entity_attributes" USING btree ("test_id");--> statement-breakpoint
 CREATE INDEX "test_entity_attributes_key_value_idx" ON "test_entity_attributes" USING btree ("key","value");--> statement-breakpoint
 CREATE UNIQUE INDEX "test_entity_attributes_unique_idx" ON "test_entity_attributes" USING btree ("test_id","key","value");--> statement-breakpoint
