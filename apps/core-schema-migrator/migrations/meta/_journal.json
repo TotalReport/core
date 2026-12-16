@@ -5,43 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797288259290,
+      "when": 1797430763463,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797353661854,
-      "tag": "0001_code_path",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797358316545,
-      "tag": "0002_code_head",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1797360149608,
-      "tag": "0003_code_head_idx",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1797360992431,
-      "tag": "0004_code_languages",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1797460000000,
-      "tag": "0005_artifacts",
       "breakpoints": true
     }
   ]

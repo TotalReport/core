@@ -1,14 +1,20 @@
 import {
+  DEFAULT_ATTACHMENT_MAX_UPLOAD_BYTES,
+  DEFAULT_ATTACHMENT_STORAGE_ID,
+  DEFAULT_ATTACHMENT_STORAGE_PATH,
+  DEFAULT_ATTACHMENT_STORAGE_TYPES,
   DEFAULT_CODE_LANGUAGES,
   DEFAULT_TEST_STATUSES,
   TEST_STATUS_GROUPS,
 } from "@total-report/core-schema/constants";
 import {
+  attachmentStorages,
+  attachmentStorageTypes,
   codeLanguages,
   testStatusGroups,
   testStatuses,
 } from "@total-report/core-schema/schema";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 
@@ -181,6 +187,53 @@ const seed = async (url: string) => {
       set: { label: sql`excluded.label` },
     });
   console.log("Seeding code languages is finished.");
+
+  console.log("Seeding attachment storage types.");
+  const filesystemType = DEFAULT_ATTACHMENT_STORAGE_TYPES.FILESYSTEM;
+  await db
+    .insert(attachmentStorageTypes)
+    .values({
+      id: filesystemType.id,
+      title: filesystemType.title,
+      settingsSchema: filesystemType.settingsSchema,
+      createdTimestamp: new Date(),
+    })
+    .onConflictDoUpdate({
+      target: attachmentStorageTypes.id,
+      set: {
+        title: sql`excluded.title`,
+        settingsSchema: sql`excluded.settings_schema`,
+      },
+    });
+  console.log("Seeding attachment storage types is finished.");
+
+  console.log("Seeding default attachment storage if absent.");
+  const existingDefault = await db
+    .select({ id: attachmentStorages.id })
+    .from(attachmentStorages)
+    .where(eq(attachmentStorages.id, DEFAULT_ATTACHMENT_STORAGE_ID))
+    .limit(1);
+  if (existingDefault.length === 0) {
+    const path =
+      process.env["STORAGE_PATH"]?.trim() || DEFAULT_ATTACHMENT_STORAGE_PATH;
+    const maxUploadBytes = Number.parseInt(
+      process.env["STORAGE_MAX_UPLOAD_BYTES"] ?? "",
+      10,
+    );
+    await db.insert(attachmentStorages).values({
+      id: DEFAULT_ATTACHMENT_STORAGE_ID,
+      typeId: filesystemType.id,
+      settings: { path },
+      maxUploadBytes: Number.isFinite(maxUploadBytes)
+        ? maxUploadBytes
+        : DEFAULT_ATTACHMENT_MAX_UPLOAD_BYTES,
+      enabled: true,
+      priority: 100,
+      skipOnError: false,
+      updatedTimestamp: new Date(),
+    });
+  }
+  console.log("Seeding default attachment storage is finished.");
 };
 
 await seed(process.env["DB_URL"]!);

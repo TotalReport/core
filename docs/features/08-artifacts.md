@@ -1,6 +1,6 @@
 # Feature: Artifacts
 
-Tests can carry **artifacts**: typed JSON payloads that plugins search and compare across runs. Artifacts are not file attachments. Attachments (screenshots, archives) are a separate, later feature stored outside the database.
+Tests can carry **artifacts**: typed JSON payloads that plugins search and compare across runs. Artifacts are not file attachments. Attachments (screenshots, archives) are a separate feature stored outside the database (see [`09-attachments.md`](./09-attachments.md)).
 
 ## Why not attributes or attachments
 

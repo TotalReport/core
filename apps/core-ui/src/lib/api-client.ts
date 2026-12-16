@@ -11,7 +11,9 @@ import {
 } from './auth-session.js';
 import { getAccessToken } from './auth-storage.js';
 
-const baseUrl = process.env.CORE_SERVICE_BASE_URL || 'http://localhost:3030';
+export const CORE_SERVICE_BASE_URL =
+  process.env.CORE_SERVICE_BASE_URL || 'http://localhost:3030';
+const baseUrl = CORE_SERVICE_BASE_URL;
 
 const withAuthHeaders = (
   input: RequestInfo | URL,

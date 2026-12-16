@@ -46,6 +46,56 @@ export const zTestArtifactWrite = z.object({
     attributes: z.array(zAttribute)
 });
 
+export const zAttachmentStorageType = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    title: z.string().min(1).max(256),
+    settingsSchema: z.record(z.unknown()),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zAttachmentStorage = z.object({
+    id: z.string().max(64).regex(/^[a-z][a-z0-9-]{0,63}$/),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    settings: z.record(z.unknown()),
+    maxUploadBytes: z.number().int().gte(1),
+    enabled: z.boolean(),
+    priority: z.number().int(),
+    skipOnError: z.boolean(),
+    updatedTimestamp: z.string().datetime()
+});
+
+export const zAttachmentStorageWrite = z.object({
+    id: z.string().max(64).regex(/^[a-z][a-z0-9-]{0,63}$/),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    settings: z.record(z.unknown()),
+    maxUploadBytes: z.number().int().gte(1),
+    enabled: z.boolean(),
+    priority: z.number().int(),
+    skipOnError: z.boolean()
+});
+
+export const zAttachmentStoragePatch = z.object({
+    settings: z.record(z.unknown()).optional(),
+    maxUploadBytes: z.number().int().gte(1).optional(),
+    enabled: z.boolean().optional(),
+    priority: z.number().int().optional(),
+    skipOnError: z.boolean().optional()
+});
+
+export const zTestAttachment = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    launchId: z.string().uuid(),
+    correlationId: z.string().uuid(),
+    testStartedTimestamp: z.string().datetime(),
+    name: z.string().min(1).max(256),
+    contentType: z.string().min(1).max(256),
+    sizeBytes: z.number().int().gte(0),
+    storageId: z.string().max(64),
+    storageKey: z.string().max(512),
+    createdTimestamp: z.string().datetime()
+});
+
 export const zCodeLanguage = z.object({
     id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
     label: z.string().min(1).max(64),
@@ -825,6 +875,112 @@ export const zReadTestArtifactPath = z.object({
  * 200
  */
 export const zReadTestArtifactResponse = zTestArtifact;
+
+/**
+ * 200
+ */
+export const zFindAttachmentStorageTypesResponse = z.object({
+    items: z.array(zAttachmentStorageType)
+});
+
+export const zReadAttachmentStorageTypePath = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/)
+});
+
+/**
+ * 200
+ */
+export const zReadAttachmentStorageTypeResponse = zAttachmentStorageType;
+
+/**
+ * 200
+ */
+export const zFindAttachmentStoragesResponse = z.object({
+    items: z.array(zAttachmentStorage)
+});
+
+export const zCreateAttachmentStorageBody = zAttachmentStorageWrite;
+
+/**
+ * 201
+ */
+export const zCreateAttachmentStorageResponse = zAttachmentStorage;
+
+export const zDeleteAttachmentStoragePath = z.object({
+    id: z.string().max(64).regex(/^[a-z][a-z0-9-]{0,63}$/)
+});
+
+export const zReadAttachmentStoragePath = z.object({
+    id: z.string().max(64).regex(/^[a-z][a-z0-9-]{0,63}$/)
+});
+
+/**
+ * 200
+ */
+export const zReadAttachmentStorageResponse = zAttachmentStorage;
+
+export const zPatchAttachmentStorageBody = zAttachmentStoragePatch;
+
+export const zPatchAttachmentStoragePath = z.object({
+    id: z.string().max(64).regex(/^[a-z][a-z0-9-]{0,63}$/)
+});
+
+/**
+ * 200
+ */
+export const zPatchAttachmentStorageResponse = zAttachmentStorage;
+
+export const zFindTestAttachmentsQuery = z.object({
+    limit: z.number().int().nullish().default(10),
+    offset: z.number().int().nullish().default(0),
+    testId: z.string().uuid().optional()
+});
+
+/**
+ * 200
+ */
+export const zFindTestAttachmentsResponse = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zTestAttachment)
+});
+
+export const zCreateTestAttachmentBody = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    name: z.string().min(1).max(256),
+    file: z.string().optional()
+});
+
+/**
+ * 201
+ */
+export const zCreateTestAttachmentResponse = zTestAttachment;
+
+export const zDeleteTestAttachmentPath = z.object({
+    id: z.string().uuid()
+});
+
+export const zReadTestAttachmentPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zReadTestAttachmentResponse = zTestAttachment;
+
+export const zReadTestAttachmentContentPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zReadTestAttachmentContentResponse = z.string();
 
 /**
  * 200

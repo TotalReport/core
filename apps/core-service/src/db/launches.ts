@@ -163,10 +163,17 @@ export class LaunchesDAO {
   }
 
   async deleteById(id: string): Promise<void> {
+    const { deleteAttachmentBlobs, TestAttachmentsDAO } = await import(
+      "./test-attachments.js"
+    );
+    const blobRefs = await new TestAttachmentsDAO(
+      this.db,
+    ).listBlobRefsForLaunchId(id);
     await this.db.transaction(async (tx) => {
       // cascade delete should handle related tables
       await tx.delete(launches).where(eq(launches.id, id));
     });
+    await deleteAttachmentBlobs(blobRefs);
   }
 }
 

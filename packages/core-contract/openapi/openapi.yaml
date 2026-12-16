@@ -2287,6 +2287,360 @@ paths:
                 type: object
                 properties: {}
       operationId: deleteTestArtifact
+  /v1/attachment-storage-types:
+    get:
+      summary: List attachment storage types (driver catalog).
+      tags: []
+      parameters: []
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AttachmentStorageType"
+                required:
+                  - items
+      operationId: findAttachmentStorageTypes
+  /v1/attachment-storage-types/{id}:
+    get:
+      summary: Read an attachment storage type.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+            pattern: "^[a-z][a-z0-9-]{0,31}$"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttachmentStorageType"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readAttachmentStorageType
+  /v1/attachment-storages:
+    get:
+      summary: List attachment storage instances.
+      tags: []
+      parameters: []
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AttachmentStorage"
+                required:
+                  - items
+      operationId: findAttachmentStorages
+    post:
+      summary: Create an attachment storage instance.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttachmentStorageWrite"
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttachmentStorage"
+        "409":
+          description: Storage with this id already exists.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+      operationId: createAttachmentStorage
+  /v1/attachment-storages/{id}:
+    get:
+      summary: Read an attachment storage instance.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+            pattern: "^[a-z][a-z0-9-]{0,63}$"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttachmentStorage"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readAttachmentStorage
+    patch:
+      summary: Update an attachment storage instance.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+            pattern: "^[a-z][a-z0-9-]{0,63}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttachmentStoragePatch"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttachmentStorage"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: patchAttachmentStorage
+    delete:
+      summary: Delete an unused attachment storage instance.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+            pattern: "^[a-z][a-z0-9-]{0,63}$"
+      responses:
+        "204":
+          description: "204"
+          content:
+            application/json:
+              schema: {}
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteAttachmentStorage
+  /v1/test-attachments:
+    post:
+      summary: Upload a test attachment.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: Client-provided attachment ID (must be UUIDv7).
+                testId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                file:
+                  type: string
+                  format: binary
+                  description: Binary file part (validated by multer + route handler, not JSON body).
+              required:
+                - id
+                - testId
+                - name
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestAttachment"
+        "409":
+          description: Attachment with this id already exists.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+      operationId: createTestAttachment
+    get:
+      summary: Find test attachments.
+      tags: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            default: 10
+            type: integer
+            nullable: true
+        - name: offset
+          in: query
+          schema:
+            default: 0
+            type: integer
+            nullable: true
+        - name: testId
+          in: query
+          description: Filter by parent test id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                      limit:
+                        type: integer
+                      offset:
+                        type: integer
+                    required:
+                      - total
+                      - limit
+                      - offset
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TestAttachment"
+                required:
+                  - pagination
+                  - items
+      operationId: findTestAttachments
+  /v1/test-attachments/{id}:
+    get:
+      summary: Read a test attachment by id.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestAttachment"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readTestAttachment
+    delete:
+      summary: Delete a test attachment.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: "204"
+          content:
+            application/json:
+              schema: {}
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteTestAttachment
+  /v1/test-attachments/{id}/content:
+    get:
+      summary: Download test attachment content.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readTestAttachmentContent
   /v1/code-languages:
     get:
       summary: List code language notations.
@@ -3069,6 +3423,161 @@ components:
         - name
         - payload
         - attributes
+    AttachmentStorageType:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+        settingsSchema:
+          type: object
+          additionalProperties: true
+          description: JSON Schema for storage instance settings.
+        createdTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - settingsSchema
+        - createdTimestamp
+    AttachmentStorage:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9-]{0,63}$"
+        typeId:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        settings:
+          type: object
+          additionalProperties: true
+        maxUploadBytes:
+          type: integer
+          minimum: 1
+        enabled:
+          type: boolean
+        priority:
+          type: integer
+        skipOnError:
+          type: boolean
+        updatedTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - typeId
+        - settings
+        - maxUploadBytes
+        - enabled
+        - priority
+        - skipOnError
+        - updatedTimestamp
+    AttachmentStorageWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9-]{0,63}$"
+        typeId:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        settings:
+          type: object
+          additionalProperties: true
+        maxUploadBytes:
+          type: integer
+          minimum: 1
+        enabled:
+          type: boolean
+        priority:
+          type: integer
+        skipOnError:
+          type: boolean
+      required:
+        - id
+        - typeId
+        - settings
+        - maxUploadBytes
+        - enabled
+        - priority
+        - skipOnError
+    AttachmentStoragePatch:
+      type: object
+      properties:
+        settings:
+          type: object
+          additionalProperties: true
+        maxUploadBytes:
+          type: integer
+          minimum: 1
+        enabled:
+          type: boolean
+        priority:
+          type: integer
+        skipOnError:
+          type: boolean
+      additionalProperties: false
+    TestAttachment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        testId:
+          type: string
+          format: uuid
+        launchId:
+          type: string
+          format: uuid
+        correlationId:
+          type: string
+          format: uuid
+        testStartedTimestamp:
+          type: string
+          format: date-time
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        contentType:
+          type: string
+          minLength: 1
+          maxLength: 256
+        sizeBytes:
+          type: integer
+          minimum: 0
+        storageId:
+          type: string
+          maxLength: 64
+        storageKey:
+          type: string
+          maxLength: 512
+        createdTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - testId
+        - launchId
+        - correlationId
+        - testStartedTimestamp
+        - name
+        - contentType
+        - sizeBytes
+        - storageId
+        - storageKey
+        - createdTimestamp
     CodeLanguage:
       type: object
       properties:

@@ -389,3 +389,29 @@ export const ENTITY_TYPES: {
   TEST: "test",
   AFTER_TEST: "afterTest",
 };
+
+/**
+ * Driver-owned attachment storage types. Seed syncs id/title/settingsSchema into DB.
+ */
+export const DEFAULT_ATTACHMENT_STORAGE_TYPES = {
+  FILESYSTEM: {
+    id: "filesystem",
+    title: "Local filesystem",
+    settingsSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["path"],
+      properties: {
+        path: {
+          type: "string",
+          minLength: 1,
+          description: "Absolute base directory for attachment files.",
+        },
+      },
+    } as Record<string, unknown>,
+  },
+};
+
+export const DEFAULT_ATTACHMENT_STORAGE_ID = "default";
+export const DEFAULT_ATTACHMENT_STORAGE_PATH = "/data/attachments";
+export const DEFAULT_ATTACHMENT_MAX_UPLOAD_BYTES = 52_428_800;

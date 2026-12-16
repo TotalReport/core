@@ -2,6 +2,7 @@ import bodyParser from "body-parser";
 import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import * as OpenApiValidator from "express-openapi-validator";
+import multer from "multer";
 import { ConflictError, ValidationError } from "./errors/errors.js";
 import { healthCheckRoute, setApiStarted } from "./routes/healthcheck.js";
 import {
@@ -34,6 +35,24 @@ import {
   findTestArtifactsRoute,
   readTestArtifactRoute,
 } from "./routes/test-artifacts.js";
+import {
+  findAttachmentStorageTypesRoute,
+  readAttachmentStorageTypeRoute,
+} from "./routes/attachment-storage-types.js";
+import {
+  createAttachmentStorageRoute,
+  deleteAttachmentStorageRoute,
+  findAttachmentStoragesRoute,
+  patchAttachmentStorageRoute,
+  readAttachmentStorageRoute,
+} from "./routes/attachment-storages.js";
+import {
+  createTestAttachmentRoute,
+  deleteTestAttachmentRoute,
+  findTestAttachmentsRoute,
+  readTestAttachmentContentRoute,
+  readTestAttachmentRoute,
+} from "./routes/test-attachments.js";
 import {
   findTestStatusGroupsRoute,
   findTestStatusesRoute,
@@ -81,6 +100,10 @@ app.get("/openapi", openapiSchema);
 // Authenticate requests for protected endpoints (whitelist openapi, healthcheck, and auth routes)
 app.use(authMiddleware);
 
+const attachmentUpload = multer({ storage: multer.memoryStorage() });
+// Multer must run before openapi-validator so the multipart stream is still available.
+app.post("/v1/test-attachments", attachmentUpload.single("file"));
+
 // Query/path params are always type-coerced (e.g. limit/offset to numbers, defaults applied);
 // `coerceTypes` would additionally coerce JSON bodies, so it stays off.
 app.use(
@@ -91,6 +114,7 @@ app.use(
     },
     validateResponses: false,
     ignoreUndocumented: true,
+    fileUploader: false,
   }),
 );
 
@@ -131,6 +155,33 @@ app.post("/v1/test-artifacts", wrapRoute(createTestArtifactRoute));
 app.get("/v1/test-artifacts", wrapRoute(findTestArtifactsRoute));
 app.get("/v1/test-artifacts/:id", wrapRoute(readTestArtifactRoute));
 app.delete("/v1/test-artifacts/:id", wrapRoute(deleteTestArtifactRoute));
+
+app.get(
+  "/v1/attachment-storage-types",
+  wrapRoute(findAttachmentStorageTypesRoute),
+);
+app.get(
+  "/v1/attachment-storage-types/:id",
+  wrapRoute(readAttachmentStorageTypeRoute),
+);
+
+app.get("/v1/attachment-storages", wrapRoute(findAttachmentStoragesRoute));
+app.post("/v1/attachment-storages", wrapRoute(createAttachmentStorageRoute));
+app.get("/v1/attachment-storages/:id", wrapRoute(readAttachmentStorageRoute));
+app.patch("/v1/attachment-storages/:id", wrapRoute(patchAttachmentStorageRoute));
+app.delete(
+  "/v1/attachment-storages/:id",
+  wrapRoute(deleteAttachmentStorageRoute),
+);
+
+app.post("/v1/test-attachments", wrapRoute(createTestAttachmentRoute));
+app.get("/v1/test-attachments", wrapRoute(findTestAttachmentsRoute));
+app.get("/v1/test-attachments/:id", wrapRoute(readTestAttachmentRoute));
+app.get(
+  "/v1/test-attachments/:id/content",
+  wrapRoute(readTestAttachmentContentRoute),
+);
+app.delete("/v1/test-attachments/:id", wrapRoute(deleteTestAttachmentRoute));
 
 app.get("/v1/code-languages", wrapRoute(findCodeLanguagesRoute));
 app.post("/v1/code-languages", wrapRoute(createCodeLanguageRoute));

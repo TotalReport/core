@@ -1,4 +1,29 @@
 CREATE TYPE "public"."test_entity_types" AS ENUM('beforeTest', 'test', 'afterTest');--> statement-breakpoint
+CREATE TABLE "artifact_types" (
+	"id" varchar(32) PRIMARY KEY NOT NULL,
+	"title" varchar(256) NOT NULL,
+	"schema" jsonb NOT NULL,
+	"created_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "attachment_storage_types" (
+	"id" varchar(32) PRIMARY KEY NOT NULL,
+	"title" varchar(256) NOT NULL,
+	"settings_schema" jsonb NOT NULL,
+	"created_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "attachment_storages" (
+	"id" varchar(64) PRIMARY KEY NOT NULL,
+	"type_id" varchar(32) NOT NULL,
+	"settings" jsonb NOT NULL,
+	"max_upload_bytes" bigint NOT NULL,
+	"enabled" boolean NOT NULL,
+	"priority" integer NOT NULL,
+	"skip_on_error" boolean NOT NULL,
+	"updated_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "auth_providers" (
 	"id" bigserial PRIMARY KEY NOT NULL,
 	"user_id" bigint NOT NULL,
@@ -7,6 +32,28 @@ CREATE TABLE "auth_providers" (
 	"profile" json,
 	"created_timestamp" timestamp NOT NULL,
 	"updated_timestamp" timestamp
+);
+--> statement-breakpoint
+CREATE TABLE "code_languages" (
+	"id" varchar(32) PRIMARY KEY NOT NULL,
+	"label" varchar(64) NOT NULL,
+	"separators" json NOT NULL,
+	"fallback_separators" json NOT NULL,
+	"title_separator" varchar(16),
+	"head_separator" varchar(16) NOT NULL,
+	"path_separator" varchar(16) NOT NULL,
+	"after_file_separator" varchar(16),
+	"file_extensions" json NOT NULL,
+	"method_rule" varchar(16) NOT NULL,
+	"strip_calls" boolean NOT NULL,
+	"strip_indexes" boolean NOT NULL,
+	"parameter_style" varchar(16) NOT NULL,
+	"pytest_markers" json NOT NULL,
+	"null_literal" varchar(16) NOT NULL,
+	"true_literal" varchar(16) NOT NULL,
+	"false_literal" varchar(16) NOT NULL,
+	"builtin" boolean DEFAULT false NOT NULL,
+	"created_timestamp" timestamp NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "launch_attributes" (
@@ -33,6 +80,33 @@ CREATE TABLE "sessions" (
 	"last_used_timestamp" timestamp
 );
 --> statement-breakpoint
+CREATE TABLE "test_artifact_attributes" (
+	"id" bigserial PRIMARY KEY NOT NULL,
+	"artifact_id" uuid NOT NULL,
+	"key" varchar(256) DEFAULT '' NOT NULL,
+	"value" varchar(256) NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "test_artifacts" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"test_id" uuid NOT NULL,
+	"type_id" varchar(32) NOT NULL,
+	"name" varchar(256) NOT NULL,
+	"payload" jsonb NOT NULL,
+	"created_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "test_attachments" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"test_id" uuid NOT NULL,
+	"name" varchar(256) NOT NULL,
+	"content_type" varchar(256) NOT NULL,
+	"size_bytes" bigint NOT NULL,
+	"storage_id" varchar(64) NOT NULL,
+	"storage_key" varchar(512) NOT NULL,
+	"created_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "test_entities" (
 	"launch_id" uuid NOT NULL,
 	"id" uuid PRIMARY KEY NOT NULL,
@@ -46,7 +120,11 @@ CREATE TABLE "test_entities" (
 	"title_hash" uuid NOT NULL,
 	"arguments_hash" uuid NOT NULL,
 	"external_arguments_hash" uuid NOT NULL,
-	"business_path" varchar(1024) DEFAULT '' NOT NULL
+	"business_path" varchar(1024) DEFAULT '' NOT NULL,
+	"code_language" varchar(32) DEFAULT '' NOT NULL,
+	"code_path" varchar(2048) DEFAULT '' NOT NULL,
+	"code_head" varchar(2048) DEFAULT '' NOT NULL,
+	"code_method" varchar(1024) DEFAULT '' NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "test_entity_attributes" (
@@ -94,19 +172,34 @@ CREATE TABLE "users" (
 	"updated_timestamp" timestamp
 );
 --> statement-breakpoint
+ALTER TABLE "attachment_storages" ADD CONSTRAINT "attachment_storages_type_id_attachment_storage_types_id_fk" FOREIGN KEY ("type_id") REFERENCES "public"."attachment_storage_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "auth_providers" ADD CONSTRAINT "auth_providers_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "launch_attributes" ADD CONSTRAINT "launch_attributes_launch_id_launches_id_fk" FOREIGN KEY ("launch_id") REFERENCES "public"."launches"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_artifact_attributes" ADD CONSTRAINT "test_artifact_attributes_artifact_id_test_artifacts_id_fk" FOREIGN KEY ("artifact_id") REFERENCES "public"."test_artifacts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_artifacts" ADD CONSTRAINT "test_artifacts_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_artifacts" ADD CONSTRAINT "test_artifacts_type_id_artifact_types_id_fk" FOREIGN KEY ("type_id") REFERENCES "public"."artifact_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_attachments" ADD CONSTRAINT "test_attachments_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_attachments" ADD CONSTRAINT "test_attachments_storage_id_attachment_storages_id_fk" FOREIGN KEY ("storage_id") REFERENCES "public"."attachment_storages"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_entities" ADD CONSTRAINT "test_entities_launch_id_launches_id_fk" FOREIGN KEY ("launch_id") REFERENCES "public"."launches"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_entities" ADD CONSTRAINT "test_entities_status_id_test_statuses_id_fk" FOREIGN KEY ("status_id") REFERENCES "public"."test_statuses"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_entity_attributes" ADD CONSTRAINT "test_entity_attributes_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_entity_steps" ADD CONSTRAINT "test_entity_steps_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_statuses" ADD CONSTRAINT "test_statuses_group_id_test_status_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "public"."test_status_groups"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "attachment_storages_enabled_priority_idx" ON "attachment_storages" USING btree ("enabled","priority","id");--> statement-breakpoint
 CREATE INDEX "launch_attributes_launch_id_idx" ON "launch_attributes" USING btree ("launch_id");--> statement-breakpoint
 CREATE INDEX "launch_attributes_key_value_idx" ON "launch_attributes" USING btree ("key","value");--> statement-breakpoint
 CREATE UNIQUE INDEX "launch_attributes_unique_idx" ON "launch_attributes" USING btree ("launch_id","key","value");--> statement-breakpoint
+CREATE INDEX "test_artifact_attributes_artifact_id_idx" ON "test_artifact_attributes" USING btree ("artifact_id");--> statement-breakpoint
+CREATE INDEX "test_artifact_attributes_key_value_idx" ON "test_artifact_attributes" USING btree ("key","value");--> statement-breakpoint
+CREATE UNIQUE INDEX "test_artifact_attributes_unique_idx" ON "test_artifact_attributes" USING btree ("artifact_id","key","value");--> statement-breakpoint
+CREATE INDEX "test_artifacts_test_id_idx" ON "test_artifacts" USING btree ("test_id");--> statement-breakpoint
+CREATE INDEX "test_artifacts_type_id_created_timestamp_idx" ON "test_artifacts" USING btree ("type_id","created_timestamp");--> statement-breakpoint
+CREATE INDEX "test_attachments_test_id_idx" ON "test_attachments" USING btree ("test_id");--> statement-breakpoint
+CREATE INDEX "test_attachments_storage_id_idx" ON "test_attachments" USING btree ("storage_id");--> statement-breakpoint
 CREATE INDEX "test_entities_launch_id_idx" ON "test_entities" USING btree ("launch_id");--> statement-breakpoint
 CREATE INDEX "test_entities_business_path_idx" ON "test_entities" USING btree ("business_path");--> statement-breakpoint
+CREATE INDEX "test_entities_code_head_idx" ON "test_entities" USING btree ("code_head");--> statement-breakpoint
 CREATE INDEX "test_entity_attributes_test_id_idx" ON "test_entity_attributes" USING btree ("test_id");--> statement-breakpoint
 CREATE INDEX "test_entity_attributes_key_value_idx" ON "test_entity_attributes" USING btree ("key","value");--> statement-breakpoint
 CREATE UNIQUE INDEX "test_entity_attributes_unique_idx" ON "test_entity_attributes" USING btree ("test_id","key","value");--> statement-breakpoint

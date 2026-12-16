@@ -74,6 +74,67 @@ export type TestArtifactWrite = {
     attributes: Array<Attribute>;
 };
 
+export type AttachmentStorageType = {
+    id: string;
+    title: string;
+    /**
+     * JSON Schema for storage instance settings.
+     */
+    settingsSchema: {
+        [key: string]: unknown;
+    };
+    createdTimestamp: string;
+};
+
+export type AttachmentStorage = {
+    id: string;
+    typeId: string;
+    settings: {
+        [key: string]: unknown;
+    };
+    maxUploadBytes: number;
+    enabled: boolean;
+    priority: number;
+    skipOnError: boolean;
+    updatedTimestamp: string;
+};
+
+export type AttachmentStorageWrite = {
+    id: string;
+    typeId: string;
+    settings: {
+        [key: string]: unknown;
+    };
+    maxUploadBytes: number;
+    enabled: boolean;
+    priority: number;
+    skipOnError: boolean;
+};
+
+export type AttachmentStoragePatch = {
+    settings?: {
+        [key: string]: unknown;
+    };
+    maxUploadBytes?: number;
+    enabled?: boolean;
+    priority?: number;
+    skipOnError?: boolean;
+};
+
+export type TestAttachment = {
+    id: string;
+    testId: string;
+    launchId: string;
+    correlationId: string;
+    testStartedTimestamp: string;
+    name: string;
+    contentType: string;
+    sizeBytes: number;
+    storageId: string;
+    storageKey: string;
+    createdTimestamp: string;
+};
+
 export type CodeLanguage = {
     id: string;
     label: string;
@@ -1534,6 +1595,336 @@ export type ReadTestArtifactResponses = {
 };
 
 export type ReadTestArtifactResponse = ReadTestArtifactResponses[keyof ReadTestArtifactResponses];
+
+export type FindAttachmentStorageTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/attachment-storage-types';
+};
+
+export type FindAttachmentStorageTypesResponses = {
+    /**
+     * 200
+     */
+    200: {
+        items: Array<AttachmentStorageType>;
+    };
+};
+
+export type FindAttachmentStorageTypesResponse = FindAttachmentStorageTypesResponses[keyof FindAttachmentStorageTypesResponses];
+
+export type ReadAttachmentStorageTypeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/attachment-storage-types/{id}';
+};
+
+export type ReadAttachmentStorageTypeErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadAttachmentStorageTypeError = ReadAttachmentStorageTypeErrors[keyof ReadAttachmentStorageTypeErrors];
+
+export type ReadAttachmentStorageTypeResponses = {
+    /**
+     * 200
+     */
+    200: AttachmentStorageType;
+};
+
+export type ReadAttachmentStorageTypeResponse = ReadAttachmentStorageTypeResponses[keyof ReadAttachmentStorageTypeResponses];
+
+export type FindAttachmentStoragesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/attachment-storages';
+};
+
+export type FindAttachmentStoragesResponses = {
+    /**
+     * 200
+     */
+    200: {
+        items: Array<AttachmentStorage>;
+    };
+};
+
+export type FindAttachmentStoragesResponse = FindAttachmentStoragesResponses[keyof FindAttachmentStoragesResponses];
+
+export type CreateAttachmentStorageData = {
+    body: AttachmentStorageWrite;
+    path?: never;
+    query?: never;
+    url: '/v1/attachment-storages';
+};
+
+export type CreateAttachmentStorageErrors = {
+    /**
+     * Storage with this id already exists.
+     */
+    409: {
+        message?: string;
+    };
+};
+
+export type CreateAttachmentStorageError = CreateAttachmentStorageErrors[keyof CreateAttachmentStorageErrors];
+
+export type CreateAttachmentStorageResponses = {
+    /**
+     * 201
+     */
+    201: AttachmentStorage;
+};
+
+export type CreateAttachmentStorageResponse = CreateAttachmentStorageResponses[keyof CreateAttachmentStorageResponses];
+
+export type DeleteAttachmentStorageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/attachment-storages/{id}';
+};
+
+export type DeleteAttachmentStorageErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteAttachmentStorageError = DeleteAttachmentStorageErrors[keyof DeleteAttachmentStorageErrors];
+
+export type DeleteAttachmentStorageResponses = {
+    /**
+     * 204
+     */
+    204: unknown;
+};
+
+export type ReadAttachmentStorageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/attachment-storages/{id}';
+};
+
+export type ReadAttachmentStorageErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadAttachmentStorageError = ReadAttachmentStorageErrors[keyof ReadAttachmentStorageErrors];
+
+export type ReadAttachmentStorageResponses = {
+    /**
+     * 200
+     */
+    200: AttachmentStorage;
+};
+
+export type ReadAttachmentStorageResponse = ReadAttachmentStorageResponses[keyof ReadAttachmentStorageResponses];
+
+export type PatchAttachmentStorageData = {
+    body: AttachmentStoragePatch;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/attachment-storages/{id}';
+};
+
+export type PatchAttachmentStorageErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type PatchAttachmentStorageError = PatchAttachmentStorageErrors[keyof PatchAttachmentStorageErrors];
+
+export type PatchAttachmentStorageResponses = {
+    /**
+     * 200
+     */
+    200: AttachmentStorage;
+};
+
+export type PatchAttachmentStorageResponse = PatchAttachmentStorageResponses[keyof PatchAttachmentStorageResponses];
+
+export type FindTestAttachmentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number | null;
+        offset?: number | null;
+        /**
+         * Filter by parent test id.
+         */
+        testId?: string;
+    };
+    url: '/v1/test-attachments';
+};
+
+export type FindTestAttachmentsResponses = {
+    /**
+     * 200
+     */
+    200: {
+        pagination: {
+            total: number;
+            limit: number;
+            offset: number;
+        };
+        items: Array<TestAttachment>;
+    };
+};
+
+export type FindTestAttachmentsResponse = FindTestAttachmentsResponses[keyof FindTestAttachmentsResponses];
+
+export type CreateTestAttachmentData = {
+    body: {
+        /**
+         * Client-provided attachment ID (must be UUIDv7).
+         */
+        id: string;
+        testId: string;
+        name: string;
+        /**
+         * Binary file part (validated by multer + route handler, not JSON body).
+         */
+        file?: Blob | File;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/test-attachments';
+};
+
+export type CreateTestAttachmentErrors = {
+    /**
+     * Attachment with this id already exists.
+     */
+    409: {
+        message?: string;
+    };
+};
+
+export type CreateTestAttachmentError = CreateTestAttachmentErrors[keyof CreateTestAttachmentErrors];
+
+export type CreateTestAttachmentResponses = {
+    /**
+     * 201
+     */
+    201: TestAttachment;
+};
+
+export type CreateTestAttachmentResponse = CreateTestAttachmentResponses[keyof CreateTestAttachmentResponses];
+
+export type DeleteTestAttachmentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/test-attachments/{id}';
+};
+
+export type DeleteTestAttachmentErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteTestAttachmentError = DeleteTestAttachmentErrors[keyof DeleteTestAttachmentErrors];
+
+export type DeleteTestAttachmentResponses = {
+    /**
+     * 204
+     */
+    204: unknown;
+};
+
+export type ReadTestAttachmentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/test-attachments/{id}';
+};
+
+export type ReadTestAttachmentErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadTestAttachmentError = ReadTestAttachmentErrors[keyof ReadTestAttachmentErrors];
+
+export type ReadTestAttachmentResponses = {
+    /**
+     * 200
+     */
+    200: TestAttachment;
+};
+
+export type ReadTestAttachmentResponse = ReadTestAttachmentResponses[keyof ReadTestAttachmentResponses];
+
+export type ReadTestAttachmentContentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/test-attachments/{id}/content';
+};
+
+export type ReadTestAttachmentContentErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadTestAttachmentContentError = ReadTestAttachmentContentErrors[keyof ReadTestAttachmentContentErrors];
+
+export type ReadTestAttachmentContentResponses = {
+    /**
+     * 200
+     */
+    200: Blob | File;
+};
+
+export type ReadTestAttachmentContentResponse = ReadTestAttachmentContentResponses[keyof ReadTestAttachmentContentResponses];
 
 export type FindCodeLanguagesData = {
     body?: never;

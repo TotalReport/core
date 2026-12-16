@@ -99,6 +99,27 @@ export const createApiClient = (
     findTestArtifacts: bind(client, sdk.findTestArtifacts as SdkFn),
     readTestArtifact: bind(client, sdk.readTestArtifact as SdkFn),
     deleteTestArtifact: bind(client, sdk.deleteTestArtifact as SdkFn),
+    findAttachmentStorageTypes: bind(
+      client,
+      sdk.findAttachmentStorageTypes as SdkFn,
+    ),
+    readAttachmentStorageType: bind(
+      client,
+      sdk.readAttachmentStorageType as SdkFn,
+    ),
+    findAttachmentStorages: bind(client, sdk.findAttachmentStorages as SdkFn),
+    createAttachmentStorage: bind(client, sdk.createAttachmentStorage as SdkFn),
+    readAttachmentStorage: bind(client, sdk.readAttachmentStorage as SdkFn),
+    patchAttachmentStorage: bind(client, sdk.patchAttachmentStorage as SdkFn),
+    deleteAttachmentStorage: bind(client, sdk.deleteAttachmentStorage as SdkFn),
+    createTestAttachment: bind(client, sdk.createTestAttachment as SdkFn),
+    findTestAttachments: bind(client, sdk.findTestAttachments as SdkFn),
+    readTestAttachment: bind(client, sdk.readTestAttachment as SdkFn),
+    readTestAttachmentContent: bind(
+      client,
+      sdk.readTestAttachmentContent as SdkFn,
+    ),
+    deleteTestAttachment: bind(client, sdk.deleteTestAttachment as SdkFn),
     findCodeLanguages: bind(client, sdk.findCodeLanguages as SdkFn),
     createCodeLanguage: bind(client, sdk.createCodeLanguage as SdkFn),
     readCodeLanguage: bind(client, sdk.readCodeLanguage as SdkFn),
@@ -151,6 +172,18 @@ export type ApiClient = {
   findTestArtifacts: (options?: CallOptions) => Promise<ApiResult>;
   readTestArtifact: (options?: CallOptions) => Promise<ApiResult>;
   deleteTestArtifact: (options?: CallOptions) => Promise<ApiResult>;
+  findAttachmentStorageTypes: (options?: CallOptions) => Promise<ApiResult>;
+  readAttachmentStorageType: (options?: CallOptions) => Promise<ApiResult>;
+  findAttachmentStorages: (options?: CallOptions) => Promise<ApiResult>;
+  createAttachmentStorage: (options?: CallOptions) => Promise<ApiResult>;
+  readAttachmentStorage: (options?: CallOptions) => Promise<ApiResult>;
+  patchAttachmentStorage: (options?: CallOptions) => Promise<ApiResult>;
+  deleteAttachmentStorage: (options?: CallOptions) => Promise<ApiResult>;
+  createTestAttachment: (options?: CallOptions) => Promise<ApiResult>;
+  findTestAttachments: (options?: CallOptions) => Promise<ApiResult>;
+  readTestAttachment: (options?: CallOptions) => Promise<ApiResult>;
+  readTestAttachmentContent: (options?: CallOptions) => Promise<ApiResult>;
+  deleteTestAttachment: (options?: CallOptions) => Promise<ApiResult>;
   findCodeLanguages: (options?: CallOptions) => Promise<ApiResult>;
   createCodeLanguage: (options?: CallOptions) => Promise<ApiResult>;
   readCodeLanguage: (options?: CallOptions) => Promise<ApiResult>;

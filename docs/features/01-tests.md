@@ -28,5 +28,6 @@ The test entities have the next characteristics:
 12. Business path — slash-separated business ancestry for the Business tree (see [`06-business-path.md`](./06-business-path.md))
 13. Code path — language-specific source location for the code tree (see [`07-code-path.md`](./07-code-path.md))
 14. Artifacts — typed JSON measurements attached to the test and searchable on their own (see [`08-artifacts.md`](./08-artifacts.md))
+15. Attachments — opaque files (screenshots, archives) stored outside the database (see [`09-attachments.md`](./09-attachments.md))
 
 Every argument or external argument has a name, a type, and a value.

@@ -3,6 +3,7 @@ import {
   bigserial,
   boolean,
   index,
+  integer,
   json,
   jsonb,
   pgEnum,
@@ -281,6 +282,78 @@ export const testArtifactAttributes = pgTable(
       table.key,
       table.value,
     ),
+  ],
+);
+
+/**
+ * Driver-owned catalog of attachment storage backends (synced from code).
+ */
+export const attachmentStorageTypes = pgTable("attachment_storage_types", {
+  id: varchar("id", { length: 32 }).primaryKey(),
+  title: varchar("title", { length: 256 }).notNull(),
+  settingsSchema: jsonb("settings_schema")
+    .$type<Record<string, unknown>>()
+    .notNull(),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+});
+
+/**
+ * Configured storage instances. Writes pick among enabled rows by priority.
+ */
+export const attachmentStorages = pgTable(
+  "attachment_storages",
+  {
+    id: varchar("id", { length: 64 }).primaryKey(),
+    typeId: varchar("type_id", { length: 32 })
+      .references(() => attachmentStorageTypes.id)
+      .notNull(),
+    settings: jsonb("settings").$type<Record<string, unknown>>().notNull(),
+    maxUploadBytes: bigint("max_upload_bytes", { mode: "number" }).notNull(),
+    enabled: boolean("enabled").notNull(),
+    priority: integer("priority").notNull(),
+    skipOnError: boolean("skip_on_error").notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+  },
+  (table) => [
+    index("attachment_storages_enabled_priority_idx").on(
+      table.enabled,
+      table.priority,
+      table.id,
+    ),
+  ],
+);
+
+/**
+ * Opaque file attached to a test entity; bytes live in the referenced storage.
+ */
+export const testAttachments = pgTable(
+  "test_attachments",
+  {
+    id: uuid("id").primaryKey(),
+    testId: uuid("test_id")
+      .references(() => testEntities.id, { onDelete: "cascade" })
+      .notNull(),
+    name: varchar("name", { length: 256 }).notNull(),
+    contentType: varchar("content_type", { length: 256 }).notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
+    storageId: varchar("storage_id", { length: 64 })
+      .references(() => attachmentStorages.id)
+      .notNull(),
+    storageKey: varchar("storage_key", { length: 512 }).notNull(),
+    createdTimestamp: timestamp("created_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+  },
+  (table) => [
+    index("test_attachments_test_id_idx").on(table.testId),
+    index("test_attachments_storage_id_idx").on(table.storageId),
   ],
 );
 

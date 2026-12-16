@@ -29,6 +29,8 @@ services:
     environment:
       - NODE_ENV=production
       - DB_URL=${DB_URL}
+      - STORAGE_PATH=/data/attachments
+      - STORAGE_MAX_UPLOAD_BYTES=52428800
 
 
   total-report-core-service:
@@ -45,7 +47,15 @@ services:
       - NODE_ENV=production
       - CORE_SERVICE_PORT=${CORE_SERVICE_PORT}
       - DB_URL=${DB_URL}
+      - STORAGE_PATH=/data/attachments
+    volumes:
+      - attachment-data:/data/attachments
+      - attachment-reserve:/data/attachments-reserve
     expose:
       - "${CORE_SERVICE_PORT}"
     ports:
       - "${CORE_SERVICE_PORT}:${CORE_SERVICE_PORT}"
+
+volumes:
+  attachment-data:
+  attachment-reserve:

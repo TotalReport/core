@@ -205,9 +205,16 @@ export class TestsDAO {
    * @param id Id of the test entity.
    */
   async deleteById(id: string): Promise<void> {
+    const { deleteAttachmentBlobs, TestAttachmentsDAO } = await import(
+      "./test-attachments.js"
+    );
+    const blobRefs = await new TestAttachmentsDAO(this.db).listBlobRefsForTestIds([
+      id,
+    ]);
     await this.db.transaction(async (tx) => {
       await tx.delete(testEntities).where(eq(testEntities.id, id));
     });
+    await deleteAttachmentBlobs(blobRefs);
   }
 
   protected findRowById = async (

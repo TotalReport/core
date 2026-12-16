@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { createArtifactType, createCodeLanguage, createLaunch, createTest, createTestArtifact, createTestStep, deleteArtifactType, deleteCodeLanguage, deleteLaunch, deleteTest, deleteTestArtifact, deleteTestStep, findArtifactTypes, findBusinessTree, findCodeLanguages, findCodeTree, findLaunches, findLaunchesCount, findTestArtifacts, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, oauthCallback, type Options, patchArtifactType, patchCodeLanguage, patchLaunch, patchTest, patchTestStep, readArtifactType, readCodeLanguage, readLaunch, readTest, readTestArtifact, readTestStatus, readTestStatusGroup, readTestStep, refreshToken, register } from '../sdk.gen.js';
-import type { CreateArtifactTypeData, CreateArtifactTypeResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateLaunchData, CreateLaunchResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteLaunchData, DeleteLaunchError, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindBusinessTreeData, FindBusinessTreeResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindCodeTreeData, FindCodeTreeResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse } from '../types.gen.js';
+import { createArtifactType, createAttachmentStorage, createCodeLanguage, createLaunch, createTest, createTestArtifact, createTestAttachment, createTestStep, deleteArtifactType, deleteAttachmentStorage, deleteCodeLanguage, deleteLaunch, deleteTest, deleteTestArtifact, deleteTestAttachment, deleteTestStep, findArtifactTypes, findAttachmentStorages, findAttachmentStorageTypes, findBusinessTree, findCodeLanguages, findCodeTree, findLaunches, findLaunchesCount, findTestArtifacts, findTestAttachments, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, oauthCallback, type Options, patchArtifactType, patchAttachmentStorage, patchCodeLanguage, patchLaunch, patchTest, patchTestStep, readArtifactType, readAttachmentStorage, readAttachmentStorageType, readCodeLanguage, readLaunch, readTest, readTestArtifact, readTestAttachment, readTestAttachmentContent, readTestStatus, readTestStatusGroup, readTestStep, refreshToken, register } from '../sdk.gen.js';
+import type { CreateArtifactTypeData, CreateArtifactTypeResponse, CreateAttachmentStorageData, CreateAttachmentStorageError, CreateAttachmentStorageResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateLaunchData, CreateLaunchResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestAttachmentData, CreateTestAttachmentError, CreateTestAttachmentResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteAttachmentStorageData, DeleteAttachmentStorageError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteLaunchData, DeleteLaunchError, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestAttachmentData, DeleteTestAttachmentError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindAttachmentStoragesData, FindAttachmentStoragesResponse, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponse, FindBusinessTreeData, FindBusinessTreeResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindCodeTreeData, FindCodeTreeResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestAttachmentsData, FindTestAttachmentsResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchAttachmentStorageData, PatchAttachmentStorageError, PatchAttachmentStorageResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadAttachmentStorageData, ReadAttachmentStorageError, ReadAttachmentStorageResponse, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeError, ReadAttachmentStorageTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestAttachmentContentData, ReadTestAttachmentContentError, ReadTestAttachmentContentResponse, ReadTestAttachmentData, ReadTestAttachmentError, ReadTestAttachmentResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -682,6 +682,247 @@ export const readTestArtifactOptions = (options: Options<ReadTestArtifactData>) 
         return data;
     },
     queryKey: readTestArtifactQueryKey(options)
+});
+
+export const findAttachmentStorageTypesQueryKey = (options?: Options<FindAttachmentStorageTypesData>) => createQueryKey('findAttachmentStorageTypes', options);
+
+/**
+ * List attachment storage types (driver catalog).
+ */
+export const findAttachmentStorageTypesOptions = (options?: Options<FindAttachmentStorageTypesData>) => queryOptions<FindAttachmentStorageTypesResponse, DefaultError, FindAttachmentStorageTypesResponse, ReturnType<typeof findAttachmentStorageTypesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findAttachmentStorageTypes({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findAttachmentStorageTypesQueryKey(options)
+});
+
+export const readAttachmentStorageTypeQueryKey = (options: Options<ReadAttachmentStorageTypeData>) => createQueryKey('readAttachmentStorageType', options);
+
+/**
+ * Read an attachment storage type.
+ */
+export const readAttachmentStorageTypeOptions = (options: Options<ReadAttachmentStorageTypeData>) => queryOptions<ReadAttachmentStorageTypeResponse, ReadAttachmentStorageTypeError, ReadAttachmentStorageTypeResponse, ReturnType<typeof readAttachmentStorageTypeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readAttachmentStorageType({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readAttachmentStorageTypeQueryKey(options)
+});
+
+export const findAttachmentStoragesQueryKey = (options?: Options<FindAttachmentStoragesData>) => createQueryKey('findAttachmentStorages', options);
+
+/**
+ * List attachment storage instances.
+ */
+export const findAttachmentStoragesOptions = (options?: Options<FindAttachmentStoragesData>) => queryOptions<FindAttachmentStoragesResponse, DefaultError, FindAttachmentStoragesResponse, ReturnType<typeof findAttachmentStoragesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findAttachmentStorages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findAttachmentStoragesQueryKey(options)
+});
+
+/**
+ * Create an attachment storage instance.
+ */
+export const createAttachmentStorageMutation = (options?: Partial<Options<CreateAttachmentStorageData>>): UseMutationOptions<CreateAttachmentStorageResponse, CreateAttachmentStorageError, Options<CreateAttachmentStorageData>> => {
+    const mutationOptions: UseMutationOptions<CreateAttachmentStorageResponse, CreateAttachmentStorageError, Options<CreateAttachmentStorageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createAttachmentStorage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete an unused attachment storage instance.
+ */
+export const deleteAttachmentStorageMutation = (options?: Partial<Options<DeleteAttachmentStorageData>>): UseMutationOptions<unknown, DeleteAttachmentStorageError, Options<DeleteAttachmentStorageData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DeleteAttachmentStorageError, Options<DeleteAttachmentStorageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteAttachmentStorage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readAttachmentStorageQueryKey = (options: Options<ReadAttachmentStorageData>) => createQueryKey('readAttachmentStorage', options);
+
+/**
+ * Read an attachment storage instance.
+ */
+export const readAttachmentStorageOptions = (options: Options<ReadAttachmentStorageData>) => queryOptions<ReadAttachmentStorageResponse, ReadAttachmentStorageError, ReadAttachmentStorageResponse, ReturnType<typeof readAttachmentStorageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readAttachmentStorage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readAttachmentStorageQueryKey(options)
+});
+
+/**
+ * Update an attachment storage instance.
+ */
+export const patchAttachmentStorageMutation = (options?: Partial<Options<PatchAttachmentStorageData>>): UseMutationOptions<PatchAttachmentStorageResponse, PatchAttachmentStorageError, Options<PatchAttachmentStorageData>> => {
+    const mutationOptions: UseMutationOptions<PatchAttachmentStorageResponse, PatchAttachmentStorageError, Options<PatchAttachmentStorageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await patchAttachmentStorage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const findTestAttachmentsQueryKey = (options?: Options<FindTestAttachmentsData>) => createQueryKey('findTestAttachments', options);
+
+/**
+ * Find test attachments.
+ */
+export const findTestAttachmentsOptions = (options?: Options<FindTestAttachmentsData>) => queryOptions<FindTestAttachmentsResponse, DefaultError, FindTestAttachmentsResponse, ReturnType<typeof findTestAttachmentsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findTestAttachments({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findTestAttachmentsQueryKey(options)
+});
+
+export const findTestAttachmentsInfiniteQueryKey = (options?: Options<FindTestAttachmentsData>): QueryKey<Options<FindTestAttachmentsData>> => createQueryKey('findTestAttachments', options, true);
+
+/**
+ * Find test attachments.
+ */
+export const findTestAttachmentsInfiniteOptions = (options?: Options<FindTestAttachmentsData>) => {
+    const opts = infiniteQueryOptions<FindTestAttachmentsResponse, DefaultError, InfiniteData<FindTestAttachmentsResponse>, QueryKey<Options<FindTestAttachmentsData>>, number | null | Pick<QueryKey<Options<FindTestAttachmentsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<FindTestAttachmentsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await findTestAttachments({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: findTestAttachmentsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Upload a test attachment.
+ */
+export const createTestAttachmentMutation = (options?: Partial<Options<CreateTestAttachmentData>>): UseMutationOptions<CreateTestAttachmentResponse, CreateTestAttachmentError, Options<CreateTestAttachmentData>> => {
+    const mutationOptions: UseMutationOptions<CreateTestAttachmentResponse, CreateTestAttachmentError, Options<CreateTestAttachmentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createTestAttachment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a test attachment.
+ */
+export const deleteTestAttachmentMutation = (options?: Partial<Options<DeleteTestAttachmentData>>): UseMutationOptions<unknown, DeleteTestAttachmentError, Options<DeleteTestAttachmentData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DeleteTestAttachmentError, Options<DeleteTestAttachmentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteTestAttachment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readTestAttachmentQueryKey = (options: Options<ReadTestAttachmentData>) => createQueryKey('readTestAttachment', options);
+
+/**
+ * Read a test attachment by id.
+ */
+export const readTestAttachmentOptions = (options: Options<ReadTestAttachmentData>) => queryOptions<ReadTestAttachmentResponse, ReadTestAttachmentError, ReadTestAttachmentResponse, ReturnType<typeof readTestAttachmentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readTestAttachment({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readTestAttachmentQueryKey(options)
+});
+
+export const readTestAttachmentContentQueryKey = (options: Options<ReadTestAttachmentContentData>) => createQueryKey('readTestAttachmentContent', options);
+
+/**
+ * Download test attachment content.
+ */
+export const readTestAttachmentContentOptions = (options: Options<ReadTestAttachmentContentData>) => queryOptions<ReadTestAttachmentContentResponse, ReadTestAttachmentContentError, ReadTestAttachmentContentResponse, ReturnType<typeof readTestAttachmentContentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readTestAttachmentContent({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readTestAttachmentContentQueryKey(options)
 });
 
 export const findCodeLanguagesQueryKey = (options?: Options<FindCodeLanguagesData>) => createQueryKey('findCodeLanguages', options);
