@@ -1,7 +1,10 @@
 import { Link } from '@modern-js/runtime/router';
+import { formatDistanceToNow } from 'date-fns';
 import { ChevronDown, ChevronRight, FileText, Folder } from 'lucide-react';
 import { useState } from 'react';
+import { AttributeBadges } from '@/components/ui/attribute-badges.js';
 import { StatusDot } from '@/containers/test-statistics/status-dot.js';
+import { StatusPill } from '@/containers/test-status/test-status-pill.jsx';
 import { useFindStatuses } from '@/hooks/api/statuses/use-find-statuses.js';
 import {
   type BusinessTreeNode,
@@ -20,46 +23,67 @@ type Filters = {
   statusIds?: string[];
 };
 
+type AttributeClick = (attribute: { key?: string; value: string }) => void;
+
 type BusinessTreeNodeRowProps = {
   node: BusinessTreeNode;
   depth: number;
   filters: Filters;
+  onAttributeClick: AttributeClick;
 };
 
 export function BusinessTreeNodeRow({
   node,
   depth,
   filters,
+  onAttributeClick,
 }: BusinessTreeNodeRowProps) {
   if (node.type === 'test') {
     return (
       <div
-        className="flex items-center gap-2 border-b border-border/60 px-3 py-2 text-sm hover:bg-muted/40"
+        className="border-b border-border/60 px-3 py-2 text-sm hover:bg-muted/40"
         style={{ paddingLeft: 12 + depth * 16 }}
       >
-        <FileText className="size-3.5 shrink-0 text-muted-foreground" />
-        <Link
-          to={`/tests/${node.testId}`}
-          className="min-w-0 truncate font-medium text-foreground underline-offset-2 hover:underline"
-        >
-          {node.name}
-        </Link>
-        {node.statusId ? <StatusIdDot statusId={node.statusId} /> : null}
+        <div className="flex items-center gap-2">
+          <span className="size-3.5 shrink-0" aria-hidden="true" />
+          <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+          <Link
+            to={`/tests/${node.testId}`}
+            className="min-w-0 flex-1 truncate font-medium text-foreground underline-offset-2 hover:underline"
+          >
+            {node.name}
+          </Link>
+          <TreeStartedAt startedTimestamp={node.startedTimestamp} />
+        </div>
+        <TreeMeta statusId={node.statusId} entityType={node.entityType} />
+        <TreeAttributes
+          attributes={node.attributes ?? []}
+          onAttributeClick={onAttributeClick}
+        />
       </div>
     );
   }
 
-  return <BusinessTreeBranchRow node={node} depth={depth} filters={filters} />;
+  return (
+    <BusinessTreeBranchRow
+      node={node}
+      depth={depth}
+      filters={filters}
+      onAttributeClick={onAttributeClick}
+    />
+  );
 }
 
 function BusinessTreeBranchRow({
   node,
   depth,
   filters,
+  onAttributeClick,
 }: {
   node: Extract<BusinessTreeNode, { type: 'branch' }>;
   depth: number;
   filters: Filters;
+  onAttributeClick: AttributeClick;
 }) {
   const [expanded, setExpanded] = useState(false);
   const childrenQuery = useFindBusinessTree({
@@ -117,6 +141,7 @@ function BusinessTreeBranchRow({
               node={child}
               depth={depth + 1}
               filters={filters}
+              onAttributeClick={onAttributeClick}
             />
           ))}
         </div>
@@ -125,15 +150,55 @@ function BusinessTreeBranchRow({
   );
 }
 
-function StatusIdDot({ statusId }: { statusId: string }) {
-  const statuses = useFindStatuses();
-  const status = statuses.data?.items.find(s => s.id === statusId);
+function TreeAttributes({
+  attributes,
+  onAttributeClick,
+}: {
+  attributes: { key?: string; value: string }[];
+  onAttributeClick: AttributeClick;
+}) {
   return (
-    <StatusDot
-      color={status?.color}
-      size="size-2.5"
-      title={status?.title ?? statusId}
+    <AttributeBadges
+      attributes={attributes}
+      onAttributeClick={onAttributeClick}
+      className="mt-1 flex flex-wrap gap-1 pl-[2.75rem]"
     />
+  );
+}
+
+function TreeStartedAt({ startedTimestamp }: { startedTimestamp: string }) {
+  return (
+    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+      {formatDistanceToNow(new Date(startedTimestamp), { addSuffix: true })}
+    </span>
+  );
+}
+
+function TreeMeta({
+  statusId,
+  entityType,
+}: {
+  statusId?: string;
+  entityType: string;
+}) {
+  const statuses = useFindStatuses();
+  const title = statusId
+    ? (statuses.data?.items.find(status => status.id === statusId)?.title ??
+      statusId)
+    : undefined;
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 pl-[2.75rem] text-xs text-muted-foreground">
+      {statusId ? (
+        <span className="inline-flex items-center gap-1.5 text-foreground/80">
+          <StatusPill statusId={statusId} size="sm" />
+          <span className="font-semibold">{title}</span>
+        </span>
+      ) : (
+        <span>No status</span>
+      )}
+      <span>•</span>
+      <span>{entityType}</span>
+    </div>
   );
 }
 

@@ -511,6 +511,7 @@ export class TestsDAO {
           statusId: testEntities.statusId,
           entityType: testEntities.entityType,
           businessPath: testEntities.businessPath,
+          startedTimestamp: testEntities.startedTimestamp,
           rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
             "rank",
           ),
@@ -527,6 +528,7 @@ export class TestsDAO {
           statusId: ranked.statusId,
           entityType: ranked.entityType,
           businessPath: ranked.businessPath,
+          startedTimestamp: ranked.startedTimestamp,
         })
         .from(ranked)
         .where(eq(ranked.rank, 1))
@@ -540,6 +542,7 @@ export class TestsDAO {
           statusId: uniqueTests.statusId,
           entityType: uniqueTests.entityType,
           businessPath: uniqueTests.businessPath,
+          startedTimestamp: uniqueTests.startedTimestamp,
         })
         .from(uniqueTests)
         .where(eq(uniqueTests.businessPath, businessPathPrefix));
@@ -603,6 +606,10 @@ export class TestsDAO {
           hasChildren: true,
         }));
 
+      const attributesByTest = await attributesByTestId(
+        tx,
+        leafRows.map((row) => row.id),
+      );
       const testNodes: BusinessTreeTestNode[] = leafRows
         .slice()
         .sort((a, b) => a.title.localeCompare(b.title))
@@ -614,6 +621,8 @@ export class TestsDAO {
           launchId: row.launchId,
           statusId: row.statusId ?? undefined,
           entityType: row.entityType,
+          startedTimestamp: row.startedTimestamp.toISOString(),
+          attributes: attributesByTest.get(row.id) ?? [],
         }));
 
       return {
@@ -674,6 +683,7 @@ export class TestsDAO {
           codePath: testEntities.codePath,
           codeHead: testEntities.codeHead,
           codeMethod: testEntities.codeMethod,
+          startedTimestamp: testEntities.startedTimestamp,
           rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
             "rank",
           ),
@@ -693,6 +703,7 @@ export class TestsDAO {
           codePath: ranked.codePath,
           codeHead: ranked.codeHead,
           codeMethod: ranked.codeMethod,
+          startedTimestamp: ranked.startedTimestamp,
         })
         .from(ranked)
         .where(eq(ranked.rank, 1))
@@ -708,13 +719,18 @@ export class TestsDAO {
             entityType: uniqueTests.entityType,
             codeLanguage: uniqueTests.codeLanguage,
             codePath: uniqueTests.codePath,
+            startedTimestamp: uniqueTests.startedTimestamp,
           })
           .from(uniqueTests);
+        const attributesByTest = await attributesByTestId(
+          tx,
+          rows.filter((row) => row.codeLanguage === "").map((row) => row.id),
+        );
 
         return {
           codeLanguage: "",
           codePathPrefix: "",
-          nodes: codeTreeRootNodes(rows),
+          nodes: codeTreeRootNodes(rows, attributesByTest),
         };
       }
 
@@ -728,6 +744,7 @@ export class TestsDAO {
           codeLanguage: uniqueTests.codeLanguage,
           codePath: uniqueTests.codePath,
           codeMethod: uniqueTests.codeMethod,
+          startedTimestamp: uniqueTests.startedTimestamp,
         })
         .from(uniqueTests)
         .where(eq(uniqueTests.codeHead, prefix.head));
@@ -794,6 +811,10 @@ export class TestsDAO {
           hasChildren: true,
         }));
 
+      const attributesByTest = await attributesByTestId(
+        tx,
+        leafRows.map((row) => row.id),
+      );
       const testNodes: CodeTreeTestNode[] = leafRows
         .slice()
         .sort((a, b) =>
@@ -808,6 +829,8 @@ export class TestsDAO {
           launchId: row.launchId,
           statusId: row.statusId ?? undefined,
           entityType: row.entityType,
+          startedTimestamp: row.startedTimestamp.toISOString(),
+          attributes: attributesByTest.get(row.id) ?? [],
         }));
 
       return {
@@ -819,6 +842,26 @@ export class TestsDAO {
   }
 }
 
+const attributeLabel = (attribute: Attribute): string =>
+  attribute.key === undefined
+    ? attribute.value
+    : `${attribute.key}=${attribute.value}`;
+
+const attributesByTestId = async (
+  tx: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
+  testIds: string[],
+): Promise<Map<string, Attribute[]>> => {
+  const attributesByTest = await new TestAttributesDAO(tx).findByTestIds(
+    testIds,
+  );
+  for (const attributes of attributesByTest.values()) {
+    attributes.sort((left, right) =>
+      attributeLabel(left).localeCompare(attributeLabel(right)),
+    );
+  }
+  return attributesByTest;
+};
+
 const codeTreeRootNodes = (
   rows: {
     id: string;
@@ -828,7 +871,9 @@ const codeTreeRootNodes = (
     entityType: "beforeTest" | "test" | "afterTest";
     codeLanguage: string;
     codePath: string;
+    startedTimestamp: Date;
   }[],
+  attributesByTest: Map<string, Attribute[]>,
 ): (CodeTreeBranchNode | CodeTreeTestNode)[] => {
   const branches = new Map<string, { statusCounts: Record<string, number> }>();
 
@@ -868,6 +913,8 @@ const codeTreeRootNodes = (
       launchId: row.launchId,
       statusId: row.statusId ?? undefined,
       entityType: row.entityType,
+      startedTimestamp: row.startedTimestamp.toISOString(),
+      attributes: attributesByTest.get(row.id) ?? [],
     }));
 
   return [...branchNodes, ...testNodes];
@@ -1167,6 +1214,8 @@ export type BusinessTreeTestNode = {
   launchId: string;
   statusId?: string;
   entityType: "beforeTest" | "test" | "afterTest";
+  startedTimestamp: string;
+  attributes: Attribute[];
 };
 
 export type BusinessTreeResult = {
@@ -1192,6 +1241,8 @@ export type CodeTreeTestNode = {
   launchId: string;
   statusId?: string;
   entityType: "beforeTest" | "test" | "afterTest";
+  startedTimestamp: string;
+  attributes: Attribute[];
 };
 
 export type CodeTreeResult = {

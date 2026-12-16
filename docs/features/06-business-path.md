@@ -30,6 +30,6 @@ Code location uses `codeLanguage` and `codePath` (see [`07-code-path.md`](./07-c
   - `params` — one row per `(correlationId, argumentsHash)` (+ entity type); latest finished wins.
   - `overall` — also includes `externalArgumentsHash` in the key.
 - `businessPathPrefix` (optional, default `""`) — parent path to expand.
-- Response: flat `nodes` — `branch` (next segment + status rollups) and `test` (leaves whose path equals the prefix). Branch counts use the same uniqueness rules as leaves.
+- Response: flat `nodes` — `branch` (next segment + status rollups) and `test` (leaves whose path equals the prefix). Branch counts use the same uniqueness rules as leaves. A test node includes `entityType`, `startedTimestamp`, and `attributes` sorted by label (`key=value`, or the bare value when there is no key).
 
 UI loads the root first, then expands branches by calling again with that node’s `businessPath` as `businessPathPrefix`.

@@ -85,7 +85,7 @@ External arguments stay in their own list. They are launch or environment data, 
   - both omitted — root. Branches are languages. Tests with no code path are leaves named by title.
   - `codeLanguage` set and prefix empty — first head segments of that language. A path that is only a method is a leaf here.
   - both set — next head segment under that prefix. The prefix is the head in the language's notation (`com.example`, not `com/example`), and it does not include the method.
-- When the prefix equals a test's head, the node is a test. Its `name` is the method. Its `codePath` is the original path.
+- When the prefix equals a test's head, the node is a test. Its `name` is the method. Its `codePath` is the original path. It includes `entityType`, `startedTimestamp`, and `attributes` sorted by label (`key=value`, or the bare value when there is no key).
 - A prefix without a language is rejected.
 - Branch `name` is the next head segment, or the language id at the root. Branch `codePath` is the prefix to send when expanding.
 

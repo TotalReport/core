@@ -5,6 +5,7 @@ import {
 } from '@/containers/list-filters/test-entity-filters.jsx';
 import { useFindCodeLanguages } from '@/hooks/api/code-languages/use-find-code-languages.js';
 import { useFindCodeTree } from '@/hooks/api/tests/use-find-code-tree.js';
+import { appendAttrFilter } from '@/lib/attr.js';
 import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 
 export type CodeTreeFilters = TestsUrlFilters & {
@@ -27,6 +28,11 @@ export function CodeTree({ filters, onFiltersChange }: CodeTreeProps) {
   );
 
   const nodes = rootQuery.data?.status === 200 ? rootQuery.data.body.nodes : [];
+  const onAttributeClick = (attribute: { key?: string; value: string }) =>
+    onFiltersChange({
+      ...filters,
+      attr: appendAttrFilter(filters.attr, attribute),
+    });
 
   return (
     <TestEntityFiltersChrome
@@ -75,6 +81,7 @@ export function CodeTree({ filters, onFiltersChange }: CodeTreeProps) {
             depth={0}
             filters={filters}
             languageLabels={languageLabels}
+            onAttributeClick={onAttributeClick}
           />
         ))}
       </div>

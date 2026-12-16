@@ -38,7 +38,7 @@ export function AttributeBadges({
             >
               <Badge
                 variant="secondary"
-                className="cursor-pointer hover:bg-secondary/80"
+                className="cursor-pointer transition-colors hover:border-foreground/25 hover:bg-foreground/10"
               >
                 {label}
               </Badge>

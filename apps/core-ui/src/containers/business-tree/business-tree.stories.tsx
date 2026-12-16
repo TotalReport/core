@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import type { FindBusinessTreeResponse } from '@total-report/core-contract/client';
 import { DEFAULT_TEST_STATUSES } from '@total-report/core-schema/constants';
 import { fn } from 'storybook/test';
 import {
@@ -8,7 +9,6 @@ import {
 } from '@/storybook/decorators/index.js';
 import { FIXTURE_IDS } from '@/storybook/fixtures/ids.js';
 import { statusHandlers } from '@/storybook/fixtures/statuses.js';
-import type { FindBusinessTreeResponse } from '@total-report/core-contract/client';
 import { apiMock } from '@/storybook/mocks/api-mock.js';
 import { BusinessTree } from './business-tree.jsx';
 
@@ -33,6 +33,12 @@ const sampleTree: FindBusinessTreeResponse = {
       launchId: FIXTURE_IDS.launchA,
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       entityType: 'test',
+      startedTimestamp: '2026-02-01T00:00:00.000Z',
+      attributes: [
+        { key: 'area', value: 'cart' },
+        { value: 'smoke' },
+        { value: 'web' },
+      ],
     },
   ],
 };

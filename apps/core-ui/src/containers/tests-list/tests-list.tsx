@@ -1,3 +1,4 @@
+import { FileText } from 'lucide-react';
 import { AttributeBadges } from '@/components/ui/attribute-badges.js';
 import ErrorRetry from '@/components/ui/error-retry.js';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
@@ -108,6 +109,12 @@ export const TestsListItem = ({
       as="a"
       href={`/tests/${test.id}`}
       title={test.title}
+      leading={
+        <FileText
+          className="size-3.5 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+      }
       timestamp={test.startedTimestamp}
       selected={selected}
       onClick={handleClick}
@@ -123,12 +130,6 @@ export const TestsListItem = ({
           )}
           <span>•</span>
           <span>{test.entityType}</span>
-          {test.correlationId && (
-            <>
-              <span>•</span>
-              <span className="truncate">{test.correlationId}</span>
-            </>
-          )}
         </div>
       }
       footer={

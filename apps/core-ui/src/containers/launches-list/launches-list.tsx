@@ -1,5 +1,5 @@
 import { Link } from '@modern-js/runtime/router';
-import { ListChecks } from 'lucide-react';
+import { ListChecks, Rocket } from 'lucide-react';
 import { AttributeBadges } from '@/components/ui/attribute-badges.js';
 import { Button } from '@/components/ui/button.jsx';
 import ErrorRetry from '@/components/ui/error-retry.js';
@@ -7,7 +7,6 @@ import { Skeleton } from '@/components/ui/skeleton.jsx';
 import StatusSummary from '@/containers/launches-list/status-summary.jsx';
 import { EntityListShell } from '@/containers/list/entity-list-shell.jsx';
 import { SelectableListRow } from '@/containers/list/selectable-list-row.jsx';
-import { TestsFilterLinkButton } from '@/containers/test-statistics/tests-filter-link-button.jsx';
 import {
   type LaunchEntity,
   useFindLaunches,
@@ -102,6 +101,12 @@ function LaunchesListItem({
   return (
     <SelectableListRow
       title={launch.title}
+      leading={
+        <Rocket
+          className="size-3.5 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+      }
       timestamp={launch.startedTimestamp}
       selected={selected}
       onClick={onClick}
@@ -173,22 +178,36 @@ function LaunchStatusesSummary({ launchId }: { launchId: string }) {
             statusIds: [s.statusId],
           });
 
-          return (
-            <div
-              key={String(s.statusId)}
-              className="flex items-center gap-1 text-xs text-muted-foreground"
-            >
+          const content = (
+            <>
               <StatusSummary statusId={s.statusId} size="w-2.5 h-2.5" />
-              <span className="font-medium tabular-nums text-foreground/80">
+              <span className="translate-y-0.5 font-medium tabular-nums text-foreground/80">
                 {s.count}
               </span>
-              {href != null && (
-                <TestsFilterLinkButton
-                  href={href}
-                  label="View tests with this status"
-                />
-              )}
-            </div>
+            </>
+          );
+
+          if (href == null) {
+            return (
+              <div
+                key={String(s.statusId)}
+                className="flex items-center gap-1 text-xs text-muted-foreground"
+              >
+                {content}
+              </div>
+            );
+          }
+
+          return (
+            <Link
+              key={String(s.statusId)}
+              to={href}
+              title="View tests with this status"
+              onClick={event => event.stopPropagation()}
+              className="inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+            >
+              {content}
+            </Link>
           );
         })
       )}

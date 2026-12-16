@@ -22,6 +22,7 @@ describe("business tree", () => {
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
       businessPath: "",
+      attributes: [{ value: "smoke" }, { key: "area", value: "cart" }],
     });
 
     await generator.tests.createTest({
@@ -96,6 +97,11 @@ describe("business tree", () => {
       launchId: launch.id,
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       entityType: "test",
+      startedTimestamp: rootLeaf.startedTimestamp,
+      attributes: [
+        { key: "area", value: "cart" },
+        { value: "smoke" },
+      ],
     });
 
     const underCheckout = await client.findBusinessTree({
@@ -232,6 +238,8 @@ describe("business tree", () => {
         launchId: launchB.id,
         statusId: DEFAULT_TEST_STATUSES.PASSED.id,
         entityType: "test",
+        startedTimestamp: newer.startedTimestamp,
+        attributes: [{ key: "uniq", value: "params-case" }],
       },
     ]);
 

@@ -1047,6 +1047,28 @@ paths:
                                 - beforeTest
                                 - test
                                 - afterTest
+                            startedTimestamp:
+                              type: string
+                              format: date-time
+                              description: When the test started.
+                            attributes:
+                              type: array
+                              description: Attributes on the test, sorted by label. Omit `key` for a tag analog.
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 256
+                                    description: Attribute key. Omit for a value-only tag analog.
+                                  value:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 256
+                                    description: Attribute value. Required.
+                                required:
+                                  - value
                           required:
                             - type
                             - name
@@ -1054,6 +1076,8 @@ paths:
                             - testId
                             - launchId
                             - entityType
+                            - startedTimestamp
+                            - attributes
                 required:
                   - businessPathPrefix
                   - nodes
@@ -1224,6 +1248,28 @@ paths:
                                 - beforeTest
                                 - test
                                 - afterTest
+                            startedTimestamp:
+                              type: string
+                              format: date-time
+                              description: When the test started.
+                            attributes:
+                              type: array
+                              description: Attributes on the test, sorted by label. Omit `key` for a tag analog.
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 256
+                                    description: Attribute key. Omit for a value-only tag analog.
+                                  value:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 256
+                                    description: Attribute value. Required.
+                                required:
+                                  - value
                           required:
                             - type
                             - name
@@ -1232,6 +1278,8 @@ paths:
                             - testId
                             - launchId
                             - entityType
+                            - startedTimestamp
+                            - attributes
                 required:
                   - codeLanguage
                   - codePathPrefix

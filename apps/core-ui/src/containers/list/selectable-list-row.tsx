@@ -6,6 +6,8 @@ type CommonRowProps = {
   title: string;
   timestamp: Date | string;
   selected: boolean;
+  /** Icon or mark on the title line. Meta, body, and footer line up under the title. */
+  leading?: ReactNode;
   /** Secondary line under the title (same column). */
   meta?: ReactNode;
   /** Full-width block between header and footer. */
@@ -29,7 +31,9 @@ type ButtonRowProps = CommonRowProps & {
 export type SelectableListRowProps = AnchorRowProps | ButtonRowProps;
 
 export function SelectableListRow(props: SelectableListRowProps) {
-  const { title, timestamp, selected, meta, body, footer, className } = props;
+  const { title, timestamp, selected, leading, meta, body, footer, className } =
+    props;
+  const underTitle = leading ? 'pl-[1.375rem]' : undefined;
 
   const rowClassName = cn(
     'flex w-full flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent/60',
@@ -41,8 +45,11 @@ export function SelectableListRow(props: SelectableListRowProps) {
     <>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <div className="font-medium leading-snug">{title}</div>
-          {meta}
+          <div className="flex items-center gap-2">
+            {leading}
+            <div className="min-w-0 flex-1 font-medium leading-snug">{title}</div>
+          </div>
+          {meta ? <div className={underTitle}>{meta}</div> : null}
         </div>
         <div
           className={cn(
@@ -53,8 +60,8 @@ export function SelectableListRow(props: SelectableListRowProps) {
           {formatDistanceToNow(new Date(timestamp), { addSuffix: true })}
         </div>
       </div>
-      {body}
-      {footer}
+      {body ? <div className={underTitle}>{body}</div> : null}
+      {footer ? <div className={underTitle}>{footer}</div> : null}
     </>
   );
 

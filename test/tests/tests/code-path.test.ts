@@ -31,6 +31,11 @@ describe("code path", () => {
       finishedTimestamp: new Date(),
       codeLanguage: "java",
       codePath: "com.example.checkout.CartTest#addsItem",
+      attributes: [
+        { value: "regression" },
+        { value: "api" },
+        { key: "suite", value: "api" },
+      ],
     });
 
     const pythonTest = await generator.tests.createTest({
@@ -88,6 +93,8 @@ describe("code path", () => {
       launchId: launch.id,
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       entityType: "test",
+      startedTimestamp: rootLeaf.startedTimestamp,
+      attributes: [],
     });
 
     const underJava = await client.findCodeTree({
@@ -123,6 +130,12 @@ describe("code path", () => {
         launchId: launch.id,
         statusId: DEFAULT_TEST_STATUSES.FAILED.id,
         entityType: "test",
+        startedTimestamp: javaTest.startedTimestamp,
+        attributes: [
+          { value: "api" },
+          { value: "regression" },
+          { key: "suite", value: "api" },
+        ],
       },
     ]);
 

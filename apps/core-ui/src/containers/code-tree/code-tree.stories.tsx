@@ -37,6 +37,8 @@ const sampleTree: FindCodeTreeResponse = {
       launchId: FIXTURE_IDS.launchA,
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       entityType: 'test',
+      startedTimestamp: '2026-02-01T00:00:00.000Z',
+      attributes: [{ key: 'suite', value: 'web' }, { value: 'smoke' }],
     },
   ],
 };

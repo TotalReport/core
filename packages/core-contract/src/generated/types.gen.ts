@@ -659,6 +659,23 @@ export type FindBusinessTreeResponses = {
             launchId: string;
             statusId?: string;
             entityType: 'beforeTest' | 'test' | 'afterTest';
+            /**
+             * When the test started.
+             */
+            startedTimestamp: string;
+            /**
+             * Attributes on the test, sorted by label. Omit `key` for a tag analog.
+             */
+            attributes: Array<{
+                /**
+                 * Attribute key. Omit for a value-only tag analog.
+                 */
+                key?: string;
+                /**
+                 * Attribute value. Required.
+                 */
+                value: string;
+            }>;
         }>;
     };
 };
@@ -745,6 +762,23 @@ export type FindCodeTreeResponses = {
             launchId: string;
             statusId?: string;
             entityType: 'beforeTest' | 'test' | 'afterTest';
+            /**
+             * When the test started.
+             */
+            startedTimestamp: string;
+            /**
+             * Attributes on the test, sorted by label. Omit `key` for a tag analog.
+             */
+            attributes: Array<{
+                /**
+                 * Attribute key. Omit for a value-only tag analog.
+                 */
+                key?: string;
+                /**
+                 * Attribute value. Required.
+                 */
+                value: string;
+            }>;
         }>;
     };
 };

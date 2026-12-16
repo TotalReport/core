@@ -395,7 +395,12 @@ export const zFindBusinessTreeResponse = z.object({
                 'beforeTest',
                 'test',
                 'afterTest'
-            ])
+            ]),
+            startedTimestamp: z.string().datetime(),
+            attributes: z.array(z.object({
+                key: z.string().min(1).max(256).optional(),
+                value: z.string().min(1).max(256)
+            }))
         })]))
 });
 
@@ -445,7 +450,12 @@ export const zFindCodeTreeResponse = z.object({
                 'beforeTest',
                 'test',
                 'afterTest'
-            ])
+            ]),
+            startedTimestamp: z.string().datetime(),
+            attributes: z.array(z.object({
+                key: z.string().min(1).max(256).optional(),
+                value: z.string().min(1).max(256)
+            }))
         })]))
 });
 

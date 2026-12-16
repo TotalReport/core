@@ -4,6 +4,7 @@ import {
   TestEntityFiltersChrome,
 } from '@/containers/list-filters/test-entity-filters.jsx';
 import { useFindBusinessTree } from '@/hooks/api/tests/use-find-business-tree.js';
+import { appendAttrFilter } from '@/lib/attr.js';
 import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 
 export type BusinessTreeFilters = TestsUrlFilters & {
@@ -22,6 +23,11 @@ export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
   });
 
   const nodes = rootQuery.data?.status === 200 ? rootQuery.data.body.nodes : [];
+  const onAttributeClick = (attribute: { key?: string; value: string }) =>
+    onFiltersChange({
+      ...filters,
+      attr: appendAttrFilter(filters.attr, attribute),
+    });
 
   return (
     <TestEntityFiltersChrome
@@ -69,6 +75,7 @@ export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
             node={node}
             depth={0}
             filters={filters}
+            onAttributeClick={onAttributeClick}
           />
         ))}
       </div>
