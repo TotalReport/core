@@ -34,8 +34,8 @@ function isActivePath(pathname: string, href: string) {
 
 export function AppSidebar() {
   const location = useLocation();
-  const { state } = useSidebar();
-  const collapsed = state === 'collapsed';
+  const { isMobile, setOpenMobile, state } = useSidebar();
+  const collapsed = !isMobile && state === 'collapsed';
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
@@ -53,6 +53,7 @@ export function AppSidebar() {
               collapsed ? 'size-8 justify-center' : 'min-w-0 flex-1',
             )}
             aria-label="Total Report"
+            onClick={() => setOpenMobile(false)}
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-xs font-semibold tracking-tight text-sidebar-primary-foreground">
               TR
@@ -78,7 +79,7 @@ export function AppSidebar() {
                     isActive={isActivePath(location.pathname, item.href)}
                     tooltip={item.title}
                   >
-                    <Link to={item.href}>
+                    <Link to={item.href} onClick={() => setOpenMobile(false)}>
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
@@ -99,7 +100,7 @@ export function AppSidebar() {
                 isActive={isActivePath(location.pathname, item.href)}
                 tooltip={item.title}
               >
-                <Link to={item.href}>
+                <Link to={item.href} onClick={() => setOpenMobile(false)}>
                   <item.icon />
                   <span>{item.title}</span>
                 </Link>
