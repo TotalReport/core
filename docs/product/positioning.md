@@ -4,7 +4,7 @@
 
 ## One-liner
 
-**Total Report** is self-hosted test reporting for **cross-run history** (correlation IDs), **honest outcomes** (substatuses inside pass/fail/skip), and **team-built TypeScript dashboards** (plugin-composed UI).
+**Total Report** is self-hosted test reporting for **cross-run history** (test case IDs), **honest outcomes** (substatuses inside pass/fail/skip), and **team-built TypeScript dashboards** (plugin-composed UI).
 
 ## Comparison (honest)
 
@@ -14,7 +14,7 @@
 | Strength | Mature ecosystem, many agents | Correlation timeline + substatus depth |
 | UI | Productized, less pluggable | **TS dashboard plugins** per team |
 | Pass/fail nuance | Labels exist; model varies | **Substatus in every group** (e.g. passed + warning) |
-| History / trends | Yes, mature | Timeline by correlation ID **including substatus** |
+| History / trends | Yes, mature | Timeline by test case id **including substatus** |
 | beforeTest / afterTest | Not first-class | First-class entity model |
 | Extension stack | Java agents, service integrations | **TypeScript** for UI plugins; REST for data |
 | Your risk | Incumbent, feature-rich | Solo founder, smaller surface |
@@ -34,7 +34,7 @@
 
 ## Pitch to workplace (draft)
 
-“We’re building an open-source alternative focused on three things: **test history across runs** (correlation IDs), **honest status** (substatuses like passed-with-warning when the build is green but the system isn’t), and **dashboards your team extends in TypeScript** — like composing your own reporting workspace. JUnit CI feeds a REST API; we pilot on one project for two sprints.”
+“We’re building an open-source alternative focused on three things: **test history across runs** (a stable test case id, the usual name for the same test across runs), **honest status** (substatuses like passed-with-warning when the build is green but the system isn’t), and **dashboards your team extends in TypeScript** — like composing your own reporting workspace. JUnit CI feeds a REST API; we pilot on one project for two sprints.”
 
 ## Proof to prepare
 

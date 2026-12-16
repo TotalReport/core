@@ -29,7 +29,7 @@ const meta = {
       setPageSize: fn(),
     },
     selection: { selectedId: undefined, onSelect: fn() },
-    filters: { 'title~cnt': undefined },
+    filters: { 'name~cnt': undefined },
     onAttributeClick: fn(),
   },
 } satisfies Meta<typeof LaunchesList>;

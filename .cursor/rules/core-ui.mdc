@@ -41,7 +41,7 @@ export const useFindLaunches = ({ pagination, filters, enabled }: Params) =>
   useApiQuery({
     ...findLaunchesOptions({
       client,
-      query: { offset, limit, 'title~cnt': filters.titleContains },
+      query: { offset, limit, 'name~cnt': filters.titleContains },
     }),
     enabled: enabled !== false,
   });

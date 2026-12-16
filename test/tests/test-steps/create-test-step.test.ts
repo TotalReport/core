@@ -28,7 +28,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       const response = await client.createTestStep({
         body: {
           id: stepId,
-          title: "Step 1",
+          name: "Step 1",
           testId: test.id,
           startedTimestamp: new Date("2024-07-21T06:52:35Z"),
           finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
@@ -45,7 +45,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           testId: test.id,
           id: stepId,
-          title: "Step 1",
+          name: "Step 1",
           startedTimestamp: new Date("2024-07-21T06:52:35Z").toISOString(),
           finishedTimestamp: new Date("2024-07-21T06:53:21Z").toISOString(),
           isSuccessful: false,
@@ -65,7 +65,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           id: stepId,
           startedTimestamp: new Date("2024-07-21T06:52:35Z"),
-          title: "Step 1",
+          name: "Step 1",
           testId: test.id,
         },
       });
@@ -76,7 +76,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           testId: test.id,
           id: stepId,
-          title: "Step 1",
+          name: "Step 1",
           startedTimestamp: new Date("2024-07-21T06:52:35Z").toISOString(),
         },
       });

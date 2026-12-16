@@ -18,8 +18,8 @@ export class TestStepsGenerator {
   }
 
   async create(args: GenerateTestStepArgs) {
-    const title =
-      args?.title ??
+    const name =
+      args?.name ??
       capitalizeFirstLetter(
         faker.word.adjective() +
           " " +
@@ -41,7 +41,7 @@ export class TestStepsGenerator {
     const response = await this.client.createTestStep({
       body: {
         ...args,
-        title,
+        name,
         id: args?.id ?? newUuidV7(),
         startedTimestamp,
         finishedTimestamp: toIso(args?.finishedTimestamp),

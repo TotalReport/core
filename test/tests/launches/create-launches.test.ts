@@ -15,7 +15,7 @@ describe("create launches", () => {
   test("with minimum fields", async () => {
     const request = {
       id: newUuidV7(),
-      title: "New launch",
+      name: "New launch",
       startedTimestamp: new Date("2024-07-21T06:52:35Z"),
     };
 
@@ -26,7 +26,7 @@ describe("create launches", () => {
       status: 201,
       body: {
         id: request.id,
-        title: request.title,
+        name: request.name,
         startedTimestamp: request.startedTimestamp.toISOString(),
         attributes: [],
       },
@@ -36,7 +36,7 @@ describe("create launches", () => {
   test("with maximum fields", async () => {
     const request = {
       id: newUuidV7(),
-      title: "Launch 2",
+      name: "Launch 2",
       arguments: "--tests LaunchesTests",
       createdTimestamp: new Date("2024-07-21T06:52:32Z"),
       startedTimestamp: new Date("2024-07-21T06:52:35Z"),
@@ -50,7 +50,7 @@ describe("create launches", () => {
       status: 201,
       body: {
         id: request.id,
-        title: request.title,
+        name: request.name,
         arguments: request.arguments,
         startedTimestamp: request.startedTimestamp.toISOString(),
         finishedTimestamp: request.finishedTimestamp.toISOString(),

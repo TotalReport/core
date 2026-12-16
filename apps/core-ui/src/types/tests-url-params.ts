@@ -1,12 +1,12 @@
 export type TestsUrlParams = {
   page: number;
   pageSize: number;
-  'title~cnt': string | undefined;
+  'name~cnt': string | undefined;
   attr: string | undefined;
   launchId: string | undefined;
-  correlationId: string | undefined;
-  argumentsHash: string | undefined;
-  externalArgumentsHash: string | undefined;
+  testCaseId: string | undefined;
+  parametersHash: string | undefined;
+  externalParametersHash: string | undefined;
   entityTypes: string | undefined; // comma-separated list in URL
   statusIds: string | undefined; // comma-separated list in URL
   testId: string | undefined;
@@ -26,14 +26,14 @@ export type TestsUrlFilters = Omit<
   | 'entityTypes'
   | 'statusIds'
   | 'attr'
-  | 'correlationId'
-  | 'argumentsHash'
-  | 'externalArgumentsHash'
+  | 'testCaseId'
+  | 'parametersHash'
+  | 'externalParametersHash'
 > & {
   entityTypes?: ('beforeTest' | 'test' | 'afterTest')[] | undefined;
   statusIds?: string[] | undefined;
   attr?: string[];
-  correlationId?: string | undefined;
-  argumentsHash?: string | undefined;
-  externalArgumentsHash?: string | undefined;
+  testCaseId?: string | undefined;
+  parametersHash?: string | undefined;
+  externalParametersHash?: string | undefined;
 };

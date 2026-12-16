@@ -127,7 +127,7 @@ export const zTestArtifact = z.object({
     id: z.string().uuid(),
     testId: z.string().uuid(),
     launchId: z.string().uuid(),
-    correlationId: z.string().uuid(),
+    testCaseId: z.string().uuid(),
     testStartedTimestamp: z.string().datetime(),
     typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
     name: z.string().min(1).max(256),
@@ -185,7 +185,7 @@ export const zTestAttachment = z.object({
     id: z.string().uuid(),
     testId: z.string().uuid(),
     launchId: z.string().uuid(),
-    correlationId: z.string().uuid(),
+    testCaseId: z.string().uuid(),
     testStartedTimestamp: z.string().datetime(),
     name: z.string().min(1).max(256),
     contentType: z.string().min(1).max(256),
@@ -282,7 +282,7 @@ export const zHealthCheckResponse = z.object({
 export const zFindLaunchesQuery = z.object({
     limit: z.number().int().nullish().default(10),
     offset: z.number().int().nullish().default(0),
-    'title~cnt': z.string().optional(),
+    'name~cnt': z.string().optional(),
     attr: z.union([
         z.string(),
         z.array(z.string())
@@ -300,7 +300,7 @@ export const zFindLaunchesResponse = z.object({
     }),
     items: z.array(z.object({
         id: z.string().uuid(),
-        title: z.string().min(1).max(256),
+        name: z.string().min(1).max(256),
         startedTimestamp: z.string().datetime(),
         finishedTimestamp: z.string().datetime().optional(),
         arguments: z.string().optional(),
@@ -316,7 +316,7 @@ export const zFindLaunchesResponse = z.object({
  */
 export const zCreateLaunchBody = z.object({
     id: z.string().uuid(),
-    title: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
     arguments: z.string().optional(),
     startedTimestamp: z.string().datetime().nullable(),
     finishedTimestamp: z.string().datetime().nullish(),
@@ -331,7 +331,7 @@ export const zCreateLaunchBody = z.object({
  */
 export const zCreateLaunchResponse = z.object({
     id: z.string().uuid(),
-    title: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     arguments: z.string().optional(),
@@ -361,7 +361,7 @@ export const zReadLaunchPath = z.object({
  */
 export const zReadLaunchResponse = z.object({
     id: z.string().uuid(),
-    title: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     arguments: z.string().optional(),
@@ -375,7 +375,7 @@ export const zReadLaunchResponse = z.object({
  * Body
  */
 export const zPatchLaunchBody = z.object({
-    title: z.string().min(1).max(256).optional(),
+    name: z.string().min(1).max(256).optional(),
     startedTimestamp: z.string().datetime().nullish(),
     finishedTimestamp: z.string().datetime().nullish(),
     attributes: z.array(z.object({
@@ -393,7 +393,7 @@ export const zPatchLaunchPath = z.object({
  */
 export const zPatchLaunchResponse = z.object({
     id: z.string().uuid(),
-    title: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     arguments: z.string().optional(),
@@ -404,7 +404,7 @@ export const zPatchLaunchResponse = z.object({
 });
 
 export const zFindTestsQuery = z.object({
-    'title~cnt': z.string().optional(),
+    'name~cnt': z.string().optional(),
     attr: z.union([
         z.string(),
         z.array(z.string())
@@ -416,9 +416,9 @@ export const zFindTestsQuery = z.object({
     ])).optional(),
     launchId: z.string().uuid().optional(),
     statusIds: z.array(z.string().nullable()).optional(),
-    correlationId: z.string().uuid().optional(),
-    argumentsHash: z.string().nullish(),
-    externalArgumentsHash: z.string().nullish(),
+    testCaseId: z.string().uuid().optional(),
+    parametersHash: z.string().nullish(),
+    externalParametersHash: z.string().nullish(),
     uniqueness: z.enum([
         'none',
         'params',
@@ -445,30 +445,30 @@ export const zFindTestsResponse = z.object({
             'test',
             'afterTest'
         ]),
-        title: z.string().min(1).max(256),
+        name: z.string().min(1).max(256),
         startedTimestamp: z.string().datetime(),
         finishedTimestamp: z.string().datetime().optional(),
         statusId: z.string().optional(),
-        arguments: z.array(z.object({
+        parameters: z.array(z.object({
             name: z.string(),
             type: z.string(),
             value: z.string().nullable()
         })).optional(),
-        externalArguments: z.array(z.object({
+        externalParameters: z.array(z.object({
             name: z.string(),
             type: z.string(),
             value: z.string().nullable()
         })).optional(),
-        correlationId: z.string().uuid(),
-        argumentsHash: z.string().uuid(),
-        externalArgumentsHash: z.string().uuid(),
+        testCaseId: z.string().uuid(),
+        parametersHash: z.string().uuid(),
+        externalParametersHash: z.string().uuid(),
         attributes: z.array(z.object({
             key: z.string().min(1).max(256).optional(),
             value: z.string().min(1).max(256)
         })),
-        businessPath: z.string().max(1024),
-        codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-        codePath: z.string().max(2048)
+        behavior: z.string().max(1024),
+        language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+        codeRef: z.string().max(2048)
     }))
 });
 
@@ -483,30 +483,30 @@ export const zCreateTestBody = z.object({
         'test',
         'afterTest'
     ]),
-    title: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime().nullable(),
     finishedTimestamp: z.string().datetime().nullish(),
     statusId: z.string().optional(),
-    arguments: z.array(z.object({
+    parameters: z.array(z.object({
         name: z.string(),
         type: z.string(),
         value: z.string().nullable()
     })).optional(),
-    externalArguments: z.array(z.object({
+    externalParameters: z.array(z.object({
         name: z.string(),
         type: z.string(),
         value: z.string().nullable()
     })).optional(),
-    correlationId: z.string().uuid().optional(),
-    argumentsHash: z.string().optional(),
-    externalArgumentsHash: z.string().optional(),
+    testCaseId: z.string().uuid().optional(),
+    parametersHash: z.string().optional(),
+    externalParametersHash: z.string().optional(),
     attributes: z.array(z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })).optional(),
-    businessPath: z.string().max(1024).optional(),
-    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/).optional(),
-    codePath: z.string().max(2048).optional()
+    behavior: z.string().max(1024).optional(),
+    language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/).optional(),
+    codeRef: z.string().max(2048).optional()
 });
 
 /**
@@ -520,34 +520,34 @@ export const zCreateTestResponse = z.object({
         'test',
         'afterTest'
     ]),
-    title: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     statusId: z.string().optional(),
-    arguments: z.array(z.object({
+    parameters: z.array(z.object({
         name: z.string(),
         type: z.string(),
         value: z.string().nullable()
     })).optional(),
-    externalArguments: z.array(z.object({
+    externalParameters: z.array(z.object({
         name: z.string(),
         type: z.string(),
         value: z.string().nullable()
     })).optional(),
-    correlationId: z.string().uuid(),
-    argumentsHash: z.string().uuid(),
-    externalArgumentsHash: z.string().uuid(),
+    testCaseId: z.string().uuid(),
+    parametersHash: z.string().uuid(),
+    externalParametersHash: z.string().uuid(),
     attributes: z.array(z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })),
-    businessPath: z.string().max(1024),
-    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-    codePath: z.string().max(2048)
+    behavior: z.string().max(1024),
+    language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+    codeRef: z.string().max(2048)
 });
 
-export const zFindBusinessTreeQuery = z.object({
-    'title~cnt': z.string().optional(),
+export const zFindBehaviorsQuery = z.object({
+    'name~cnt': z.string().optional(),
     attr: z.union([
         z.string(),
         z.array(z.string())
@@ -559,28 +559,28 @@ export const zFindBusinessTreeQuery = z.object({
     ])).optional(),
     launchId: z.string().uuid().optional(),
     statusIds: z.array(z.string().nullable()).optional(),
-    correlationId: z.string().uuid().optional(),
-    argumentsHash: z.string().nullish(),
-    externalArgumentsHash: z.string().nullish(),
+    testCaseId: z.string().uuid().optional(),
+    parametersHash: z.string().nullish(),
+    externalParametersHash: z.string().nullish(),
     uniqueness: z.enum(['params', 'overall']).optional().default('params'),
-    businessPathPrefix: z.string().max(1024).optional()
+    behaviorPrefix: z.string().max(1024).optional()
 });
 
 /**
  * 200
  */
-export const zFindBusinessTreeResponse = z.object({
-    businessPathPrefix: z.string().max(1024),
+export const zFindBehaviorsResponse = z.object({
+    behaviorPrefix: z.string().max(1024),
     nodes: z.array(z.union([z.object({
             type: z.enum(['branch']),
             name: z.string(),
-            businessPath: z.string().max(1024),
+            behavior: z.string().max(1024),
             statusCounts: z.record(z.number().int()),
             hasChildren: z.boolean()
         }), z.object({
             type: z.enum(['test']),
             name: z.string(),
-            businessPath: z.string().max(1024),
+            behavior: z.string().max(1024),
             testId: z.string().uuid(),
             launchId: z.string().uuid(),
             statusId: z.string().optional(),
@@ -597,8 +597,8 @@ export const zFindBusinessTreeResponse = z.object({
         })]))
 });
 
-export const zFindCodeTreeQuery = z.object({
-    'title~cnt': z.string().optional(),
+export const zFindPackagesQuery = z.object({
+    'name~cnt': z.string().optional(),
     attr: z.union([
         z.string(),
         z.array(z.string())
@@ -610,32 +610,32 @@ export const zFindCodeTreeQuery = z.object({
     ])).optional(),
     launchId: z.string().uuid().optional(),
     statusIds: z.array(z.string().nullable()).optional(),
-    correlationId: z.string().uuid().optional(),
-    argumentsHash: z.string().nullish(),
-    externalArgumentsHash: z.string().nullish(),
+    testCaseId: z.string().uuid().optional(),
+    parametersHash: z.string().nullish(),
+    externalParametersHash: z.string().nullish(),
     uniqueness: z.enum(['params', 'overall']).optional().default('params'),
-    codeLanguage: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/).optional(),
-    codePathPrefix: z.string().max(2048).optional()
+    language: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/).optional(),
+    codeRefPrefix: z.string().max(2048).optional()
 });
 
 /**
  * 200
  */
-export const zFindCodeTreeResponse = z.object({
-    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-    codePathPrefix: z.string().max(2048),
+export const zFindPackagesResponse = z.object({
+    language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+    codeRefPrefix: z.string().max(2048),
     nodes: z.array(z.union([z.object({
             type: z.enum(['branch']),
             name: z.string(),
-            codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-            codePath: z.string().max(2048),
+            language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+            codeRef: z.string().max(2048),
             statusCounts: z.record(z.number().int()),
             hasChildren: z.boolean()
         }), z.object({
             type: z.enum(['test']),
             name: z.string(),
-            codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-            codePath: z.string().max(2048),
+            language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+            codeRef: z.string().max(2048),
             testId: z.string().uuid(),
             launchId: z.string().uuid(),
             statusId: z.string().optional(),
@@ -694,37 +694,37 @@ export const zReadTestResponse = z.object({
         'test',
         'afterTest'
     ]),
-    title: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     statusId: z.string().optional(),
-    arguments: z.array(z.object({
+    parameters: z.array(z.object({
         name: z.string(),
         type: z.string(),
         value: z.string().nullable()
     })).optional(),
-    externalArguments: z.array(z.object({
+    externalParameters: z.array(z.object({
         name: z.string(),
         type: z.string(),
         value: z.string().nullable()
     })).optional(),
-    correlationId: z.string().uuid(),
-    argumentsHash: z.string().uuid(),
-    externalArgumentsHash: z.string().uuid(),
+    testCaseId: z.string().uuid(),
+    parametersHash: z.string().uuid(),
+    externalParametersHash: z.string().uuid(),
     attributes: z.array(z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })),
-    businessPath: z.string().max(1024),
-    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-    codePath: z.string().max(2048)
+    behavior: z.string().max(1024),
+    language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+    codeRef: z.string().max(2048)
 });
 
 /**
  * Body
  */
 export const zPatchTestBody = z.object({
-    title: z.string().min(1).max(256).optional(),
+    name: z.string().min(1).max(256).optional(),
     startedTimestamp: z.string().datetime().nullish(),
     finishedTimestamp: z.string().datetime().nullish(),
     statusId: z.string().nullish(),
@@ -732,9 +732,9 @@ export const zPatchTestBody = z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })).optional(),
-    businessPath: z.string().max(1024).optional(),
-    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/).optional(),
-    codePath: z.string().max(2048).optional()
+    behavior: z.string().max(1024).optional(),
+    language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/).optional(),
+    codeRef: z.string().max(2048).optional()
 });
 
 export const zPatchTestPath = z.object({
@@ -752,30 +752,30 @@ export const zPatchTestResponse = z.object({
         'test',
         'afterTest'
     ]),
-    title: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     statusId: z.string().optional(),
-    arguments: z.array(z.object({
+    parameters: z.array(z.object({
         name: z.string(),
         type: z.string(),
         value: z.string().nullable()
     })).optional(),
-    externalArguments: z.array(z.object({
+    externalParameters: z.array(z.object({
         name: z.string(),
         type: z.string(),
         value: z.string().nullable()
     })).optional(),
-    correlationId: z.string().uuid(),
-    argumentsHash: z.string().uuid(),
-    externalArgumentsHash: z.string().uuid(),
+    testCaseId: z.string().uuid(),
+    parametersHash: z.string().uuid(),
+    externalParametersHash: z.string().uuid(),
     attributes: z.array(z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
     })),
-    businessPath: z.string().max(1024),
-    codeLanguage: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-    codePath: z.string().max(2048)
+    behavior: z.string().max(1024),
+    language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
+    codeRef: z.string().max(2048)
 });
 
 export const zFindTestStepsQuery = z.object({
@@ -788,7 +788,7 @@ export const zFindTestStepsQuery = z.object({
 export const zFindTestStepsResponse = z.array(z.object({
     testId: z.string().uuid(),
     id: z.string().uuid(),
-    title: z.string(),
+    name: z.string(),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
@@ -803,7 +803,7 @@ export const zFindTestStepsResponse = z.array(z.object({
 export const zCreateTestStepBody = z.object({
     id: z.string().uuid(),
     testId: z.string().uuid(),
-    title: z.string(),
+    name: z.string(),
     startedTimestamp: z.string().datetime().nullable(),
     finishedTimestamp: z.string().datetime().nullish(),
     isSuccessful: z.boolean().optional(),
@@ -818,7 +818,7 @@ export const zCreateTestStepBody = z.object({
 export const zCreateTestStepResponse = z.object({
     testId: z.string().uuid(),
     id: z.string().uuid(),
-    title: z.string(),
+    name: z.string(),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
@@ -841,7 +841,7 @@ export const zReadTestStepPath = z.object({
 export const zReadTestStepResponse = z.object({
     testId: z.string().uuid(),
     id: z.string().uuid(),
-    title: z.string(),
+    name: z.string(),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
@@ -854,7 +854,7 @@ export const zReadTestStepResponse = z.object({
  * Body
  */
 export const zPatchTestStepBody = z.object({
-    title: z.string().min(1).max(256).optional(),
+    name: z.string().min(1).max(256).optional(),
     startedTimestamp: z.string().datetime().nullish(),
     finishedTimestamp: z.string().datetime().nullish(),
     isSuccessful: z.boolean().nullish(),
@@ -873,7 +873,7 @@ export const zPatchTestStepPath = z.object({
 export const zPatchTestStepResponse = z.object({
     testId: z.string().uuid(),
     id: z.string().uuid(),
-    title: z.string(),
+    name: z.string(),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),

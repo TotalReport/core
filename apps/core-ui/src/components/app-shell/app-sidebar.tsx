@@ -28,8 +28,8 @@ const NAV_ITEMS = [
   { title: 'Dashboards', href: '/dashboards', icon: LayoutDashboard },
   { title: 'Launches', href: '/launches', icon: Rocket },
   { title: 'Tests', href: '/tests', icon: ListChecks },
-  { title: 'Business', href: '/business', icon: Network },
-  { title: 'Code', href: '/code', icon: Code2 },
+  { title: 'Behaviors', href: '/behaviors', icon: Network },
+  { title: 'Packages', href: '/packages', icon: Code2 },
 ] as const;
 
 const FOOTER_ITEMS = [

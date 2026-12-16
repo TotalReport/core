@@ -90,14 +90,14 @@ type Scenario = {
   /** Resolve status for launch index `i` in `0..launchesCount-1` (oldest → newest). */
   statusAt: (i: number, launchesCount: number) => StatusId;
   entityType?: "beforeTest" | "test" | "afterTest";
-  arguments?: CreateTestResponse["arguments"];
+  parameters?: CreateTestResponse["parameters"];
   /** Tags / key=value attributes for list filters in the UI. */
   attributes?: Attribute[];
   /** Slash-separated business ancestry for the Business tree. */
-  businessPath?: string;
+  behavior?: string;
   /** Native code location. Both fields are set together. */
-  codeLanguage?: CreateTestResponse["codeLanguage"];
-  codePath?: string;
+  language?: CreateTestResponse["language"];
+  codeRef?: string;
   /** client, api, or web UI suite. */
   suite: SuiteName;
   platform: Platform;
@@ -112,7 +112,7 @@ const arg = (
   name: string,
   type: string,
   value: string,
-): NonNullable<CreateTestResponse["arguments"]>[number] => ({
+): NonNullable<CreateTestResponse["parameters"]>[number] => ({
   name,
   type,
   value,
@@ -124,7 +124,7 @@ const arg = (
  *
  * Each scenario keeps a history shape (stable, periodic, or a timeline) and
  * is tagged with its suite and platform. Code paths use that surface's
- * language. Most scenarios have a code path, and more than half take arguments.
+ * language. Most scenarios have a code path, and more than half take parameters.
  *
  * Order is interleaved so an early release still includes web, API, and client.
  */
@@ -134,11 +134,11 @@ const SCENARIOS: Scenario[] = [
     suite: "web",
     platform: "web",
     process: "chrome",
-    businessPath: "Web/Sign-in",
-    codeLanguage: "javascript",
-    codePath: "src/web/sign-in.test.ts > Sign in > accepts a valid email",
+    behavior: "Web/Sign-in",
+    language: "javascript",
+    codeRef: "src/web/sign-in.test.ts > Sign in > accepts a valid email",
     statusAt: () => S.PASSED.id,
-    arguments: [
+    parameters: [
       arg("email", "string", "ada@nimbus.dev"),
       arg("remember", "boolean", "true"),
     ],
@@ -161,11 +161,11 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Documents",
-    codeLanguage: "java",
-    codePath: "com.nimbus.api.documents.DocumentTest#createsDocument",
+    behavior: "API/Documents",
+    language: "java",
+    codeRef: "com.nimbus.api.documents.DocumentTest#createsDocument",
     statusAt: () => S.PASSED.id,
-    arguments: [arg("title", "string", "Notes"), arg("folder", "string", "inbox")],
+    parameters: [arg("title", "string", "Notes"), arg("folder", "string", "inbox")],
     steps: [
       "Authorize the client",
       "POST /documents",
@@ -185,11 +185,11 @@ const SCENARIOS: Scenario[] = [
     suite: "client",
     platform: "android",
     process: "android",
-    businessPath: "Client/Android/Sync",
-    codeLanguage: "kotlin",
-    codePath: "com.nimbus.client.sync.SyncTest.uploadsLocalChanges",
+    behavior: "Client/Android/Sync",
+    language: "kotlin",
+    codeRef: "com.nimbus.client.sync.SyncTest.uploadsLocalChanges",
     statusAt: () => S.PASSED.id,
-    arguments: [
+    parameters: [
       arg("account", "string", "ada@nimbus.dev"),
       arg("pending", "int", "3"),
     ],
@@ -212,11 +212,11 @@ const SCENARIOS: Scenario[] = [
     suite: "web",
     platform: "web",
     process: "chrome",
-    businessPath: "Web/Workspace",
-    codeLanguage: "javascript",
-    codePath: "src/web/workspace.test.ts > Workspace > loads the document list",
+    behavior: "Web/Workspace",
+    language: "javascript",
+    codeRef: "src/web/workspace.test.ts > Workspace > loads the document list",
     statusAt: () => S.PASSED_WITH_WARNING.id,
-    arguments: [arg("workspaceId", "string", "ws-14")],
+    parameters: [arg("workspaceId", "string", "ws-14")],
     steps: [
       "Open the workspace",
       "Load the document list",
@@ -236,11 +236,11 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Documents",
-    codeLanguage: "java",
-    codePath: "com.nimbus.api.documents.DocumentTest#deletesDocument",
+    behavior: "API/Documents",
+    language: "java",
+    codeRef: "com.nimbus.api.documents.DocumentTest#deletesDocument",
     statusAt: () => S.FAILED.id,
-    arguments: [arg("documentId", "string", "doc-42")],
+    parameters: [arg("documentId", "string", "doc-42")],
     errorMessage: "Document doc-42 was still returned by GET",
     steps: [
       "Create a document",
@@ -261,11 +261,11 @@ const SCENARIOS: Scenario[] = [
     suite: "client",
     platform: "ios",
     process: "xctest",
-    businessPath: "Client/iOS/Offline",
-    codeLanguage: "swift",
-    codePath: "NimbusTests.OfflineTest/replaysQueue()",
+    behavior: "Client/iOS/Offline",
+    language: "swift",
+    codeRef: "NimbusTests.OfflineTest/replaysQueue()",
     statusAt: (i) => (i % 2 === 0 ? S.PASSED.id : S.TO_INVESTIGATE.id),
-    arguments: [arg("pending", "int", "4")],
+    parameters: [arg("pending", "int", "4")],
     errorMessage: "One edit was still pending after replay",
     steps: ["Queue four edits", "Drop the network", "Replay the queue"],
     attributes: [
@@ -282,11 +282,11 @@ const SCENARIOS: Scenario[] = [
     suite: "web",
     platform: "web",
     process: "chrome",
-    businessPath: "Web/Billing",
-    codeLanguage: "javascript",
-    codePath: "src/web/billing.test.ts > Billing > reads the current plan",
+    behavior: "Web/Billing",
+    language: "javascript",
+    codeRef: "src/web/billing.test.ts > Billing > reads the current plan",
     statusAt: () => S.AUTOMATION_BUG.id,
-    arguments: [arg("plan", "string", "pro")],
+    parameters: [arg("plan", "string", "pro")],
     errorMessage: "Could not find [data-plan]",
     steps: ["Open billing", "Locate the plan card", "Read the plan name"],
     attributes: [
@@ -303,11 +303,11 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Billing",
-    codeLanguage: "java",
-    codePath: "com.nimbus.api.billing.InvoiceTest#roundsHalfUp",
+    behavior: "API/Billing",
+    language: "java",
+    codeRef: "com.nimbus.api.billing.InvoiceTest#roundsHalfUp",
     statusAt: () => S.PRODUCT_BUG.id,
-    arguments: [arg("amount", "decimal", "10.5"), arg("currency", "string", "USD")],
+    parameters: [arg("amount", "decimal", "10.5"), arg("currency", "string", "USD")],
     errorMessage: "Invoice total was 10, expected 11",
     steps: [
       "Price a line at 10.5",
@@ -328,11 +328,11 @@ const SCENARIOS: Scenario[] = [
     suite: "client",
     platform: "windows",
     process: "vstest",
-    businessPath: "Client/Windows/Setup",
-    codeLanguage: "dotnet",
-    codePath: "Nimbus.Client.Setup.InstallerTests.InstallsSilently",
+    behavior: "Client/Windows/Setup",
+    language: "dotnet",
+    codeRef: "Nimbus.Client.Setup.InstallerTests.InstallsSilently",
     statusAt: (i, n) => (n - i <= 5 ? S.PASSED.id : S.AUTOMATION_BUG.id),
-    arguments: [arg("silent", "boolean", "true")],
+    parameters: [arg("silent", "boolean", "true")],
     errorMessage: "Installer exited with code 1603",
     steps: [
       "Run the installer",
@@ -354,9 +354,9 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Auth",
+    behavior: "API/Auth",
     statusAt: () => S.SYSTEM_ISSUE.id,
-    arguments: [arg("timeoutMs", "int", "5000")],
+    parameters: [arg("timeoutMs", "int", "5000")],
     errorMessage: "Identity provider timed out",
     steps: ["Call the identity provider", "Wait for the token", "Give up"],
     attributes: [
@@ -373,11 +373,11 @@ const SCENARIOS: Scenario[] = [
     suite: "web",
     platform: "web",
     process: "chrome",
-    businessPath: "Web/Sign-in",
-    codeLanguage: "javascript",
-    codePath: "src/web/session.test.ts > Session > refreshes an expired token",
+    behavior: "Web/Sign-in",
+    language: "javascript",
+    codeRef: "src/web/session.test.ts > Session > refreshes an expired token",
     statusAt: (i) => (i % 2 === 0 ? S.PASSED.id : S.FAILED.id),
-    arguments: [arg("sessionId", "string", "sess-9")],
+    parameters: [arg("sessionId", "string", "sess-9")],
     errorMessage: "Refresh returned 401",
     steps: ["Expire the access token", "Call refresh", "Open a document"],
     attributes: [
@@ -394,11 +394,11 @@ const SCENARIOS: Scenario[] = [
     suite: "client",
     platform: "deb",
     process: "ctest",
-    businessPath: "Client/Linux/Deb",
-    codeLanguage: "cpp",
-    codePath: "nimbus::install::DebPackageTest::installs",
+    behavior: "Client/Linux/Deb",
+    language: "cpp",
+    codeRef: "nimbus::install::DebPackageTest::installs",
     statusAt: () => S.PASSED.id,
-    arguments: [arg("arch", "string", "amd64"), arg("version", "string", "3.2.0")],
+    parameters: [arg("arch", "string", "amd64"), arg("version", "string", "3.2.0")],
     steps: ["Install the deb", "Start the user service", "Check the version"],
     attributes: [
       tag("stable"),
@@ -414,11 +414,11 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Documents",
-    codeLanguage: "java",
-    codePath: "com.nimbus.api.documents.DocumentTest#rejectsUnknownId",
+    behavior: "API/Documents",
+    language: "java",
+    codeRef: "com.nimbus.api.documents.DocumentTest#rejectsUnknownId",
     statusAt: () => S.NO_DEFECT.id,
-    arguments: [arg("documentId", "string", "missing")],
+    parameters: [arg("documentId", "string", "missing")],
     errorMessage: "Response included an unexpected stack trace",
     steps: ["GET /documents/missing", "Assert the status is 404"],
     attributes: [
@@ -435,16 +435,16 @@ const SCENARIOS: Scenario[] = [
     suite: "web",
     platform: "web",
     process: "chrome",
-    businessPath: "Web/Workspace",
-    codeLanguage: "javascript",
-    codePath: "src/web/workspace.test.ts > Workspace > renders the activity feed",
+    behavior: "Web/Workspace",
+    language: "javascript",
+    codeRef: "src/web/workspace.test.ts > Workspace > renders the activity feed",
     statusAt: (i, n) => {
       const third = Math.floor(n / 3);
       if (i < third) return S.PASSED.id;
       if (i < third * 2) return S.PASSED_WITH_WARNING.id;
       return S.FAILED.id;
     },
-    arguments: [arg("limit", "int", "20")],
+    parameters: [arg("limit", "int", "20")],
     errorMessage: "Newest event was older than the previous row",
     steps: [
       "Request the feed",
@@ -465,11 +465,11 @@ const SCENARIOS: Scenario[] = [
     suite: "client",
     platform: "rpm",
     process: "ctest",
-    businessPath: "Client/Linux/Rpm",
-    codeLanguage: "cpp",
-    codePath: "nimbus::install::RpmPackageTest::installs",
+    behavior: "Client/Linux/Rpm",
+    language: "cpp",
+    codeRef: "nimbus::install::RpmPackageTest::installs",
     statusAt: (i) => (i % 6 === 5 ? S.ABORTED.id : S.PASSED.id),
-    arguments: [arg("arch", "string", "x86_64")],
+    parameters: [arg("arch", "string", "x86_64")],
     errorMessage: "Service did not become active before the timeout",
     steps: [
       "Install the rpm",
@@ -490,11 +490,11 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Auth",
-    codeLanguage: "java",
-    codePath: "com.nimbus.api.auth.TokenTest#refreshesAccessToken",
+    behavior: "API/Auth",
+    language: "java",
+    codeRef: "com.nimbus.api.auth.TokenTest#refreshesAccessToken",
     statusAt: (i) => (i % 4 === 3 ? S.FAILED.id : S.PASSED.id),
-    arguments: [arg("clientId", "string", "console")],
+    parameters: [arg("clientId", "string", "console")],
     errorMessage: "Token endpoint returned 503",
     steps: [
       "Present the refresh token",
@@ -515,11 +515,11 @@ const SCENARIOS: Scenario[] = [
     suite: "client",
     platform: "android",
     process: "android",
-    businessPath: "Client/Android/Sync",
-    codeLanguage: "kotlin",
-    codePath: "com.nimbus.client.flags.FlagTest.skipsWhenDisabled",
+    behavior: "Client/Android/Sync",
+    language: "kotlin",
+    codeRef: "com.nimbus.client.flags.FlagTest.skipsWhenDisabled",
     statusAt: (i) => (i % 5 === 0 ? S.SKIPPED.id : S.PASSED.id),
-    arguments: [arg("flag", "string", "offline-sync")],
+    parameters: [arg("flag", "string", "offline-sync")],
     steps: ["Read the flag", "Skip when it is off", "Sync when it is on"],
     attributes: [
       tag("periodic"),
@@ -535,11 +535,11 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Documents",
-    codeLanguage: "java",
-    codePath: "com.nimbus.api.documents.QuotaTest#rejectsWhenFull",
+    behavior: "API/Documents",
+    language: "java",
+    codeRef: "com.nimbus.api.documents.QuotaTest#rejectsWhenFull",
     statusAt: (i, n) => (n - i <= 3 ? S.FAILED.id : S.PASSED.id),
-    arguments: [arg("plan", "string", "free")],
+    parameters: [arg("plan", "string", "free")],
     errorMessage: "Create returned 201 after the quota was exhausted",
     steps: [
       "Fill the workspace to the plan limit",
@@ -562,11 +562,11 @@ const SCENARIOS: Scenario[] = [
     platform: "web",
     process: "chrome",
     entityType: "beforeTest",
-    businessPath: "Web/Sign-in",
-    codeLanguage: "javascript",
-    codePath: "src/web/support/browser.test.ts > Browser > opens chromium",
+    behavior: "Web/Sign-in",
+    language: "javascript",
+    codeRef: "src/web/support/browser.test.ts > Browser > opens chromium",
     statusAt: () => S.PASSED.id,
-    arguments: [
+    parameters: [
       arg("browser", "string", "chromium"),
       arg("headless", "boolean", "true"),
     ],
@@ -585,12 +585,12 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Billing",
-    codeLanguage: "java",
-    codePath: "com.nimbus.api.billing.TaxTest#appliesRegionRate",
+    behavior: "API/Billing",
+    language: "java",
+    codeRef: "com.nimbus.api.billing.TaxTest#appliesRegionRate",
     statusAt: (i, n) =>
       i < Math.floor(n / 2) ? S.TO_INVESTIGATE.id : S.PRODUCT_BUG.id,
-    arguments: [arg("region", "string", "EU")],
+    parameters: [arg("region", "string", "EU")],
     errorMessage: "EU rate was 0",
     steps: ["Set the billing region", "Compute tax", "Compare with the rate card"],
     attributes: [
@@ -607,16 +607,16 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Documents",
-    codeLanguage: "java",
-    codePath: "com.nimbus.api.documents.DocumentTest#replaysCreate",
+    behavior: "API/Documents",
+    language: "java",
+    codeRef: "com.nimbus.api.documents.DocumentTest#replaysCreate",
     statusAt: (i, n) => {
       const third = Math.floor(n / 3);
       if (i < third) return S.FAILED.id;
       if (i < third * 2) return S.TO_INVESTIGATE.id;
       return S.NO_DEFECT.id;
     },
-    arguments: [arg("requestId", "string", "req-7")],
+    parameters: [arg("requestId", "string", "req-7")],
     errorMessage: "Second response created another document",
     steps: [
       "POST /documents with the request id",
@@ -638,7 +638,7 @@ const SCENARIOS: Scenario[] = [
     suite: "api",
     platform: "server",
     process: "junit",
-    businessPath: "API/Auth",
+    behavior: "API/Auth",
     statusAt: (i, n) =>
       i < Math.floor(n / 3) ? S.SYSTEM_ISSUE.id : S.PASSED.id,
     errorMessage: "Gateway reset the connection",
@@ -658,7 +658,7 @@ const SCENARIOS: Scenario[] = [
     platform: "web",
     process: "chrome",
     entityType: "afterTest",
-    businessPath: "Web/Sign-in",
+    behavior: "Web/Sign-in",
     statusAt: () => S.PASSED.id,
     steps: ["Close the page", "Stop the browser"],
     attributes: [
@@ -675,9 +675,9 @@ const SCENARIOS: Scenario[] = [
     suite: "client",
     platform: "windows",
     process: "vstest",
-    businessPath: "Client/Windows/Sync",
-    codeLanguage: "dotnet",
-    codePath: "Nimbus.Client.Sync.SyncTests.RunsInBackground",
+    behavior: "Client/Windows/Sync",
+    language: "dotnet",
+    codeRef: "Nimbus.Client.Sync.SyncTests.RunsInBackground",
     statusAt: (i, n) => (i < Math.floor(n / 2) ? S.SKIPPED.id : S.PASSED.id),
     steps: [
       "Enable background sync",
@@ -809,7 +809,7 @@ function buildLaunchPlans(): LaunchPlan[] {
 const client = await ensureAuthenticatedClient();
 const entities = new CoreEntititesGenerator(client);
 
-/** Stable identity samples keyed by scenario title (correlation + arguments). */
+/** Stable identity samples keyed by scenario title (correlation + parameters). */
 const samples = new Map<string, CreateTestResponse>();
 
 function versionExternalArguments(version: string) {
@@ -850,7 +850,7 @@ async function seedSteps(
     const unsuccessful = failed && i === steps.length - 1;
     await entities.testSteps.create({
       testId,
-      title: steps[i]!,
+      name: steps[i]!,
       startedTimestamp: new Date(startMs + Math.floor((span * i) / steps.length)),
       finishedTimestamp: new Date(
         startMs + Math.floor((span * (i + 1)) / steps.length),
@@ -882,7 +882,7 @@ async function upsertScenario(
   const statusId = scenario.statusAt(plan.seriesIndex, plan.seriesCount);
   const entityType = scenario.entityType ?? "test";
   const sample = samples.get(scenario.title);
-  const externalArguments = versionExternalArguments(plan.version);
+  const externalParameters = versionExternalArguments(plan.version);
   const attributes = withRunAttributes(scenario, plan.version, plan.kind);
 
   const test =
@@ -890,29 +890,29 @@ async function upsertScenario(
       ? await entities.tests.create({
           launchId: launch.id,
           entityType,
-          title: scenario.title,
+          name: scenario.title,
           statusId,
           startedTimestamp,
           finishedTimestamp,
-          arguments: scenario.arguments,
-          externalArguments,
+          parameters: scenario.parameters,
+          externalParameters,
           attributes,
-          businessPath: scenario.businessPath,
-          codeLanguage: scenario.codeLanguage,
-          codePath: scenario.codePath,
+          behavior: scenario.behavior,
+          language: scenario.language,
+          codeRef: scenario.codeRef,
         })
       : await entities.tests.create({
           launchId: launch.id,
           entityType: sample.entityType,
-          title: sample.title,
-          correlationId: sample.correlationId,
-          arguments: sample.arguments,
-          argumentsHash: sample.argumentsHash,
-          externalArguments,
+          name: sample.name,
+          testCaseId: sample.testCaseId,
+          parameters: sample.parameters,
+          parametersHash: sample.parametersHash,
+          externalParameters,
           attributes,
-          businessPath: sample.businessPath,
-          codeLanguage: sample.codeLanguage,
-          codePath: sample.codePath,
+          behavior: sample.behavior,
+          language: sample.language,
+          codeRef: sample.codeRef,
           statusId,
           startedTimestamp,
           finishedTimestamp,
@@ -934,15 +934,15 @@ async function upsertScenario(
 }
 
 try {
-  const withCodePath = SCENARIOS.filter((scenario) => scenario.codePath).length;
+  const withCodePath = SCENARIOS.filter((scenario) => scenario.codeRef).length;
   const withArguments = SCENARIOS.filter(
-    (scenario) => (scenario.arguments?.length ?? 0) > 0,
+    (scenario) => (scenario.parameters?.length ?? 0) > 0,
   ).length;
   if (withCodePath * 2 < SCENARIOS.length) {
     throw new Error("Most seed scenarios must set a code path.");
   }
   if (withArguments * 2 < SCENARIOS.length) {
-    throw new Error("At least half of the seed scenarios must set arguments.");
+    throw new Error("At least half of the seed scenarios must set parameters.");
   }
 
   const plans = buildLaunchPlans();
@@ -950,7 +950,7 @@ try {
   for (let i = 0; i < plans.length; i++) {
     const plan = plans[i]!;
     const launch = await entities.launches.create({
-      title: plan.title,
+      name: plan.title,
       startedTimestamp: sub(new Date(), {
         days: Math.floor(plan.daysAgo),
         hours: Math.round((plan.daysAgo % 1) * 24),
@@ -994,7 +994,7 @@ try {
     `Channels: ${NIGHTLY_COUNT} nightly @ ${NIGHTLY_SNAPSHOT_VERSION}, ${RELEASE_COUNT} release (growing ${RELEASE_MIN_SCENARIOS}→${releaseScenarios(RELEASE_COUNT - 1).length}), ${DEBUG_COUNT} debug @ ${DEBUG_VERSION}.`,
   );
   console.log(
-    `Scenarios: ${SCENARIOS.length}, code paths ${withCodePath}, with arguments ${withArguments}. Suites: web, api, client. Platforms: web, server, android, ios, deb, rpm, windows.`,
+    `Scenarios: ${SCENARIOS.length}, code paths ${withCodePath}, with parameters ${withArguments}. Suites: web, api, client. Platforms: web, server, android, ios, deb, rpm, windows.`,
   );
   console.log("Scenarios:");
   for (const scenario of SCENARIOS) {

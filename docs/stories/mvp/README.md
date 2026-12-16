@@ -2,7 +2,7 @@
 
 > Phase 3. Prioritize top to bottom. Move done stories to **Done** section.
 
-**Persona**: QA lead @ mid-size org · **Integration**: JUnit → REST · **Wedges**: correlation timeline, substatuses, TS dashboard plugins
+**Persona**: QA lead @ mid-size org · **Integration**: JUnit → REST · **Wedges**: test-case history, substatuses, TS dashboard plugins
 
 ## Priority 0 — unblock golden path
 
@@ -16,7 +16,7 @@
 
 - Given a standard JUnit XML (or surefire report) from CI  
 - When the adapter runs post-build  
-- Then a launch exists with tests, statuses, and correlation fields populated  
+- Then a launch exists with tests, statuses, and test case ids populated  
 - And re-running the adapter does not corrupt existing data (document behavior)
 
 **Maps to**: new JUnit adapter package, REST API, docs/getting-started
@@ -71,13 +71,13 @@
 - Given a failed test with steps  
 - When I open test detail  
 - Then I see entity type (before/test/after), steps, error info  
-- And correlation ID is visible
+- And the test case id is visible
 
 **Maps to**: test detail route, test-steps API
 
 ---
 
-### TR-005 — Test history by correlation ID
+### TR-005 — Test history by test case id
 
 **As a** QA lead,  
 **I want** a timeline of one correlated test across many launches,  
@@ -85,7 +85,7 @@
 
 **Acceptance criteria**
 
-- Given the same correlation ID in ≥ 3 launches  
+- Given the same test case id in ≥ 3 launches  
 - When I open history for that test  
 - Then I see ordered launches with **substatus** per run  
 - And I can tell when status changed (e.g. passed → passed-with-warning → failed)
@@ -104,10 +104,10 @@
 
 - Given two launch IDs  
 - When I open compare view  
-- Then I see tests that changed status, were added, or removed (by correlation)  
+- Then I see tests that changed status, were added, or removed (by test case id)  
 - And unchanged passing tests are collapsed or filterable
 
-**Maps to**: compare view UI, correlation logic in service
+**Maps to**: compare view UI, test case identity in the service
 
 ---
 

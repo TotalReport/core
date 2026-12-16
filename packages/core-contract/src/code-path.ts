@@ -1,7 +1,7 @@
 /**
  * Code location of a test.
  *
- * The stored `codePath` is the original string. Internally it is split into a
+ * The stored `codeRef` is the original string. Internally it is split into a
  * head (everything before the method) and a method. The code tree walks the
  * head. The method is the leaf label.
  *
@@ -13,9 +13,9 @@
 
 import { DEFAULT_CODE_LANGUAGES } from "@total-report/core-schema/constants";
 
-export const CODE_PATH_MAX_LENGTH = 2048;
-export const CODE_PATH_MAX_SEGMENTS = 32;
-export const CODE_PATH_MAX_SEGMENT_LENGTH = 256;
+export const CODE_REF_MAX_LENGTH = 2048;
+export const CODE_REF_MAX_SEGMENTS = 32;
+export const CODE_REF_MAX_SEGMENT_LENGTH = 256;
 export const CODE_METHOD_MAX_LENGTH = 1024;
 export const CODE_LANGUAGE_ID_MAX_LENGTH = 32;
 export const CODE_LANGUAGE_LABEL_MAX_LENGTH = 64;
@@ -37,16 +37,16 @@ export type ParameterStyle = (typeof PARAMETER_STYLES)[number];
 
 const CODE_LANGUAGE_ID = /^[a-z][a-z0-9-]{0,31}$/;
 
-export class CodePathError extends Error {
+export class CodeRefError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "CodePathError";
+    this.name = "CodeRefError";
   }
 }
 
 /**
  * Settings that turn a language's native path into head segments and a method,
- * and that render the test's arguments back onto the path.
+ * and that render the test's parameters back onto the path.
  */
 export type CodeLanguageNotation = {
   id: string;
@@ -73,7 +73,7 @@ export type CodeLanguageNotation = {
   stripIndexes: boolean;
   parameterStyle: ParameterStyle;
   /**
-   * When the original path contains one of these, arguments use pytest
+   * When the original path contains one of these, parameters use pytest
    * `[a-b]` even if `parameterStyle` is something else.
    */
   pytestMarkers: readonly string[];
@@ -84,18 +84,18 @@ export type CodeLanguageNotation = {
 
 export type CodeLanguageCatalog = ReadonlyMap<string, CodeLanguageNotation>;
 
-export type NormalizedCodePath = {
+export type NormalizedCodeRef = {
   /** Catalog id. Empty when there is no code location. */
-  codeLanguage: string;
+  language: string;
   /** Original path, trimmed. Empty when there is no code location. */
-  codePath: string;
+  codeRef: string;
   /** Canonical head: segments before the method, joined by `/`. */
   head: string;
   /** Method name shown as the tree leaf. Subtests stay in this label. */
   method: string;
 };
 
-export type CodePathParameter = {
+export type CodeRefParameter = {
   name: string;
   type: string;
   value: string | null;
@@ -116,7 +116,7 @@ export const validateCodeLanguageNotation = (
   value: CodeLanguageNotation,
 ): void => {
   if (!CODE_LANGUAGE_ID.test(value.id)) {
-    throw new CodePathError(
+    throw new CodeRefError(
       "Code language id must start with a letter and contain only lowercase letters, digits, and hyphens.",
     );
   }
@@ -141,10 +141,10 @@ export const validateCodeLanguageNotation = (
   assertOptionalToken(value.afterFileSeparator, "After-file separator");
   assertExtensions(value.fileExtensions);
   if (!(METHOD_RULES as readonly string[]).includes(value.methodRule)) {
-    throw new CodePathError(`Unknown method rule "${value.methodRule}".`);
+    throw new CodeRefError(`Unknown method rule "${value.methodRule}".`);
   }
   if (!(PARAMETER_STYLES as readonly string[]).includes(value.parameterStyle)) {
-    throw new CodePathError(
+    throw new CodeRefError(
       `Unknown parameter style "${value.parameterStyle}".`,
     );
   }
@@ -167,22 +167,22 @@ export const validateCodeLanguageNotation = (
  * Keep the original path and split it into the head stored for the tree
  * and the method used as the leaf label.
  */
-export const normalizeCodePath = (
+export const normalizeCodeRef = (
   input: {
-    codeLanguage?: string | null;
-    codePath?: string | null;
+    language?: string | null;
+    codeRef?: string | null;
   },
   catalog: CodeLanguageCatalog = builtinCodeLanguageCatalog(),
-): NormalizedCodePath => {
-  const languageRaw = (input.codeLanguage ?? "").trim();
-  const pathRaw = (input.codePath ?? "").trim();
+): NormalizedCodeRef => {
+  const languageRaw = (input.language ?? "").trim();
+  const pathRaw = (input.codeRef ?? "").trim();
 
   if (languageRaw === "" && pathRaw === "") {
-    return { codeLanguage: "", codePath: "", head: "", method: "" };
+    return { language: "", codeRef: "", head: "", method: "" };
   }
 
   if (languageRaw === "" || pathRaw === "") {
-    throw new CodePathError(
+    throw new CodeRefError(
       "Code path and code language must both be set, or both be empty.",
     );
   }
@@ -191,13 +191,13 @@ export const normalizeCodePath = (
   assertPathText(pathRaw);
   const { head, method } = splitLocation(language, pathRaw, "full");
   if (method.length > CODE_METHOD_MAX_LENGTH) {
-    throw new CodePathError(
+    throw new CodeRefError(
       `Code method must be at most ${CODE_METHOD_MAX_LENGTH} characters.`,
     );
   }
   return {
-    codeLanguage: languageRaw,
-    codePath: pathRaw,
+    language: languageRaw,
+    codeRef: pathRaw,
     head: joinCanonical(head),
     method,
   };
@@ -207,7 +207,7 @@ export const normalizeCodePath = (
  * A tree prefix is head-only: every segment is a branch, including what
  * would be the method on a full test path.
  */
-export const codePathHeadPrefix = (
+export const codeRefParentPrefix = (
   language: string,
   prefix: string,
   catalog: CodeLanguageCatalog = builtinCodeLanguageCatalog(),
@@ -225,7 +225,7 @@ export const codePathHeadPrefix = (
   };
 };
 
-export const formatCodePathHead = (
+export const formatCodeRefParent = (
   language: string,
   head: string,
   catalog: CodeLanguageCatalog = builtinCodeLanguageCatalog(),
@@ -233,25 +233,25 @@ export const formatCodePathHead = (
   formatHead(requireNotation(catalog, language), splitCanonical(head));
 
 /**
- * Append test arguments using the language's notation. The stored path is unchanged.
+ * Append test parameters using the language's notation. The stored path is unchanged.
  * An unknown language leaves the path as it is.
  */
-export const formatCodePathWithParameters = (
+export const formatCodeRefWithParameters = (
   language: string,
-  codePath: string,
-  parameters: readonly CodePathParameter[] | undefined,
+  codeRef: string,
+  parameters: readonly CodeRefParameter[] | undefined,
   catalog: CodeLanguageCatalog = builtinCodeLanguageCatalog(),
 ): string => {
   const notationValue = catalog.get(language);
   if (
-    codePath === "" ||
+    codeRef === "" ||
     notationValue === undefined ||
     parameters === undefined ||
     parameters.length === 0
   ) {
-    return codePath;
+    return codeRef;
   }
-  return `${codePath}${parameterSuffix(notationValue, codePath, parameters)}`;
+  return `${codeRef}${parameterSuffix(notationValue, codeRef, parameters)}`;
 };
 
 /** Split a stored head into segments. */
@@ -308,33 +308,33 @@ const requireNotation = (
 ): CodeLanguageNotation => {
   const notationValue = catalog.get(language);
   if (notationValue === undefined) {
-    throw new CodePathError(`Unknown code language "${language}".`);
+    throw new CodeRefError(`Unknown code language "${language}".`);
   }
   return notationValue;
 };
 
 const assertPathText = (value: string): void => {
-  if (value.length > CODE_PATH_MAX_LENGTH) {
-    throw new CodePathError(
-      `Code path must be at most ${CODE_PATH_MAX_LENGTH} characters.`,
+  if (value.length > CODE_REF_MAX_LENGTH) {
+    throw new CodeRefError(
+      `Code path must be at most ${CODE_REF_MAX_LENGTH} characters.`,
     );
   }
   if (/[\r\n]/.test(value)) {
-    throw new CodePathError("Code path must not contain line breaks.");
+    throw new CodeRefError("Code path must not contain line breaks.");
   }
 };
 
 const assertText = (value: string, label: string, maxLength: number): void => {
   if (value.trim().length === 0) {
-    throw new CodePathError(`${label} must not be empty.`);
+    throw new CodeRefError(`${label} must not be empty.`);
   }
   if (value.length > maxLength) {
-    throw new CodePathError(
+    throw new CodeRefError(
       `${label} must be at most ${maxLength} characters.`,
     );
   }
   if (/[\r\n]/.test(value)) {
-    throw new CodePathError(`${label} must not contain line breaks.`);
+    throw new CodeRefError(`${label} must not contain line breaks.`);
   }
 };
 
@@ -352,10 +352,10 @@ const assertTokenList = (
   maxLength = CODE_LANGUAGE_MAX_SEPARATORS,
 ): void => {
   if (values.length < minLength) {
-    throw new CodePathError(`${label} list must not be empty.`);
+    throw new CodeRefError(`${label} list must not be empty.`);
   }
   if (values.length > maxLength) {
-    throw new CodePathError(
+    throw new CodeRefError(
       `${label} list must have at most ${maxLength} items.`,
     );
   }
@@ -363,7 +363,7 @@ const assertTokenList = (
   for (const value of values) {
     assertText(value, label, CODE_LANGUAGE_TOKEN_MAX_LENGTH);
     if (seen.has(value)) {
-      throw new CodePathError(`${label} "${value}" is listed more than once.`);
+      throw new CodeRefError(`${label} "${value}" is listed more than once.`);
     }
     seen.add(value);
   }
@@ -373,7 +373,7 @@ const assertExtensions = (values: readonly string[]): void => {
   assertTokenList(values, "File extension", 0, CODE_LANGUAGE_MAX_EXTENSIONS);
   for (const value of values) {
     if (!/^\.[a-z0-9]+$/i.test(value)) {
-      throw new CodePathError(
+      throw new CodeRefError(
         `File extension "${value}" must look like ".py".`,
       );
     }
@@ -424,7 +424,7 @@ const splitIntoSegments = (
       .split(notationValue.titleSeparator)
       .map((chunk) => chunk.trim());
     if (chunks.some((chunk) => chunk.length === 0)) {
-      throw new CodePathError("Code path must not contain empty segments.");
+      throw new CodeRefError("Code path must not contain empty segments.");
     }
     const fileParts = splitBySeparators(
       chunks[0] ?? "",
@@ -508,15 +508,15 @@ const segmentationSource = (
 };
 
 const assertSegments = (segments: string[]): void => {
-  if (segments.length > CODE_PATH_MAX_SEGMENTS) {
-    throw new CodePathError(
-      `Code path must have at most ${CODE_PATH_MAX_SEGMENTS} segments.`,
+  if (segments.length > CODE_REF_MAX_SEGMENTS) {
+    throw new CodeRefError(
+      `Code path must have at most ${CODE_REF_MAX_SEGMENTS} segments.`,
     );
   }
   for (const segment of segments) {
-    if (segment.length > CODE_PATH_MAX_SEGMENT_LENGTH) {
-      throw new CodePathError(
-        `Each code path segment must be at most ${CODE_PATH_MAX_SEGMENT_LENGTH} characters.`,
+    if (segment.length > CODE_REF_MAX_SEGMENT_LENGTH) {
+      throw new CodeRefError(
+        `Each code path segment must be at most ${CODE_REF_MAX_SEGMENT_LENGTH} characters.`,
       );
     }
   }
@@ -528,7 +528,7 @@ const cleanSegments = (parts: string[]): string[] => {
     segments.length === 0 ||
     segments.some((segment) => segment.length === 0)
   ) {
-    throw new CodePathError("Code path must not contain empty segments.");
+    throw new CodeRefError("Code path must not contain empty segments.");
   }
   return segments;
 };
@@ -568,12 +568,12 @@ const formatHead = (
 
 const parameterSuffix = (
   notationValue: CodeLanguageNotation,
-  codePath: string,
-  parameters: readonly CodePathParameter[],
+  codeRef: string,
+  parameters: readonly CodeRefParameter[],
 ): string => {
   if (
     notationValue.parameterStyle === "pytest" ||
-    notationValue.pytestMarkers.some((marker) => codePath.includes(marker))
+    notationValue.pytestMarkers.some((marker) => codeRef.includes(marker))
   ) {
     return `[${parameters.map(pytestId).join("-")}]`;
   }
@@ -588,7 +588,7 @@ const parameterSuffix = (
 
 const declarationParameter = (
   notationValue: CodeLanguageNotation,
-  parameter: CodePathParameter,
+  parameter: CodeRefParameter,
 ): string => {
   const declarator = [parameter.type.trim(), parameter.name.trim()]
     .filter((part) => part.length > 0)
@@ -599,19 +599,19 @@ const declarationParameter = (
 
 const namedParameter = (
   notationValue: CodeLanguageNotation,
-  parameter: CodePathParameter,
+  parameter: CodeRefParameter,
 ): string => {
   const name = parameter.name.trim();
   const value = literal(notationValue, parameter);
   return name === "" ? value : `${name}: ${value}`;
 };
 
-const pytestId = (parameter: CodePathParameter): string =>
+const pytestId = (parameter: CodeRefParameter): string =>
   parameter.value ?? "None";
 
 const literal = (
   notationValue: CodeLanguageNotation,
-  parameter: CodePathParameter,
+  parameter: CodeRefParameter,
 ): string => {
   if (parameter.value === null) {
     return notationValue.nullLiteral;

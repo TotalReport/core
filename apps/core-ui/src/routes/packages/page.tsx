@@ -1,5 +1,5 @@
-import { CodeTree } from '@/containers/code-tree/code-tree.jsx';
-import type { BusinessTreeUniqueness } from '@/containers/list-filters/test-entity-filters.jsx';
+import { PackagesTree } from '@/containers/packages/packages-tree.jsx';
+import type { BehaviorsTreeUniqueness } from '@/containers/list-filters/test-entity-filters.jsx';
 import { useUrlParams } from '@/hooks/url/use-url-params.jsx';
 import { fromAttrQuery, toAttrQuery } from '@/lib/attr.js';
 
@@ -7,15 +7,15 @@ export const title = 'Code - Total Report';
 
 type CodeUrlParams = {
   uniqueness?: string;
-  'title~cnt'?: string;
+  'name~cnt'?: string;
   attr?: string;
   launchId?: string;
-  correlationId?: string;
+  testCaseId?: string;
   entityTypes?: string;
   statusIds?: string;
 };
 
-function parseUniqueness(value: string | undefined): BusinessTreeUniqueness {
+function parseUniqueness(value: string | undefined): BehaviorsTreeUniqueness {
   return value === 'overall' ? 'overall' : 'params';
 }
 
@@ -24,10 +24,10 @@ function CodePageContent() {
 
   const { urlParams, setUrlParams } = useParams<CodeUrlParams>({
     uniqueness: { defaultValue: 'params' },
-    'title~cnt': { defaultValue: undefined },
+    'name~cnt': { defaultValue: undefined },
     attr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
-    correlationId: { defaultValue: undefined },
+    testCaseId: { defaultValue: undefined },
     entityTypes: { defaultValue: undefined },
     statusIds: { defaultValue: undefined },
   });
@@ -36,10 +36,10 @@ function CodePageContent() {
 
   const filters = {
     uniqueness,
-    'title~cnt': urlParams['title~cnt'],
+    'name~cnt': urlParams['name~cnt'],
     attr: toAttrQuery(urlParams.attr),
     launchId: urlParams.launchId,
-    correlationId: urlParams.correlationId,
+    testCaseId: urlParams.testCaseId,
     entityTypes: urlParams.entityTypes
       ? (urlParams.entityTypes.split(',') as (
           | 'beforeTest'
@@ -54,15 +54,15 @@ function CodePageContent() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <CodeTree
+      <PackagesTree
         filters={filters}
         onFiltersChange={next => {
           setUrlParams({
             uniqueness:
               next.uniqueness === 'params' ? undefined : next.uniqueness,
-            'title~cnt': next['title~cnt'],
+            'name~cnt': next['name~cnt'],
             launchId: next.launchId,
-            correlationId: next.correlationId,
+            testCaseId: next.testCaseId,
             entityTypes: next.entityTypes?.join(','),
             statusIds:
               next.statusIds && next.statusIds.length > 0

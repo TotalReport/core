@@ -74,7 +74,7 @@ const toResponse = (artifact: TestArtifactEntity) => ({
   id: artifact.id,
   testId: artifact.testId,
   launchId: artifact.launchId,
-  correlationId: artifact.correlationId,
+  testCaseId: artifact.testCaseId,
   testStartedTimestamp: artifact.testStartedTimestamp.toISOString(),
   typeId: artifact.typeId,
   name: artifact.name,

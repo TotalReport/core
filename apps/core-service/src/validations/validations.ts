@@ -8,8 +8,8 @@ import {
   TitleIsEmptyError,
 } from "../errors/errors.js";
 
-export const validateTitle = (args: { title?: string }) => {
-  if (args.title == null || args.title.length === 0) {
+export const validateTitle = (args: { name?: string }) => {
+  if (args.name == null || args.name.length === 0) {
     throw new TitleIsEmptyError();
   }
 }

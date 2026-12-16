@@ -76,8 +76,8 @@ export const createApiClient = (
     deleteLaunch: bind(client, sdk.deleteLaunch as SdkFn),
     createTest: bind(client, sdk.createTest as SdkFn),
     findTests: bind(client, sdk.findTests as SdkFn),
-    findBusinessTree: bind(client, sdk.findBusinessTree as SdkFn),
-    findCodeTree: bind(client, sdk.findCodeTree as SdkFn),
+    findBehaviors: bind(client, sdk.findBehaviors as SdkFn),
+    findPackages: bind(client, sdk.findPackages as SdkFn),
     findTestEntitiesCountsByStatuses: bind(
       client,
       sdk.findTestEntitiesCountsByStatuses as SdkFn,
@@ -171,8 +171,8 @@ export type ApiClient = {
   deleteLaunch: (options?: CallOptions) => Promise<ApiResult>;
   createTest: (options?: CallOptions) => Promise<ApiResult>;
   findTests: (options?: CallOptions) => Promise<ApiResult>;
-  findBusinessTree: (options?: CallOptions) => Promise<ApiResult>;
-  findCodeTree: (options?: CallOptions) => Promise<ApiResult>;
+  findBehaviors: (options?: CallOptions) => Promise<ApiResult>;
+  findPackages: (options?: CallOptions) => Promise<ApiResult>;
   findTestEntitiesCountsByStatuses: (
     options?: CallOptions,
   ) => Promise<ApiResult>;

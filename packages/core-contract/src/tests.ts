@@ -6,7 +6,7 @@ import { AttrQuerySchema, AttributesSchema } from "./attributes.js";
  * Empty string = no business path (top-level leaf in the business tree).
  * Segments must not contain "/"; empty segments are rejected by the service.
  */
-export const BusinessPathSchema = z
+export const BehaviorSchema = z
   .string()
   .max(1024)
   .describe(
@@ -20,46 +20,46 @@ export const TestUniquenessSchema = z
   .enum(TestUniquenessValues)
   .default("none")
   .describe(
-    "Deduping mode. none = every matching entity; params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
+    "Deduping mode. none = every matching entity; params = testCaseId+parametersHash; overall also includes externalParametersHash.",
   );
 
-export const BusinessTreeUniquenessValues = ["params", "overall"] as const;
-export type BusinessTreeUniqueness =
-  (typeof BusinessTreeUniquenessValues)[number];
+export const BehaviorsTreeUniquenessValues = ["params", "overall"] as const;
+export type BehaviorsTreeUniqueness =
+  (typeof BehaviorsTreeUniquenessValues)[number];
 
-export const BusinessTreeUniquenessSchema = z
-  .enum(BusinessTreeUniquenessValues)
+export const BehaviorsTreeUniquenessSchema = z
+  .enum(BehaviorsTreeUniquenessValues)
   .default("params")
   .describe(
-    "Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
+    "Deduping mode for the unpaginated tree. params = testCaseId+parametersHash; overall also includes externalParametersHash.",
   );
 
-export const BusinessTreeBranchNodeSchema = z.object({
+export const BehaviorsTreeBranchNodeSchema = z.object({
   type: z.literal("branch"),
   name: z.string(),
-  businessPath: BusinessPathSchema,
+  behavior: BehaviorSchema,
   statusCounts: z.record(z.string(), z.number().int()),
   hasChildren: z.boolean(),
 });
 
-export const BusinessTreeTestNodeSchema = z.object({
+export const BehaviorsTreeTestNodeSchema = z.object({
   type: z.literal("test"),
   name: z.string(),
-  businessPath: BusinessPathSchema,
+  behavior: BehaviorSchema,
   testId: z.string().uuid(),
   launchId: z.string().uuid(),
   statusId: z.string().optional(),
   entityType: z.enum(["beforeTest", "test", "afterTest"]),
 });
 
-export const BusinessTreeNodeSchema = z.discriminatedUnion("type", [
-  BusinessTreeBranchNodeSchema,
-  BusinessTreeTestNodeSchema,
+export const BehaviorsTreeNodeSchema = z.discriminatedUnion("type", [
+  BehaviorsTreeBranchNodeSchema,
+  BehaviorsTreeTestNodeSchema,
 ]);
 
-export const BusinessTreeResponseSchema = z.object({
-  businessPathPrefix: BusinessPathSchema,
-  nodes: z.array(BusinessTreeNodeSchema),
+export const BehaviorsTreeResponseSchema = z.object({
+  behaviorPrefix: BehaviorSchema,
+  nodes: z.array(BehaviorsTreeNodeSchema),
 });
 
 export const StatusesCountsSchema = z.array(
@@ -73,7 +73,7 @@ export const StatusesCountsSchema = z.array(
 
 /** @deprecated Prefer OpenAPI-generated types; kept for shared domain filters. */
 export const TestFiltersQuerySchema = z.object({
-  "title~cnt": z
+  "name~cnt": z
     .string()
     .optional()
     .describe("The title of the test entity contains the string."),
@@ -85,19 +85,19 @@ export const TestFiltersQuerySchema = z.object({
     .optional()
     .describe("The launch ID the tests belong to."),
   statusIds: z.array(z.coerce.string()).optional(),
-  correlationId: z.coerce
+  testCaseId: z.coerce
     .string()
     .uuid()
     .optional()
     .describe("The correlation ID the tests have."),
-  argumentsHash: z.coerce
+  parametersHash: z.coerce
     .string()
     .optional()
-    .describe("The arguments hash the tests have."),
-  externalArgumentsHash: z.coerce
+    .describe("The parameters hash the tests have."),
+  externalParametersHash: z.coerce
     .string()
     .optional()
-    .describe("The external arguments hash the tests have."),
+    .describe("The external parameters hash the tests have."),
   uniqueness: TestUniquenessSchema,
 });
 
@@ -110,7 +110,7 @@ export const CreateTestSchema = z.object({
   startedTimestamp: z.coerce.date(),
   finishedTimestamp: z.coerce.date().optional(),
   statusId: z.string().optional(),
-  arguments: z
+  parameters: z
     .array(
       z.object({
         name: z.string(),
@@ -119,7 +119,7 @@ export const CreateTestSchema = z.object({
       }),
     )
     .optional(),
-  externalArguments: z
+  externalParameters: z
     .array(
       z.object({
         name: z.string(),
@@ -128,9 +128,9 @@ export const CreateTestSchema = z.object({
       }),
     )
     .optional(),
-  correlationId: z.string().uuid().optional(),
-  argumentsHash: z.string().optional(),
-  externalArgumentsHash: z.string().optional(),
+  testCaseId: z.string().uuid().optional(),
+  parametersHash: z.string().optional(),
+  externalParametersHash: z.string().optional(),
   attributes: AttributesSchema.optional(),
-  businessPath: BusinessPathSchema.optional(),
+  behavior: BehaviorSchema.optional(),
 });

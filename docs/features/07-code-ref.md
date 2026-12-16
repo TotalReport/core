@@ -1,26 +1,28 @@
-# Feature: Code path
+# Feature: Code ref
 
-Tests can declare a **code path** — where the test lives in source — alongside the business path. Business path is a product taxonomy (`Checkout/Cart`). Code path is the code location, and the notation depends on the language.
+Tests can declare a **code ref** — where the test lives in source — alongside the behaviors path. The behaviors path is a product taxonomy (`Checkout/Cart`). The code ref is the source location, and the notation depends on the language.
 
-The API stores the **original** path. On write it is split into a **head** (everything before the method) and a **method**. The code tree walks the head. The method is the leaf label, in place of the test title.
+`codeRef` is the usual name for that location. Some reporting tools also treat the same string as the test's identity. Here it is only the location. `testCaseId` stays independent, so moving a test in source does not break history.
+
+The API stores the **original** string. On write it is split into a parent (everything before the test method) and a test method. The packages tree walks the parent. The test method is the leaf label, in place of the test name. The parent is stored as `code_ref_parent` and is not part of the API. The leaf is stored as `test_method`, the usual name for the test method or test function.
 
 Separators, the method rule, and argument formatting are a notation. The shipped notations are `DEFAULT_CODE_LANGUAGES` in `packages/core-schema/src/constants.ts` and are seeded like the default statuses: a missing language is inserted, and an existing one keeps its settings while its label is refreshed. A user adds another language through `POST /v1/code-languages`.
 
-`codeLanguage` on a test is that catalog id. An empty string means the test has no code location.
+`language` on a test is that catalog id. An empty string means the test has no code location.
 
 ## Shape
 
-- Both `codeLanguage` and `codePath` are optional. Omit both, or send both empty, for no code location (a root-level leaf in the code tree).
+- Both `language` and `codeRef` are optional. Omit both, or send both empty, for no code location (a root-level leaf in the packages tree). `language` is the usual name for the test's programming language, and the id of a notation in the code-language catalog.
 - Setting only one of them is rejected.
-- `codeLanguage` is one of: `java`, `python`, `javascript`, `go`, `rust`, `c`, `cpp`, `dotnet`, `kotlin`, `php`, `ruby`, `swift`, `scala`, `dart`, `elixir`.
-- The response `codePath` is the original string, trimmed. `#`, `+`, parameter lists, and indexes stay as they were sent.
+- `language` is one of: `java`, `python`, `javascript`, `go`, `rust`, `c`, `cpp`, `dotnet`, `kotlin`, `php`, `ruby`, `swift`, `scala`, `dart`, `elixir`.
+- The response `codeRef` is the original string, trimmed. `#`, `+`, parameter lists, and indexes stay as they were sent.
 - The head is stored separately as canonical segments joined by `/`, so prefix browsing does not depend on the language's separators. A `/` or `\` inside a head segment is escaped.
 - The method is stored separately and is the leaf name. Go subtests stay in that label (`TestCart/adds_item`).
-- Limits: at most 32 segments, 256 characters each, 2048 characters for the whole path, 1024 for the method. Parameter lists (`(...)`) and trailing indexes (`[...]`) are ignored while splitting, and remain in the stored path. Test arguments stay on the test and are rendered onto the path in the detail view.
+- Limits: at most 32 segments, 256 characters each, 2048 characters for the whole path, 1024 for the test method. Parameter lists (`(...)`) and trailing indexes (`[...]`) are ignored while splitting, and remain in the stored path. Test parameters stay on the test and are rendered onto the path in the detail view.
 
 A tree prefix is head-only. `com.example.checkout.CartTest` is the class branch, not a path whose last segment is a method. The method appears when that prefix is expanded.
 
-Code path is not a correlation key. The same logical test across launches is still `correlationId` plus argument hashes.
+`codeRef` is not the test case id. The same logical test across launches is still `testCaseId` plus parameter hashes.
 
 ## Notations
 
@@ -50,7 +52,7 @@ Python uses `::` and `/` when they are present, and `.` otherwise. C++ uses `::`
 
 ## Parameters
 
-The code tree does not branch on parameter values. Detail view appends the test's `arguments` to the original path, using the same notation table:
+The packages tree does not branch on parameter values. Detail view appends the test's `parameters` to the original code ref, using the same notation table:
 
 | Language     | Shown as                                                          |
 | ------------ | ----------------------------------------------------------------- |
@@ -63,30 +65,30 @@ The code tree does not branch on parameter values. Detail view appends the test'
 | `cpp`        | `AddsItem("A1", nullptr)`                                         |
 | `dotnet`     | `AddsItem(sku: "A1", qty: 2)`                                     |
 
-External arguments stay in their own list. They are launch or environment data, not the test call.
+External parameters stay in their own list. They are launch or environment data, not the test call. Large reporting tools often keep that data on the launch, or mix it into the same parameter list. It stays on the test here because `externalParametersHash` is part of identity.
 
 ## vs other fields
 
 | Field                       | Role                                                                |
 | --------------------------- | ------------------------------------------------------------------- |
-| `title`                     | Display name when the test has no code location                     |
-| `businessPath`              | Product taxonomy for the business tree                              |
-| `codeLanguage` + `codePath` | Original source location                                            |
-| method                      | Leaf label in the code tree                                         |
-| Correlation IDs / hashes    | Same logical test across launches — **not** derived from `codePath` |
+| `name`                      | Display name when the test has no code location                     |
+| `behavior`                  | Product taxonomy for the behaviors tree                             |
+| `language` + `codeRef`      | Original source location                                            |
+| `test_method`               | Leaf label in the packages tree (not returned by the API)          |
+| `testCaseId` / hashes       | Same logical test across launches — **not** derived from `codeRef` |
 
 ## Tree API
 
-`GET /v1/tests/code-tree` returns **one level** of children for a filtered test set:
+`GET /v1/tests/packages` returns **one level** of children for a filtered test set:
 
 - Same filters as `GET /v1/tests` (attributes, `launchId`, statuses, …) except `distinct` — **no** pagination.
-- **Always unique**: `uniqueness` is `params` (default) or `overall`, same rules as the business tree.
-- `codeLanguage` and `codePathPrefix` select the parent:
-  - both omitted — root. Branches are languages. Tests with no code path are leaves named by title.
-  - `codeLanguage` set and prefix empty — first head segments of that language. A path that is only a method is a leaf here.
-  - both set — next head segment under that prefix. The prefix is the head in the language's notation (`com.example`, not `com/example`), and it does not include the method.
-- When the prefix equals a test's head, the node is a test. Its `name` is the method. Its `codePath` is the original path. It includes `entityType`, `startedTimestamp`, and `attributes` sorted by label (`key=value`, or the bare value when there is no key).
+- **Always unique**: `uniqueness` is `params` (default) or `overall`, same rules as the behaviors tree.
+- `language` and `codeRefPrefix` select the parent:
+  - both omitted — root. Branches are languages. Tests with no code ref are leaves named by `name`.
+  - `language` set and prefix empty — first parent segments of that language. A path that is only a test method is a leaf here.
+  - both set — next parent segment under that prefix. The prefix is the parent in the language's notation (`com.example`, not `com/example`), and it does not include the test method.
+- When the prefix equals a test's parent, the node is a test. Its `name` is the test method. Its `codeRef` is the original string. It includes `entityType`, `startedTimestamp`, and `attributes` sorted by label (`key=value`, or the bare value when there is no key).
 - A prefix without a language is rejected.
-- Branch `name` is the next head segment, or the language id at the root. Branch `codePath` is the prefix to send when expanding.
+- Branch `name` is the next parent segment, or the language id at the root. Branch `codeRef` is the prefix to send when expanding.
 
-The Code page (`/code`) loads the root first, then expands a language, then expands each head `codePath`, until the method leaves.
+The Packages page (`/packages`) loads the root first, then expands a language, then expands each parent `codeRef`, until the test-method leaves.

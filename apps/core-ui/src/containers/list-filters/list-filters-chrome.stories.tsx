@@ -12,19 +12,19 @@ import type {
 } from './list-filter-types.js';
 import { ListFiltersChrome } from './list-filters-chrome.jsx';
 
-type DemoFilters = AttrCapableFilters & { 'title~cnt'?: string };
+type DemoFilters = AttrCapableFilters & { 'name~cnt'?: string };
 
 const demoFilterItems: ListFilterItem<DemoFilters>[] = [
   {
     id: 'title',
-    isFilterActive: filters => Boolean(filters?.['title~cnt']),
-    chipLabel: filters => `Title: ${filters['title~cnt']}`,
-    clear: filters => ({ ...filters, 'title~cnt': undefined }),
+    isFilterActive: filters => Boolean(filters?.['name~cnt']),
+    chipLabel: filters => `Name: ${filters['name~cnt']}`,
+    clear: filters => ({ ...filters, 'name~cnt': undefined }),
     view: (filters, open) => (
       <FilterSummaryCard
         label="Title"
-        value={filters['title~cnt']}
-        placeholder="Filter by title"
+        value={filters['name~cnt']}
+        placeholder="Filter by name"
         onClick={open}
       />
     ),
@@ -81,6 +81,6 @@ export const NoFilters: Story = {};
 
 export const WithActiveChips: Story = {
   args: {
-    filters: { 'title~cnt': 'checkout', attr: ['env=ci', 'smoke'] },
+    filters: { 'name~cnt': 'checkout', attr: ['env=ci', 'smoke'] },
   },
 };

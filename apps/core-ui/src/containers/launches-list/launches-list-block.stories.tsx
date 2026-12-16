@@ -29,7 +29,7 @@ const meta = {
       setPageSize: fn(),
     },
     selection: { selectedId: null, onSelect: fn() },
-    filters: { 'title~cnt': undefined },
+    filters: { 'name~cnt': undefined },
     onFiltersChange: fn(),
   },
 } satisfies Meta<typeof LaunchesListBlock>;
@@ -42,7 +42,7 @@ export const Success: Story = {
 };
 
 export const Empty: Story = {
-  args: { filters: { 'title~cnt': 'no-match' } },
+  args: { filters: { 'name~cnt': 'no-match' } },
   parameters: { msw: { handlers: launchesListEmptyHandlers() } },
 };
 

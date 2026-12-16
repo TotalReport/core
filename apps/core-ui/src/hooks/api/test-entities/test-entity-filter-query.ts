@@ -1,13 +1,13 @@
 /**
  * Shared filter key + query fragments for test-entity list/tree hooks.
- * Keeps the test list and the business and code trees in sync on common fields.
+ * Keeps the test list and the behaviors and packages trees in sync on common fields.
  */
 export type TestEntityFilterQueryFields = {
   launchId?: string;
-  correlationId?: string;
+  testCaseId?: string;
   entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
   statusIds?: string[];
-  'title~cnt'?: string;
+  'name~cnt'?: string;
   attr?: string[];
 };
 
@@ -17,18 +17,18 @@ export function testEntityFilterQueryParts(
   return {
     queryKey: [
       filters.launchId,
-      filters.correlationId,
+      filters.testCaseId,
       filters.entityTypes,
       filters.statusIds,
-      filters['title~cnt'],
+      filters['name~cnt'],
       filters.attr,
     ] as const,
     query: {
       launchId: filters.launchId,
-      correlationId: filters.correlationId,
+      testCaseId: filters.testCaseId,
       entityTypes: filters.entityTypes,
       statusIds: filters.statusIds,
-      'title~cnt': filters['title~cnt'],
+      'name~cnt': filters['name~cnt'],
       attr: filters.attr,
     },
   };

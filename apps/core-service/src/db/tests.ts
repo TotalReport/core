@@ -21,20 +21,20 @@ import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated, PaginationParams } from "../db-common/types.js";
 import { TestNotFoundError } from "../errors/errors.js";
 import type {
-  BusinessTreeUniqueness,
+  BehaviorsTreeUniqueness,
   TestUniqueness,
 } from "@total-report/core-contract/tests";
 import {
-  childBusinessPath,
+  childBehavior,
   likePrefixPattern,
-  normalizeBusinessPath,
-} from "../utils/business-path.js";
+  normalizeBehavior,
+} from "../utils/behavior.js";
 import {
   childCanonical,
   firstCanonicalSegment,
-  formatCodePathHead,
-  normalizeCodePath,
-  resolveCodeTreePrefix,
+  formatCodeRefParent,
+  normalizeCodeRef,
+  resolvePackagesTreePrefix,
   resolveStoredCodePath,
 } from "../utils/code-path.js";
 import { CodeLanguagesDAO } from "./code-languages.js";
@@ -69,10 +69,10 @@ export class TestsDAO {
     const result = await this.db.transaction(async (tx) => {
       validate(args);
 
-      const codeLocation = normalizeCodePath(
+      const codeLocation = normalizeCodeRef(
         {
-          codeLanguage: args.codeLanguage,
-          codePath: args.codePath,
+          language: args.language,
+          codeRef: args.codeRef,
         },
         await new CodeLanguagesDAO(tx).catalog(),
       );
@@ -84,20 +84,20 @@ export class TestsDAO {
             id: args.id,
             launchId: args.launchId,
             entityType: args.entityType,
-            title: args.title,
-            arguments: args.arguments,
-            externalArguments: args.externalArguments,
+            name: args.name,
+            parameters: args.parameters,
+            externalParameters: args.externalParameters,
             startedTimestamp: args.startedTimestamp,
             finishedTimestamp: args.finishedTimestamp,
             statusId: args.statusId,
-            titleHash: args.correlationId,
-            argumentsHash: args.argumentsHash,
-            externalArgumentsHash: args.externalArgumentsHash,
-            businessPath: normalizeBusinessPath(args.businessPath),
-            codeLanguage: codeLocation.codeLanguage,
-            codePath: codeLocation.codePath,
-            codeHead: codeLocation.head,
-            codeMethod: codeLocation.method,
+            testCaseId: args.testCaseId,
+            parametersHash: args.parametersHash,
+            externalParametersHash: args.externalParametersHash,
+            behavior: normalizeBehavior(args.behavior),
+            language: codeLocation.language,
+            codeRef: codeLocation.codeRef,
+            codeRefParent: codeLocation.head,
+            testMethod: codeLocation.method,
           })
           .returning()
       ).at(0)!;
@@ -260,21 +260,21 @@ export class TestsDAO {
         filters.push(eq(testEntities.launchId, search.launchId));
       }
 
-      if (search.correlationId !== undefined) {
-        filters.push(eq(testEntities.titleHash, search.correlationId));
+      if (search.testCaseId !== undefined) {
+        filters.push(eq(testEntities.testCaseId, search.testCaseId));
       }
 
-      if (search.argumentsHash !== undefined) {
-        filters.push(eq(testEntities.argumentsHash, search.argumentsHash));
+      if (search.parametersHash !== undefined) {
+        filters.push(eq(testEntities.parametersHash, search.parametersHash));
       }
 
       if (search.statusIds !== undefined) {
         filters.push(inArray(testEntities.statusId, search.statusIds));
       }
 
-      if (search.externalArgumentsHash !== undefined) {
+      if (search.externalParametersHash !== undefined) {
         filters.push(
-          eq(testEntities.externalArgumentsHash, search.externalArgumentsHash),
+          eq(testEntities.externalParametersHash, search.externalParametersHash),
         );
       }
 
@@ -286,7 +286,7 @@ export class TestsDAO {
         const escapedTitle = search.titleContains
           .replace(/%/g, "\\%")
           .replace(/_/g, "\\_");
-        filters.push(ilike(testEntities.title, `%${escapedTitle}%`));
+        filters.push(ilike(testEntities.name, `%${escapedTitle}%`));
       }
 
       for (const attribute of search.attr ?? []) {
@@ -298,15 +298,15 @@ export class TestsDAO {
         uniqueness === "overall"
           ? sqlColumns(
               testEntities.entityType,
-              testEntities.titleHash,
-              testEntities.argumentsHash,
-              testEntities.externalArgumentsHash,
+              testEntities.testCaseId,
+              testEntities.parametersHash,
+              testEntities.externalParametersHash,
             )
           : uniqueness === "params"
             ? sqlColumns(
                 testEntities.entityType,
-                testEntities.titleHash,
-                testEntities.argumentsHash,
+                testEntities.testCaseId,
+                testEntities.parametersHash,
               )
             : null;
 
@@ -318,17 +318,17 @@ export class TestsDAO {
                 ? countDistinct(
                     sql`(${sqlColumns(
                       testEntities.entityType,
-                      testEntities.titleHash,
-                      testEntities.argumentsHash,
-                      testEntities.externalArgumentsHash,
+                      testEntities.testCaseId,
+                      testEntities.parametersHash,
+                      testEntities.externalParametersHash,
                     )})`,
                   )
                 : uniqueness === "params"
                   ? countDistinct(
                       sql`(${sqlColumns(
                         testEntities.entityType,
-                        testEntities.titleHash,
-                        testEntities.argumentsHash,
+                        testEntities.testCaseId,
+                        testEntities.parametersHash,
                       )})`,
                     )
                   : count(),
@@ -341,21 +341,21 @@ export class TestsDAO {
         .select({
           launchId: testEntities.launchId,
           id: testEntities.id,
-          title: testEntities.title,
-          arguments: testEntities.arguments,
-          externalArguments: testEntities.externalArguments,
+          name: testEntities.name,
+          parameters: testEntities.parameters,
+          externalParameters: testEntities.externalParameters,
           startedTimestamp: testEntities.startedTimestamp,
           finishedTimestamp: testEntities.finishedTimestamp,
           entityType: testEntities.entityType,
           statusId: testEntities.statusId,
-          titleHash: testEntities.titleHash,
-          argumentsHash: testEntities.argumentsHash,
-          externalArgumentsHash: testEntities.externalArgumentsHash,
-          businessPath: testEntities.businessPath,
-          codeLanguage: testEntities.codeLanguage,
-          codePath: testEntities.codePath,
-          codeHead: testEntities.codeHead,
-          codeMethod: testEntities.codeMethod,
+          testCaseId: testEntities.testCaseId,
+          parametersHash: testEntities.parametersHash,
+          externalParametersHash: testEntities.externalParametersHash,
+          behavior: testEntities.behavior,
+          language: testEntities.language,
+          codeRef: testEntities.codeRef,
+          codeRefParent: testEntities.codeRefParent,
+          testMethod: testEntities.testMethod,
         })
         .from(testEntities)
         .where(and(...filters));
@@ -366,21 +366,21 @@ export class TestsDAO {
             .select({
               launchId: testEntities.launchId,
               id: testEntities.id,
-              title: testEntities.title,
-              arguments: testEntities.arguments,
-              externalArguments: testEntities.externalArguments,
+              name: testEntities.name,
+              parameters: testEntities.parameters,
+              externalParameters: testEntities.externalParameters,
               startedTimestamp: testEntities.startedTimestamp,
               finishedTimestamp: testEntities.finishedTimestamp,
               entityType: testEntities.entityType,
               statusId: testEntities.statusId,
-              titleHash: testEntities.titleHash,
-              argumentsHash: testEntities.argumentsHash,
-              externalArgumentsHash: testEntities.externalArgumentsHash,
-              businessPath: testEntities.businessPath,
-              codeLanguage: testEntities.codeLanguage,
-              codePath: testEntities.codePath,
-              codeHead: testEntities.codeHead,
-              codeMethod: testEntities.codeMethod,
+              testCaseId: testEntities.testCaseId,
+              parametersHash: testEntities.parametersHash,
+              externalParametersHash: testEntities.externalParametersHash,
+              behavior: testEntities.behavior,
+              language: testEntities.language,
+              codeRef: testEntities.codeRef,
+              codeRefParent: testEntities.codeRefParent,
+              testMethod: testEntities.testMethod,
               rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.startedTimestamp)}, ${desc(testEntities.id)})`.as(
                 "rank",
               ),
@@ -393,21 +393,21 @@ export class TestsDAO {
             .select({
               launchId: subquery.launchId,
               id: subquery.id,
-              title: subquery.title,
-              arguments: subquery.arguments,
-              externalArguments: subquery.externalArguments,
+              name: subquery.name,
+              parameters: subquery.parameters,
+              externalParameters: subquery.externalParameters,
               startedTimestamp: subquery.startedTimestamp,
               finishedTimestamp: subquery.finishedTimestamp,
               entityType: subquery.entityType,
               statusId: subquery.statusId,
-              titleHash: subquery.titleHash,
-              argumentsHash: subquery.argumentsHash,
-              externalArgumentsHash: subquery.externalArgumentsHash,
-              businessPath: subquery.businessPath,
-              codeLanguage: subquery.codeLanguage,
-              codePath: subquery.codePath,
-              codeHead: subquery.codeHead,
-              codeMethod: subquery.codeMethod,
+              testCaseId: subquery.testCaseId,
+              parametersHash: subquery.parametersHash,
+              externalParametersHash: subquery.externalParametersHash,
+              behavior: subquery.behavior,
+              language: subquery.language,
+              codeRef: subquery.codeRef,
+              codeRefParent: subquery.codeRefParent,
+              testMethod: subquery.testMethod,
             })
             .from(subquery)
             .where(eq(subquery.rank, 1))
@@ -485,12 +485,12 @@ export class TestsDAO {
    * Immediate children under a business-path prefix within a filtered test set.
    * Always deduped by uniqueness mode (params | overall).
    */
-  async findBusinessTree(
+  async findBehaviors(
     search: TestEntitySearch,
-    businessPathPrefixRaw: string | undefined,
-    uniqueness: BusinessTreeUniqueness = "params",
-  ): Promise<BusinessTreeResult> {
-    const businessPathPrefix = normalizeBusinessPath(businessPathPrefixRaw);
+    behaviorPrefixRaw: string | undefined,
+    uniqueness: BehaviorsTreeUniqueness = "params",
+  ): Promise<BehaviorsTreeResult> {
+    const behaviorPrefix = normalizeBehavior(behaviorPrefixRaw);
 
     return await this.db.transaction(async (tx) => {
       const filters = buildTestEntityFilters(tx, search);
@@ -500,24 +500,24 @@ export class TestsDAO {
         uniqueness === "overall"
           ? sqlColumns(
               testEntities.entityType,
-              testEntities.titleHash,
-              testEntities.argumentsHash,
-              testEntities.externalArgumentsHash,
+              testEntities.testCaseId,
+              testEntities.parametersHash,
+              testEntities.externalParametersHash,
             )
           : sqlColumns(
               testEntities.entityType,
-              testEntities.titleHash,
-              testEntities.argumentsHash,
+              testEntities.testCaseId,
+              testEntities.parametersHash,
             );
 
       const ranked = tx
         .select({
           id: testEntities.id,
-          title: testEntities.title,
+          name: testEntities.name,
           launchId: testEntities.launchId,
           statusId: testEntities.statusId,
           entityType: testEntities.entityType,
-          businessPath: testEntities.businessPath,
+          behavior: testEntities.behavior,
           startedTimestamp: testEntities.startedTimestamp,
           rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
             "rank",
@@ -530,11 +530,11 @@ export class TestsDAO {
       const uniqueTests = tx
         .select({
           id: ranked.id,
-          title: ranked.title,
+          name: ranked.name,
           launchId: ranked.launchId,
           statusId: ranked.statusId,
           entityType: ranked.entityType,
-          businessPath: ranked.businessPath,
+          behavior: ranked.behavior,
           startedTimestamp: ranked.startedTimestamp,
         })
         .from(ranked)
@@ -544,27 +544,27 @@ export class TestsDAO {
       const leafRows = await tx
         .select({
           id: uniqueTests.id,
-          title: uniqueTests.title,
+          name: uniqueTests.name,
           launchId: uniqueTests.launchId,
           statusId: uniqueTests.statusId,
           entityType: uniqueTests.entityType,
-          businessPath: uniqueTests.businessPath,
+          behavior: uniqueTests.behavior,
           startedTimestamp: uniqueTests.startedTimestamp,
         })
         .from(uniqueTests)
-        .where(eq(uniqueTests.businessPath, businessPathPrefix));
+        .where(eq(uniqueTests.behavior, behaviorPrefix));
 
       const underPrefixFilter =
-        businessPathPrefix === ""
-          ? ne(uniqueTests.businessPath, "")
+        behaviorPrefix === ""
+          ? ne(uniqueTests.behavior, "")
           : like(
-              uniqueTests.businessPath,
-              likePrefixPattern(businessPathPrefix),
+              uniqueTests.behavior,
+              likePrefixPattern(behaviorPrefix),
             );
 
       const descendantRows = await tx
         .select({
-          businessPath: uniqueTests.businessPath,
+          behavior: uniqueTests.behavior,
           statusId: uniqueTests.statusId,
         })
         .from(uniqueTests)
@@ -574,26 +574,26 @@ export class TestsDAO {
         string,
         {
           name: string;
-          businessPath: string;
+          behavior: string;
           statusCounts: Record<string, number>;
         }
       >();
 
       for (const row of descendantRows) {
         const relative =
-          businessPathPrefix === ""
-            ? row.businessPath
-            : row.businessPath.slice(businessPathPrefix.length + 1);
+          behaviorPrefix === ""
+            ? row.behavior
+            : row.behavior.slice(behaviorPrefix.length + 1);
         const segment = relative.split("/")[0];
         if (!segment) {
           continue;
         }
-        const branchPath = childBusinessPath(businessPathPrefix, segment);
+        const branchPath = childBehavior(behaviorPrefix, segment);
         let branch = branchMap.get(branchPath);
         if (!branch) {
           branch = {
             name: segment,
-            businessPath: branchPath,
+            behavior: branchPath,
             statusCounts: {},
           };
           branchMap.set(branchPath, branch);
@@ -603,12 +603,12 @@ export class TestsDAO {
           (branch.statusCounts[statusKey] ?? 0) + 1;
       }
 
-      const branchNodes: BusinessTreeBranchNode[] = [...branchMap.values()]
+      const branchNodes: BehaviorsTreeBranchNode[] = [...branchMap.values()]
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((branch) => ({
           type: "branch" as const,
           name: branch.name,
-          businessPath: branch.businessPath,
+          behavior: branch.behavior,
           statusCounts: branch.statusCounts,
           hasChildren: true,
         }));
@@ -617,13 +617,13 @@ export class TestsDAO {
         tx,
         leafRows.map((row) => row.id),
       );
-      const testNodes: BusinessTreeTestNode[] = leafRows
+      const testNodes: BehaviorsTreeTestNode[] = leafRows
         .slice()
-        .sort((a, b) => a.title.localeCompare(b.title))
+        .sort((a, b) => a.name.localeCompare(b.name))
         .map((row) => ({
           type: "test" as const,
-          name: row.title,
-          businessPath: row.businessPath,
+          name: row.name,
+          behavior: row.behavior,
           testId: row.id,
           launchId: row.launchId,
           statusId: row.statusId ?? undefined,
@@ -633,7 +633,7 @@ export class TestsDAO {
         }));
 
       return {
-        businessPathPrefix,
+        behaviorPrefix,
         nodes: [...branchNodes, ...testNodes],
       };
     });
@@ -645,23 +645,23 @@ export class TestsDAO {
    * A test whose head equals the prefix is a leaf named by its method.
    * Always deduped by uniqueness mode.
    */
-  async findCodeTree(
+  async findPackages(
     search: TestEntitySearch,
     codeLanguageRaw: string | undefined,
-    codePathPrefixRaw: string | undefined,
-    uniqueness: BusinessTreeUniqueness = "params",
-  ): Promise<CodeTreeResult> {
+    codeRefPrefixRaw: string | undefined,
+    uniqueness: BehaviorsTreeUniqueness = "params",
+  ): Promise<PackagesTreeResult> {
     const catalog = await new CodeLanguagesDAO(this.db).catalog();
-    const prefix = resolveCodeTreePrefix(
+    const prefix = resolvePackagesTreePrefix(
       codeLanguageRaw,
-      codePathPrefixRaw,
+      codeRefPrefixRaw,
       catalog,
     );
 
     return await this.db.transaction(async (tx) => {
       const filters = buildTestEntityFilters(tx, search);
-      if (prefix.codeLanguage !== "") {
-        filters.push(eq(testEntities.codeLanguage, prefix.codeLanguage));
+      if (prefix.language !== "") {
+        filters.push(eq(testEntities.language, prefix.language));
       }
       const whereClause = filters.length > 0 ? and(...filters) : sql`true`;
 
@@ -669,27 +669,27 @@ export class TestsDAO {
         uniqueness === "overall"
           ? sqlColumns(
               testEntities.entityType,
-              testEntities.titleHash,
-              testEntities.argumentsHash,
-              testEntities.externalArgumentsHash,
+              testEntities.testCaseId,
+              testEntities.parametersHash,
+              testEntities.externalParametersHash,
             )
           : sqlColumns(
               testEntities.entityType,
-              testEntities.titleHash,
-              testEntities.argumentsHash,
+              testEntities.testCaseId,
+              testEntities.parametersHash,
             );
 
       const ranked = tx
         .select({
           id: testEntities.id,
-          title: testEntities.title,
+          name: testEntities.name,
           launchId: testEntities.launchId,
           statusId: testEntities.statusId,
           entityType: testEntities.entityType,
-          codeLanguage: testEntities.codeLanguage,
-          codePath: testEntities.codePath,
-          codeHead: testEntities.codeHead,
-          codeMethod: testEntities.codeMethod,
+          language: testEntities.language,
+          codeRef: testEntities.codeRef,
+          codeRefParent: testEntities.codeRefParent,
+          testMethod: testEntities.testMethod,
           startedTimestamp: testEntities.startedTimestamp,
           rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
             "rank",
@@ -702,41 +702,41 @@ export class TestsDAO {
       const uniqueTests = tx
         .select({
           id: ranked.id,
-          title: ranked.title,
+          name: ranked.name,
           launchId: ranked.launchId,
           statusId: ranked.statusId,
           entityType: ranked.entityType,
-          codeLanguage: ranked.codeLanguage,
-          codePath: ranked.codePath,
-          codeHead: ranked.codeHead,
-          codeMethod: ranked.codeMethod,
+          language: ranked.language,
+          codeRef: ranked.codeRef,
+          codeRefParent: ranked.codeRefParent,
+          testMethod: ranked.testMethod,
           startedTimestamp: ranked.startedTimestamp,
         })
         .from(ranked)
         .where(eq(ranked.rank, 1))
         .as("unique_code_tests");
 
-      if (prefix.codeLanguage === "") {
+      if (prefix.language === "") {
         const rows = await tx
           .select({
             id: uniqueTests.id,
-            title: uniqueTests.title,
+            name: uniqueTests.name,
             launchId: uniqueTests.launchId,
             statusId: uniqueTests.statusId,
             entityType: uniqueTests.entityType,
-            codeLanguage: uniqueTests.codeLanguage,
-            codePath: uniqueTests.codePath,
+            language: uniqueTests.language,
+            codeRef: uniqueTests.codeRef,
             startedTimestamp: uniqueTests.startedTimestamp,
           })
           .from(uniqueTests);
         const attributesByTest = await attributesByTestId(
           tx,
-          rows.filter((row) => row.codeLanguage === "").map((row) => row.id),
+          rows.filter((row) => row.language === "").map((row) => row.id),
         );
 
         return {
-          codeLanguage: "",
-          codePathPrefix: "",
+          language: "",
+          codeRefPrefix: "",
           nodes: codeTreeRootNodes(rows, attributesByTest),
         };
       }
@@ -744,26 +744,26 @@ export class TestsDAO {
       const leafRows = await tx
         .select({
           id: uniqueTests.id,
-          title: uniqueTests.title,
+          name: uniqueTests.name,
           launchId: uniqueTests.launchId,
           statusId: uniqueTests.statusId,
           entityType: uniqueTests.entityType,
-          codeLanguage: uniqueTests.codeLanguage,
-          codePath: uniqueTests.codePath,
-          codeMethod: uniqueTests.codeMethod,
+          language: uniqueTests.language,
+          codeRef: uniqueTests.codeRef,
+          testMethod: uniqueTests.testMethod,
           startedTimestamp: uniqueTests.startedTimestamp,
         })
         .from(uniqueTests)
-        .where(eq(uniqueTests.codeHead, prefix.head));
+        .where(eq(uniqueTests.codeRefParent, prefix.head));
 
       const underPrefixFilter =
         prefix.head === ""
-          ? ne(uniqueTests.codeHead, "")
-          : like(uniqueTests.codeHead, likePrefixPattern(prefix.head));
+          ? ne(uniqueTests.codeRefParent, "")
+          : like(uniqueTests.codeRefParent, likePrefixPattern(prefix.head));
 
       const descendantRows = await tx
         .select({
-          codeHead: uniqueTests.codeHead,
+          codeRefParent: uniqueTests.codeRefParent,
           statusId: uniqueTests.statusId,
         })
         .from(uniqueTests)
@@ -773,7 +773,7 @@ export class TestsDAO {
         string,
         {
           name: string;
-          codePath: string;
+          codeRef: string;
           statusCounts: Record<string, number>;
         }
       >();
@@ -781,8 +781,8 @@ export class TestsDAO {
       for (const row of descendantRows) {
         const relative =
           prefix.head === ""
-            ? row.codeHead
-            : row.codeHead.slice(prefix.head.length + 1);
+            ? row.codeRefParent
+            : row.codeRefParent.slice(prefix.head.length + 1);
         const segment = firstCanonicalSegment(relative);
         if (!segment) {
           continue;
@@ -792,8 +792,8 @@ export class TestsDAO {
         if (!branch) {
           branch = {
             name: segment,
-            codePath: formatCodePathHead(
-              prefix.codeLanguage,
+            codeRef: formatCodeRefParent(
+              prefix.language,
               branchPath,
               catalog,
             ),
@@ -806,14 +806,14 @@ export class TestsDAO {
           (branch.statusCounts[statusKey] ?? 0) + 1;
       }
 
-      const language = prefix.codeLanguage;
-      const branchNodes: CodeTreeBranchNode[] = [...branchMap.values()]
+      const language = prefix.language;
+      const branchNodes: PackagesTreeBranchNode[] = [...branchMap.values()]
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((branch) => ({
           type: "branch" as const,
           name: branch.name,
-          codeLanguage: language,
-          codePath: branch.codePath,
+          language: language,
+          codeRef: branch.codeRef,
           statusCounts: branch.statusCounts,
           hasChildren: true,
         }));
@@ -822,16 +822,16 @@ export class TestsDAO {
         tx,
         leafRows.map((row) => row.id),
       );
-      const testNodes: CodeTreeTestNode[] = leafRows
+      const testNodes: PackagesTreeTestNode[] = leafRows
         .slice()
         .sort((a, b) =>
-          (a.codeMethod || a.title).localeCompare(b.codeMethod || b.title),
+          (a.testMethod || a.name).localeCompare(b.testMethod || b.name),
         )
         .map((row) => ({
           type: "test" as const,
-          name: row.codeMethod || row.title,
-          codeLanguage: language,
-          codePath: row.codePath,
+          name: row.testMethod || row.name,
+          language: language,
+          codeRef: row.codeRef,
           testId: row.id,
           launchId: row.launchId,
           statusId: row.statusId ?? undefined,
@@ -841,8 +841,8 @@ export class TestsDAO {
         }));
 
       return {
-        codeLanguage: language,
-        codePathPrefix: prefix.display,
+        language: language,
+        codeRefPrefix: prefix.display,
         nodes: [...branchNodes, ...testNodes],
       };
     });
@@ -872,50 +872,50 @@ const attributesByTestId = async (
 const codeTreeRootNodes = (
   rows: {
     id: string;
-    title: string;
+    name: string;
     launchId: string;
     statusId: string | null;
     entityType: "beforeTest" | "test" | "afterTest";
-    codeLanguage: string;
-    codePath: string;
+    language: string;
+    codeRef: string;
     startedTimestamp: Date;
   }[],
   attributesByTest: Map<string, Attribute[]>,
-): (CodeTreeBranchNode | CodeTreeTestNode)[] => {
+): (PackagesTreeBranchNode | PackagesTreeTestNode)[] => {
   const branches = new Map<string, { statusCounts: Record<string, number> }>();
 
   for (const row of rows) {
-    if (row.codeLanguage === "") {
+    if (row.language === "") {
       continue;
     }
-    let branch = branches.get(row.codeLanguage);
+    let branch = branches.get(row.language);
     if (!branch) {
       branch = { statusCounts: {} };
-      branches.set(row.codeLanguage, branch);
+      branches.set(row.language, branch);
     }
     const statusKey = row.statusId ?? "";
     branch.statusCounts[statusKey] = (branch.statusCounts[statusKey] ?? 0) + 1;
   }
 
-  const branchNodes: CodeTreeBranchNode[] = [...branches.entries()]
+  const branchNodes: PackagesTreeBranchNode[] = [...branches.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([language, branch]) => ({
       type: "branch" as const,
       name: language,
-      codeLanguage: language,
-      codePath: "",
+      language: language,
+      codeRef: "",
       statusCounts: branch.statusCounts,
       hasChildren: true,
     }));
 
-  const testNodes: CodeTreeTestNode[] = rows
-    .filter((row) => row.codeLanguage === "")
-    .sort((a, b) => a.title.localeCompare(b.title))
+  const testNodes: PackagesTreeTestNode[] = rows
+    .filter((row) => row.language === "")
+    .sort((a, b) => a.name.localeCompare(b.name))
     .map((row) => ({
       type: "test" as const,
-      name: row.title,
-      codeLanguage: "",
-      codePath: "",
+      name: row.name,
+      language: "",
+      codeRef: "",
       testId: row.id,
       launchId: row.launchId,
       statusId: row.statusId ?? undefined,
@@ -937,21 +937,21 @@ const buildTestEntityFilters = (
     filters.push(eq(testEntities.launchId, search.launchId));
   }
 
-  if (search.correlationId !== undefined) {
-    filters.push(eq(testEntities.titleHash, search.correlationId));
+  if (search.testCaseId !== undefined) {
+    filters.push(eq(testEntities.testCaseId, search.testCaseId));
   }
 
-  if (search.argumentsHash !== undefined) {
-    filters.push(eq(testEntities.argumentsHash, search.argumentsHash));
+  if (search.parametersHash !== undefined) {
+    filters.push(eq(testEntities.parametersHash, search.parametersHash));
   }
 
   if (search.statusIds !== undefined) {
     filters.push(inArray(testEntities.statusId, search.statusIds));
   }
 
-  if (search.externalArgumentsHash !== undefined) {
+  if (search.externalParametersHash !== undefined) {
     filters.push(
-      eq(testEntities.externalArgumentsHash, search.externalArgumentsHash),
+      eq(testEntities.externalParametersHash, search.externalParametersHash),
     );
   }
 
@@ -963,7 +963,7 @@ const buildTestEntityFilters = (
     const escapedTitle = search.titleContains
       .replace(/%/g, "\\%")
       .replace(/_/g, "\\_");
-    filters.push(ilike(testEntities.title, `%${escapedTitle}%`));
+    filters.push(ilike(testEntities.name, `%${escapedTitle}%`));
   }
 
   for (const attribute of search.attr ?? []) {
@@ -984,19 +984,19 @@ const distinctFilterTestEntities = (
         .select({
           launchId: testEntities.launchId,
           id: testEntities.id,
-          title: testEntities.title,
+          name: testEntities.name,
           startedTimestamp: testEntities.startedTimestamp,
           finishedTimestamp: testEntities.finishedTimestamp,
           entityType: testEntities.entityType,
           statusId: testEntities.statusId,
-          titleHash: testEntities.titleHash,
-          argumentsHash: testEntities.argumentsHash,
-          externalArgumentsHash: testEntities.externalArgumentsHash,
+          testCaseId: testEntities.testCaseId,
+          parametersHash: testEntities.parametersHash,
+          externalParametersHash: testEntities.externalParametersHash,
           repeatCounter: sql`ROW_NUMBER() over (partition by ${sqlColumns(
             testEntities.entityType,
-            testEntities.externalArgumentsHash,
-            testEntities.titleHash,
-            testEntities.argumentsHash,
+            testEntities.externalParametersHash,
+            testEntities.testCaseId,
+            testEntities.parametersHash,
           )} order by ${desc(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
             "repeat_counter",
           ),
@@ -1026,14 +1026,14 @@ const filterTestEntities = (
       .select({
         launchId: testEntities.launchId,
         id: testEntities.id,
-        title: testEntities.title,
+        name: testEntities.name,
         startedTimestamp: testEntities.startedTimestamp,
         finishedTimestamp: testEntities.finishedTimestamp,
         entityType: testEntities.entityType,
         statusId: testEntities.statusId,
-        titleHash: testEntities.titleHash,
-        argumentsHash: testEntities.argumentsHash,
-        externalArgumentsHash: testEntities.externalArgumentsHash,
+        testCaseId: testEntities.testCaseId,
+        parametersHash: testEntities.parametersHash,
+        externalParametersHash: testEntities.externalParametersHash,
       })
       .from(testEntities)
       //TODO: don't need join if reportId is not defined
@@ -1047,30 +1047,30 @@ const filterTestEntities = (
 export type CreateTestArguments = {
   id: string;
   launchId: string;
-  title: string;
+  name: string;
   entityType: "beforeTest" | "test" | "afterTest";
   startedTimestamp: Date;
   finishedTimestamp?: Date;
   statusId?: string;
-  arguments?: {
+  parameters?: {
     name: string;
     type: string;
     value: string | null;
   }[];
-  externalArguments?: {
+  externalParameters?: {
     name: string;
     type: string;
     value: string | null;
   }[];
-  correlationId: string;
-  argumentsHash: string;
-  externalArgumentsHash: string;
+  testCaseId: string;
+  parametersHash: string;
+  externalParametersHash: string;
   attributes?: Attribute[];
-  businessPath?: string;
+  behavior?: string;
   /** Notation family. The original path is stored as sent. */
-  codeLanguage?: string;
+  language?: string;
   /** Original path. Split into a head and a method on write. */
-  codePath?: string;
+  codeRef?: string;
 };
 
 export type TestEntity = ReplaceNullWithUndefined<TestsRow> & {
@@ -1079,16 +1079,16 @@ export type TestEntity = ReplaceNullWithUndefined<TestsRow> & {
 
 export type PatchTest = {
   id: string;
-  title?: string;
+  name?: string;
   startedTimestamp?: Date;
   finishedTimestamp?: Date | null;
   statusId?: string | null;
   attributes?: Attribute[];
-  businessPath?: string;
+  behavior?: string;
   /** Notation family. The original path is stored as sent. */
-  codeLanguage?: string;
+  language?: string;
   /** Original path. Split into a head and a method on write. */
-  codePath?: string;
+  codeRef?: string;
 };
 
 const validate = (args: TestEntity | TestsRow | CreateTestArguments) => {
@@ -1104,20 +1104,20 @@ const convertToEntity = (
     launchId: testRow.launchId,
     id: testRow.id,
     entityType: testRow.entityType,
-    title: testRow.title,
+    name: testRow.name,
     startedTimestamp: testRow.startedTimestamp,
     finishedTimestamp: testRow.finishedTimestamp ?? undefined,
     statusId: testRow.statusId ?? undefined,
-    arguments: testRow.arguments ?? undefined,
-    externalArguments: testRow.externalArguments ?? undefined,
-    titleHash: testRow.titleHash,
-    argumentsHash: testRow.argumentsHash,
-    externalArgumentsHash: testRow.externalArgumentsHash,
-    businessPath: testRow.businessPath,
-    codeLanguage: testRow.codeLanguage,
-    codePath: testRow.codePath,
-    codeHead: testRow.codeHead,
-    codeMethod: testRow.codeMethod,
+    parameters: testRow.parameters ?? undefined,
+    externalParameters: testRow.externalParameters ?? undefined,
+    testCaseId: testRow.testCaseId,
+    parametersHash: testRow.parametersHash,
+    externalParametersHash: testRow.externalParametersHash,
+    behavior: testRow.behavior,
+    language: testRow.language,
+    codeRef: testRow.codeRef,
+    codeRefParent: testRow.codeRefParent,
+    testMethod: testRow.testMethod,
     attributes,
   };
 };
@@ -1136,13 +1136,13 @@ export const takeTestRowUpdateableFields = (
   args: PatchTest,
 ): TestRowUpdateableFields => {
   return {
-    title: args.title,
+    name: args.name,
     startedTimestamp: args.startedTimestamp,
     finishedTimestamp: args.finishedTimestamp,
     statusId: args.statusId,
-    businessPath:
-      args.businessPath !== undefined
-        ? normalizeBusinessPath(args.businessPath)
+    behavior:
+      args.behavior !== undefined
+        ? normalizeBehavior(args.behavior)
         : undefined,
   };
 };
@@ -1155,9 +1155,9 @@ export const applyPatchToTestRow = (args: {
     launchId: args.row.launchId,
     id: args.row.id,
     entityType: args.row.entityType,
-    title: firstNotUndefined(args.patch.title, args.row.title),
-    arguments: args.row.arguments,
-    externalArguments: args.row.externalArguments,
+    name: firstNotUndefined(args.patch.name, args.row.name),
+    parameters: args.row.parameters,
+    externalParameters: args.row.externalParameters,
     startedTimestamp: firstNotUndefined(
       args.patch.startedTimestamp,
       args.row.startedTimestamp,
@@ -1167,20 +1167,20 @@ export const applyPatchToTestRow = (args: {
       args.row.finishedTimestamp,
     ),
     statusId: firstNotUndefined(args.patch.statusId, args.row.statusId),
-    titleHash: args.row.titleHash,
-    argumentsHash: args.row.argumentsHash,
-    externalArgumentsHash: args.row.externalArgumentsHash,
-    businessPath: firstNotUndefined(
-      args.patch.businessPath,
-      args.row.businessPath,
+    testCaseId: args.row.testCaseId,
+    parametersHash: args.row.parametersHash,
+    externalParametersHash: args.row.externalParametersHash,
+    behavior: firstNotUndefined(
+      args.patch.behavior,
+      args.row.behavior,
     ),
-    codeLanguage: firstNotUndefined(
-      args.patch.codeLanguage,
-      args.row.codeLanguage,
+    language: firstNotUndefined(
+      args.patch.language,
+      args.row.language,
     ),
-    codePath: firstNotUndefined(args.patch.codePath, args.row.codePath),
-    codeHead: firstNotUndefined(args.patch.codeHead, args.row.codeHead),
-    codeMethod: firstNotUndefined(args.patch.codeMethod, args.row.codeMethod),
+    codeRef: firstNotUndefined(args.patch.codeRef, args.row.codeRef),
+    codeRefParent: firstNotUndefined(args.patch.codeRefParent, args.row.codeRefParent),
+    testMethod: firstNotUndefined(args.patch.testMethod, args.row.testMethod),
   };
 };
 
@@ -1194,29 +1194,29 @@ const firstNotUndefined = <T>(
 export type NonUndefined<T> = T extends undefined ? never : T;
 
 export type TestRowUpdateableFields = {
-  title: string | undefined;
+  name: string | undefined;
   startedTimestamp: Date | undefined;
   finishedTimestamp: Date | null | undefined;
   statusId: string | null | undefined;
-  businessPath: string | undefined;
-  codeLanguage?: string;
-  codePath?: string;
-  codeHead?: string;
-  codeMethod?: string;
+  behavior: string | undefined;
+  language?: string;
+  codeRef?: string;
+  codeRefParent?: string;
+  testMethod?: string;
 };
 
-export type BusinessTreeBranchNode = {
+export type BehaviorsTreeBranchNode = {
   type: "branch";
   name: string;
-  businessPath: string;
+  behavior: string;
   statusCounts: Record<string, number>;
   hasChildren: boolean;
 };
 
-export type BusinessTreeTestNode = {
+export type BehaviorsTreeTestNode = {
   type: "test";
   name: string;
-  businessPath: string;
+  behavior: string;
   testId: string;
   launchId: string;
   statusId?: string;
@@ -1225,25 +1225,25 @@ export type BusinessTreeTestNode = {
   attributes: Attribute[];
 };
 
-export type BusinessTreeResult = {
-  businessPathPrefix: string;
-  nodes: (BusinessTreeBranchNode | BusinessTreeTestNode)[];
+export type BehaviorsTreeResult = {
+  behaviorPrefix: string;
+  nodes: (BehaviorsTreeBranchNode | BehaviorsTreeTestNode)[];
 };
 
-export type CodeTreeBranchNode = {
+export type PackagesTreeBranchNode = {
   type: "branch";
   name: string;
-  codeLanguage: string;
-  codePath: string;
+  language: string;
+  codeRef: string;
   statusCounts: Record<string, number>;
   hasChildren: boolean;
 };
 
-export type CodeTreeTestNode = {
+export type PackagesTreeTestNode = {
   type: "test";
   name: string;
-  codeLanguage: string;
-  codePath: string;
+  language: string;
+  codeRef: string;
   testId: string;
   launchId: string;
   statusId?: string;
@@ -1252,14 +1252,14 @@ export type CodeTreeTestNode = {
   attributes: Attribute[];
 };
 
-export type CodeTreeResult = {
-  codeLanguage: string;
-  codePathPrefix: string;
-  nodes: (CodeTreeBranchNode | CodeTreeTestNode)[];
+export type PackagesTreeResult = {
+  language: string;
+  codeRefPrefix: string;
+  nodes: (PackagesTreeBranchNode | PackagesTreeTestNode)[];
 };
 
 export type TestStepRowUpdateableFields = {
-  title: string | undefined;
+  name: string | undefined;
   createdTimestamp: Date | undefined;
   startedTimestamp: Date | null | undefined;
   finishedTimestamp: Date | null | undefined;
@@ -1278,10 +1278,10 @@ export type Override<
 export type TestEntitySearch = {
   entityTypes?: ("beforeTest" | "test" | "afterTest")[];
   launchId?: string;
-  correlationId?: string;
-  argumentsHash?: string;
+  testCaseId?: string;
+  parametersHash?: string;
   statusIds?: string[];
-  externalArgumentsHash?: string;
+  externalParametersHash?: string;
   uniqueness?: TestUniqueness;
   titleContains?: string;
   attr?: Attribute[];
@@ -1290,15 +1290,15 @@ export type TestEntitySearch = {
 type TestEntityRow = {
   launchId: string;
   id: string;
-  title: string;
-  arguments:
+  name: string;
+  parameters:
     | {
         name: string;
         type: string;
         value: string | null;
       }[]
     | null;
-  externalArguments:
+  externalParameters:
     | {
         name: string;
         type: string;
@@ -1309,14 +1309,14 @@ type TestEntityRow = {
   finishedTimestamp: Date | null;
   entityType: "beforeTest" | "test" | "afterTest";
   statusId: string | null;
-  titleHash: string;
-  argumentsHash: string;
-  externalArgumentsHash: string;
-  businessPath: string;
-  codeLanguage: string;
-  codePath: string;
-  codeHead: string;
-  codeMethod: string;
+  testCaseId: string;
+  parametersHash: string;
+  externalParametersHash: string;
+  behavior: string;
+  language: string;
+  codeRef: string;
+  codeRefParent: string;
+  testMethod: string;
 };
 
 type CountsByStatusesFilter = {
@@ -1329,20 +1329,20 @@ const rowToEntitty = (row: TestEntityRow, attributes: Attribute[] = []) => {
     launchId: row.launchId,
     id: row.id,
     entityType: row.entityType,
-    title: row.title,
-    arguments: row.arguments ?? undefined,
-    externalArguments: row.externalArguments ?? undefined,
+    name: row.name,
+    parameters: row.parameters ?? undefined,
+    externalParameters: row.externalParameters ?? undefined,
     startedTimestamp: row.startedTimestamp,
     finishedTimestamp: row.finishedTimestamp ?? undefined,
     statusId: row.statusId ?? undefined,
-    titleHash: row.titleHash,
-    argumentsHash: row.argumentsHash,
-    externalArgumentsHash: row.externalArgumentsHash,
-    businessPath: row.businessPath,
-    codeLanguage: row.codeLanguage,
-    codePath: row.codePath,
-    codeHead: row.codeHead,
-    codeMethod: row.codeMethod,
+    testCaseId: row.testCaseId,
+    parametersHash: row.parametersHash,
+    externalParametersHash: row.externalParametersHash,
+    behavior: row.behavior,
+    language: row.language,
+    codeRef: row.codeRef,
+    codeRefParent: row.codeRefParent,
+    testMethod: row.testMethod,
     attributes,
   };
 };

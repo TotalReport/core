@@ -14,7 +14,7 @@ export const useFindLaunches = ({
       query: {
         offset: pagination.offset,
         limit: pagination.limit,
-        'title~cnt': filters.titleContains,
+        'name~cnt': filters.titleContains,
         attr: filters.attr,
       },
     }),

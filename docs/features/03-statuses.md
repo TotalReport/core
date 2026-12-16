@@ -51,7 +51,7 @@ Implementation: `packages/core-schema/src/constants.ts` (`DEFAULT_TEST_STATUSES`
 
 - **Ingest**: adapters and API must set `statusId` to a substatus, not only the group.
 - **Dashboard**: roll up by group; drill down by substatus (e.g. warning count inside “passed”).
-- **History**: correlation timeline tracks **substatus** changes, not only pass/fail flips.
+- **History**: the test case timeline tracks **substatus** changes, not only pass/fail flips.
 - **Plugins**: natural dashboard plugin — “warnings in last N launches” using `PW` and similar.
 
 ## Related

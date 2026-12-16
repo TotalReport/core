@@ -36,7 +36,7 @@ API: `http://localhost:<api-port>` (see `CORE_SERVICE_PORT` in env)
 ## Investigate test history
 
 1. Open a launch → failed test.
-2. Note **correlation ID** on test detail.
+2. Note the **test case id** on test detail.
 3. Open **History** — see status across prior launches.
 
 ## Configuration
@@ -51,7 +51,7 @@ API: `http://localhost:<api-port>` (see `CORE_SERVICE_PORT` in env)
 
 - **401/403**: user not verified or inactive — see auth docs in `AGENTS.md`.
 - **Empty launches**: check adapter logs and API URL.
-- **Correlation history empty**: prior launches must use same correlation ID.
+- **History empty**: prior launches must use the same test case id.
 
 ## Next
 

@@ -12,7 +12,7 @@ import type {
 } from "@total-report/core-contract/code-path";
 import { CodeLanguagesDAO } from "../db/code-languages.js";
 import type { CodeLanguageRecord } from "../db/code-languages.js";
-import { InvalidCodePathError } from "../errors/errors.js";
+import { InvalidCodeRefError } from "../errors/errors.js";
 import type { RouteHandler } from "../utils/route-handler.js";
 
 export const findCodeLanguagesRoute: RouteHandler<
@@ -40,7 +40,7 @@ export const createCodeLanguageRoute: RouteHandler<
 > = async ({ body }) => {
   const dao = new CodeLanguagesDAO();
   if ((await dao.findById(body.id)) !== undefined) {
-    throw new InvalidCodePathError(
+    throw new InvalidCodeRefError(
       `Code language "${body.id}" already exists.`,
     );
   }
@@ -84,12 +84,12 @@ export const deleteCodeLanguageRoute: RouteHandler<
     return { status: 404, body: {} };
   }
   if (language.builtin) {
-    throw new InvalidCodePathError(
+    throw new InvalidCodeRefError(
       "Built-in code languages cannot be deleted.",
     );
   }
   if ((await dao.countTests(params.id)) > 0) {
-    throw new InvalidCodePathError("Code language is still used by tests.");
+    throw new InvalidCodeRefError("Code language is still used by tests.");
   }
   await dao.deleteById(params.id);
   return { status: 204, body: undefined };

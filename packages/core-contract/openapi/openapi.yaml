@@ -51,7 +51,7 @@ paths:
                   type: string
                   format: uuid
                   description: Client-provided launch ID (prefer UUIDv7).
-                title:
+                name:
                   type: string
                   minLength: 1
                   maxLength: 256
@@ -86,7 +86,7 @@ paths:
                   description: Custom key=value labels. Omit `key` for a tag analog.
               required:
                 - id
-                - title
+                - name
                 - startedTimestamp
       responses:
         "201":
@@ -99,7 +99,7 @@ paths:
                   id:
                     type: string
                     format: uuid
-                  title:
+                  name:
                     type: string
                     minLength: 1
                     maxLength: 256
@@ -130,7 +130,7 @@ paths:
                         - value
                 required:
                   - id
-                  - title
+                  - name
                   - startedTimestamp
                   - attributes
       operationId: createLaunch
@@ -150,9 +150,9 @@ paths:
             default: 0
             type: integer
             nullable: true
-        - name: title~cnt
+        - name: name~cnt
           in: query
-          description: Search by substring in the title.
+          description: Search by substring in the name.
           schema:
             type: string
         - name: attr
@@ -194,7 +194,7 @@ paths:
                         id:
                           type: string
                           format: uuid
-                        title:
+                        name:
                           type: string
                           minLength: 1
                           maxLength: 256
@@ -225,7 +225,7 @@ paths:
                               - value
                       required:
                         - id
-                        - title
+                        - name
                         - startedTimestamp
                         - attributes
                 required:
@@ -272,7 +272,7 @@ paths:
                   id:
                     type: string
                     format: uuid
-                  title:
+                  name:
                     type: string
                     minLength: 1
                     maxLength: 256
@@ -303,7 +303,7 @@ paths:
                         - value
                 required:
                   - id
-                  - title
+                  - name
                   - startedTimestamp
                   - attributes
         "404":
@@ -331,7 +331,7 @@ paths:
             schema:
               type: object
               properties:
-                title:
+                name:
                   type: string
                   minLength: 1
                   maxLength: 256
@@ -372,7 +372,7 @@ paths:
                   id:
                     type: string
                     format: uuid
-                  title:
+                  name:
                     type: string
                     minLength: 1
                     maxLength: 256
@@ -403,7 +403,7 @@ paths:
                         - value
                 required:
                   - id
-                  - title
+                  - name
                   - startedTimestamp
                   - attributes
         "404":
@@ -463,7 +463,7 @@ paths:
                     - beforeTest
                     - test
                     - afterTest
-                title:
+                name:
                   type: string
                   minLength: 1
                   maxLength: 256
@@ -477,7 +477,7 @@ paths:
                   nullable: true
                 statusId:
                   type: string
-                arguments:
+                parameters:
                   type: array
                   items:
                     type: object
@@ -493,7 +493,7 @@ paths:
                       - name
                       - type
                       - value
-                externalArguments:
+                externalParameters:
                   type: array
                   items:
                     type: object
@@ -509,22 +509,22 @@ paths:
                       - name
                       - type
                       - value
-                correlationId:
+                testCaseId:
                   type: string
                   format: uuid
-                  description: The correlation ID is used together with arguments hash to identify the tests suitable
-                    for compare. If the correlation ID is not provided, it will be generated from
+                  description: The test case id is used together with parameters hash to identify the tests suitable
+                    for compare. If the test case id is not provided, it will be generated from
                     the title.
-                argumentsHash:
+                parametersHash:
                   type: string
-                  description: The hash of the arguments. Together with the correlation ID, it is used to identify the
-                    tests suitable for compare. If the arguments hash is not provided, it will be
-                    generated from the arguments.
-                externalArgumentsHash:
+                  description: The hash of the parameters. Together with the test case id, it is used to identify the
+                    tests suitable for compare. If the parameters hash is not provided, it will be
+                    generated from the parameters.
+                externalParametersHash:
                   type: string
-                  description: The hash of the external arguments. Together with the correlation ID, it is used to
-                    identify the tests suitable for compare. If the external arguments hash is not
-                    provided, it will be generated from the external arguments.
+                  description: The hash of the external parameters. Together with the test case id, it is used to
+                    identify the tests suitable for compare. If the external parameters hash is not
+                    provided, it will be generated from the external parameters.
                 attributes:
                   type: array
                   items:
@@ -543,24 +543,24 @@ paths:
                     required:
                       - value
                   description: Custom key=value labels. Omit `key` for a tag analog.
-                businessPath:
+                behavior:
                   type: string
                   maxLength: 1024
-                  description: Business ancestry for the business tree. Omit or empty for none.
-                codeLanguage:
+                  description: Behaviors path. Slash-separated product ancestry, the usual tree for covered product areas. Omit or empty for none.
+                language:
                   type: string
                   maxLength: 32
                   pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
-                  description: Id from the code language catalog. Required when codePath is set. Empty when there is no code location.
-                codePath:
+                  description: Id from the code language catalog. Required when codeRef is set. Empty when there is no code location.
+                codeRef:
                   type: string
                   maxLength: 2048
-                  description: Code location in that language's notation. Omit or empty for none. See the code-path feature doc.
+                  description: Physical location in that language's notation. The usual name for where the test lives in source. Not the test case id. Omit or empty for none.
               required:
                 - id
                 - launchId
                 - entityType
-                - title
+                - name
                 - startedTimestamp
       responses:
         "201":
@@ -582,7 +582,7 @@ paths:
                       - beforeTest
                       - test
                       - afterTest
-                  title:
+                  name:
                     type: string
                     minLength: 1
                     maxLength: 256
@@ -594,7 +594,7 @@ paths:
                     format: date-time
                   statusId:
                     type: string
-                  arguments:
+                  parameters:
                     type: array
                     items:
                       type: object
@@ -610,7 +610,7 @@ paths:
                         - name
                         - type
                         - value
-                  externalArguments:
+                  externalParameters:
                     type: array
                     items:
                       type: object
@@ -626,13 +626,13 @@ paths:
                         - name
                         - type
                         - value
-                  correlationId:
+                  testCaseId:
                     type: string
                     format: uuid
-                  argumentsHash:
+                  parametersHash:
                     type: string
                     format: uuid
-                  externalArgumentsHash:
+                  externalParametersHash:
                     type: string
                     format: uuid
                   attributes:
@@ -652,40 +652,40 @@ paths:
                           description: Attribute value. Required.
                       required:
                         - value
-                  businessPath:
+                  behavior:
                     type: string
                     maxLength: 1024
-                    description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
-                  codeLanguage:
+                    description: Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
+                  language:
                     type: string
                     maxLength: 32
                     pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
                     description: Id from the code language catalog. Empty when there is no code location.
-                  codePath:
+                  codeRef:
                     type: string
                     maxLength: 2048
-                    description: Original code location in that language's notation. Empty when there is no code location.
+                    description: Original codeRef in that language's notation. Empty when there is no code location.
                 required:
                   - launchId
                   - id
                   - entityType
-                  - title
+                  - name
                   - startedTimestamp
-                  - correlationId
-                  - argumentsHash
-                  - externalArgumentsHash
+                  - testCaseId
+                  - parametersHash
+                  - externalParametersHash
                   - attributes
-                  - businessPath
-                  - codeLanguage
-                  - codePath
+                  - behavior
+                  - language
+                  - codeRef
       operationId: createTest
     get:
       summary: Find the tests.
       tags: []
       parameters:
-        - name: title~cnt
+        - name: name~cnt
           in: query
-          description: The title of the test entity contains the string.
+          description: The name of the test entity contains the string.
           schema:
             type: string
         - name: attr
@@ -721,28 +721,28 @@ paths:
             items:
               type: string
               nullable: true
-        - name: correlationId
+        - name: testCaseId
           in: query
-          description: The correlation ID the tests have.
+          description: The test case id the tests have.
           schema:
             type: string
             format: uuid
-        - name: argumentsHash
+        - name: parametersHash
           in: query
-          description: The arguments hash the tests have.
+          description: The parameters hash the tests have.
           schema:
             type: string
             nullable: true
-        - name: externalArgumentsHash
+        - name: externalParametersHash
           in: query
-          description: The external arguments hash the tests have.
+          description: The external parameters hash the tests have.
           schema:
             type: string
             nullable: true
         - name: uniqueness
           in: query
-          description: Deduping mode. none = every matching entity; params = correlationId+argumentsHash;
-            overall also includes externalArgumentsHash.
+          description: Deduping mode. none = every matching entity; params = testCaseId+parametersHash;
+            overall also includes externalParametersHash.
           schema:
             default: none
             type: string
@@ -802,7 +802,7 @@ paths:
                             - beforeTest
                             - test
                             - afterTest
-                        title:
+                        name:
                           type: string
                           minLength: 1
                           maxLength: 256
@@ -814,7 +814,7 @@ paths:
                           format: date-time
                         statusId:
                           type: string
-                        arguments:
+                        parameters:
                           type: array
                           items:
                             type: object
@@ -830,7 +830,7 @@ paths:
                               - name
                               - type
                               - value
-                        externalArguments:
+                        externalParameters:
                           type: array
                           items:
                             type: object
@@ -846,13 +846,13 @@ paths:
                               - name
                               - type
                               - value
-                        correlationId:
+                        testCaseId:
                           type: string
                           format: uuid
-                        argumentsHash:
+                        parametersHash:
                           type: string
                           format: uuid
-                        externalArgumentsHash:
+                        externalParametersHash:
                           type: string
                           format: uuid
                         attributes:
@@ -872,44 +872,44 @@ paths:
                                 description: Attribute value. Required.
                             required:
                               - value
-                        businessPath:
+                        behavior:
                           type: string
                           maxLength: 1024
-                          description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
-                        codeLanguage:
+                          description: Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
+                        language:
                           type: string
                           maxLength: 32
                           pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
                           description: Id from the code language catalog. Empty when there is no code location.
-                        codePath:
+                        codeRef:
                           type: string
                           maxLength: 2048
-                          description: Original code location in that language's notation. Empty when there is no code location.
+                          description: Original codeRef in that language's notation. Empty when there is no code location.
                       required:
                         - launchId
                         - id
                         - entityType
-                        - title
+                        - name
                         - startedTimestamp
-                        - correlationId
-                        - argumentsHash
-                        - externalArgumentsHash
+                        - testCaseId
+                        - parametersHash
+                        - externalParametersHash
                         - attributes
-                        - businessPath
-                        - codeLanguage
-                        - codePath
+                        - behavior
+                        - language
+                        - codeRef
                 required:
                   - pagination
                   - items
       operationId: findTests
-  /v1/tests/business-tree:
+  /v1/tests/behaviors:
     get:
-      summary: Immediate children of a business-path prefix within a filtered test set (lazy tree).
+      summary: Immediate children of a behaviors-path prefix within a filtered test set (lazy tree).
       tags: []
       parameters:
-        - name: title~cnt
+        - name: name~cnt
           in: query
-          description: The title of the test entity contains the string.
+          description: The name of the test entity contains the string.
           schema:
             type: string
         - name: attr
@@ -945,37 +945,37 @@ paths:
             items:
               type: string
               nullable: true
-        - name: correlationId
+        - name: testCaseId
           in: query
-          description: The correlation ID the tests have.
+          description: The test case id the tests have.
           schema:
             type: string
             format: uuid
-        - name: argumentsHash
+        - name: parametersHash
           in: query
-          description: The arguments hash the tests have.
+          description: The parameters hash the tests have.
           schema:
             type: string
             nullable: true
-        - name: externalArgumentsHash
+        - name: externalParametersHash
           in: query
-          description: The external arguments hash the tests have.
+          description: The external parameters hash the tests have.
           schema:
             type: string
             nullable: true
         - name: uniqueness
           in: query
-          description: Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall
-            also includes externalArgumentsHash.
+          description: Deduping mode for the unpaginated tree. params = testCaseId+parametersHash; overall
+            also includes externalParametersHash.
           schema:
             default: params
             type: string
             enum:
               - params
               - overall
-        - name: businessPathPrefix
+        - name: behaviorPrefix
           in: query
-          description: Parent business path to expand. Omit or empty for the root level.
+          description: Parent behaviors path to expand. Omit or empty for the root level.
           schema:
             type: string
             maxLength: 1024
@@ -987,10 +987,10 @@ paths:
               schema:
                 type: object
                 properties:
-                  businessPathPrefix:
+                  behaviorPrefix:
                     type: string
                     maxLength: 1024
-                    description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+                    description: Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
                   nodes:
                     type: array
                     items:
@@ -1005,10 +1005,10 @@ paths:
                                 - branch
                             name:
                               type: string
-                            businessPath:
+                            behavior:
                               type: string
                               maxLength: 1024
-                              description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+                              description: Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
                             statusCounts:
                               type: object
                               additionalProperties:
@@ -1018,7 +1018,7 @@ paths:
                           required:
                             - type
                             - name
-                            - businessPath
+                            - behavior
                             - statusCounts
                             - hasChildren
                         - type: object
@@ -1029,10 +1029,10 @@ paths:
                                 - test
                             name:
                               type: string
-                            businessPath:
+                            behavior:
                               type: string
                               maxLength: 1024
-                              description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+                              description: Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
                             testId:
                               type: string
                               format: uuid
@@ -1072,24 +1072,24 @@ paths:
                           required:
                             - type
                             - name
-                            - businessPath
+                            - behavior
                             - testId
                             - launchId
                             - entityType
                             - startedTimestamp
                             - attributes
                 required:
-                  - businessPathPrefix
+                  - behaviorPrefix
                   - nodes
-      operationId: findBusinessTree
-  /v1/tests/code-tree:
+      operationId: findBehaviors
+  /v1/tests/packages:
     get:
-      summary: Immediate children of a code-path prefix within a filtered test set (lazy tree).
+      summary: Immediate children of a codeRef prefix within a filtered test set (packages tree).
       tags: []
       parameters:
-        - name: title~cnt
+        - name: name~cnt
           in: query
-          description: The title of the test entity contains the string.
+          description: The name of the test entity contains the string.
           schema:
             type: string
         - name: attr
@@ -1125,35 +1125,35 @@ paths:
             items:
               type: string
               nullable: true
-        - name: correlationId
+        - name: testCaseId
           in: query
-          description: The correlation ID the tests have.
+          description: The test case id the tests have.
           schema:
             type: string
             format: uuid
-        - name: argumentsHash
+        - name: parametersHash
           in: query
-          description: The arguments hash the tests have.
+          description: The parameters hash the tests have.
           schema:
             type: string
             nullable: true
-        - name: externalArgumentsHash
+        - name: externalParametersHash
           in: query
-          description: The external arguments hash the tests have.
+          description: The external parameters hash the tests have.
           schema:
             type: string
             nullable: true
         - name: uniqueness
           in: query
-          description: Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall
-            also includes externalArgumentsHash.
+          description: Deduping mode for the unpaginated tree. params = testCaseId+parametersHash; overall
+            also includes externalParametersHash.
           schema:
             default: params
             type: string
             enum:
               - params
               - overall
-        - name: codeLanguage
+        - name: language
           in: query
           description: Language of the parent to expand. Omit to list languages at the root.
           schema:
@@ -1161,9 +1161,9 @@ paths:
             maxLength: 32
             pattern: "^[a-z][a-z0-9-]{0,31}$"
             description: Code language id from the code language catalog.
-        - name: codePathPrefix
+        - name: codeRefPrefix
           in: query
-          description: Parent head in that language's notation, without the method. Omit or empty for the language root. Requires codeLanguage when set.
+          description: Parent of the codeRef in that language's notation, without the test method. Omit or empty for the language root. Requires language when set.
           schema:
             type: string
             maxLength: 2048
@@ -1175,12 +1175,12 @@ paths:
               schema:
                 type: object
                 properties:
-                  codeLanguage:
+                  language:
                     type: string
                     maxLength: 32
                     pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
                     description: Language being expanded. Empty at the root.
-                  codePathPrefix:
+                  codeRefPrefix:
                     type: string
                     maxLength: 2048
                     description: Normalized native prefix that was expanded. Empty at the root and at a language root.
@@ -1198,11 +1198,11 @@ paths:
                                 - branch
                             name:
                               type: string
-                            codeLanguage:
+                            language:
                               type: string
                               maxLength: 32
                               pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
-                            codePath:
+                            codeRef:
                               type: string
                               maxLength: 2048
                               description: Prefix to send when expanding this branch. Empty for a language branch.
@@ -1215,8 +1215,8 @@ paths:
                           required:
                             - type
                             - name
-                            - codeLanguage
-                            - codePath
+                            - language
+                            - codeRef
                             - statusCounts
                             - hasChildren
                         - type: object
@@ -1227,11 +1227,11 @@ paths:
                                 - test
                             name:
                               type: string
-                            codeLanguage:
+                            language:
                               type: string
                               maxLength: 32
                               pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
-                            codePath:
+                            codeRef:
                               type: string
                               maxLength: 2048
                             testId:
@@ -1273,18 +1273,18 @@ paths:
                           required:
                             - type
                             - name
-                            - codeLanguage
-                            - codePath
+                            - language
+                            - codeRef
                             - testId
                             - launchId
                             - entityType
                             - startedTimestamp
                             - attributes
                 required:
-                  - codeLanguage
-                  - codePathPrefix
+                  - language
+                  - codeRefPrefix
                   - nodes
-      operationId: findCodeTree
+      operationId: findPackages
   /v1/tests/counts/statuses:
     get:
       summary: Get the tests counts grouped by status and test entity type.
@@ -1375,7 +1375,7 @@ paths:
                       - beforeTest
                       - test
                       - afterTest
-                  title:
+                  name:
                     type: string
                     minLength: 1
                     maxLength: 256
@@ -1387,7 +1387,7 @@ paths:
                     format: date-time
                   statusId:
                     type: string
-                  arguments:
+                  parameters:
                     type: array
                     items:
                       type: object
@@ -1403,7 +1403,7 @@ paths:
                         - name
                         - type
                         - value
-                  externalArguments:
+                  externalParameters:
                     type: array
                     items:
                       type: object
@@ -1419,13 +1419,13 @@ paths:
                         - name
                         - type
                         - value
-                  correlationId:
+                  testCaseId:
                     type: string
                     format: uuid
-                  argumentsHash:
+                  parametersHash:
                     type: string
                     format: uuid
-                  externalArgumentsHash:
+                  externalParametersHash:
                     type: string
                     format: uuid
                   attributes:
@@ -1445,32 +1445,32 @@ paths:
                           description: Attribute value. Required.
                       required:
                         - value
-                  businessPath:
+                  behavior:
                     type: string
                     maxLength: 1024
-                    description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
-                  codeLanguage:
+                    description: Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
+                  language:
                     type: string
                     maxLength: 32
                     pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
                     description: Id from the code language catalog. Empty when there is no code location.
-                  codePath:
+                  codeRef:
                     type: string
                     maxLength: 2048
-                    description: Original code location in that language's notation. Empty when there is no code location.
+                    description: Original codeRef in that language's notation. Empty when there is no code location.
                 required:
                   - launchId
                   - id
                   - entityType
-                  - title
+                  - name
                   - startedTimestamp
-                  - correlationId
-                  - argumentsHash
-                  - externalArgumentsHash
+                  - testCaseId
+                  - parametersHash
+                  - externalParametersHash
                   - attributes
-                  - businessPath
-                  - codeLanguage
-                  - codePath
+                  - behavior
+                  - language
+                  - codeRef
         "404":
           description: "404"
           content:
@@ -1496,7 +1496,7 @@ paths:
             schema:
               type: object
               properties:
-                title:
+                name:
                   type: string
                   minLength: 1
                   maxLength: 256
@@ -1529,19 +1529,19 @@ paths:
                     required:
                       - value
                   description: Replaces all test attributes when provided. Empty array clears them.
-                businessPath:
+                behavior:
                   type: string
                   maxLength: 1024
-                  description: Replaces the business path when provided.
-                codeLanguage:
+                  description: Replaces the behaviors path when provided.
+                language:
                   type: string
                   maxLength: 32
                   pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
-                  description: Replaces the code language id from the catalog. Send "" together with an empty codePath to clear the code location.
-                codePath:
+                  description: Replaces the language id from the catalog. Send "" together with an empty codeRef to clear the code location.
+                codeRef:
                   type: string
                   maxLength: 2048
-                  description: Replaces the code path when provided. Parsed with codeLanguage (or the path's current language when language is omitted).
+                  description: Replaces the codeRef when provided. Parsed with language (or the current language when language is omitted).
       responses:
         "200":
           description: "200"
@@ -1562,7 +1562,7 @@ paths:
                       - beforeTest
                       - test
                       - afterTest
-                  title:
+                  name:
                     type: string
                     minLength: 1
                     maxLength: 256
@@ -1574,7 +1574,7 @@ paths:
                     format: date-time
                   statusId:
                     type: string
-                  arguments:
+                  parameters:
                     type: array
                     items:
                       type: object
@@ -1590,7 +1590,7 @@ paths:
                         - name
                         - type
                         - value
-                  externalArguments:
+                  externalParameters:
                     type: array
                     items:
                       type: object
@@ -1606,13 +1606,13 @@ paths:
                         - name
                         - type
                         - value
-                  correlationId:
+                  testCaseId:
                     type: string
                     format: uuid
-                  argumentsHash:
+                  parametersHash:
                     type: string
                     format: uuid
-                  externalArgumentsHash:
+                  externalParametersHash:
                     type: string
                     format: uuid
                   attributes:
@@ -1632,32 +1632,32 @@ paths:
                           description: Attribute value. Required.
                       required:
                         - value
-                  businessPath:
+                  behavior:
                     type: string
                     maxLength: 1024
-                    description: Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
-                  codeLanguage:
+                    description: Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
+                  language:
                     type: string
                     maxLength: 32
                     pattern: "^$|^[a-z][a-z0-9-]{0,31}$"
                     description: Id from the code language catalog. Empty when there is no code location.
-                  codePath:
+                  codeRef:
                     type: string
                     maxLength: 2048
-                    description: Original code location in that language's notation. Empty when there is no code location.
+                    description: Original codeRef in that language's notation. Empty when there is no code location.
                 required:
                   - launchId
                   - id
                   - entityType
-                  - title
+                  - name
                   - startedTimestamp
-                  - correlationId
-                  - argumentsHash
-                  - externalArgumentsHash
+                  - testCaseId
+                  - parametersHash
+                  - externalParametersHash
                   - attributes
-                  - businessPath
-                  - codeLanguage
-                  - codePath
+                  - behavior
+                  - language
+                  - codeRef
         "404":
           description: "404"
           content:
@@ -1709,7 +1709,7 @@ paths:
                 testId:
                   type: string
                   format: uuid
-                title:
+                name:
                   type: string
                 startedTimestamp:
                   type: string
@@ -1732,7 +1732,7 @@ paths:
               required:
                 - id
                 - testId
-                - title
+                - name
                 - startedTimestamp
       responses:
         "201":
@@ -1748,7 +1748,7 @@ paths:
                   id:
                     type: string
                     format: uuid
-                  title:
+                  name:
                     type: string
                   startedTimestamp:
                     type: string
@@ -1769,7 +1769,7 @@ paths:
                 required:
                   - testId
                   - id
-                  - title
+                  - name
                   - startedTimestamp
       operationId: createTestStep
     get:
@@ -1799,7 +1799,7 @@ paths:
                     id:
                       type: string
                       format: uuid
-                    title:
+                    name:
                       type: string
                     startedTimestamp:
                       type: string
@@ -1820,7 +1820,7 @@ paths:
                   required:
                     - testId
                     - id
-                    - title
+                    - name
                     - startedTimestamp
       operationId: findTestSteps
   /v1/test-steps/{id}:
@@ -1848,7 +1848,7 @@ paths:
                   id:
                     type: string
                     format: uuid
-                  title:
+                  name:
                     type: string
                   startedTimestamp:
                     type: string
@@ -1869,7 +1869,7 @@ paths:
                 required:
                   - testId
                   - id
-                  - title
+                  - name
                   - startedTimestamp
       operationId: readTestStep
     patch:
@@ -1889,7 +1889,7 @@ paths:
             schema:
               type: object
               properties:
-                title:
+                name:
                   type: string
                   minLength: 1
                   maxLength: 256
@@ -1929,7 +1929,7 @@ paths:
                   id:
                     type: string
                     format: uuid
-                  title:
+                  name:
                     type: string
                   startedTimestamp:
                     type: string
@@ -1950,7 +1950,7 @@ paths:
                 required:
                   - testId
                   - id
-                  - title
+                  - name
                   - startedTimestamp
         "404":
           description: "404"
@@ -4113,7 +4113,7 @@ components:
         launchId:
           type: string
           format: uuid
-        correlationId:
+        testCaseId:
           type: string
           format: uuid
         testStartedTimestamp:
@@ -4141,7 +4141,7 @@ components:
         - id
         - testId
         - launchId
-        - correlationId
+        - testCaseId
         - testStartedTimestamp
         - typeId
         - name
@@ -4298,7 +4298,7 @@ components:
         launchId:
           type: string
           format: uuid
-        correlationId:
+        testCaseId:
           type: string
           format: uuid
         testStartedTimestamp:
@@ -4328,7 +4328,7 @@ components:
         - id
         - testId
         - launchId
-        - correlationId
+        - testCaseId
         - testStartedTimestamp
         - name
         - contentType

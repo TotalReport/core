@@ -108,7 +108,7 @@ export const TestsListItem = ({
     <SelectableListRow
       as="a"
       href={`/tests/${test.id}`}
-      title={test.title}
+      title={test.name}
       leading={
         <FileText
           className="size-3.5 shrink-0 text-muted-foreground"

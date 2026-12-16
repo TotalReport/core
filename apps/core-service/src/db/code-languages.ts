@@ -97,7 +97,7 @@ export class CodeLanguagesDAO {
     const rows = await this.db
       .select({ value: count() })
       .from(testEntities)
-      .where(eq(testEntities.codeLanguage, id));
+      .where(eq(testEntities.language, id));
     return rows[0]?.value ?? 0;
   }
 }

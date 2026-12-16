@@ -489,7 +489,7 @@ export const DEFAULT_DASHBOARD_WIDGET_TYPES = {
           enum: ["params", "overall"],
           default: "params",
           description:
-            "Dedup mode: params = correlationId+argumentsHash; overall also includes externalArgumentsHash.",
+            "Dedup mode: params = testCaseId+parametersHash; overall also includes externalParametersHash.",
         },
       },
     } as Record<string, unknown>,

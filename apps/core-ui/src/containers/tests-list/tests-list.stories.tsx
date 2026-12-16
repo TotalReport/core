@@ -22,7 +22,7 @@ const meta = {
     },
     selection: { selectedId: undefined, onSelect: fn() },
     filters: {
-      'title~cnt': undefined,
+      'name~cnt': undefined,
       launchId: undefined,
       entityTypes: undefined,
     },

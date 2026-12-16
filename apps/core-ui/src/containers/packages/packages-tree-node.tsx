@@ -1,4 +1,5 @@
 import { Link } from '@modern-js/runtime/router';
+import type { BehaviorsTreeUniqueness } from '@total-report/core-contract/tests';
 import { formatDistanceToNow } from 'date-fns';
 import { ChevronDown, ChevronRight, FileText, Folder } from 'lucide-react';
 import { useState } from 'react';
@@ -7,37 +8,38 @@ import { StatusDot } from '@/containers/test-statistics/status-dot.js';
 import { StatusPill } from '@/containers/test-status/test-status-pill.jsx';
 import { useFindStatuses } from '@/hooks/api/statuses/use-find-statuses.js';
 import {
-  type BusinessTreeNode,
-  type BusinessTreeUniqueness,
-  useFindBusinessTree,
-} from '@/hooks/api/tests/use-find-business-tree.js';
+  type PackagesTreeNode,
+  useFindPackages,
+} from '@/hooks/api/tests/use-find-packages.js';
 import { cn } from '@/lib/utils.js';
 
 type Filters = {
-  uniqueness?: BusinessTreeUniqueness;
-  'title~cnt'?: string;
+  uniqueness?: BehaviorsTreeUniqueness;
+  'name~cnt'?: string;
   attr?: string[];
   launchId?: string;
-  correlationId?: string;
+  testCaseId?: string;
   entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
   statusIds?: string[];
 };
 
 type AttributeClick = (attribute: { key?: string; value: string }) => void;
 
-type BusinessTreeNodeRowProps = {
-  node: BusinessTreeNode;
+type PackagesTreeNodeRowProps = {
+  node: PackagesTreeNode;
   depth: number;
   filters: Filters;
+  languageLabels: ReadonlyMap<string, string>;
   onAttributeClick: AttributeClick;
 };
 
-export function BusinessTreeNodeRow({
+export function PackagesTreeNodeRow({
   node,
   depth,
   filters,
+  languageLabels,
   onAttributeClick,
-}: BusinessTreeNodeRowProps) {
+}: PackagesTreeNodeRowProps) {
   if (node.type === 'test') {
     return (
       <div
@@ -49,6 +51,7 @@ export function BusinessTreeNodeRow({
           <FileText className="size-3.5 shrink-0 text-muted-foreground" />
           <Link
             to={`/tests/${node.testId}`}
+            title={node.codeRef || node.name}
             className="min-w-0 flex-1 truncate font-medium text-foreground underline-offset-2 hover:underline"
           >
             {node.name}
@@ -65,35 +68,43 @@ export function BusinessTreeNodeRow({
   }
 
   return (
-    <BusinessTreeBranchRow
+    <PackagesTreeBranchRow
       node={node}
       depth={depth}
       filters={filters}
+      languageLabels={languageLabels}
       onAttributeClick={onAttributeClick}
     />
   );
 }
 
-function BusinessTreeBranchRow({
+function PackagesTreeBranchRow({
   node,
   depth,
   filters,
+  languageLabels,
   onAttributeClick,
 }: {
-  node: Extract<BusinessTreeNode, { type: 'branch' }>;
+  node: Extract<PackagesTreeNode, { type: 'branch' }>;
   depth: number;
   filters: Filters;
+  languageLabels: ReadonlyMap<string, string>;
   onAttributeClick: AttributeClick;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const childrenQuery = useFindBusinessTree({
+  const childrenQuery = useFindPackages({
     filters,
-    businessPathPrefix: node.businessPath,
+    language: node.language,
+    codeRefPrefix: node.codeRef,
     enabled: expanded,
   });
 
   const children =
     childrenQuery.data?.status === 200 ? childrenQuery.data.body.nodes : [];
+  const label =
+    node.codeRef === ''
+      ? (languageLabels.get(node.language) ?? node.name)
+      : node.name;
 
   return (
     <div>
@@ -101,8 +112,9 @@ function BusinessTreeBranchRow({
         type="button"
         className="flex w-full items-center gap-2 border-b border-border/60 px-3 py-2 text-left text-sm hover:bg-muted/40"
         style={{ paddingLeft: 12 + depth * 16 }}
-        onClick={() => setExpanded(v => !v)}
+        onClick={() => setExpanded(value => !value)}
         aria-expanded={expanded}
+        title={node.codeRef || label}
       >
         {expanded ? (
           <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
@@ -110,7 +122,7 @@ function BusinessTreeBranchRow({
           <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
         )}
         <Folder className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 truncate font-medium">{node.name}</span>
+        <span className="min-w-0 truncate font-medium">{label}</span>
         <BranchStatusSummary statusCounts={node.statusCounts} />
       </button>
       {expanded ? (
@@ -123,7 +135,8 @@ function BusinessTreeBranchRow({
               Loading…
             </div>
           ) : null}
-          {childrenQuery.isError ? (
+          {childrenQuery.isError ||
+          (childrenQuery.data && childrenQuery.data.status !== 200) ? (
             <div
               className="px-3 py-2 text-xs text-destructive"
               style={{ paddingLeft: 28 + depth * 16 }}
@@ -132,15 +145,16 @@ function BusinessTreeBranchRow({
             </div>
           ) : null}
           {children.map(child => (
-            <BusinessTreeNodeRow
+            <PackagesTreeNodeRow
               key={
                 child.type === 'branch'
-                  ? `b:${child.businessPath}`
+                  ? `b:${child.language}:${child.codeRef}`
                   : `t:${child.testId}`
               }
               node={child}
               depth={depth + 1}
               filters={filters}
+              languageLabels={languageLabels}
               onAttributeClick={onAttributeClick}
             />
           ))}
@@ -222,7 +236,7 @@ function BranchStatusSummary({
       )}
     >
       {entries.map(([statusId, count]) => {
-        const status = statuses.data?.items.find(s => s.id === statusId);
+        const status = statuses.data?.items.find(item => item.id === statusId);
         return (
           <span
             key={statusId || 'none'}

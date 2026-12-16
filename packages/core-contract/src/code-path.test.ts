@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   BUILTIN_CODE_LANGUAGES,
-  CodePathError,
+  CodeRefError,
   codeLanguageCatalog,
-  codePathHeadPrefix,
-  formatCodePathHead,
-  formatCodePathWithParameters,
+  codeRefParentPrefix,
+  formatCodeRefParent,
+  formatCodeRefWithParameters,
   joinCanonical,
-  normalizeCodePath,
+  normalizeCodeRef,
   splitCanonical,
 } from "./code-path.ts";
 
@@ -18,18 +18,18 @@ const located = (
   head: string,
   method: string,
 ) => {
-  const normalized = normalizeCodePath({
-    codeLanguage: language,
-    codePath: input,
+  const normalized = normalizeCodeRef({
+    language: language,
+    codeRef: input,
   });
-  assert.equal(normalized.codeLanguage, language);
-  assert.equal(normalized.codePath, input.trim());
+  assert.equal(normalized.language, language);
+  assert.equal(normalized.codeRef, input.trim());
   assert.equal(normalized.head, head);
   assert.equal(normalized.method, method);
 
-  const prefix = codePathHeadPrefix(
+  const prefix = codeRefParentPrefix(
     language,
-    formatCodePathHead(language, head),
+    formatCodeRefParent(language, head),
   );
   assert.equal(prefix.head, head);
 };
@@ -80,13 +80,13 @@ describe("code path notations", () => {
         falseLiteral: "false",
       },
     ]);
-    const normalized = normalizeCodePath(
-      { codeLanguage: "groovy", codePath: "com.example.CartTest.addsItem" },
+    const normalized = normalizeCodeRef(
+      { language: "groovy", codeRef: "com.example.CartTest.addsItem" },
       catalog,
     );
     assert.equal(normalized.head, "com/example/CartTest");
     assert.equal(normalized.method, "addsItem");
-    assert.equal(normalized.codePath, "com.example.CartTest.addsItem");
+    assert.equal(normalized.codeRef, "com.example.CartTest.addsItem");
   });
 
   it("keeps the Java path and splits the method off the head", () => {
@@ -109,7 +109,7 @@ describe("code path notations", () => {
       "addsItem",
     );
     assert.equal(
-      codePathHeadPrefix("java", "com.example.checkout.CartTest").head,
+      codeRefParentPrefix("java", "com.example.checkout.CartTest").head,
       "com/example/checkout/CartTest",
     );
   });
@@ -302,9 +302,9 @@ describe("code path notations", () => {
   });
 
   it("treats a missing path as no code location", () => {
-    assert.deepEqual(normalizeCodePath({}), {
-      codeLanguage: "",
-      codePath: "",
+    assert.deepEqual(normalizeCodeRef({}), {
+      language: "",
+      codeRef: "",
       head: "",
       method: "",
     });
@@ -318,11 +318,11 @@ describe("code path notations", () => {
     const path = "com.example.checkout.CartTest.addsItem";
 
     assert.equal(
-      formatCodePathWithParameters("java", path, parameters),
+      formatCodeRefWithParameters("java", path, parameters),
       'com.example.checkout.CartTest.addsItem(java.lang.String sku = "A1", int qty = 2)',
     );
     assert.equal(
-      formatCodePathWithParameters(
+      formatCodeRefWithParameters(
         "python",
         "tests/test_checkout.py::test_adds_item",
         [
@@ -333,7 +333,7 @@ describe("code path notations", () => {
       "tests/test_checkout.py::test_adds_item[A1-2]",
     );
     assert.equal(
-      formatCodePathWithParameters(
+      formatCodeRefWithParameters(
         "python",
         "tests.test_checkout.test_adds_item",
         [{ name: "sku", type: "str", value: "A1" }],
@@ -341,7 +341,7 @@ describe("code path notations", () => {
       'tests.test_checkout.test_adds_item("A1")',
     );
     assert.equal(
-      formatCodePathWithParameters(
+      formatCodeRefWithParameters(
         "javascript",
         "src/cart.test.ts > adds item",
         [{ name: "sku", type: "string", value: "A1" }],
@@ -349,31 +349,31 @@ describe("code path notations", () => {
       'src/cart.test.ts > adds item("A1")',
     );
     assert.equal(
-      formatCodePathWithParameters("go", "checkout.TestCart", [
+      formatCodeRefWithParameters("go", "checkout.TestCart", [
         { name: "sku", type: "string", value: null },
       ]),
       "checkout.TestCart(nil)",
     );
     assert.equal(
-      formatCodePathWithParameters("rust", "checkout::adds_item", [
+      formatCodeRefWithParameters("rust", "checkout::adds_item", [
         { name: "qty", type: "i32", value: "2" },
       ]),
       "checkout::adds_item(2)",
     );
     assert.equal(
-      formatCodePathWithParameters("c", "tests/test_cart.c:test_adds_item", [
+      formatCodeRefWithParameters("c", "tests/test_cart.c:test_adds_item", [
         { name: "sku", type: "char*", value: "A1" },
       ]),
       'tests/test_cart.c:test_adds_item("A1")',
     );
     assert.equal(
-      formatCodePathWithParameters("cpp", "checkout::CartTest::AddsItem", [
+      formatCodeRefWithParameters("cpp", "checkout::CartTest::AddsItem", [
         { name: "ready", type: "bool", value: "true" },
       ]),
       "checkout::CartTest::AddsItem(true)",
     );
     assert.equal(
-      formatCodePathWithParameters(
+      formatCodeRefWithParameters(
         "dotnet",
         "Checkout.Tests.CartTests.AddsItem",
         [
@@ -384,35 +384,35 @@ describe("code path notations", () => {
       'Checkout.Tests.CartTests.AddsItem(sku: "A1", qty: 2)',
     );
     assert.equal(
-      formatCodePathWithParameters("kotlin", path, parameters),
+      formatCodeRefWithParameters("kotlin", path, parameters),
       'com.example.checkout.CartTest.addsItem(java.lang.String sku = "A1", int qty = 2)',
     );
     assert.equal(
-      formatCodePathWithParameters("php", "Tests\\CartTest::addsItem", [
+      formatCodeRefWithParameters("php", "Tests\\CartTest::addsItem", [
         { name: "sku", type: "string", value: "A1" },
       ]),
       'Tests\\CartTest::addsItem("A1")',
     );
     assert.equal(
-      formatCodePathWithParameters("ruby", "spec/cart_spec.rb > adds an item", [
+      formatCodeRefWithParameters("ruby", "spec/cart_spec.rb > adds an item", [
         { name: "sku", type: "String", value: null },
       ]),
       "spec/cart_spec.rb > adds an item(nil)",
     );
     assert.equal(
-      formatCodePathWithParameters("swift", "CheckoutTests.CartTest/addsItem", [
+      formatCodeRefWithParameters("swift", "CheckoutTests.CartTest/addsItem", [
         { name: "sku", type: "String", value: null },
       ]),
       "CheckoutTests.CartTest/addsItem(nil)",
     );
     assert.equal(
-      formatCodePathWithParameters("scala", "com.example.CartSpec.addsItem", [
+      formatCodeRefWithParameters("scala", "com.example.CartSpec.addsItem", [
         { name: "qty", type: "Int", value: "2" },
       ]),
       "com.example.CartSpec.addsItem(2)",
     );
     assert.equal(
-      formatCodePathWithParameters(
+      formatCodeRefWithParameters(
         "dart",
         "package:checkout/cart_test.dart > adds item",
         [{ name: "sku", type: "String", value: "A1" }],
@@ -420,28 +420,28 @@ describe("code path notations", () => {
       'package:checkout/cart_test.dart > adds item("A1")',
     );
     assert.equal(
-      formatCodePathWithParameters("elixir", "Checkout.CartTest > adds item", [
+      formatCodeRefWithParameters("elixir", "Checkout.CartTest > adds item", [
         { name: "sku", type: "String", value: null },
       ]),
       "Checkout.CartTest > adds item(nil)",
     );
-    assert.equal(formatCodePathWithParameters("java", path, []), path);
-    assert.equal(formatCodePathWithParameters("", path, parameters), path);
+    assert.equal(formatCodeRefWithParameters("java", path, []), path);
+    assert.equal(formatCodeRefWithParameters("", path, parameters), path);
   });
 
   it("rejects a path without a language and empty segments", () => {
     assert.throws(
-      () => normalizeCodePath({ codePath: "com.example.CartTest" }),
-      CodePathError,
+      () => normalizeCodeRef({ codeRef: "com.example.CartTest" }),
+      CodeRefError,
     );
     assert.throws(
       () =>
-        normalizeCodePath({ codeLanguage: "java", codePath: "com..example" }),
-      CodePathError,
+        normalizeCodeRef({ language: "java", codeRef: "com..example" }),
+      CodeRefError,
     );
     assert.throws(
-      () => normalizeCodePath({ codeLanguage: "cobol", codePath: "a.b" }),
-      CodePathError,
+      () => normalizeCodeRef({ language: "cobol", codeRef: "a.b" }),
+      CodeRefError,
     );
   });
 });

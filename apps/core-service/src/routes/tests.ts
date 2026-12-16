@@ -1,8 +1,8 @@
 import type {
   CreateTestData,
   DeleteTestData,
-  FindBusinessTreeData,
-  FindCodeTreeData,
+  FindBehaviorsData,
+  FindPackagesData,
   FindTestEntitiesCountsByStatusesData,
   FindTestsData,
   PatchTestData,
@@ -11,7 +11,7 @@ import type {
 import { PAGINATION_DEFAULTS } from "@total-report/core-contract/defaults";
 import { TestEntity, TestsDAO } from "../db/tests.js";
 import { parseAttrParams } from "../utils/attr.js";
-import { normalizeBusinessPath } from "../utils/business-path.js";
+import { normalizeBehavior } from "../utils/behavior.js";
 import { toDate, toOptionalDate } from "../utils/dates.js";
 import { RouteHandler } from "../utils/route-handler.js";
 import { MD5 } from "object-hash";
@@ -21,11 +21,11 @@ export const createTestRoute: CreateTestRoute = async ({ body }) => {
     ...body,
     startedTimestamp: toDate(body.startedTimestamp),
     finishedTimestamp: toOptionalDate(body.finishedTimestamp ?? undefined),
-    correlationId: body.correlationId ?? MD5(body.title),
-    argumentsHash: body.argumentsHash ?? MD5(body.arguments ?? null),
-    externalArgumentsHash:
-      body.externalArgumentsHash ?? MD5(body.externalArguments ?? null),
-    businessPath: normalizeBusinessPath(body.businessPath),
+    testCaseId: body.testCaseId ?? MD5(body.name),
+    parametersHash: body.parametersHash ?? MD5(body.parameters ?? null),
+    externalParametersHash:
+      body.externalParametersHash ?? MD5(body.externalParameters ?? null),
+    behavior: normalizeBehavior(body.behavior),
   };
 
   console.log("Create test request", request);
@@ -56,12 +56,12 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
     offset,
     limit,
     uniqueness,
-    "title~cnt": titleContains,
+    "name~cnt": titleContains,
     attr: attributeFilter,
     launchId,
-    correlationId,
-    argumentsHash,
-    externalArgumentsHash,
+    testCaseId,
+    parametersHash,
+    externalParametersHash,
     entityTypes,
     statusIds
   } = query;
@@ -70,9 +70,9 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
       uniqueness,
       titleContains,
       launchId,
-      correlationId,
-      argumentsHash: argumentsHash ?? undefined,
-      externalArgumentsHash: externalArgumentsHash ?? undefined,
+      testCaseId,
+      parametersHash: parametersHash ?? undefined,
+      externalParametersHash: externalParametersHash ?? undefined,
       entityTypes,
       statusIds: statusIds?.map(String),
       attr: parseAttrParams(attributeFilter),
@@ -116,34 +116,34 @@ export const deleteTestRoute: DeleteTestRoute = async ({ params }) => {
   return { status: 204, body: undefined };
 };
 
-export const findBusinessTreeRoute: FindBusinessTreeRoute = async ({
+export const findBehaviorsRoute: FindBehaviorsRoute = async ({
   query,
 }) => {
   const {
     uniqueness,
-    "title~cnt": titleContains,
+    "name~cnt": titleContains,
     attr: attributeFilter,
     launchId,
-    correlationId,
-    argumentsHash,
-    externalArgumentsHash,
+    testCaseId,
+    parametersHash,
+    externalParametersHash,
     entityTypes,
     statusIds,
-    businessPathPrefix,
+    behaviorPrefix,
   } = query;
 
-  const result = await new TestsDAO().findBusinessTree(
+  const result = await new TestsDAO().findBehaviors(
     {
       titleContains,
       launchId,
-      correlationId,
-      argumentsHash: argumentsHash ?? undefined,
-      externalArgumentsHash: externalArgumentsHash ?? undefined,
+      testCaseId,
+      parametersHash: parametersHash ?? undefined,
+      externalParametersHash: externalParametersHash ?? undefined,
       entityTypes,
       statusIds: statusIds?.map(String),
       attr: parseAttrParams(attributeFilter),
     },
-    businessPathPrefix,
+    behaviorPrefix,
     uniqueness,
   );
 
@@ -153,34 +153,34 @@ export const findBusinessTreeRoute: FindBusinessTreeRoute = async ({
   };
 };
 
-export const findCodeTreeRoute: FindCodeTreeRoute = async ({ query }) => {
+export const findPackagesRoute: FindPackagesRoute = async ({ query }) => {
   const {
     uniqueness,
-    "title~cnt": titleContains,
+    "name~cnt": titleContains,
     attr: attributeFilter,
     launchId,
-    correlationId,
-    argumentsHash,
-    externalArgumentsHash,
+    testCaseId,
+    parametersHash,
+    externalParametersHash,
     entityTypes,
     statusIds,
-    codeLanguage,
-    codePathPrefix,
+    language,
+    codeRefPrefix,
   } = query;
 
-  const result = await new TestsDAO().findCodeTree(
+  const result = await new TestsDAO().findPackages(
     {
       titleContains,
       launchId,
-      correlationId,
-      argumentsHash: argumentsHash ?? undefined,
-      externalArgumentsHash: externalArgumentsHash ?? undefined,
+      testCaseId,
+      parametersHash: parametersHash ?? undefined,
+      externalParametersHash: externalParametersHash ?? undefined,
       entityTypes,
       statusIds: statusIds?.map(String),
       attr: parseAttrParams(attributeFilter),
     },
-    codeLanguage,
-    codePathPrefix,
+    language,
+    codeRefPrefix,
     uniqueness,
   );
 
@@ -195,19 +195,19 @@ const convertToResponseBody = (response: TestEntity) => {
     launchId: response.launchId,
     id: response.id,
     entityType: response.entityType,
-    title: response.title,
+    name: response.name,
     startedTimestamp: response.startedTimestamp.toISOString(),
     finishedTimestamp: response.finishedTimestamp?.toISOString() ?? undefined,
     statusId: response.statusId ?? undefined,
-    argumentsHash: response.argumentsHash,
-    externalArgumentsHash: response.externalArgumentsHash,
-    arguments: response.arguments,
-    externalArguments: response.externalArguments,
-    correlationId: response.titleHash,
+    parametersHash: response.parametersHash,
+    externalParametersHash: response.externalParametersHash,
+    parameters: response.parameters,
+    externalParameters: response.externalParameters,
+    testCaseId: response.testCaseId,
     attributes: response.attributes,
-    businessPath: response.businessPath,
-    codeLanguage: response.codeLanguage,
-    codePath: response.codePath,
+    behavior: response.behavior,
+    language: response.language,
+    codeRef: response.codeRef,
   };
 };
 
@@ -239,9 +239,9 @@ type ReadTestRoute = RouteHandler<ReadTestData>;
 
 type FindTestsRoute = RouteHandler<FindTestsData>;
 
-type FindBusinessTreeRoute = RouteHandler<FindBusinessTreeData>;
+type FindBehaviorsRoute = RouteHandler<FindBehaviorsData>;
 
-type FindCodeTreeRoute = RouteHandler<FindCodeTreeData>;
+type FindPackagesRoute = RouteHandler<FindPackagesData>;
 
 type PatchTestRoute = RouteHandler<PatchTestData>;
 

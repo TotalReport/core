@@ -19,18 +19,18 @@ describe("code path", () => {
 
     const rootLeaf = await generator.tests.createTest({
       launchId: launch.id,
-      title: "No code location",
+      name: "No code location",
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
     });
 
     const javaTest = await generator.tests.createTest({
       launchId: launch.id,
-      title: "Adds item",
+      name: "Adds item",
       statusId: DEFAULT_TEST_STATUSES.FAILED.id,
       finishedTimestamp: new Date(),
-      codeLanguage: "java",
-      codePath: "com.example.checkout.CartTest#addsItem",
+      language: "java",
+      codeRef: "com.example.checkout.CartTest#addsItem",
       attributes: [
         { value: "regression" },
         { value: "api" },
@@ -40,20 +40,20 @@ describe("code path", () => {
 
     const pythonTest = await generator.tests.createTest({
       launchId: launch.id,
-      title: "Adds item in python",
+      name: "Adds item in python",
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
-      codeLanguage: "python",
-      codePath: "tests/test_checkout.py::TestCart::test_adds_item",
+      language: "python",
+      codeRef: "tests/test_checkout.py::TestCart::test_adds_item",
     });
 
-    expect(javaTest.codeLanguage).toEqual("java");
-    expect(javaTest.codePath).toEqual("com.example.checkout.CartTest#addsItem");
-    expect(pythonTest.codePath).toEqual(
+    expect(javaTest.language).toEqual("java");
+    expect(javaTest.codeRef).toEqual("com.example.checkout.CartTest#addsItem");
+    expect(pythonTest.codeRef).toEqual(
       "tests/test_checkout.py::TestCart::test_adds_item",
     );
 
-    const root = await client.findCodeTree({
+    const root = await client.findPackages({
       query: { launchId: launch.id },
     });
     expect(root.status).toEqual(200);
@@ -61,8 +61,8 @@ describe("code path", () => {
       return;
     }
 
-    expect(root.body.codeLanguage).toEqual("");
-    expect(root.body.codePathPrefix).toEqual("");
+    expect(root.body.language).toEqual("");
+    expect(root.body.codeRefPrefix).toEqual("");
     expect(root.body.nodes.map((node) => node.name)).toEqual([
       "java",
       "python",
@@ -75,8 +75,8 @@ describe("code path", () => {
     expect(javaBranch).toEqual({
       type: "branch",
       name: "java",
-      codeLanguage: "java",
-      codePath: "",
+      language: "java",
+      codeRef: "",
       hasChildren: true,
       statusCounts: {
         [DEFAULT_TEST_STATUSES.FAILED.id]: 1,
@@ -87,8 +87,8 @@ describe("code path", () => {
     expect(rootLeafNode).toEqual({
       type: "test",
       name: "No code location",
-      codeLanguage: "",
-      codePath: "",
+      language: "",
+      codeRef: "",
       testId: rootLeaf.id,
       launchId: launch.id,
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
@@ -97,8 +97,8 @@ describe("code path", () => {
       attributes: [],
     });
 
-    const underJava = await client.findCodeTree({
-      query: { launchId: launch.id, codeLanguage: "java" },
+    const underJava = await client.findPackages({
+      query: { launchId: launch.id, language: "java" },
     });
     expect(underJava.status).toEqual(200);
     if (underJava.status !== 200) {
@@ -106,26 +106,26 @@ describe("code path", () => {
     }
     expect(underJava.body.nodes.map((node) => node.name)).toEqual(["com"]);
 
-    const atClass = await client.findCodeTree({
+    const atClass = await client.findPackages({
       query: {
         launchId: launch.id,
-        codeLanguage: "java",
-        codePathPrefix: "com.example.checkout.CartTest",
+        language: "java",
+        codeRefPrefix: "com.example.checkout.CartTest",
       },
     });
     expect(atClass.status).toEqual(200);
     if (atClass.status !== 200) {
       return;
     }
-    expect(atClass.body.codePathPrefix).toEqual(
+    expect(atClass.body.codeRefPrefix).toEqual(
       "com.example.checkout.CartTest",
     );
     expect(atClass.body.nodes).toEqual([
       {
         type: "test",
         name: "addsItem",
-        codeLanguage: "java",
-        codePath: "com.example.checkout.CartTest#addsItem",
+        language: "java",
+        codeRef: "com.example.checkout.CartTest#addsItem",
         testId: javaTest.id,
         launchId: launch.id,
         statusId: DEFAULT_TEST_STATUSES.FAILED.id,
@@ -141,14 +141,14 @@ describe("code path", () => {
 
     const cleared = await client.patchTest({
       params: { id: javaTest.id },
-      body: { codePath: "" },
+      body: { codeRef: "" },
     });
     expect(cleared.status).toEqual(200);
     if (cleared.status !== 200) {
       return;
     }
-    expect(cleared.body.codeLanguage).toEqual("");
-    expect(cleared.body.codePath).toEqual("");
+    expect(cleared.body.language).toEqual("");
+    expect(cleared.body.codeRef).toEqual("");
   });
 
   test("rejects a code path without a language", async () => {
@@ -158,9 +158,9 @@ describe("code path", () => {
         id: newUuidV7(),
         launchId: launch.id,
         entityType: "test",
-        title: "Missing language",
+        name: "Missing language",
         startedTimestamp: new Date(),
-        codePath: "com.example.CartTest",
+        codeRef: "com.example.CartTest",
       },
     });
 

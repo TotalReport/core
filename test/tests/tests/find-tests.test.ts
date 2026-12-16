@@ -27,10 +27,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
     test("by id", async () => {
       const launch = await generator.launches.create();
       const created = await generator.tests.create({
-        title: "New test",
+        name: "New test",
         entityType: type,
         launchId: launch.id,
-        arguments: [
+        parameters: [
           {
             name: "Argument1",
             type: "String",
@@ -89,27 +89,27 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       });
     });
 
-    test("by correlationId", async () => {
+    test("by testCaseId", async () => {
       const launch = await generator.launches.create();
-      const correlationId = "00ee066e-77dc-45ab-953a-d4e945239363";
+      const testCaseId = "00ee066e-77dc-45ab-953a-d4e945239363";
       const created = await generator.tests.create({
         entityType: type,
         launchId: launch.id,
-        correlationId,
+        testCaseId,
       });
 
       // Record that should be filtered out
       await generator.tests.create({
         entityType: type,
         launchId: launch.id,
-        correlationId: "d412cab5-913e-4e45-b357-06579075f095",
+        testCaseId: "d412cab5-913e-4e45-b357-06579075f095",
       });
 
       const limit = 10;
       const offset = 0;
 
       const response = await client.findTests({
-        query: { correlationId, limit, offset },
+        query: { testCaseId, limit, offset },
       });
 
       expect(response).toEqual({
@@ -126,27 +126,27 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       });
     });
 
-    test("by argumentsHash", async () => {
+    test("by parametersHash", async () => {
       const launch = await generator.launches.create();
-      const argumentsHash = "f9561dd7-7da9-44ff-9007-a24cc7fd2de5";
+      const parametersHash = "f9561dd7-7da9-44ff-9007-a24cc7fd2de5";
       const created = await generator.tests.create({
         entityType: type,
         launchId: launch.id,
-        argumentsHash,
+        parametersHash,
       });
 
       // Record that should be filtered out
       await generator.tests.create({
         entityType: type,
         launchId: launch.id,
-        argumentsHash: "e0655bf8-d58c-4b15-a053-e2dd418c0392",
+        parametersHash: "e0655bf8-d58c-4b15-a053-e2dd418c0392",
       });
 
       const limit = 10;
       const offset = 0;
 
       const response = await client.findTests({
-        query: { argumentsHash, limit, offset },
+        query: { parametersHash, limit, offset },
       });
 
       expect(response).toEqual({

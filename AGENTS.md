@@ -25,7 +25,7 @@ Never implement API shapes only in `core-service` or tests — edit the OpenAPI 
 ## Domain model (short)
 
 - **Launch** — a test run session; contains test entities.
-- **Test entity** — `beforeTest` | `test` | `afterTest`; has title, timestamps, status, correlation/argument hashes.
+- **Test entity** — `beforeTest` | `test` | `afterTest`; has name, timestamps, status, test case id, and parameter hashes. `behavior` is the behaviors path (product area). `codeRef` is where the test lives in source.
 - **Test step** — sub-steps within a test entity.
 - **Status / status group** — predefined outcome taxonomy (seeded).
 - **User** — email/password auth; must be active **and** email-verified to call protected APIs.

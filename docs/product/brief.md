@@ -18,14 +18,14 @@ QA leads in mid-size product orgs (11–100 people) struggle to **track how indi
 
 **Total Report** — self-hosted, open-source test reporting with:
 
-- **Correlation model** — track the same logical test across launches
+- **Test case id** — track the same logical test across launches, under the name most large test-reporting tools already use
 - **Substatuses** — subdivide every top-level outcome, including passes; separate a clean pass from one that still deserves review (e.g. error logs on a healthy service — noteworthy, not release-blocking)
 - **TypeScript dashboard plugins** — teams compose tailored views; low-ceremony authoring (see `plugin-model.md`)
 - **Uniform REST API** — ingestion decoupled from frameworks; JUnit is the first adapter
 
 ## Wedge (why switch)
 
-1. **Correlation-first history** — status and substatus timeline for one test across many launches.
+1. **Test-case history** — status and substatus timeline for one `testCaseId` across many launches.
 2. **Substatus depth** — passes get substatuses too, unlike typical pass/fail-only reporting; non-blocking signals stay visible without marking the run failed.
 3. **Composable dashboards** — TypeScript plugins per team, not a single fixed vendor UI.
 4. **Uniform REST API** — framework adapters stay thin; JVM only where ingestion needs it, not for UI extensions.

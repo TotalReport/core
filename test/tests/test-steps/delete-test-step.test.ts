@@ -26,7 +26,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       });
       const testStep = await new TestStepsGenerator(client).create({
         testId: test.id,
-        title: "Step 1",
+        name: "Step 1",
         startedTimestamp: new Date("2024-07-21T06:52:35Z"),
         finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
         isSuccessful: false,

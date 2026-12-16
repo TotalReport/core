@@ -50,7 +50,7 @@ export const findLaunchesRoute: FindLaunchRoute = async ({ query }) => {
   const data = await new LaunchesDAO().find({
     limit: query.limit ?? PAGINATION_DEFAULTS.limit,
     offset: query.offset ?? PAGINATION_DEFAULTS.offset,
-    titleContains: query["title~cnt"],
+    titleContains: query["name~cnt"],
     attr: parseAttrParams(query.attr),
   });
 

@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import type { FindCodeTreeResponse } from '@total-report/core-contract/client';
-import { BUILTIN_CODE_LANGUAGES } from '@total-report/core-contract/code-path';
+import type { FindBehaviorsResponse } from '@total-report/core-contract/client';
 import { DEFAULT_TEST_STATUSES } from '@total-report/core-schema/constants';
 import { fn } from 'storybook/test';
 import {
@@ -11,51 +10,42 @@ import {
 import { FIXTURE_IDS } from '@/storybook/fixtures/ids.js';
 import { statusHandlers } from '@/storybook/fixtures/statuses.js';
 import { apiMock } from '@/storybook/mocks/api-mock.js';
-import { CodeTree } from './code-tree.jsx';
+import { BehaviorsTree } from './behaviors-tree.jsx';
 
-const sampleTree: FindCodeTreeResponse = {
-  codeLanguage: '',
-  codePathPrefix: '',
+const sampleTree: FindBehaviorsResponse = {
+  behaviorPrefix: '',
   nodes: [
     {
       type: 'branch',
-      name: 'java',
-      codeLanguage: 'java',
-      codePath: '',
+      name: 'Checkout',
+      behavior: 'Checkout',
       statusCounts: {
         [DEFAULT_TEST_STATUSES.PASSED.id]: 3,
         [DEFAULT_TEST_STATUSES.FAILED.id]: 1,
       },
-      hasChildren: true,
+      hasChildren: false,
     },
     {
       type: 'test',
-      name: 'No code location',
-      codeLanguage: '',
-      codePath: '',
+      name: 'adds item to cart',
+      behavior: '',
       testId: FIXTURE_IDS.testA,
       launchId: FIXTURE_IDS.launchA,
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       entityType: 'test',
       startedTimestamp: '2026-02-01T00:00:00.000Z',
-      attributes: [{ key: 'suite', value: 'web' }, { value: 'smoke' }],
+      attributes: [
+        { key: 'area', value: 'cart' },
+        { value: 'smoke' },
+        { value: 'web' },
+      ],
     },
   ],
 };
 
-const languageHandlers = [
-  apiMock.findCodeLanguages({
-    items: BUILTIN_CODE_LANGUAGES.map(language => ({
-      ...language,
-      builtin: true,
-      createdTimestamp: '2026-01-01T00:00:00.000Z',
-    })),
-  }),
-];
-
 const meta = {
-  title: 'Containers/Code/CodeTree',
-  component: CodeTree,
+  title: 'Containers/Behaviors/BehaviorsTree',
+  component: BehaviorsTree,
   decorators: [
     withQueryClient(),
     withRouter(),
@@ -68,14 +58,14 @@ const meta = {
   args: {
     filters: {
       uniqueness: 'params' as const,
-      'title~cnt': undefined,
+      'name~cnt': undefined,
       launchId: undefined,
       entityTypes: undefined,
       attr: undefined,
     },
     onFiltersChange: fn(),
   },
-} satisfies Meta<typeof CodeTree>;
+} satisfies Meta<typeof BehaviorsTree>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -84,8 +74,7 @@ export const Success: Story = {
   parameters: {
     msw: {
       handlers: [
-        apiMock.findCodeTree(sampleTree),
-        ...languageHandlers,
+        apiMock.findBehaviors(sampleTree),
         ...statusHandlers('PASSED', 'FAILED'),
       ],
     },
@@ -96,12 +85,7 @@ export const Empty: Story = {
   parameters: {
     msw: {
       handlers: [
-        apiMock.findCodeTree({
-          codeLanguage: '',
-          codePathPrefix: '',
-          nodes: [],
-        }),
-        ...languageHandlers,
+        apiMock.findBehaviors({ behaviorPrefix: '', nodes: [] }),
       ],
     },
   },
@@ -109,7 +93,7 @@ export const Empty: Story = {
 
 export const Loading: Story = {
   parameters: {
-    msw: { handlers: [apiMock.findCodeTreeInfinite(), ...languageHandlers] },
+    msw: { handlers: [apiMock.findBehaviorsInfinite()] },
   },
 };
 
@@ -117,8 +101,7 @@ export const ErrorState: Story = {
   parameters: {
     msw: {
       handlers: [
-        apiMock.findCodeTreeCustom(500, { error: 'Internal server error' }),
-        ...languageHandlers,
+        apiMock.findBehaviorsCustom(500, { error: 'Internal server error' }),
       ],
     },
   },

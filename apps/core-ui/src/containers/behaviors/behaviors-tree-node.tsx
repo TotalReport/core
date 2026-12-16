@@ -1,5 +1,4 @@
 import { Link } from '@modern-js/runtime/router';
-import type { BusinessTreeUniqueness } from '@total-report/core-contract/tests';
 import { formatDistanceToNow } from 'date-fns';
 import { ChevronDown, ChevronRight, FileText, Folder } from 'lucide-react';
 import { useState } from 'react';
@@ -8,38 +7,37 @@ import { StatusDot } from '@/containers/test-statistics/status-dot.js';
 import { StatusPill } from '@/containers/test-status/test-status-pill.jsx';
 import { useFindStatuses } from '@/hooks/api/statuses/use-find-statuses.js';
 import {
-  type CodeTreeNode,
-  useFindCodeTree,
-} from '@/hooks/api/tests/use-find-code-tree.js';
+  type BehaviorsTreeNode,
+  type BehaviorsTreeUniqueness,
+  useFindBehaviors,
+} from '@/hooks/api/tests/use-find-behaviors.js';
 import { cn } from '@/lib/utils.js';
 
 type Filters = {
-  uniqueness?: BusinessTreeUniqueness;
-  'title~cnt'?: string;
+  uniqueness?: BehaviorsTreeUniqueness;
+  'name~cnt'?: string;
   attr?: string[];
   launchId?: string;
-  correlationId?: string;
+  testCaseId?: string;
   entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
   statusIds?: string[];
 };
 
 type AttributeClick = (attribute: { key?: string; value: string }) => void;
 
-type CodeTreeNodeRowProps = {
-  node: CodeTreeNode;
+type BehaviorsTreeNodeRowProps = {
+  node: BehaviorsTreeNode;
   depth: number;
   filters: Filters;
-  languageLabels: ReadonlyMap<string, string>;
   onAttributeClick: AttributeClick;
 };
 
-export function CodeTreeNodeRow({
+export function BehaviorsTreeNodeRow({
   node,
   depth,
   filters,
-  languageLabels,
   onAttributeClick,
-}: CodeTreeNodeRowProps) {
+}: BehaviorsTreeNodeRowProps) {
   if (node.type === 'test') {
     return (
       <div
@@ -51,7 +49,6 @@ export function CodeTreeNodeRow({
           <FileText className="size-3.5 shrink-0 text-muted-foreground" />
           <Link
             to={`/tests/${node.testId}`}
-            title={node.codePath || node.name}
             className="min-w-0 flex-1 truncate font-medium text-foreground underline-offset-2 hover:underline"
           >
             {node.name}
@@ -68,43 +65,35 @@ export function CodeTreeNodeRow({
   }
 
   return (
-    <CodeTreeBranchRow
+    <BehaviorsTreeBranchRow
       node={node}
       depth={depth}
       filters={filters}
-      languageLabels={languageLabels}
       onAttributeClick={onAttributeClick}
     />
   );
 }
 
-function CodeTreeBranchRow({
+function BehaviorsTreeBranchRow({
   node,
   depth,
   filters,
-  languageLabels,
   onAttributeClick,
 }: {
-  node: Extract<CodeTreeNode, { type: 'branch' }>;
+  node: Extract<BehaviorsTreeNode, { type: 'branch' }>;
   depth: number;
   filters: Filters;
-  languageLabels: ReadonlyMap<string, string>;
   onAttributeClick: AttributeClick;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const childrenQuery = useFindCodeTree({
+  const childrenQuery = useFindBehaviors({
     filters,
-    codeLanguage: node.codeLanguage,
-    codePathPrefix: node.codePath,
+    behaviorPrefix: node.behavior,
     enabled: expanded,
   });
 
   const children =
     childrenQuery.data?.status === 200 ? childrenQuery.data.body.nodes : [];
-  const label =
-    node.codePath === ''
-      ? (languageLabels.get(node.codeLanguage) ?? node.name)
-      : node.name;
 
   return (
     <div>
@@ -112,9 +101,8 @@ function CodeTreeBranchRow({
         type="button"
         className="flex w-full items-center gap-2 border-b border-border/60 px-3 py-2 text-left text-sm hover:bg-muted/40"
         style={{ paddingLeft: 12 + depth * 16 }}
-        onClick={() => setExpanded(value => !value)}
+        onClick={() => setExpanded(v => !v)}
         aria-expanded={expanded}
-        title={node.codePath || label}
       >
         {expanded ? (
           <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
@@ -122,7 +110,7 @@ function CodeTreeBranchRow({
           <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
         )}
         <Folder className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 truncate font-medium">{label}</span>
+        <span className="min-w-0 truncate font-medium">{node.name}</span>
         <BranchStatusSummary statusCounts={node.statusCounts} />
       </button>
       {expanded ? (
@@ -135,8 +123,7 @@ function CodeTreeBranchRow({
               Loading…
             </div>
           ) : null}
-          {childrenQuery.isError ||
-          (childrenQuery.data && childrenQuery.data.status !== 200) ? (
+          {childrenQuery.isError ? (
             <div
               className="px-3 py-2 text-xs text-destructive"
               style={{ paddingLeft: 28 + depth * 16 }}
@@ -145,16 +132,15 @@ function CodeTreeBranchRow({
             </div>
           ) : null}
           {children.map(child => (
-            <CodeTreeNodeRow
+            <BehaviorsTreeNodeRow
               key={
                 child.type === 'branch'
-                  ? `b:${child.codeLanguage}:${child.codePath}`
+                  ? `b:${child.behavior}`
                   : `t:${child.testId}`
               }
               node={child}
               depth={depth + 1}
               filters={filters}
-              languageLabels={languageLabels}
               onAttributeClick={onAttributeClick}
             />
           ))}
@@ -236,7 +222,7 @@ function BranchStatusSummary({
       )}
     >
       {entries.map(([statusId, count]) => {
-        const status = statuses.data?.items.find(item => item.id === statusId);
+        const status = statuses.data?.items.find(s => s.id === statusId);
         return (
           <span
             key={statusId || 'none'}

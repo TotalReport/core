@@ -21,8 +21,8 @@ export const useFindTestEntities = ({
         limit: pagination.limit,
         uniqueness,
         ...filterParts.query,
-        argumentsHash: filters.argumentsHash,
-        externalArgumentsHash: filters.externalArgumentsHash,
+        parametersHash: filters.parametersHash,
+        externalParametersHash: filters.externalParametersHash,
       },
     }),
     enabled: enabled !== false,
@@ -32,12 +32,12 @@ export const useFindTestEntities = ({
 export type FindTestEntitiesParams = {
   filters: {
     uniqueness?: TestUniqueness;
-    'title~cnt'?: string;
+    'name~cnt'?: string;
     attr?: string[];
     launchId?: string;
-    correlationId?: string;
-    argumentsHash?: string;
-    externalArgumentsHash?: string;
+    testCaseId?: string;
+    parametersHash?: string;
+    externalParametersHash?: string;
     entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
     statusIds?: string[];
   };

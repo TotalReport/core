@@ -18,47 +18,47 @@ describe("business tree", () => {
 
     const rootLeaf = await generator.tests.createTest({
       launchId: launch.id,
-      title: "Root leaf test",
+      name: "Root leaf test",
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
-      businessPath: "",
+      behavior: "",
       attributes: [{ value: "smoke" }, { key: "area", value: "cart" }],
     });
 
     await generator.tests.createTest({
       launchId: launch.id,
-      title: "Adds item",
+      name: "Adds item",
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
-      businessPath: "Checkout/Cart",
+      behavior: "Checkout/Cart",
     });
 
     await generator.tests.createTest({
       launchId: launch.id,
-      title: "Removes item",
+      name: "Removes item",
       statusId: DEFAULT_TEST_STATUSES.FAILED.id,
       finishedTimestamp: new Date(),
-      businessPath: "Checkout/Cart",
+      behavior: "Checkout/Cart",
     });
 
     await generator.tests.createTest({
       launchId: launch.id,
-      title: "Pays with card",
+      name: "Pays with card",
       statusId: DEFAULT_TEST_STATUSES.PASSED_WITH_WARNING.id,
       finishedTimestamp: new Date(),
-      businessPath: "Checkout/Payment",
+      behavior: "Checkout/Payment",
     });
 
     const otherLaunch = await generator.launches.create();
     await generator.tests.createTest({
       launchId: otherLaunch.id,
-      title: "Should be filtered out",
+      name: "Should be filtered out",
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
-      businessPath: "Other/Area",
+      behavior: "Other/Area",
     });
 
-    const root = await client.findBusinessTree({
+    const root = await client.findBehaviors({
       query: { launchId: launch.id },
     });
 
@@ -67,7 +67,7 @@ describe("business tree", () => {
       return;
     }
 
-    expect(root.body.businessPathPrefix).toEqual("");
+    expect(root.body.behaviorPrefix).toEqual("");
     expect(root.body.nodes.map((n) => n.name)).toEqual([
       "Checkout",
       "Root leaf test",
@@ -79,7 +79,7 @@ describe("business tree", () => {
     expect(checkout).toEqual({
       type: "branch",
       name: "Checkout",
-      businessPath: "Checkout",
+      behavior: "Checkout",
       hasChildren: true,
       statusCounts: {
         [DEFAULT_TEST_STATUSES.PASSED.id]: 1,
@@ -92,7 +92,7 @@ describe("business tree", () => {
     expect(rootLeafNode).toEqual({
       type: "test",
       name: "Root leaf test",
-      businessPath: "",
+      behavior: "",
       testId: rootLeaf.id,
       launchId: launch.id,
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
@@ -104,10 +104,10 @@ describe("business tree", () => {
       ],
     });
 
-    const underCheckout = await client.findBusinessTree({
+    const underCheckout = await client.findBehaviors({
       query: {
         launchId: launch.id,
-        businessPathPrefix: "Checkout",
+        behaviorPrefix: "Checkout",
       },
     });
 
@@ -116,16 +116,16 @@ describe("business tree", () => {
       return;
     }
 
-    expect(underCheckout.body.businessPathPrefix).toEqual("Checkout");
+    expect(underCheckout.body.behaviorPrefix).toEqual("Checkout");
     expect(underCheckout.body.nodes.map((n) => n.name)).toEqual([
       "Cart",
       "Payment",
     ]);
 
-    const underCart = await client.findBusinessTree({
+    const underCart = await client.findBehaviors({
       query: {
         launchId: launch.id,
-        businessPathPrefix: "Checkout/Cart",
+        behaviorPrefix: "Checkout/Cart",
       },
     });
 
@@ -146,23 +146,23 @@ describe("business tree", () => {
 
     await generator.tests.createTest({
       launchId: launchA.id,
-      title: "A cart",
+      name: "A cart",
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
-      businessPath: "Shared/Cart",
+      behavior: "Shared/Cart",
       attributes: [{ key: "tree", value: "cross" }],
     });
 
     await generator.tests.createTest({
       launchId: launchB.id,
-      title: "B payment",
+      name: "B payment",
       statusId: DEFAULT_TEST_STATUSES.FAILED.id,
       finishedTimestamp: new Date(),
-      businessPath: "Shared/Payment",
+      behavior: "Shared/Payment",
       attributes: [{ key: "tree", value: "cross" }],
     });
 
-    const root = await client.findBusinessTree({
+    const root = await client.findBehaviors({
       query: { attr: ["tree=cross"] },
     });
 
@@ -172,7 +172,7 @@ describe("business tree", () => {
     }
 
     const shared = root.body.nodes.find(
-      (n) => n.type === "branch" && n.businessPath === "Shared",
+      (n) => n.type === "branch" && n.behavior === "Shared",
     );
     expect(shared?.type).toEqual("branch");
     if (shared?.type !== "branch") {
@@ -184,39 +184,39 @@ describe("business tree", () => {
     });
   });
 
-  test("uniqueness params collapses same correlation+arguments across launches", async () => {
+  test("uniqueness params collapses same correlation+parameters across launches", async () => {
     const launchA = await generator.launches.create();
     const launchB = await generator.launches.create();
-    const correlationId = "123e4567-e89b-12d3-a456-426614174010";
-    const argumentsHash = "123e4567-e89b-12d3-a456-426614174011";
+    const testCaseId = "123e4567-e89b-12d3-a456-426614174010";
+    const parametersHash = "123e4567-e89b-12d3-a456-426614174011";
     const externalA = "123e4567-e89b-12d3-a456-426614174012";
     const externalB = "123e4567-e89b-12d3-a456-426614174013";
 
     const older = await generator.tests.createTest({
       launchId: launchA.id,
-      title: "Same logical test",
-      correlationId,
-      argumentsHash,
-      externalArgumentsHash: externalA,
+      name: "Same logical test",
+      testCaseId,
+      parametersHash,
+      externalParametersHash: externalA,
       statusId: DEFAULT_TEST_STATUSES.FAILED.id,
       finishedTimestamp: new Date("2026-01-01T00:00:00.000Z"),
-      businessPath: "",
+      behavior: "",
       attributes: [{ key: "uniq", value: "params-case" }],
     });
 
     const newer = await generator.tests.createTest({
       launchId: launchB.id,
-      title: "Same logical test",
-      correlationId,
-      argumentsHash,
-      externalArgumentsHash: externalB,
+      name: "Same logical test",
+      testCaseId,
+      parametersHash,
+      externalParametersHash: externalB,
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date("2026-02-01T00:00:00.000Z"),
-      businessPath: "",
+      behavior: "",
       attributes: [{ key: "uniq", value: "params-case" }],
     });
 
-    const byParams = await client.findBusinessTree({
+    const byParams = await client.findBehaviors({
       query: {
         attr: ["uniq=params-case"],
         uniqueness: "params",
@@ -233,7 +233,7 @@ describe("business tree", () => {
       {
         type: "test",
         name: "Same logical test",
-        businessPath: "",
+        behavior: "",
         testId: newer.id,
         launchId: launchB.id,
         statusId: DEFAULT_TEST_STATUSES.PASSED.id,
@@ -243,7 +243,7 @@ describe("business tree", () => {
       },
     ]);
 
-    const byOverall = await client.findBusinessTree({
+    const byOverall = await client.findBehaviors({
       query: {
         attr: ["uniq=params-case"],
         uniqueness: "overall",
@@ -262,31 +262,31 @@ describe("business tree", () => {
     expect(overallLeaves).toEqual([older.id, newer.id].sort());
   });
 
-  test("PATCH businessPath moves the leaf", async () => {
+  test("PATCH behavior moves the leaf", async () => {
     const launch = await generator.launches.create();
     const created = await generator.tests.createTest({
       launchId: launch.id,
-      title: "Movable",
+      name: "Movable",
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
-      businessPath: "Old/Place",
+      behavior: "Old/Place",
     });
 
     const patched = await client.patchTest({
       params: { id: created.id },
-      body: { businessPath: "New/Place" },
+      body: { behavior: "New/Place" },
     });
 
     expect(patched.status).toEqual(200);
     if (patched.status !== 200) {
       return;
     }
-    expect(patched.body.businessPath).toEqual("New/Place");
+    expect(patched.body.behavior).toEqual("New/Place");
 
-    const underNew = await client.findBusinessTree({
+    const underNew = await client.findBehaviors({
       query: {
         launchId: launch.id,
-        businessPathPrefix: "New/Place",
+        behaviorPrefix: "New/Place",
       },
     });
 

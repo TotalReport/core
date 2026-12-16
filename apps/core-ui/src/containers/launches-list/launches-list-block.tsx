@@ -13,14 +13,14 @@ const LAUNCH_FILTERS: ListFilterItem<LaunchesUrlFilters>[] = [
   {
     id: 'title',
     isFilterActive: urlParams =>
-      urlParams?.['title~cnt'] !== undefined && urlParams?.['title~cnt'] !== '',
-    chipLabel: filters => `Title: ${filters['title~cnt']}`,
-    clear: filters => ({ ...filters, 'title~cnt': undefined }),
+      urlParams?.['name~cnt'] !== undefined && urlParams?.['name~cnt'] !== '',
+    chipLabel: filters => `Name: ${filters['name~cnt']}`,
+    clear: filters => ({ ...filters, 'name~cnt': undefined }),
     view: (value, open) => (
       <FilterSummaryCard
-        label="Title"
-        value={value?.['title~cnt']}
-        placeholder="Filter launches by title"
+        label="Name"
+        value={value?.['name~cnt']}
+        placeholder="Filter launches by name"
         onClick={open}
       />
     ),
@@ -62,7 +62,7 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
   return (
     <ListFiltersChrome
       title="Launches"
-      sheetDescription="Narrow the launches list by title or attributes."
+      sheetDescription="Narrow the launches list by name or attributes."
       filters={filters}
       filterItems={LAUNCH_FILTERS}
       onFiltersChange={next => onFiltersChange(next)}

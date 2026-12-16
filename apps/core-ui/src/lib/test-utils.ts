@@ -20,8 +20,8 @@ export type FormattedTestEntity = {
   startedTimestamp: string;
   finishedTimestamp?: string | null;
   entityType: string;
-  correlationId?: string | null;
-  argumentsHash?: string | null;
+  testCaseId?: string | null;
+  parametersHash?: string | null;
 };
 
 export function formatTestEntity(
@@ -31,13 +31,13 @@ export function formatTestEntity(
 ): FormattedTestEntity {
   return {
     id: test.id,
-    title: test.title,
+    title: test.name,
     status: formatStatus(test.statusId, statuses, statusGroups),
     startedTimestamp: test.startedTimestamp,
     finishedTimestamp: test.finishedTimestamp,
     entityType: test.entityType,
-    correlationId: test.correlationId,
-    argumentsHash: test.argumentsHash,
+    testCaseId: test.testCaseId,
+    parametersHash: test.parametersHash,
   };
 }
 
@@ -45,12 +45,12 @@ export function formatTestDetails(
   test: Pick<
     TestEntity,
     | 'id'
-    | 'title'
+    | 'name'
     | 'statusId'
     | 'startedTimestamp'
     | 'finishedTimestamp'
-    | 'correlationId'
-    | 'argumentsHash'
+    | 'testCaseId'
+    | 'parametersHash'
   >,
   statuses: StatusEntity[],
   statusGroups: StatusGroupEntity[],
@@ -58,13 +58,13 @@ export function formatTestDetails(
 ): FormattedTestEntity {
   return {
     id: test.id,
-    title: test.title,
+    title: test.name,
     status: formatStatus(test.statusId, statuses, statusGroups),
     startedTimestamp: test.startedTimestamp,
     finishedTimestamp: test.finishedTimestamp,
     entityType: entityType,
-    correlationId: test.correlationId,
-    argumentsHash: test.argumentsHash,
+    testCaseId: test.testCaseId,
+    parametersHash: test.parametersHash,
   };
 }
 

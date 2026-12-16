@@ -24,7 +24,7 @@ export class TestsGenerator {
   /**
    * Creates a new before test with default values.
    *
-   * @param args The arguments to create the before test with.
+   * @param args The parameters to create the before test with.
    * @return The created before test.
    */
   async createBeforeTest(
@@ -39,7 +39,7 @@ export class TestsGenerator {
   /**
    * Creates a new test with default values.
    *
-   * @param args The arguments to create the test with.
+   * @param args The parameters to create the test with.
    * @return The created test.
    */
   async createTest(
@@ -54,7 +54,7 @@ export class TestsGenerator {
   /**
    * Creates a new after test with default values.
    *
-   * @param args The arguments to create the after test with.
+   * @param args The parameters to create the after test with.
    * @return The created after test.
    */
   async createAfterTest(
@@ -69,15 +69,15 @@ export class TestsGenerator {
   /**
    * Creates a new test.
    *
-   * @param args The arguments to create the test with.
+   * @param args The parameters to create the test with.
    * @returns The created test.
    */
   async create(args: GenerateTestEntityArgs): Promise<CreateTestResponse> {
     const launchId =
       args?.launchId ?? (await new LaunchesGenerator(this.client).create()).id;
 
-    const title =
-      args?.title ??
+    const name =
+      args?.name ??
       capitalizeFirstLetter(
         faker.word.adjective() +
           " " +
@@ -106,7 +106,7 @@ export class TestsGenerator {
         startedTimestamp: toIso(startedTimestamp as Date | string)!,
         finishedTimestamp: toIso(finishedTimestamp as Date | string | undefined),
         launchId: launchId,
-        title: title,
+        name: name,
       },
     });
 
@@ -123,7 +123,7 @@ export class TestsGenerator {
    * Creates multiple before tests.
    *
    * @param count The number of before tests to create.
-   * @param argsProvider The function that provides the arguments for each before test.
+   * @param argsProvider The function that provides the parameters for each before test.
    * @returns The created before tests.
    */
   async createMultipleBeforeTests(
@@ -140,7 +140,7 @@ export class TestsGenerator {
    * Creates multiple tests.
    *
    * @param count The number of tests to create.
-   * @param argsProvider The function that provides the arguments for each test.
+   * @param argsProvider The function that provides the parameters for each test.
    * @returns The created tests.
    */
   async createMultipleTests(
@@ -157,7 +157,7 @@ export class TestsGenerator {
    * Creates multiple after tests.
    * 
    * @param count The number of after tests to create.
-   * @param argsProvider The function that provides the arguments for each after test.
+   * @param argsProvider The function that provides the parameters for each after test.
    * @returns The created after tests.
    */
   async createMultipleAfterTests(
@@ -174,7 +174,7 @@ export class TestsGenerator {
    * Creates multiple tests.
    *
    * @param count The number of tests to create.
-   * @param argsProvider The function that provides the arguments for each test.
+   * @param argsProvider The function that provides the parameters for each test.
    * @returns The created tests.
    */
   async createMultiple(
@@ -199,16 +199,16 @@ export class TestsGenerator {
     return await this.create({
       launchId: launchId,
       entityType: params.sample.entityType,
-      title: params.sample.title,
-      correlationId: params.sample.correlationId,
-      arguments: params.sample.arguments,
-      argumentsHash: params.sample.argumentsHash,
-      externalArguments: params.sample.externalArguments,
-      externalArgumentsHash: params.sample.externalArgumentsHash,
+      name: params.sample.name,
+      testCaseId: params.sample.testCaseId,
+      parameters: params.sample.parameters,
+      parametersHash: params.sample.parametersHash,
+      externalParameters: params.sample.externalParameters,
+      externalParametersHash: params.sample.externalParametersHash,
       attributes: params.sample.attributes,
-      businessPath: params.sample.businessPath,
-      codeLanguage: params.sample.codeLanguage,
-      codePath: params.sample.codePath,
+      behavior: params.sample.behavior,
+      language: params.sample.language,
+      codeRef: params.sample.codeRef,
       startedTimestamp: params.startedTimestamp,
       finishedTimestamp: params.finishedTimestamp,
       statusId: params.statusId,
@@ -219,16 +219,16 @@ export class TestsGenerator {
 type Sample = Pick<
   CreateTestResponse,
   | "entityType"
-  | "title"
-  | "correlationId"
-  | "arguments"
-  | "argumentsHash"
-  | "externalArguments"
-  | "externalArgumentsHash"
+  | "name"
+  | "testCaseId"
+  | "parameters"
+  | "parametersHash"
+  | "externalParameters"
+  | "externalParametersHash"
   | "attributes"
-  | "businessPath"
-  | "codeLanguage"
-  | "codePath"
+  | "behavior"
+  | "language"
+  | "codeRef"
 >;
 
 type CreateTestParams = {
@@ -250,7 +250,7 @@ type Finished = {
 type TestBody = NonNullable<CreateTestData["body"]>;
 
 /**
- * The arguments to create a test with.
+ * The parameters to create a test with.
  */
 export type GenerateTestEntityArgs = Omit<
   Partial<TestBody>,

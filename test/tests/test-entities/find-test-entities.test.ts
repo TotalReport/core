@@ -150,25 +150,25 @@ describe("test entities", () => {
     });
   });
 
-  test("by correlationId", async () => {
+  test("by testCaseId", async () => {
     const launch = await generator.launches.create();
-    const correlationId = "cf11c6c2-ed80-46d6-ac55-d1181b59a69f";
+    const testCaseId = "cf11c6c2-ed80-46d6-ac55-d1181b59a69f";
     const created = await generator.tests.createTest({
       launchId: launch.id,
-      correlationId,
+      testCaseId,
     });
 
     // Record that should be filtered out
     await generator.tests.createTest({
       launchId: launch.id,
-      correlationId: "0f4ae45f-69c4-4afc-9367-610dd423aa6c",
+      testCaseId: "0f4ae45f-69c4-4afc-9367-610dd423aa6c",
     });
 
     const limit = 10;
     const offset = 0;
 
     const response = await client.findTests({
-      query: { correlationId, limit, offset },
+      query: { testCaseId, limit, offset },
     });
 
     expect(response).toEqual({
@@ -185,25 +185,25 @@ describe("test entities", () => {
     });
   });
 
-  test("by argumentsHash", async () => {
+  test("by parametersHash", async () => {
     const launch = await generator.launches.create();
-    const argumentsHash = "cf555a84-75b5-4d08-b5ce-639ec35015fd";
+    const parametersHash = "cf555a84-75b5-4d08-b5ce-639ec35015fd";
     const created = await generator.tests.createTest({
       launchId: launch.id,
-      argumentsHash,
+      parametersHash,
     });
 
     // Record that should be filtered out
     await generator.tests.createTest({
       launchId: launch.id,
-      argumentsHash: "7daae764-6eca-44d8-9324-020a8fb4507a",
+      parametersHash: "7daae764-6eca-44d8-9324-020a8fb4507a",
     });
 
     const limit = 10;
     const offset = 0;
 
     const response = await client.findTests({
-      query: { argumentsHash, limit, offset },
+      query: { parametersHash, limit, offset },
     });
 
     expect(response).toEqual({
@@ -220,25 +220,25 @@ describe("test entities", () => {
     });
   });
 
-  test("by externalArgumentsHash", async () => {
+  test("by externalParametersHash", async () => {
     const launch = await generator.launches.create();
-    const externalArgumentsHash = "409cb2f4-2785-4a22-a55a-38d00cf3c619";
+    const externalParametersHash = "409cb2f4-2785-4a22-a55a-38d00cf3c619";
     const created = await generator.tests.createTest({
       launchId: launch.id,
-      externalArgumentsHash,
+      externalParametersHash,
     });
 
     // Record that should be filtered out
     await generator.tests.createTest({
       launchId: launch.id,
-      externalArgumentsHash: "44fc3efe-0d5d-448c-9778-e76ccc9446e7",
+      externalParametersHash: "44fc3efe-0d5d-448c-9778-e76ccc9446e7",
     });
 
     const limit = 10;
     const offset = 0;
 
     const response = await client.findTests({
-      query: { externalArgumentsHash, limit, offset },
+      query: { externalParametersHash, limit, offset },
     });
 
     expect(response).toEqual({
@@ -257,17 +257,17 @@ describe("test entities", () => {
 
   test("distinct entities", async () => {
     const launch = await generator.launches.create();
-    const correlationId = "123e4567-e89b-12d3-a456-426614174000";
-    const argumentsHash = "6a6cd8dd-3dd7-4804-b98b-ce70cfb93496";
+    const testCaseId = "123e4567-e89b-12d3-a456-426614174000";
+    const parametersHash = "6a6cd8dd-3dd7-4804-b98b-ce70cfb93496";
     const created1 = await generator.tests.createTest({
       launchId: launch.id,
-      correlationId,
-      argumentsHash,
+      testCaseId,
+      parametersHash,
     });
     const created2 = await generator.tests.createTest({
       launchId: launch.id,
-      correlationId,
-      argumentsHash,
+      testCaseId,
+      parametersHash,
     });
 
     const limit = 10;
@@ -275,8 +275,8 @@ describe("test entities", () => {
 
     const response = await client.findTests({
       query: {
-        correlationId,
-        argumentsHash,
+        testCaseId,
+        parametersHash,
         uniqueness: "overall",
         limit,
         offset,
@@ -372,22 +372,22 @@ describe("test entities", () => {
     });
   });
 
-  test("by title contains", async () => {
+  test("by name contains", async () => {
     const launch = await generator.launches.create();
     const test1 = await generator.tests.createTest({
       launchId: launch.id,
-      title: "Test Entity 1",
+      name: "Test Entity 1",
     });
     const test2 = await generator.tests.createTest({
       launchId: launch.id,
-      title: "Another Test Entity",
+      name: "Another Test Entity",
     });
 
     const limit = 10;
     const offset = 0;
 
     const response = await client.findTests({
-      query: { "title~cnt": "Test", launchId: launch.id, limit, offset },
+      query: { "name~cnt": "Test", launchId: launch.id, limit, offset },
     });
 
     expect(response).toEqual({
@@ -404,7 +404,7 @@ describe("test entities", () => {
     });
 
     const response2 = await client.findTests({
-      query: { "title~cnt": "Another", launchId: launch.id, limit, offset },
+      query: { "name~cnt": "Another", launchId: launch.id, limit, offset },
     });
 
     expect(response2).toEqual({
@@ -501,19 +501,19 @@ const beforeTestToEntity = (entity: BeforeTest): TestEntity => {
     launchId: entity.launchId,
     entityType: "beforeTest",
     id: entity.id,
-    title: entity.title,
+    name: entity.name,
     startedTimestamp: entity.startedTimestamp,
     ...(entity.finishedTimestamp
       ? { finishedTimestamp: entity.finishedTimestamp }
       : undefined),
     ...(entity.statusId ? { statusId: entity.statusId } : undefined),
-    correlationId: entity.correlationId,
-    argumentsHash: entity.argumentsHash,
-    externalArgumentsHash: entity.externalArgumentsHash,
+    testCaseId: entity.testCaseId,
+    parametersHash: entity.parametersHash,
+    externalParametersHash: entity.externalParametersHash,
     attributes: entity.attributes,
-    businessPath: entity.businessPath,
-    codeLanguage: entity.codeLanguage,
-    codePath: entity.codePath,
+    behavior: entity.behavior,
+    language: entity.language,
+    codeRef: entity.codeRef,
   };
 };
 
@@ -522,19 +522,19 @@ const testToEntity = (entity: Test): TestEntity => {
     launchId: entity.launchId,
     entityType: "test",
     id: entity.id,
-    title: entity.title,
+    name: entity.name,
     startedTimestamp: entity.startedTimestamp,
     ...(entity.finishedTimestamp
       ? { finishedTimestamp: entity.finishedTimestamp }
       : undefined),
     ...(entity.statusId ? { statusId: entity.statusId } : undefined),
-    correlationId: entity.correlationId,
-    argumentsHash: entity.argumentsHash,
-    externalArgumentsHash: entity.externalArgumentsHash,
+    testCaseId: entity.testCaseId,
+    parametersHash: entity.parametersHash,
+    externalParametersHash: entity.externalParametersHash,
     attributes: entity.attributes,
-    businessPath: entity.businessPath,
-    codeLanguage: entity.codeLanguage,
-    codePath: entity.codePath,
+    behavior: entity.behavior,
+    language: entity.language,
+    codeRef: entity.codeRef,
   };
 };
 
@@ -543,19 +543,19 @@ const afterTestToEntity = (entity: AfterTest): TestEntity => {
     launchId: entity.launchId,
     entityType: "afterTest",
     id: entity.id,
-    title: entity.title,
+    name: entity.name,
     startedTimestamp: entity.startedTimestamp,
     ...(entity.finishedTimestamp
       ? { finishedTimestamp: entity.finishedTimestamp }
       : undefined),
     ...(entity.statusId ? { statusId: entity.statusId } : undefined),
-    correlationId: entity.correlationId,
-    argumentsHash: entity.argumentsHash,
-    externalArgumentsHash: entity.externalArgumentsHash,
+    testCaseId: entity.testCaseId,
+    parametersHash: entity.parametersHash,
+    externalParametersHash: entity.externalParametersHash,
     attributes: entity.attributes,
-    businessPath: entity.businessPath,
-    codeLanguage: entity.codeLanguage,
-    codePath: entity.codePath,
+    behavior: entity.behavior,
+    language: entity.language,
+    codeRef: entity.codeRef,
   };
 };
 

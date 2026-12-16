@@ -26,12 +26,12 @@ function TestsPageContent() {
     page: { defaultValue: 1, constraintFn: v => Math.max(1, v) },
     pageSize: { defaultValue: 10, constraintFn: v => Math.max(1, v) },
     uniqueness: { defaultValue: 'none' },
-    'title~cnt': { defaultValue: undefined },
+    'name~cnt': { defaultValue: undefined },
     attr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
-    correlationId: { defaultValue: undefined },
-    argumentsHash: { defaultValue: undefined },
-    externalArgumentsHash: { defaultValue: undefined },
+    testCaseId: { defaultValue: undefined },
+    parametersHash: { defaultValue: undefined },
+    externalParametersHash: { defaultValue: undefined },
     entityTypes: { defaultValue: undefined },
     statusIds: { defaultValue: undefined },
     testId: { defaultValue: undefined },
@@ -44,12 +44,12 @@ function TestsPageContent() {
 
   const filters = {
     uniqueness,
-    'title~cnt': urlParams['title~cnt'],
+    'name~cnt': urlParams['name~cnt'],
     attr: toAttrQuery(urlParams.attr),
     launchId: urlParams.launchId,
-    correlationId: urlParams.correlationId,
-    argumentsHash: urlParams.argumentsHash,
-    externalArgumentsHash: urlParams.externalArgumentsHash,
+    testCaseId: urlParams.testCaseId,
+    parametersHash: urlParams.parametersHash,
+    externalParametersHash: urlParams.externalParametersHash,
     entityTypes: urlParams.entityTypes
       ? (urlParams.entityTypes.split(',') as (
           | 'beforeTest'
@@ -84,11 +84,11 @@ function TestsPageContent() {
           setUrlParams({
             uniqueness:
               next.uniqueness === 'none' ? undefined : next.uniqueness,
-            'title~cnt': next['title~cnt'],
+            'name~cnt': next['name~cnt'],
             launchId: next.launchId,
-            correlationId: next.correlationId,
-            argumentsHash: next.argumentsHash,
-            externalArgumentsHash: next.externalArgumentsHash,
+            testCaseId: next.testCaseId,
+            parametersHash: next.parametersHash,
+            externalParametersHash: next.externalParametersHash,
             entityTypes: next.entityTypes?.join(','),
             statusIds:
               next.statusIds && next.statusIds.length > 0

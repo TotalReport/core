@@ -21,7 +21,7 @@ export type TestAttachmentEntity = {
   id: string;
   testId: string;
   launchId: string;
-  correlationId: string;
+  testCaseId: string;
   testStartedTimestamp: Date;
   name: string;
   contentType: string;
@@ -61,7 +61,7 @@ export class TestAttachmentsDAO {
       .select({
         id: testEntities.id,
         launchId: testEntities.launchId,
-        correlationId: testEntities.titleHash,
+        testCaseId: testEntities.testCaseId,
         startedTimestamp: testEntities.startedTimestamp,
       })
       .from(testEntities)
@@ -111,7 +111,7 @@ export class TestAttachmentsDAO {
         id: row.id,
         testId: row.testId,
         launchId: test.launchId,
-        correlationId: test.correlationId,
+        testCaseId: test.testCaseId,
         testStartedTimestamp: test.startedTimestamp,
         name: row.name,
         contentType: row.contentType,
@@ -143,7 +143,7 @@ export class TestAttachmentsDAO {
         storageKey: testAttachments.storageKey,
         createdTimestamp: testAttachments.createdTimestamp,
         launchId: testEntities.launchId,
-        correlationId: testEntities.titleHash,
+        testCaseId: testEntities.testCaseId,
         testStartedTimestamp: testEntities.startedTimestamp,
       })
       .from(testAttachments)
@@ -182,7 +182,7 @@ export class TestAttachmentsDAO {
         storageKey: testAttachments.storageKey,
         createdTimestamp: testAttachments.createdTimestamp,
         launchId: testEntities.launchId,
-        correlationId: testEntities.titleHash,
+        testCaseId: testEntities.testCaseId,
         testStartedTimestamp: testEntities.startedTimestamp,
       })
       .from(testAttachments)
@@ -305,7 +305,7 @@ const toEntity = (row: {
   id: string;
   testId: string;
   launchId: string;
-  correlationId: string;
+  testCaseId: string;
   testStartedTimestamp: Date;
   name: string;
   contentType: string;
@@ -317,7 +317,7 @@ const toEntity = (row: {
   id: row.id,
   testId: row.testId,
   launchId: row.launchId,
-  correlationId: row.correlationId,
+  testCaseId: row.testCaseId,
   testStartedTimestamp: row.testStartedTimestamp,
   name: row.name,
   contentType: row.contentType,

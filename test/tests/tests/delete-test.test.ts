@@ -26,11 +26,11 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       const test = await generator.tests.create({
         launchId: launch.id,
         entityType: type,
-        title: "Text context 1",
+        name: "Text context 1",
         startedTimestamp: new Date("2024-07-21T06:52:35Z"),
         finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
         statusId: DEFAULT_TEST_STATUSES.PASSED.id,
-        arguments: [
+        parameters: [
           {
             name: "Argument1",
             type: "String",

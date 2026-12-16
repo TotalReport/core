@@ -414,29 +414,29 @@ describe("dashboards", () => {
     await generator.tests.createTest({
       launchId: launch.id,
       statusId: passed,
-      correlationId: correlationA,
-      argumentsHash: argsHash,
+      testCaseId: correlationA,
+      parametersHash: argsHash,
       attributes: [{ key: "suite", value: "smoke" }],
     });
     await generator.tests.createTest({
       launchId: launch.id,
       statusId: failed,
-      correlationId: correlationA,
-      argumentsHash: argsHash,
+      testCaseId: correlationA,
+      parametersHash: argsHash,
       attributes: [{ key: "suite", value: "smoke" }],
     });
     await generator.tests.createTest({
       launchId: launch.id,
       statusId: passed,
-      correlationId: correlationB,
-      argumentsHash: argsHash,
+      testCaseId: correlationB,
+      parametersHash: argsHash,
       attributes: [{ key: "suite", value: "smoke" }],
     });
     await generator.tests.createTest({
       launchId: launch.id,
       statusId: failed,
-      correlationId: newUuidV7(),
-      argumentsHash: argsHash,
+      testCaseId: newUuidV7(),
+      parametersHash: argsHash,
       attributes: [{ key: "suite", value: "regression" }],
     });
 

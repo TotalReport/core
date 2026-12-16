@@ -1,25 +1,25 @@
-import { BusinessTreeNodeRow } from '@/containers/business-tree/business-tree-node.js';
+import { BehaviorsTreeNodeRow } from '@/containers/behaviors/behaviors-tree-node.js';
 import {
-  type BusinessTreeUniqueness,
+  type BehaviorsTreeUniqueness,
   TestEntityFiltersChrome,
 } from '@/containers/list-filters/test-entity-filters.jsx';
-import { useFindBusinessTree } from '@/hooks/api/tests/use-find-business-tree.js';
+import { useFindBehaviors } from '@/hooks/api/tests/use-find-behaviors.js';
 import { appendAttrFilter } from '@/lib/attr.js';
 import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 
-export type BusinessTreeFilters = TestsUrlFilters & {
-  uniqueness: BusinessTreeUniqueness;
+export type BehaviorsTreeFilters = TestsUrlFilters & {
+  uniqueness: BehaviorsTreeUniqueness;
 };
 
-type BusinessTreeProps = {
-  filters: BusinessTreeFilters;
-  onFiltersChange: (next: BusinessTreeFilters) => void;
+type BehaviorsTreeProps = {
+  filters: BehaviorsTreeFilters;
+  onFiltersChange: (next: BehaviorsTreeFilters) => void;
 };
 
-export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
-  const rootQuery = useFindBusinessTree({
+export function BehaviorsTree({ filters, onFiltersChange }: BehaviorsTreeProps) {
+  const rootQuery = useFindBehaviors({
     filters,
-    businessPathPrefix: '',
+    behaviorPrefix: '',
   });
 
   const nodes = rootQuery.data?.status === 200 ? rootQuery.data.body.nodes : [];
@@ -31,8 +31,8 @@ export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
 
   return (
     <TestEntityFiltersChrome
-      title="Business"
-      sheetDescription="Narrow the business tree by uniqueness, correlation, title, launch, type, or attributes."
+      title="Behaviors"
+      sheetDescription="Narrow behaviors by uniqueness, test case, name, launch, type, or attributes."
       filters={filters}
       onFiltersChange={next => onFiltersChange({ ...filters, ...next })}
       uniqueness={{
@@ -49,13 +49,13 @@ export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
       <div className="min-h-0 flex-1 overflow-auto">
         {rootQuery.isPending ? (
           <div className="px-3 py-6 text-sm text-muted-foreground">
-            Loading business tree…
+            Loading behaviors…
           </div>
         ) : null}
         {rootQuery.isError ||
         (rootQuery.data && rootQuery.data.status !== 200) ? (
           <div className="px-3 py-6 text-sm text-destructive">
-            Failed to load business tree
+            Failed to load behaviors
           </div>
         ) : null}
         {!rootQuery.isPending &&
@@ -66,10 +66,10 @@ export function BusinessTree({ filters, onFiltersChange }: BusinessTreeProps) {
           </div>
         ) : null}
         {nodes.map(node => (
-          <BusinessTreeNodeRow
+          <BehaviorsTreeNodeRow
             key={
               node.type === 'branch'
-                ? `b:${node.businessPath}`
+                ? `b:${node.behavior}`
                 : `t:${node.testId}`
             }
             node={node}

@@ -55,7 +55,7 @@ function LaunchDetailsContent({
         </div>
       </div>
       <div className="flex h-full flex-col overflow-auto p-4">
-        <h1 className="pb-2 text-xl font-bold">{launch.body.title}</h1>
+        <h1 className="pb-2 text-xl font-bold">{launch.body.name}</h1>
 
         <MetaGrid className="grid-cols-2">
           <MetaField label="Launch ID">{launch.body.id}</MetaField>

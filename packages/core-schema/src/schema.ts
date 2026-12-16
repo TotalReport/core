@@ -70,7 +70,7 @@ export const codeLanguages = pgTable("code_languages", {
 
 export const launches = pgTable("launches", {
   id: uuid("id").primaryKey(),
-  title: varchar("title", { length: 256 }).notNull(),
+  name: varchar("name", { length: 256 }).notNull(),
   arguments: text("arguments"),
   startedTimestamp: timestamp("started_timestamp", {
     withTimezone: false,
@@ -122,13 +122,13 @@ export const testEntities = pgTable(
       .notNull(),
     id: uuid("id").primaryKey(),
     entityType: testEntityTypes("entity_type").notNull(),
-    title: varchar("title", { length: 256 }).notNull(),
-    arguments:
-      json("arguments").$type<
+    name: varchar("name", { length: 256 }).notNull(),
+    parameters:
+      json("parameters").$type<
         { name: string; type: string; value: string | null }[]
       >(),
-    externalArguments:
-      json("external_arguments").$type<
+    externalParameters:
+      json("external_parameters").$type<
         { name: string; type: string; value: string | null }[]
       >(),
     startedTimestamp: timestamp("started_timestamp", {
@@ -140,30 +140,28 @@ export const testEntities = pgTable(
       mode: "date",
     }),
     statusId: varchar("status_id").references(() => testStatuses.id),
-    titleHash: uuid("title_hash").notNull(),
-    argumentsHash: uuid("arguments_hash").notNull(),
-    externalArgumentsHash: uuid("external_arguments_hash").notNull(),
-    businessPath: varchar("business_path", { length: 1024 })
-      .notNull()
-      .default(""),
+    testCaseId: uuid("test_case_id").notNull(),
+    parametersHash: uuid("parameters_hash").notNull(),
+    externalParametersHash: uuid("external_parameters_hash").notNull(),
+    behavior: varchar("behavior", { length: 1024 }).notNull().default(""),
     /**
      * Id from `code_languages`. Empty when the test has no code location.
      * Not a foreign key: the empty string means "no language".
      */
-    codeLanguage: varchar("code_language", { length: 32 })
+    language: varchar("language", { length: 32 }).notNull().default(""),
+    /** Original codeRef as sent. Empty when the test has no code location. */
+    codeRef: varchar("code_ref", { length: 2048 }).notNull().default(""),
+    /** Canonical parent of the codeRef (segments before the test method), joined by `/`. */
+    codeRefParent: varchar("code_ref_parent", { length: 2048 })
       .notNull()
       .default(""),
-    /** Original code path as sent. Empty when the test has no code location. */
-    codePath: varchar("code_path", { length: 2048 }).notNull().default(""),
-    /** Canonical head (segments before the method) joined by `/`. Used by the code tree. */
-    codeHead: varchar("code_head", { length: 2048 }).notNull().default(""),
-    /** Method label shown as the code-tree leaf. */
-    codeMethod: varchar("code_method", { length: 1024 }).notNull().default(""),
+    /** Leaf label in the packages tree. Usual name for the test method. */
+    testMethod: varchar("test_method", { length: 1024 }).notNull().default(""),
   },
   (table) => [
     index("test_entities_launch_id_idx").on(table.launchId),
-    index("test_entities_business_path_idx").on(table.businessPath),
-    index("test_entities_code_head_idx").on(table.codeHead),
+    index("test_entities_behavior_idx").on(table.behavior),
+    index("test_entities_code_ref_parent_idx").on(table.codeRefParent),
   ],
 );
 
@@ -199,7 +197,7 @@ export const testEntitySteps = pgTable(
       .references(() => testEntities.id, { onDelete: "cascade" })
       .notNull(),
     id: uuid("id").primaryKey(),
-    title: varchar("title", { length: 256 }).notNull(),
+    name: varchar("name", { length: 256 }).notNull(),
     startedTimestamp: timestamp("started_timestamp", {
       withTimezone: false,
       mode: "date",

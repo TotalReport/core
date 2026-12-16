@@ -11,19 +11,19 @@ export const sampleLaunches: FindLaunchesResponse = {
   items: [
     {
       id: FIXTURE_IDS.launchA,
-      title: 'Launch A',
+      name: 'Launch A',
       startedTimestamp: now(),
       attributes: [],
     },
     {
       id: FIXTURE_IDS.launchB,
-      title: 'Launch B',
+      name: 'Launch B',
       startedTimestamp: now(),
       attributes: [],
     },
     {
       id: FIXTURE_IDS.launchC,
-      title: 'Launch C',
+      name: 'Launch C',
       startedTimestamp: now(),
       attributes: [],
     },
@@ -37,7 +37,7 @@ export const emptyLaunches: FindLaunchesResponse = {
 
 export const sampleLaunchDetail: ReadLaunchResponse = {
   id: FIXTURE_IDS.launchA,
-  title: 'Launch A',
+  name: 'Launch A',
   startedTimestamp: now(),
   attributes: [{ key: 'env', value: 'ci' }],
 };

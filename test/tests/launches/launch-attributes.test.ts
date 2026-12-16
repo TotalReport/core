@@ -21,7 +21,7 @@ describe("launch attributes", () => {
   test("create stores keyed and keyless attributes", async () => {
     const request = {
       id: newUuidV7(),
-      title: "Attributed launch",
+      name: "Attributed launch",
       startedTimestamp: new Date("2024-07-21T06:52:35Z"),
       attributes: [
         { key: "env", value: "prod" },
@@ -36,7 +36,7 @@ describe("launch attributes", () => {
       status: 201,
       body: {
         id: request.id,
-        title: request.title,
+        name: request.name,
         startedTimestamp: request.startedTimestamp.toISOString(),
         attributes: [
           { key: "env", value: "prod" },
@@ -48,21 +48,21 @@ describe("launch attributes", () => {
 
   test("find by attr matches key=value and keyless tags", async () => {
     const matching = await generator.launches.create({
-      title: "Match",
+      name: "Match",
       attributes: [
         { key: "env", value: "prod" },
         { value: "nightly" },
       ],
     });
     await generator.launches.create({
-      title: "Wrong env",
+      name: "Wrong env",
       attributes: [
         { key: "env", value: "stage" },
         { value: "nightly" },
       ],
     });
     const missingTag = await generator.launches.create({
-      title: "Missing tag",
+      name: "Missing tag",
       attributes: [{ key: "env", value: "prod" }],
     });
 

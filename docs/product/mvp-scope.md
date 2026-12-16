@@ -37,7 +37,7 @@ JUnit CI job → JUnit adapter → Total Report REST API → PostgreSQL
 - [ ] Launch list + filters
 - [ ] Status dashboard (aggregate counts by status/group)
 - [ ] Test detail (steps, status, timestamps)
-- [ ] **Compare / history view** (correlation-driven) — core differentiator
+- [ ] **Compare / history view** (by test case id) — core differentiator
 
 ### Platform
 

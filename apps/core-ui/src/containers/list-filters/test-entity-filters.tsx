@@ -1,5 +1,5 @@
 import type {
-  BusinessTreeUniqueness,
+  BehaviorsTreeUniqueness,
   TestUniqueness,
 } from '@total-report/core-contract/tests';
 import { Check, Search } from 'lucide-react';
@@ -17,7 +17,7 @@ import { useFindLaunch } from '@/hooks/api/launches/use-find-launch.js';
 import { useFindLaunches } from '@/hooks/api/launches/use-find-launches.js';
 import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 
-export type { BusinessTreeUniqueness, TestUniqueness };
+export type { BehaviorsTreeUniqueness, TestUniqueness };
 
 const UNIQUENESS_LABELS: Record<TestUniqueness, string> = {
   none: 'No uniqueness',
@@ -38,14 +38,14 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
   {
     id: 'title',
     isFilterActive: urlParams =>
-      urlParams?.['title~cnt'] !== undefined && urlParams?.['title~cnt'] !== '',
-    chipLabel: filters => `Title: ${filters['title~cnt']}`,
-    clear: filters => ({ ...filters, 'title~cnt': undefined }),
+      urlParams?.['name~cnt'] !== undefined && urlParams?.['name~cnt'] !== '',
+    chipLabel: filters => `Name: ${filters['name~cnt']}`,
+    clear: filters => ({ ...filters, 'name~cnt': undefined }),
     view: (value, open) => (
       <FilterSummaryCard
-        label="Title"
-        value={value?.['title~cnt']}
-        placeholder="Filter tests by title"
+        label="Name"
+        value={value?.['name~cnt']}
+        placeholder="Filter tests by name"
         onClick={open}
       />
     ),
@@ -65,15 +65,15 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: 'correlationId',
+    id: 'testCaseId',
     isFilterActive: urlParams =>
-      urlParams?.correlationId !== undefined && urlParams?.correlationId !== '',
-    chipLabel: filters => `Correlation: ${filters.correlationId}`,
-    clear: filters => ({ ...filters, correlationId: undefined }),
+      urlParams?.testCaseId !== undefined && urlParams?.testCaseId !== '',
+    chipLabel: filters => `Correlation: ${filters.testCaseId}`,
+    clear: filters => ({ ...filters, testCaseId: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Correlation ID"
-        value={value?.correlationId}
+        value={value?.testCaseId}
         placeholder="Filter tests by correlation ID"
         onClick={open}
       />
@@ -83,15 +83,15 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: 'argumentsHash',
+    id: 'parametersHash',
     isFilterActive: urlParams =>
-      urlParams?.argumentsHash !== undefined && urlParams?.argumentsHash !== '',
-    chipLabel: filters => `Args hash: ${filters.argumentsHash}`,
-    clear: filters => ({ ...filters, argumentsHash: undefined }),
+      urlParams?.parametersHash !== undefined && urlParams?.parametersHash !== '',
+    chipLabel: filters => `Args hash: ${filters.parametersHash}`,
+    clear: filters => ({ ...filters, parametersHash: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="Arguments hash"
-        value={value?.argumentsHash}
+        value={value?.parametersHash}
         placeholder="Filter tests by arguments hash"
         onClick={open}
       />
@@ -99,7 +99,7 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     editor: (value, apply, close) => (
       <HashFilterEditor
         title="Arguments hash"
-        field="argumentsHash"
+        field="parametersHash"
         value={value}
         apply={apply}
         close={close}
@@ -107,16 +107,16 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
-    id: 'externalArgumentsHash',
+    id: 'externalParametersHash',
     isFilterActive: urlParams =>
-      urlParams?.externalArgumentsHash !== undefined &&
-      urlParams?.externalArgumentsHash !== '',
-    chipLabel: filters => `Ext. hash: ${filters.externalArgumentsHash}`,
-    clear: filters => ({ ...filters, externalArgumentsHash: undefined }),
+      urlParams?.externalParametersHash !== undefined &&
+      urlParams?.externalParametersHash !== '',
+    chipLabel: filters => `Ext. hash: ${filters.externalParametersHash}`,
+    clear: filters => ({ ...filters, externalParametersHash: undefined }),
     view: (value, open) => (
       <FilterSummaryCard
         label="External arguments hash"
-        value={value?.externalArgumentsHash}
+        value={value?.externalParametersHash}
         placeholder="Filter tests by external arguments hash"
         onClick={open}
       />
@@ -124,7 +124,7 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     editor: (value, apply, close) => (
       <HashFilterEditor
         title="External arguments hash"
-        field="externalArgumentsHash"
+        field="externalParametersHash"
         value={value}
         apply={apply}
         close={close}
@@ -372,7 +372,7 @@ function LaunchFilterView({
   const summaryValue =
     launchId == null
       ? undefined
-      : launchQuery.data?.body?.title || `Launch #${launchId}`;
+      : launchQuery.data?.body?.name || `Launch #${launchId}`;
 
   return (
     <FilterSummaryCard
@@ -394,7 +394,7 @@ function CorrelationIdFilterEditor({
   close: () => void;
 }) {
   const [filterValue, setFilterValue] = useState<string>(
-    value?.correlationId ?? '',
+    value?.testCaseId ?? '',
   );
 
   return (
@@ -405,7 +405,7 @@ function CorrelationIdFilterEditor({
       onApply={() =>
         apply({
           ...value,
-          correlationId: filterValue.trim() || undefined,
+          testCaseId: filterValue.trim() || undefined,
         })
       }
     >
@@ -431,7 +431,7 @@ function HashFilterEditor({
   close,
 }: {
   title: string;
-  field: 'argumentsHash' | 'externalArgumentsHash';
+  field: 'parametersHash' | 'externalParametersHash';
   value: TestsUrlFilters;
   apply: (v: TestsUrlFilters) => void;
   close: () => void;
@@ -524,11 +524,11 @@ function LaunchFilterEditor({
                 : 'hover:bg-accent'
             }`}
             onClick={() =>
-              setSelectedLaunch({ id: launch.id, title: launch.title })
+              setSelectedLaunch({ id: launch.id, title: launch.name })
             }
           >
             <div className="flex items-center justify-between">
-              <p className="truncate text-sm font-medium">{launch.title}</p>
+              <p className="truncate text-sm font-medium">{launch.name}</p>
               {selectedLaunch?.id === launch.id && (
                 <Check className="h-4 w-4 text-primary" />
               )}

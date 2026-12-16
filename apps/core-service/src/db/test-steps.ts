@@ -136,7 +136,7 @@ export class TestStepsDAO {
 export type CreateTestStep = {
   id: string;
   testId: string;
-  title: string;
+  name: string;
   startedTimestamp: Date;
   finishedTimestamp: Date | undefined;
   isSuccessful: boolean | undefined;
@@ -147,7 +147,7 @@ export type CreateTestStep = {
 
 export type PatchTestStep = {
   id: string;
-  title: string | undefined;
+  name: string | undefined;
   startedTimestamp: Date | undefined;
   finishedTimestamp: Date | null | undefined;
   isSuccessful: boolean | null | undefined;
@@ -160,7 +160,7 @@ export type TestStepEntity = ReplaceNullWithUndefined<TestStepsRow>;
 
 const takeUpdateableFields = (args: PatchTestStep): UpdateableFields => {
   return {
-    title: args.title,
+    name: args.name,
     startedTimestamp: args.startedTimestamp,
     finishedTimestamp: args.finishedTimestamp,
     isSuccessful: args.isSuccessful,
@@ -183,7 +183,7 @@ const applyPatch = (args: {
   return {
     id: args.row.id,
     testId: args.row.testId,
-    title: firstNotUndefined(args.patch.title, args.row.title),
+    name: firstNotUndefined(args.patch.name, args.row.name),
     startedTimestamp: firstNotUndefined(
       args.patch.startedTimestamp,
       args.row.startedTimestamp
@@ -224,7 +224,7 @@ const convertRowToEntity = (row: TestStepsRow): TestStepEntity => {
   return {
     testId: row.testId,
     id: row.id,
-    title: row.title,
+    name: row.name,
     startedTimestamp: row.startedTimestamp,
     finishedTimestamp: nullToUndefined(row.finishedTimestamp),
     isSuccessful: nullToUndefined(row.isSuccessful),
@@ -246,7 +246,7 @@ export type TestStepsTable = typeof testEntitySteps;
 export type TestStepsRow = TestStepsTable["$inferSelect"];
 
 type UpdateableFields = {
-  title: string | undefined;
+  name: string | undefined;
   startedTimestamp: Date | undefined;
   finishedTimestamp: Date | null | undefined;
   isSuccessful: boolean | null | undefined;

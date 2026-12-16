@@ -78,8 +78,8 @@ import {
 import {
   createTestRoute,
   deleteTestRoute,
-  findBusinessTreeRoute,
-  findCodeTreeRoute,
+  findBehaviorsRoute,
+  findPackagesRoute,
   findTestEntitiesCountsByStatusesRoute,
   findTestsRoute,
   patchTestRoute,
@@ -148,8 +148,8 @@ app.delete("/v1/launches/:id", wrapRoute(deleteLaunchRoute));
 
 app.post("/v1/tests", wrapRoute(createTestRoute));
 app.get("/v1/tests", wrapRoute(findTestsRoute));
-app.get("/v1/tests/business-tree", wrapRoute(findBusinessTreeRoute));
-app.get("/v1/tests/code-tree", wrapRoute(findCodeTreeRoute));
+app.get("/v1/tests/behaviors", wrapRoute(findBehaviorsRoute));
+app.get("/v1/tests/packages", wrapRoute(findPackagesRoute));
 app.get(
   "/v1/tests/counts/statuses",
   wrapRoute(findTestEntitiesCountsByStatusesRoute),

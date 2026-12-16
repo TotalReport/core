@@ -1,17 +1,16 @@
-# Feature: Entities Correlation
+# Feature: Test case identity
 
-To understand how test statuses change over time (for example, between releases), tests should be correlated.
+To understand how test statuses change over time (for example, between releases), the same test case has to be recognized across launches.
 
-Below is the explanation of how correlation is performed:
+`testCaseId` is the usual name for that id. Common practice keeps parameter values out of it. The parts stay separate:
 
-Every test has 3 fields:
-1. Correlation ID - The ID which is compared when it is required to find the same test but in different runs/releases and so on.
-2. Arguments hash - The hash of arguments which is provided by test itself (for example JUnit 5 parameterized tests). It is compared when need to distinct the same test but run with different arguments.
-3. External arguments hash - The hash of global arguments which are not provided by the test itsef but can be provided by the launch or environment.
+1. `testCaseId` — the id compared when finding the same test in other launches. Parameter-independent, so a parameter change does not look like a new test.
+2. `parametersHash` — hash of the test's own parameters (JUnit parameterized tests, pytest params).
+3. `externalParametersHash` — hash of parameters supplied by the launch or environment, not by the test call.
 
 If these fields are not set explicitly, the defaults are:
-- `Correlation ID`: the MD5 hash of the test name
-- `Arguments hash`: the MD5 hash of the JSON representation of the test arguments
-- `External Arguments hash`: the MD5 hash of the JSON representation of the external test arguments
+- `testCaseId`: the MD5 hash of the test name
+- `parametersHash`: the MD5 hash of the JSON representation of the parameters
+- `externalParametersHash`: the MD5 hash of the JSON representation of the external parameters
 
-To preserve the ability to track a test even if its name or arguments change, you can set explicit values for these fields. This is useful when migrating to a new test name.
+Set `testCaseId` explicitly when a test is renamed and history should continue. `codeRef` is the source location, not this id. Moving a test in source does not have to change the test case id.

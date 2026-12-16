@@ -15,7 +15,7 @@ import type { ReadTestResponse } from "@total-report/core-contract/client";
 import {
   builtinCodeLanguageCatalog,
   codeLanguageCatalog,
-  formatCodePathWithParameters,
+  formatCodeRefWithParameters,
   type CodeLanguageNotation,
 } from "@total-report/core-contract/code-path";
 import { useFindCodeLanguages } from "@/hooks/api/code-languages/use-find-code-languages.js";
@@ -77,27 +77,27 @@ function TestDetailsContent({
   const notations = languagesQuery.data
     ? codeLanguageCatalog(languagesQuery.data.items)
     : builtinCodeLanguageCatalog();
-  const { correlationId, argumentsHash, externalArgumentsHash } = test.body;
-  const correlationHref = correlationId
-    ? buildTestsIdentityFilterPath({ correlationId })
+  const { testCaseId, parametersHash, externalParametersHash } = test.body;
+  const correlationHref = testCaseId
+    ? buildTestsIdentityFilterPath({ testCaseId })
     : null;
   const uniqueParamsHref =
-    correlationId && argumentsHash
-      ? buildTestsIdentityFilterPath({ correlationId, argumentsHash })
+    testCaseId && parametersHash
+      ? buildTestsIdentityFilterPath({ testCaseId, parametersHash })
       : null;
   const uniqueOverallHref =
-    correlationId && argumentsHash && externalArgumentsHash
+    testCaseId && parametersHash && externalParametersHash
       ? buildTestsIdentityFilterPath({
-          correlationId,
-          argumentsHash,
-          externalArgumentsHash,
+          testCaseId,
+          parametersHash,
+          externalParametersHash,
         })
       : null;
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-2xl font-bold">{test.body.title}</h2>
+        <h2 className="text-2xl font-bold">{test.body.name}</h2>
         <TestDetailsStatus statusId={test.body.statusId} />
       </div>
 
@@ -109,7 +109,7 @@ function TestDetailsContent({
               {" · "}
               <Link
                 to={uniqueParamsHref}
-                title="Same correlation ID and arguments hash"
+                title="Same correlation ID and parameters hash"
                 className="text-foreground underline-offset-4 hover:underline"
               >
                 Same params
@@ -121,7 +121,7 @@ function TestDetailsContent({
               {" · "}
               <Link
                 to={uniqueOverallHref}
-                title="Same correlation ID, arguments hash, and external arguments hash"
+                title="Same correlation ID, parameters hash, and external parameters hash"
                 className="text-foreground underline-offset-4 hover:underline"
               >
                 Same overall
@@ -146,8 +146,8 @@ function TestDetailsContent({
         <MetaField label="Type">
           {entityTypeToText(test.body.entityType)}
         </MetaField>
-        {test.body.businessPath ? (
-          <MetaField label="Business path">{test.body.businessPath}</MetaField>
+        {test.body.behavior ? (
+          <MetaField label="Behaviors">{test.body.behavior}</MetaField>
         ) : null}
         <MetaField label="Started">
           {format(new Date(test.body.startedTimestamp), "PPpp")}
@@ -157,65 +157,65 @@ function TestDetailsContent({
             {format(new Date(test.body.finishedTimestamp), "PPpp")}
           </MetaField>
         )}
-        {correlationId && correlationHref ? (
-          <MetaField label="Correlation ID">
+        {testCaseId && correlationHref ? (
+          <MetaField label="Test case ID">
             <Link
               to={correlationHref}
-              title="Tests with this correlation ID"
+              title="Tests with this test case ID"
               className={metaLinkClassName}
             >
-              {correlationId}
+              {testCaseId}
             </Link>
           </MetaField>
         ) : null}
-        {argumentsHash ? (
-          <MetaField label="Arguments hash">
+        {parametersHash ? (
+          <MetaField label="Parameters hash">
             {uniqueParamsHref ? (
               <Link
                 to={uniqueParamsHref}
-                title="Tests with this correlation ID and arguments hash"
+                title="Tests with this test case ID and parameters hash"
                 className={metaLinkClassName}
               >
-                {argumentsHash}
+                {parametersHash}
               </Link>
             ) : (
-              <span className="break-all">{argumentsHash}</span>
+              <span className="break-all">{parametersHash}</span>
             )}
           </MetaField>
         ) : null}
-        {externalArgumentsHash ? (
-          <MetaField label="External arguments hash">
+        {externalParametersHash ? (
+          <MetaField label="External parameters hash">
             {uniqueOverallHref ? (
               <Link
                 to={uniqueOverallHref}
-                title="Tests with this correlation ID, arguments hash, and external arguments hash"
+                title="Tests with this test case ID, parameters hash, and external parameters hash"
                 className={metaLinkClassName}
               >
-                {externalArgumentsHash}
+                {externalParametersHash}
               </Link>
             ) : (
-              <span className="break-all">{externalArgumentsHash}</span>
+              <span className="break-all">{externalParametersHash}</span>
             )}
           </MetaField>
         ) : null}
       </MetaGrid>
 
-      {test.body.codePath ? (
+      {test.body.codeRef ? (
         <div className="text-sm">
-          <p className="text-muted-foreground">Code path</p>
+          <p className="text-muted-foreground">Code ref</p>
           <div className="mt-1 overflow-auto rounded bg-muted p-2 font-mono text-xs break-all">
-            {codeLanguageLabel(test.body.codeLanguage, notations)}
-            {formatCodePathWithParameters(
-              test.body.codeLanguage,
-              test.body.codePath,
-              test.body.arguments,
+            {codeLanguageLabel(test.body.language, notations)}
+            {formatCodeRefWithParameters(
+              test.body.language,
+              test.body.codeRef,
+              test.body.parameters,
               notations,
             )}
           </div>
         </div>
       ) : null}
-      {renderArguments("Arguments", test.body.arguments ?? [])}
-      {renderArguments("External arguments", test.body.externalArguments ?? [])}
+      {renderArguments("Parameters", test.body.parameters ?? [])}
+      {renderArguments("External parameters", test.body.externalParameters ?? [])}
       {test.body.attributes.length > 0 && (
         <div>
           <p className="pb-2 text-muted-foreground">Attributes</p>
@@ -286,4 +286,4 @@ const renderArgumentsCount = (count: number) => {
   return `${count}`;
 };
 
-type TestArgument = NonNullable<ReadTestResponse["arguments"]>[0];
+type TestArgument = NonNullable<ReadTestResponse["parameters"]>[0];

@@ -112,7 +112,7 @@ export const TestDetailsSteps = ({
                                 size="sm"
                                 className="h-auto px-1.5 py-0.5 text-sm font-medium"
                               >
-                                {s.title}
+                                {s.name}
                               </Button>
                             </CollapsibleTrigger>
                           </div>

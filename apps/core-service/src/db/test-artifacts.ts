@@ -19,7 +19,7 @@ export type TestArtifactEntity = {
   id: string;
   testId: string;
   launchId: string;
-  correlationId: string;
+  testCaseId: string;
   testStartedTimestamp: Date;
   typeId: string;
   name: string;
@@ -56,7 +56,7 @@ export class TestArtifactsDAO {
         .select({
           id: testEntities.id,
           launchId: testEntities.launchId,
-          correlationId: testEntities.titleHash,
+          testCaseId: testEntities.testCaseId,
           startedTimestamp: testEntities.startedTimestamp,
         })
         .from(testEntities)
@@ -99,7 +99,7 @@ export class TestArtifactsDAO {
         id: row.id,
         testId: row.testId,
         launchId: test.launchId,
-        correlationId: test.correlationId,
+        testCaseId: test.testCaseId,
         testStartedTimestamp: test.startedTimestamp,
         typeId: row.typeId,
         name: row.name,
@@ -120,7 +120,7 @@ export class TestArtifactsDAO {
         payload: testArtifacts.payload,
         createdTimestamp: testArtifacts.createdTimestamp,
         launchId: testEntities.launchId,
-        correlationId: testEntities.titleHash,
+        testCaseId: testEntities.testCaseId,
         testStartedTimestamp: testEntities.startedTimestamp,
       })
       .from(testArtifacts)
@@ -140,7 +140,7 @@ export class TestArtifactsDAO {
       id: row.id,
       testId: row.testId,
       launchId: row.launchId,
-      correlationId: row.correlationId,
+      testCaseId: row.testCaseId,
       testStartedTimestamp: row.testStartedTimestamp,
       typeId: row.typeId,
       name: row.name,
@@ -173,7 +173,7 @@ export class TestArtifactsDAO {
           payload: testArtifacts.payload,
           createdTimestamp: testArtifacts.createdTimestamp,
           launchId: testEntities.launchId,
-          correlationId: testEntities.titleHash,
+          testCaseId: testEntities.testCaseId,
           testStartedTimestamp: testEntities.startedTimestamp,
         })
         .from(testArtifacts)
@@ -201,7 +201,7 @@ export class TestArtifactsDAO {
           id: item.id,
           testId: item.testId,
           launchId: item.launchId,
-          correlationId: item.correlationId,
+          testCaseId: item.testCaseId,
           testStartedTimestamp: item.testStartedTimestamp,
           typeId: item.typeId,
           name: item.name,

@@ -18,7 +18,7 @@ export const createTestStepRoute: CreateTestStepRoute = async ({ body }) => {
   const createdStep = await new TestStepsDAO().create({
     id: body.id,
     testId: body.testId,
-    title: body.title,
+    name: body.name,
     startedTimestamp: toDate(body.startedTimestamp),
     finishedTimestamp: toOptionalDate(body.finishedTimestamp ?? undefined),
     isSuccessful: body.isSuccessful,
@@ -96,7 +96,7 @@ export const convertToResponseBody = (
   return {
     testId: testStep.testId,
     id: testStep.id,
-    title: testStep.title,
+    name: testStep.name,
     startedTimestamp: testStep.startedTimestamp.toISOString(),
     finishedTimestamp: testStep.finishedTimestamp?.toISOString(),
     isSuccessful: testStep.isSuccessful,
@@ -111,7 +111,7 @@ type PatchTestStepInput = RouteRequest<PatchTestStepData>;
 const patchRequestToPatchArgs = (input: PatchTestStepInput): PatchTestStep => {
   return {
     id: input.params.id,
-    title: input.body.title,
+    name: input.body.name,
     startedTimestamp: toOptionalDate(input.body.startedTimestamp ?? undefined),
     finishedTimestamp: toOptionalDate(input.body.finishedTimestamp),
     isSuccessful: input.body.isSuccessful,

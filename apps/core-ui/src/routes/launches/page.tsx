@@ -19,7 +19,7 @@ function LaunchesPageContent() {
       defaultValue: 10,
       constraintFn: value => Math.max(1, value),
     },
-    'title~cnt': { defaultValue: undefined },
+    'name~cnt': { defaultValue: undefined },
     attr: { defaultValue: undefined },
     selectedLaunchId: { defaultValue: undefined },
   });

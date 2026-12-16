@@ -1,24 +1,24 @@
-import { CodeTreeNodeRow } from '@/containers/code-tree/code-tree-node.js';
+import { PackagesTreeNodeRow } from '@/containers/packages/packages-tree-node.js';
 import {
-  type BusinessTreeUniqueness,
+  type BehaviorsTreeUniqueness,
   TestEntityFiltersChrome,
 } from '@/containers/list-filters/test-entity-filters.jsx';
 import { useFindCodeLanguages } from '@/hooks/api/code-languages/use-find-code-languages.js';
-import { useFindCodeTree } from '@/hooks/api/tests/use-find-code-tree.js';
+import { useFindPackages } from '@/hooks/api/tests/use-find-packages.js';
 import { appendAttrFilter } from '@/lib/attr.js';
 import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 
-export type CodeTreeFilters = TestsUrlFilters & {
-  uniqueness: BusinessTreeUniqueness;
+export type PackagesTreeFilters = TestsUrlFilters & {
+  uniqueness: BehaviorsTreeUniqueness;
 };
 
-type CodeTreeProps = {
-  filters: CodeTreeFilters;
-  onFiltersChange: (next: CodeTreeFilters) => void;
+type PackagesTreeProps = {
+  filters: PackagesTreeFilters;
+  onFiltersChange: (next: PackagesTreeFilters) => void;
 };
 
-export function CodeTree({ filters, onFiltersChange }: CodeTreeProps) {
-  const rootQuery = useFindCodeTree({ filters });
+export function PackagesTree({ filters, onFiltersChange }: PackagesTreeProps) {
+  const rootQuery = useFindPackages({ filters });
   const languagesQuery = useFindCodeLanguages();
   const languageLabels = new Map(
     (languagesQuery.data?.items ?? []).map(language => [
@@ -36,8 +36,8 @@ export function CodeTree({ filters, onFiltersChange }: CodeTreeProps) {
 
   return (
     <TestEntityFiltersChrome
-      title="Code"
-      sheetDescription="Narrow the code tree by uniqueness, correlation, title, launch, type, or attributes."
+      title="Packages"
+      sheetDescription="Narrow packages by uniqueness, test case, name, launch, type, or attributes."
       filters={filters}
       onFiltersChange={next => onFiltersChange({ ...filters, ...next })}
       uniqueness={{
@@ -54,13 +54,13 @@ export function CodeTree({ filters, onFiltersChange }: CodeTreeProps) {
       <div className="min-h-0 flex-1 overflow-auto">
         {rootQuery.isPending ? (
           <div className="px-3 py-6 text-sm text-muted-foreground">
-            Loading code tree…
+            Loading packages…
           </div>
         ) : null}
         {rootQuery.isError ||
         (rootQuery.data && rootQuery.data.status !== 200) ? (
           <div className="px-3 py-6 text-sm text-destructive">
-            Failed to load code tree
+            Failed to load packages
           </div>
         ) : null}
         {!rootQuery.isPending &&
@@ -71,10 +71,10 @@ export function CodeTree({ filters, onFiltersChange }: CodeTreeProps) {
           </div>
         ) : null}
         {nodes.map(node => (
-          <CodeTreeNodeRow
+          <PackagesTreeNodeRow
             key={
               node.type === 'branch'
-                ? `b:${node.codeLanguage}:${node.codePath}`
+                ? `b:${node.language}:${node.codeRef}`
                 : `t:${node.testId}`
             }
             node={node}

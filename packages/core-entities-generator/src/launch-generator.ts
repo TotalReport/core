@@ -23,8 +23,8 @@ export class LaunchesGenerator {
   async create(
     args: GenerateLaunch | undefined = undefined,
   ): Promise<CreateLaunchResponse> {
-    const title =
-      args?.title ??
+    const name =
+      args?.name ??
       capitalizeFirstLetter(
         faker.word.adjective() +
           " " +
@@ -46,7 +46,7 @@ export class LaunchesGenerator {
     const response = await this.client.createLaunch({
       body: {
         id: args?.id ?? newUuidV7(),
-        title: title,
+        name: name,
         startedTimestamp,
         finishedTimestamp: toIso(args?.finishedTimestamp),
         arguments: args?.arguments,

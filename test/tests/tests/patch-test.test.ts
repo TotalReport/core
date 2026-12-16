@@ -26,11 +26,11 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       const test = await generator.tests.create({
         entityType: type,
         launchId: launch.id,
-        title: "Text context 1",
+        name: "Text context 1",
         startedTimestamp: new Date("2024-07-21T06:52:35Z"),
         finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
         statusId: DEFAULT_TEST_STATUSES.PASSED.id,
-        arguments: [
+        parameters: [
           {
             name: "Argument1",
             type: "String",
@@ -44,7 +44,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         ],
       });
       const patchRequest = {
-        title: "Text context 2",
+        name: "Text context 2",
         createdTimestamp: new Date("2024-08-21T06:47:32Z"),
         startedTimestamp: new Date("2024-08-21T06:51:35Z"),
         finishedTimestamp: new Date("2024-08-21T06:52:21Z"),
@@ -63,18 +63,18 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           entityType: type,
           launchId: test.launchId,
           id: test.id,
-          title: patchRequest.title,
+          name: patchRequest.name,
           startedTimestamp: patchRequest.startedTimestamp.toISOString(),
           finishedTimestamp: patchRequest.finishedTimestamp.toISOString(),
           statusId: patchRequest.statusId,
-          argumentsHash: test.argumentsHash,
-          arguments: test.arguments,
-          correlationId: test.correlationId,
-          externalArgumentsHash: test.externalArgumentsHash,
+          parametersHash: test.parametersHash,
+          parameters: test.parameters,
+          testCaseId: test.testCaseId,
+          externalParametersHash: test.externalParametersHash,
           attributes: test.attributes,
-          businessPath: test.businessPath,
-          codeLanguage: test.codeLanguage,
-          codePath: test.codePath,
+          behavior: test.behavior,
+          language: test.language,
+          codeRef: test.codeRef,
         },
       });
     });

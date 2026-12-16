@@ -1,6 +1,6 @@
 import type {
-  FindBusinessTreeResponse,
-  FindCodeTreeResponse,
+  FindBehaviorsResponse,
+  FindPackagesResponse,
   FindLaunchesCountResponse,
   FindLaunchesResponse,
   FindTestArtifactsResponse,
@@ -275,7 +275,7 @@ export class ApiMock {
 
   findLaunches(
     filters:
-      | { limit?: number; offset?: number; 'title~cnt'?: string }
+      | { limit?: number; offset?: number; 'name~cnt'?: string }
       | undefined,
     response: FindLaunchesResponse,
   ) {
@@ -285,7 +285,7 @@ export class ApiMock {
         !matchQuery(url, {
           limit: filters?.limit ?? 25,
           offset: filters?.offset ?? 0,
-          'title~cnt': filters?.['title~cnt'],
+          'name~cnt': filters?.['name~cnt'],
         })
       ) {
         return;
@@ -297,7 +297,7 @@ export class ApiMock {
   findLaunchesInfinite(filters: {
     limit?: number;
     offset?: number;
-    'title~cnt'?: string;
+    'name~cnt'?: string;
   }) {
     return http.get(this.url('/v1/launches'), async ({ request }) => {
       const url = new URL(request.url);
@@ -305,7 +305,7 @@ export class ApiMock {
         !matchQuery(url, {
           limit: filters.limit ?? 25,
           offset: filters.offset ?? 0,
-          'title~cnt': filters['title~cnt'],
+          'name~cnt': filters['name~cnt'],
         })
       ) {
         return;
@@ -317,7 +317,7 @@ export class ApiMock {
 
   findLaunchesCustom(
     filters:
-      | { limit?: number; offset?: number; 'title~cnt'?: string }
+      | { limit?: number; offset?: number; 'name~cnt'?: string }
       | undefined,
     responseCode: number,
     responseBody: JsonBody = null,
@@ -328,7 +328,7 @@ export class ApiMock {
         !matchQuery(url, {
           limit: filters?.limit ?? 25,
           offset: filters?.offset ?? 0,
-          'title~cnt': filters?.['title~cnt'],
+          'name~cnt': filters?.['name~cnt'],
         })
       ) {
         return;
@@ -343,7 +343,7 @@ export class ApiMock {
           limit?: number;
           offset?: number;
           launchId?: string;
-          'title~cnt'?: string;
+          'name~cnt'?: string;
         }
       | undefined,
     response: FindTestsResponse,
@@ -355,7 +355,7 @@ export class ApiMock {
           limit: filters?.limit ?? 25,
           offset: filters?.offset ?? 0,
           launchId: filters?.launchId,
-          'title~cnt': filters?.['title~cnt'],
+          'name~cnt': filters?.['name~cnt'],
         })
       ) {
         return;
@@ -368,7 +368,7 @@ export class ApiMock {
     limit?: number;
     offset?: number;
     launchId?: string;
-    'title~cnt'?: string;
+    'name~cnt'?: string;
   }) {
     return http.get(this.url('/v1/tests'), async ({ request }) => {
       const url = new URL(request.url);
@@ -377,7 +377,7 @@ export class ApiMock {
           limit: filters.limit ?? 25,
           offset: filters.offset ?? 0,
           launchId: filters.launchId,
-          'title~cnt': filters['title~cnt'],
+          'name~cnt': filters['name~cnt'],
         })
       ) {
         return;
@@ -393,7 +393,7 @@ export class ApiMock {
           limit?: number;
           offset?: number;
           launchId?: string;
-          'title~cnt'?: string;
+          'name~cnt'?: string;
         }
       | undefined,
     responseCode: number,
@@ -406,7 +406,7 @@ export class ApiMock {
           limit: filters?.limit ?? 25,
           offset: filters?.offset ?? 0,
           launchId: filters?.launchId,
-          'title~cnt': filters?.['title~cnt'],
+          'name~cnt': filters?.['name~cnt'],
         })
       ) {
         return;
@@ -432,21 +432,21 @@ export class ApiMock {
     });
   }
 
-  findCodeTree(
-    response: FindCodeTreeResponse,
+  findPackages(
+    response: FindPackagesResponse,
     filters: {
       uniqueness?: string;
-      codeLanguage?: string;
-      codePathPrefix?: string;
+      language?: string;
+      codeRefPrefix?: string;
     } = {},
   ) {
-    return http.get(this.url('/v1/tests/code-tree'), ({ request }) => {
+    return http.get(this.url('/v1/tests/packages'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
           uniqueness: filters.uniqueness ?? 'params',
-          codeLanguage: filters.codeLanguage,
-          codePathPrefix: filters.codePathPrefix,
+          language: filters.language,
+          codeRefPrefix: filters.codeRefPrefix,
         })
       ) {
         return;
@@ -455,20 +455,20 @@ export class ApiMock {
     });
   }
 
-  findCodeTreeInfinite(
+  findPackagesInfinite(
     filters: {
       uniqueness?: string;
-      codeLanguage?: string;
-      codePathPrefix?: string;
+      language?: string;
+      codeRefPrefix?: string;
     } = {},
   ) {
-    return http.get(this.url('/v1/tests/code-tree'), async ({ request }) => {
+    return http.get(this.url('/v1/tests/packages'), async ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
           uniqueness: filters.uniqueness ?? 'params',
-          codeLanguage: filters.codeLanguage,
-          codePathPrefix: filters.codePathPrefix,
+          language: filters.language,
+          codeRefPrefix: filters.codeRefPrefix,
         })
       ) {
         return;
@@ -478,22 +478,22 @@ export class ApiMock {
     });
   }
 
-  findCodeTreeCustom(
+  findPackagesCustom(
     responseCode: number,
     responseBody: JsonBody = null,
     filters: {
       uniqueness?: string;
-      codeLanguage?: string;
-      codePathPrefix?: string;
+      language?: string;
+      codeRefPrefix?: string;
     } = {},
   ) {
-    return http.get(this.url('/v1/tests/code-tree'), ({ request }) => {
+    return http.get(this.url('/v1/tests/packages'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
           uniqueness: filters.uniqueness ?? 'params',
-          codeLanguage: filters.codeLanguage,
-          codePathPrefix: filters.codePathPrefix,
+          language: filters.language,
+          codeRefPrefix: filters.codeRefPrefix,
         })
       ) {
         return;
@@ -502,16 +502,16 @@ export class ApiMock {
     });
   }
 
-  findBusinessTree(
-    response: FindBusinessTreeResponse,
-    filters: { uniqueness?: string; businessPathPrefix?: string } = {},
+  findBehaviors(
+    response: FindBehaviorsResponse,
+    filters: { uniqueness?: string; behaviorPrefix?: string } = {},
   ) {
-    return http.get(this.url('/v1/tests/business-tree'), ({ request }) => {
+    return http.get(this.url('/v1/tests/behaviors'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
           uniqueness: filters.uniqueness ?? 'params',
-          businessPathPrefix: filters.businessPathPrefix,
+          behaviorPrefix: filters.behaviorPrefix,
         })
       ) {
         return;
@@ -520,17 +520,17 @@ export class ApiMock {
     });
   }
 
-  findBusinessTreeInfinite(
-    filters: { uniqueness?: string; businessPathPrefix?: string } = {},
+  findBehaviorsInfinite(
+    filters: { uniqueness?: string; behaviorPrefix?: string } = {},
   ) {
     return http.get(
-      this.url('/v1/tests/business-tree'),
+      this.url('/v1/tests/behaviors'),
       async ({ request }) => {
         const url = new URL(request.url);
         if (
           !matchQuery(url, {
             uniqueness: filters.uniqueness ?? 'params',
-            businessPathPrefix: filters.businessPathPrefix,
+            behaviorPrefix: filters.behaviorPrefix,
           })
         ) {
           return;
@@ -541,17 +541,17 @@ export class ApiMock {
     );
   }
 
-  findBusinessTreeCustom(
+  findBehaviorsCustom(
     responseCode: number,
     responseBody: JsonBody = null,
-    filters: { uniqueness?: string; businessPathPrefix?: string } = {},
+    filters: { uniqueness?: string; behaviorPrefix?: string } = {},
   ) {
-    return http.get(this.url('/v1/tests/business-tree'), ({ request }) => {
+    return http.get(this.url('/v1/tests/behaviors'), ({ request }) => {
       const url = new URL(request.url);
       if (
         !matchQuery(url, {
           uniqueness: filters.uniqueness ?? 'params',
-          businessPathPrefix: filters.businessPathPrefix,
+          behaviorPrefix: filters.behaviorPrefix,
         })
       ) {
         return;

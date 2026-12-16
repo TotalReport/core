@@ -26,7 +26,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       });
       const testStep = await new TestStepsGenerator(client).create({
         testId: test.id,
-        title: "Step 1",
+        name: "Step 1",
         startedTimestamp: new Date("2024-07-21T06:52:35Z"),
         finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
         isSuccessful: false,
@@ -36,7 +36,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       const response = await client.patchTestStep({
         params: { id: testStep.id },
         body: {
-          title: "Step 2",
+          name: "Step 2",
           startedTimestamp: new Date("2024-07-21T06:53:35Z"),
           finishedTimestamp: new Date("2024-07-21T06:54:21Z"),
           isSuccessful: true,
@@ -50,7 +50,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           testId: test.id,
           id: testStep.id,
-          title: "Step 2",
+          name: "Step 2",
           startedTimestamp: new Date("2024-07-21T06:53:35Z").toISOString(),
           finishedTimestamp: new Date("2024-07-21T06:54:21Z").toISOString(),
           isSuccessful: true,

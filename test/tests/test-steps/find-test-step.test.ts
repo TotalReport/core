@@ -26,7 +26,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       });
       const testStep = await generator.testSteps.create({
         testId: test.id,
-        title: "Step 1",
+        name: "Step 1",
         startedTimestamp: new Date("2024-07-21T06:52:35Z"),
         finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
         isSuccessful: false,
@@ -43,7 +43,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           testId: test.id,
           id: testStep.id,
-          title: testStep.title,
+          name: testStep.name,
           startedTimestamp: testStep.startedTimestamp,
           finishedTimestamp: testStep.finishedTimestamp,
           isSuccessful: testStep.isSuccessful,
@@ -57,15 +57,15 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       const test2 = await generator.tests.create({ entityType: type });
       const step11 = await generator.testSteps.create({
         testId: test1.id,
-        title: "Step 1",
+        name: "Step 1",
       });
       const step21 = await generator.testSteps.create({
         testId: test2.id,
-        title: "Step 2",
+        name: "Step 2",
       });
       const step22 = await generator.testSteps.create({
         testId: test2.id,
-        title: "Step 3",
+        name: "Step 3",
       });
 
       const response = await client.findTestSteps({

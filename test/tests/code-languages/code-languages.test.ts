@@ -32,10 +32,10 @@ describe("code languages", () => {
         id: newUuidV7(),
         launchId: (await generator.launches.create()).id,
         entityType: "test",
-        title: "Before the language exists",
+        name: "Before the language exists",
         startedTimestamp: new Date(),
-        codeLanguage: languageId,
-        codePath: "com.example.CartTest.addsItem",
+        language: languageId,
+        codeRef: "com.example.CartTest.addsItem",
       },
     });
     expect(missing.status).toEqual(400);
@@ -66,20 +66,20 @@ describe("code languages", () => {
     const launch = await generator.launches.create();
     const kotlinTest = await generator.tests.createTest({
       launchId: launch.id,
-      title: "Adds item",
+      name: "Adds item",
       statusId: DEFAULT_TEST_STATUSES.PASSED.id,
       finishedTimestamp: new Date(),
-      codeLanguage: languageId,
-      codePath: "com.example.CartTest.addsItem",
+      language: languageId,
+      codeRef: "com.example.CartTest.addsItem",
     });
-    expect(kotlinTest.codeLanguage).toEqual(languageId);
-    expect(kotlinTest.codePath).toEqual("com.example.CartTest.addsItem");
+    expect(kotlinTest.language).toEqual(languageId);
+    expect(kotlinTest.codeRef).toEqual("com.example.CartTest.addsItem");
 
-    const atClass = await client.findCodeTree({
+    const atClass = await client.findPackages({
       query: {
         launchId: launch.id,
-        codeLanguage: languageId,
-        codePathPrefix: "com.example.CartTest",
+        language: languageId,
+        codeRefPrefix: "com.example.CartTest",
       },
     });
     expect(atClass.status).toEqual(200);

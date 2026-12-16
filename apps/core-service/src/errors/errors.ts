@@ -10,13 +10,13 @@ export class ConflictError extends Error {
   }
 }
 
-export class InvalidBusinessPathError extends ValidationError {
+export class InvalidBehaviorError extends ValidationError {
   constructor(message: string) {
     super(message);
   }
 }
 
-export class InvalidCodePathError extends ValidationError {
+export class InvalidCodeRefError extends ValidationError {
   constructor(message: string) {
     super(message);
   }
@@ -24,7 +24,7 @@ export class InvalidCodePathError extends ValidationError {
 
 export class TitleIsEmptyError extends ValidationError {
   constructor() {
-    super("Title is empty.");
+    super("Name is empty.");
   }
 }
 

@@ -17,18 +17,18 @@ describe("find launches", () => {
     await generator.launches.deleteAll();
   });
 
-  test("by title contains", async () => {
+  test("by name contains", async () => {
     const request1 = {
-      title: "Launch Alpha",
+      name: "Launch Alpha",
     };
     const request2 = {
-      title: "Launch Beta",
+      name: "Launch Beta",
     };
     const request3 = {
-      title: "Launch Gamma",
+      name: "Launch Gamma",
     };
     const request4 = {
-      title: "Test Delta",
+      name: "Test Delta",
     };
     const launch1 = await generator.launches.create(request1);
     const launch2 = await generator.launches.create(request2);
@@ -40,7 +40,7 @@ describe("find launches", () => {
 
     const response = await client.findLaunches({
       query: {
-        "title~cnt": "Launch",
+        "name~cnt": "Launch",
         limit,
         offset,
       },
@@ -61,7 +61,7 @@ describe("find launches", () => {
 
     const response2 = await client.findLaunches({
       query: {
-        "title~cnt": "Beta",
+        "name~cnt": "Beta",
         limit,
         offset,
       },

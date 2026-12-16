@@ -14,7 +14,7 @@ import { apiMock } from "@/storybook/mocks/api-mock.js";
 export function testsListSuccessHandlers() {
   return [
     apiMock.findTestEntities(
-      { limit: 10, offset: 0, "title~cnt": undefined },
+      { limit: 10, offset: 0, "name~cnt": undefined },
       sampleTests,
     ),
   ];
@@ -23,7 +23,7 @@ export function testsListSuccessHandlers() {
 export function testsListEmptyHandlers() {
   return [
     apiMock.findTestEntities(
-      { limit: 10, offset: 0, "title~cnt": undefined },
+      { limit: 10, offset: 0, "name~cnt": undefined },
       emptyTests,
     ),
   ];
@@ -34,7 +34,7 @@ export function testsListLoadingHandlers() {
     apiMock.findTestEntitiesInfinite({
       limit: 10,
       offset: 0,
-      "title~cnt": undefined,
+      "name~cnt": undefined,
     }),
   ];
 }
@@ -42,7 +42,7 @@ export function testsListLoadingHandlers() {
 export function testsListErrorHandlers() {
   return [
     apiMock.findTestEntitiesCustom(
-      { limit: 10, offset: 0, "title~cnt": undefined },
+      { limit: 10, offset: 0, "name~cnt": undefined },
       500,
       { error: "Internal server error" },
     ),

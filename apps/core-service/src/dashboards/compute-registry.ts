@@ -54,14 +54,14 @@ const computeUniqueTestStatusCounts: WidgetComputeFn = async ({
     uniqueness === "overall"
       ? sqlColumns(
           testEntities.entityType,
-          testEntities.titleHash,
-          testEntities.argumentsHash,
-          testEntities.externalArgumentsHash,
+          testEntities.testCaseId,
+          testEntities.parametersHash,
+          testEntities.externalParametersHash,
         )
       : sqlColumns(
           testEntities.entityType,
-          testEntities.titleHash,
-          testEntities.argumentsHash,
+          testEntities.testCaseId,
+          testEntities.parametersHash,
         );
 
   const ranked = db.$with("unique_tests").as(

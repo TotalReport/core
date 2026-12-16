@@ -1,7 +1,7 @@
 export type ReportsUrlParams = {
   page: number;
   pageSize: number;
-  'title~cnt': string | undefined;
+  'name~cnt': string | undefined;
   selectedReportId: number | undefined;
 };
 

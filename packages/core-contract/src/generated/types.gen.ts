@@ -198,7 +198,7 @@ export type TestArtifact = {
     id: string;
     testId: string;
     launchId: string;
-    correlationId: string;
+    testCaseId: string;
     testStartedTimestamp: string;
     typeId: string;
     name: string;
@@ -277,7 +277,7 @@ export type TestAttachment = {
     id: string;
     testId: string;
     launchId: string;
-    correlationId: string;
+    testCaseId: string;
     testStartedTimestamp: string;
     name: string;
     contentType: string;
@@ -386,9 +386,9 @@ export type FindLaunchesData = {
         limit?: number | null;
         offset?: number | null;
         /**
-         * Search by substring in the title.
+         * Search by substring in the name.
          */
-        'title~cnt'?: string;
+        'name~cnt'?: string;
         /**
          * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
@@ -409,7 +409,7 @@ export type FindLaunchesResponses = {
         };
         items: Array<{
             id: string;
-            title: string;
+            name: string;
             startedTimestamp: string;
             finishedTimestamp?: string;
             arguments?: string;
@@ -438,7 +438,7 @@ export type CreateLaunchData = {
          * Client-provided launch ID (prefer UUIDv7).
          */
         id: string;
-        title: string;
+        name: string;
         /**
          * The arguments which were used to start the run.
          */
@@ -470,7 +470,7 @@ export type CreateLaunchResponses = {
      */
     201: {
         id: string;
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         arguments?: string;
@@ -560,7 +560,7 @@ export type ReadLaunchResponses = {
      */
     200: {
         id: string;
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         arguments?: string;
@@ -584,7 +584,7 @@ export type PatchLaunchData = {
      * Body
      */
     body?: {
-        title?: string;
+        name?: string;
         startedTimestamp?: string | null;
         finishedTimestamp?: string | null;
         /**
@@ -625,7 +625,7 @@ export type PatchLaunchResponses = {
      */
     200: {
         id: string;
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         arguments?: string;
@@ -649,9 +649,9 @@ export type FindTestsData = {
     path?: never;
     query?: {
         /**
-         * The title of the test entity contains the string.
+         * The name of the test entity contains the string.
          */
-        'title~cnt'?: string;
+        'name~cnt'?: string;
         /**
          * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
@@ -663,19 +663,19 @@ export type FindTestsData = {
         launchId?: string;
         statusIds?: Array<string | null>;
         /**
-         * The correlation ID the tests have.
+         * The test case id the tests have.
          */
-        correlationId?: string;
+        testCaseId?: string;
         /**
-         * The arguments hash the tests have.
+         * The parameters hash the tests have.
          */
-        argumentsHash?: string | null;
+        parametersHash?: string | null;
         /**
-         * The external arguments hash the tests have.
+         * The external parameters hash the tests have.
          */
-        externalArgumentsHash?: string | null;
+        externalParametersHash?: string | null;
         /**
-         * Deduping mode. none = every matching entity; params = correlationId+argumentsHash; overall also includes externalArgumentsHash.
+         * Deduping mode. none = every matching entity; params = testCaseId+parametersHash; overall also includes externalParametersHash.
          */
         uniqueness?: 'none' | 'params' | 'overall';
         /**
@@ -704,23 +704,23 @@ export type FindTestsResponses = {
             launchId: string;
             id: string;
             entityType: 'beforeTest' | 'test' | 'afterTest';
-            title: string;
+            name: string;
             startedTimestamp: string;
             finishedTimestamp?: string;
             statusId?: string;
-            arguments?: Array<{
+            parameters?: Array<{
                 name: string;
                 type: string;
                 value: string | null;
             }>;
-            externalArguments?: Array<{
+            externalParameters?: Array<{
                 name: string;
                 type: string;
                 value: string | null;
             }>;
-            correlationId: string;
-            argumentsHash: string;
-            externalArgumentsHash: string;
+            testCaseId: string;
+            parametersHash: string;
+            externalParametersHash: string;
             attributes: Array<{
                 /**
                  * Attribute key. Omit for a value-only tag analog.
@@ -732,17 +732,17 @@ export type FindTestsResponses = {
                 value: string;
             }>;
             /**
-             * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+             * Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
              */
-            businessPath: string;
+            behavior: string;
             /**
              * Id from the code language catalog. Empty when there is no code location.
              */
-            codeLanguage: string;
+            language: string;
             /**
-             * Original code location in that language's notation. Empty when there is no code location.
+             * Original codeRef in that language's notation. Empty when there is no code location.
              */
-            codePath: string;
+            codeRef: string;
         }>;
     };
 };
@@ -760,32 +760,32 @@ export type CreateTestData = {
         id: string;
         launchId: string;
         entityType: 'beforeTest' | 'test' | 'afterTest';
-        title: string;
+        name: string;
         startedTimestamp: string | null;
         finishedTimestamp?: string | null;
         statusId?: string;
-        arguments?: Array<{
+        parameters?: Array<{
             name: string;
             type: string;
             value: string | null;
         }>;
-        externalArguments?: Array<{
+        externalParameters?: Array<{
             name: string;
             type: string;
             value: string | null;
         }>;
         /**
-         * The correlation ID is used together with arguments hash to identify the tests suitable for compare. If the correlation ID is not provided, it will be generated from the title.
+         * The test case id is used together with parameters hash to identify the tests suitable for compare. If the test case id is not provided, it will be generated from the title.
          */
-        correlationId?: string;
+        testCaseId?: string;
         /**
-         * The hash of the arguments. Together with the correlation ID, it is used to identify the tests suitable for compare. If the arguments hash is not provided, it will be generated from the arguments.
+         * The hash of the parameters. Together with the test case id, it is used to identify the tests suitable for compare. If the parameters hash is not provided, it will be generated from the parameters.
          */
-        argumentsHash?: string;
+        parametersHash?: string;
         /**
-         * The hash of the external arguments. Together with the correlation ID, it is used to identify the tests suitable for compare. If the external arguments hash is not provided, it will be generated from the external arguments.
+         * The hash of the external parameters. Together with the test case id, it is used to identify the tests suitable for compare. If the external parameters hash is not provided, it will be generated from the external parameters.
          */
-        externalArgumentsHash?: string;
+        externalParametersHash?: string;
         /**
          * Custom key=value labels. Omit `key` for a tag analog.
          */
@@ -800,17 +800,17 @@ export type CreateTestData = {
             value: string;
         }>;
         /**
-         * Business ancestry for the business tree. Omit or empty for none.
+         * Behaviors path. Slash-separated product ancestry, the usual tree for covered product areas. Omit or empty for none.
          */
-        businessPath?: string;
+        behavior?: string;
         /**
-         * Id from the code language catalog. Required when codePath is set. Empty when there is no code location.
+         * Id from the code language catalog. Required when codeRef is set. Empty when there is no code location.
          */
-        codeLanguage?: string;
+        language?: string;
         /**
-         * Code location in that language's notation. Omit or empty for none. See the code-path feature doc.
+         * Physical location in that language's notation. The usual name for where the test lives in source. Not the test case id. Omit or empty for none.
          */
-        codePath?: string;
+        codeRef?: string;
     };
     path?: never;
     query?: never;
@@ -825,23 +825,23 @@ export type CreateTestResponses = {
         launchId: string;
         id: string;
         entityType: 'beforeTest' | 'test' | 'afterTest';
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         statusId?: string;
-        arguments?: Array<{
+        parameters?: Array<{
             name: string;
             type: string;
             value: string | null;
         }>;
-        externalArguments?: Array<{
+        externalParameters?: Array<{
             name: string;
             type: string;
             value: string | null;
         }>;
-        correlationId: string;
-        argumentsHash: string;
-        externalArgumentsHash: string;
+        testCaseId: string;
+        parametersHash: string;
+        externalParametersHash: string;
         attributes: Array<{
             /**
              * Attribute key. Omit for a value-only tag analog.
@@ -853,30 +853,30 @@ export type CreateTestResponses = {
             value: string;
         }>;
         /**
-         * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+         * Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
          */
-        businessPath: string;
+        behavior: string;
         /**
          * Id from the code language catalog. Empty when there is no code location.
          */
-        codeLanguage: string;
+        language: string;
         /**
-         * Original code location in that language's notation. Empty when there is no code location.
+         * Original codeRef in that language's notation. Empty when there is no code location.
          */
-        codePath: string;
+        codeRef: string;
     };
 };
 
 export type CreateTestResponse = CreateTestResponses[keyof CreateTestResponses];
 
-export type FindBusinessTreeData = {
+export type FindBehaviorsData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * The title of the test entity contains the string.
+         * The name of the test entity contains the string.
          */
-        'title~cnt'?: string;
+        'name~cnt'?: string;
         /**
          * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
@@ -888,45 +888,45 @@ export type FindBusinessTreeData = {
         launchId?: string;
         statusIds?: Array<string | null>;
         /**
-         * The correlation ID the tests have.
+         * The test case id the tests have.
          */
-        correlationId?: string;
+        testCaseId?: string;
         /**
-         * The arguments hash the tests have.
+         * The parameters hash the tests have.
          */
-        argumentsHash?: string | null;
+        parametersHash?: string | null;
         /**
-         * The external arguments hash the tests have.
+         * The external parameters hash the tests have.
          */
-        externalArgumentsHash?: string | null;
+        externalParametersHash?: string | null;
         /**
-         * Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall also includes externalArgumentsHash.
+         * Deduping mode for the unpaginated tree. params = testCaseId+parametersHash; overall also includes externalParametersHash.
          */
         uniqueness?: 'params' | 'overall';
         /**
-         * Parent business path to expand. Omit or empty for the root level.
+         * Parent behaviors path to expand. Omit or empty for the root level.
          */
-        businessPathPrefix?: string;
+        behaviorPrefix?: string;
     };
-    url: '/v1/tests/business-tree';
+    url: '/v1/tests/behaviors';
 };
 
-export type FindBusinessTreeResponses = {
+export type FindBehaviorsResponses = {
     /**
      * 200
      */
     200: {
         /**
-         * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+         * Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
          */
-        businessPathPrefix: string;
+        behaviorPrefix: string;
         nodes: Array<{
             type: 'branch';
             name: string;
             /**
-             * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+             * Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
              */
-            businessPath: string;
+            behavior: string;
             statusCounts: {
                 [key: string]: number;
             };
@@ -935,9 +935,9 @@ export type FindBusinessTreeResponses = {
             type: 'test';
             name: string;
             /**
-             * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+             * Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
              */
-            businessPath: string;
+            behavior: string;
             testId: string;
             launchId: string;
             statusId?: string;
@@ -963,16 +963,16 @@ export type FindBusinessTreeResponses = {
     };
 };
 
-export type FindBusinessTreeResponse = FindBusinessTreeResponses[keyof FindBusinessTreeResponses];
+export type FindBehaviorsResponse = FindBehaviorsResponses[keyof FindBehaviorsResponses];
 
-export type FindCodeTreeData = {
+export type FindPackagesData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * The title of the test entity contains the string.
+         * The name of the test entity contains the string.
          */
-        'title~cnt'?: string;
+        'name~cnt'?: string;
         /**
          * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
@@ -984,34 +984,34 @@ export type FindCodeTreeData = {
         launchId?: string;
         statusIds?: Array<string | null>;
         /**
-         * The correlation ID the tests have.
+         * The test case id the tests have.
          */
-        correlationId?: string;
+        testCaseId?: string;
         /**
-         * The arguments hash the tests have.
+         * The parameters hash the tests have.
          */
-        argumentsHash?: string | null;
+        parametersHash?: string | null;
         /**
-         * The external arguments hash the tests have.
+         * The external parameters hash the tests have.
          */
-        externalArgumentsHash?: string | null;
+        externalParametersHash?: string | null;
         /**
-         * Deduping mode for the unpaginated tree. params = correlationId+argumentsHash; overall also includes externalArgumentsHash.
+         * Deduping mode for the unpaginated tree. params = testCaseId+parametersHash; overall also includes externalParametersHash.
          */
         uniqueness?: 'params' | 'overall';
         /**
          * Code language id from the code language catalog.
          */
-        codeLanguage?: string;
+        language?: string;
         /**
-         * Parent head in that language's notation, without the method. Omit or empty for the language root. Requires codeLanguage when set.
+         * Parent of the codeRef in that language's notation, without the test method. Omit or empty for the language root. Requires language when set.
          */
-        codePathPrefix?: string;
+        codeRefPrefix?: string;
     };
-    url: '/v1/tests/code-tree';
+    url: '/v1/tests/packages';
 };
 
-export type FindCodeTreeResponses = {
+export type FindPackagesResponses = {
     /**
      * 200
      */
@@ -1019,19 +1019,19 @@ export type FindCodeTreeResponses = {
         /**
          * Language being expanded. Empty at the root.
          */
-        codeLanguage: string;
+        language: string;
         /**
          * Normalized native prefix that was expanded. Empty at the root and at a language root.
          */
-        codePathPrefix: string;
+        codeRefPrefix: string;
         nodes: Array<{
             type: 'branch';
             name: string;
-            codeLanguage: string;
+            language: string;
             /**
              * Prefix to send when expanding this branch. Empty for a language branch.
              */
-            codePath: string;
+            codeRef: string;
             statusCounts: {
                 [key: string]: number;
             };
@@ -1039,8 +1039,8 @@ export type FindCodeTreeResponses = {
         } | {
             type: 'test';
             name: string;
-            codeLanguage: string;
-            codePath: string;
+            language: string;
+            codeRef: string;
             testId: string;
             launchId: string;
             statusId?: string;
@@ -1066,7 +1066,7 @@ export type FindCodeTreeResponses = {
     };
 };
 
-export type FindCodeTreeResponse = FindCodeTreeResponses[keyof FindCodeTreeResponses];
+export type FindPackagesResponse = FindPackagesResponses[keyof FindPackagesResponses];
 
 export type FindTestEntitiesCountsByStatusesData = {
     body?: never;
@@ -1158,23 +1158,23 @@ export type ReadTestResponses = {
         launchId: string;
         id: string;
         entityType: 'beforeTest' | 'test' | 'afterTest';
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         statusId?: string;
-        arguments?: Array<{
+        parameters?: Array<{
             name: string;
             type: string;
             value: string | null;
         }>;
-        externalArguments?: Array<{
+        externalParameters?: Array<{
             name: string;
             type: string;
             value: string | null;
         }>;
-        correlationId: string;
-        argumentsHash: string;
-        externalArgumentsHash: string;
+        testCaseId: string;
+        parametersHash: string;
+        externalParametersHash: string;
         attributes: Array<{
             /**
              * Attribute key. Omit for a value-only tag analog.
@@ -1186,17 +1186,17 @@ export type ReadTestResponses = {
             value: string;
         }>;
         /**
-         * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+         * Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
          */
-        businessPath: string;
+        behavior: string;
         /**
          * Id from the code language catalog. Empty when there is no code location.
          */
-        codeLanguage: string;
+        language: string;
         /**
-         * Original code location in that language's notation. Empty when there is no code location.
+         * Original codeRef in that language's notation. Empty when there is no code location.
          */
-        codePath: string;
+        codeRef: string;
     };
 };
 
@@ -1207,7 +1207,7 @@ export type PatchTestData = {
      * Body
      */
     body?: {
-        title?: string;
+        name?: string;
         startedTimestamp?: string | null;
         finishedTimestamp?: string | null;
         statusId?: string | null;
@@ -1225,17 +1225,17 @@ export type PatchTestData = {
             value: string;
         }>;
         /**
-         * Replaces the business path when provided.
+         * Replaces the behaviors path when provided.
          */
-        businessPath?: string;
+        behavior?: string;
         /**
-         * Replaces the code language id from the catalog. Send "" together with an empty codePath to clear the code location.
+         * Replaces the language id from the catalog. Send "" together with an empty codeRef to clear the code location.
          */
-        codeLanguage?: string;
+        language?: string;
         /**
-         * Replaces the code path when provided. Parsed with codeLanguage (or the path's current language when language is omitted).
+         * Replaces the codeRef when provided. Parsed with language (or the current language when language is omitted).
          */
-        codePath?: string;
+        codeRef?: string;
     };
     path: {
         id: string;
@@ -1263,23 +1263,23 @@ export type PatchTestResponses = {
         launchId: string;
         id: string;
         entityType: 'beforeTest' | 'test' | 'afterTest';
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         statusId?: string;
-        arguments?: Array<{
+        parameters?: Array<{
             name: string;
             type: string;
             value: string | null;
         }>;
-        externalArguments?: Array<{
+        externalParameters?: Array<{
             name: string;
             type: string;
             value: string | null;
         }>;
-        correlationId: string;
-        argumentsHash: string;
-        externalArgumentsHash: string;
+        testCaseId: string;
+        parametersHash: string;
+        externalParametersHash: string;
         attributes: Array<{
             /**
              * Attribute key. Omit for a value-only tag analog.
@@ -1291,17 +1291,17 @@ export type PatchTestResponses = {
             value: string;
         }>;
         /**
-         * Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.
+         * Slash-separated behaviors path (e.g. "Checkout/Cart"). Empty = none.
          */
-        businessPath: string;
+        behavior: string;
         /**
          * Id from the code language catalog. Empty when there is no code location.
          */
-        codeLanguage: string;
+        language: string;
         /**
-         * Original code location in that language's notation. Empty when there is no code location.
+         * Original codeRef in that language's notation. Empty when there is no code location.
          */
-        codePath: string;
+        codeRef: string;
     };
 };
 
@@ -1326,7 +1326,7 @@ export type FindTestStepsResponses = {
     200: Array<{
         testId: string;
         id: string;
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         isSuccessful?: boolean;
@@ -1348,7 +1348,7 @@ export type CreateTestStepData = {
          */
         id: string;
         testId: string;
-        title: string;
+        name: string;
         startedTimestamp: string | null;
         finishedTimestamp?: string | null;
         isSuccessful?: boolean;
@@ -1368,7 +1368,7 @@ export type CreateTestStepResponses = {
     201: {
         testId: string;
         id: string;
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         isSuccessful?: boolean;
@@ -1423,7 +1423,7 @@ export type ReadTestStepResponses = {
     200: {
         testId: string;
         id: string;
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         isSuccessful?: boolean;
@@ -1440,7 +1440,7 @@ export type PatchTestStepData = {
      * Body
      */
     body?: {
-        title?: string;
+        name?: string;
         startedTimestamp?: string | null;
         finishedTimestamp?: string | null;
         isSuccessful?: boolean | null;
@@ -1473,7 +1473,7 @@ export type PatchTestStepResponses = {
     200: {
         testId: string;
         id: string;
-        title: string;
+        name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
         isSuccessful?: boolean;

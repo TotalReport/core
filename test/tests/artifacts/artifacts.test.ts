@@ -77,7 +77,7 @@ describe("artifacts", () => {
     }
     expect(first.body.testId).toEqual(testEntity.id);
     expect(first.body.launchId).toEqual(launch.id);
-    expect(first.body.correlationId).toEqual(testEntity.correlationId);
+    expect(first.body.testCaseId).toEqual(testEntity.testCaseId);
     expect(first.body.attributes).toEqual([{ key: "bench", value: "parse" }]);
 
     const duplicateId = await client.createTestArtifact({

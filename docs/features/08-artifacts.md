@@ -51,7 +51,7 @@ DELETE /v1/test-artifacts/{id}
 
 Search filters (`typeId`, `testId`, repeated `attr`) are AND-ed. Artifact `attr` filters only match artifact attributes, not launch or test attributes.
 
-Each list/read item includes `launchId`, `correlationId`, and `testStartedTimestamp` from the parent test so a plugin can place the row without a second request.
+Each list/read item includes `launchId`, `testCaseId`, and `testStartedTimestamp` from the parent test so a plugin can place the row without a second request.
 
 ## Plugin usage
 

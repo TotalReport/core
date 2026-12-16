@@ -69,7 +69,7 @@ describe("user system access", () => {
     ).createLaunch({
       body: {
         id: newUuidV7(),
-        title: "Blocked launch",
+        name: "Blocked launch",
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
       },
     });
@@ -104,7 +104,7 @@ describe("user system access", () => {
     ).createLaunch({
       body: {
         id: newUuidV7(),
-        title: "Blocked launch",
+        name: "Blocked launch",
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
       },
     });
@@ -156,7 +156,7 @@ describe("user system access", () => {
     ).createLaunch({
       body: {
         id: newUuidV7(),
-        title: "Allowed launch",
+        name: "Allowed launch",
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
       },
     });

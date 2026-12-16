@@ -26,7 +26,7 @@ export class LaunchesDAO {
         .insert(launches)
         .values({
           id: args.id,
-          title: args.title,
+          name: args.name,
           arguments: args.arguments,
           startedTimestamp: args.startedTimestamp,
           finishedTimestamp: args.finishedTimestamp,
@@ -62,7 +62,7 @@ export class LaunchesDAO {
       if (params.titleContains && params.titleContains.length > 0) {
         filters.push(
           ilike(
-            launches.title,
+            launches.name,
             `%${params.titleContains.replace(/[%_]/g, "\\$&")}%`,
           ),
         );
@@ -178,12 +178,12 @@ export class LaunchesDAO {
 }
 
 const validateLaunch = (args: {
-  title: string;
+  name: string;
   startedTimestamp: Date;
   finishedTimestamp?: Date | null;
 }) => {
-  if (args.title.length === 0) {
-    throw new Error("Title should not be empty.");
+  if (args.name.length === 0) {
+    throw new Error("Name should not be empty.");
   }
 
   validateTimestamps(args);
@@ -191,7 +191,7 @@ const validateLaunch = (args: {
 
 type CreateLaunch = {
   id: string;
-  title: string;
+  name: string;
   arguments?: string;
   startedTimestamp: Date;
   finishedTimestamp?: Date;
@@ -201,8 +201,8 @@ type CreateLaunch = {
 type FindLaunches = {
   limit: number;
   offset: number;
-  correlationId?: string;
-  argumentsHash?: string;
+  testCaseId?: string;
+  parametersHash?: string;
   titleContains?: string;
   attr?: Attribute[];
 };
@@ -214,14 +214,14 @@ type FindCountParams = {};
 
 type PatchLaunch = {
   id: string;
-  title?: string;
+  name?: string;
   startedTimestamp?: Date;
   finishedTimestamp?: Date | null;
   attributes?: Attribute[];
 };
 
 type SetColumnsValues = {
-  title?: string;
+  name?: string;
   startedTimestamp?: Date;
   finishedTimestamp?: Date | null;
 };
@@ -230,7 +230,7 @@ type LaunchRow = typeof launches.$inferSelect;
 
 type LaunchEntity = {
   id: string;
-  title: string;
+  name: string;
   arguments?: string;
   startedTimestamp: Date;
   finishedTimestamp?: Date;
@@ -243,7 +243,7 @@ const rowToEntity = (
 ): LaunchEntity => {
   return {
     id: row.id,
-    title: row.title,
+    name: row.name,
     arguments: row.arguments ?? undefined,
     startedTimestamp: row.startedTimestamp,
     finishedTimestamp: row.finishedTimestamp ?? undefined,
@@ -253,8 +253,8 @@ const rowToEntity = (
 
 const convertToSetColumns = (args: PatchLaunch) => {
   let update: SetColumnsValues = {};
-  if (args.title !== undefined) {
-    update = { ...update, title: args.title };
+  if (args.name !== undefined) {
+    update = { ...update, name: args.name };
   }
 
   if (args.startedTimestamp !== undefined) {

@@ -38,8 +38,8 @@ describe("find test entities counts by statuses", () => {
       return {
         launchId: launch.id,
         statusId: passedStatusId,
-        correlationId: "25d50f30-9fe2-4d6e-a770-bf40835f0f71",
-        argumentsHash: testArgumentsHash,
+        testCaseId: "25d50f30-9fe2-4d6e-a770-bf40835f0f71",
+        parametersHash: testArgumentsHash,
       };
     });
 
@@ -47,8 +47,8 @@ describe("find test entities counts by statuses", () => {
       return {
         launchId: launch.id,
         statusId: passedStatusId,
-        correlationId: "1d57a097-4019-480e-a8b0-0f0cbb1a6f85",
-        argumentsHash: testArgumentsHash,
+        testCaseId: "1d57a097-4019-480e-a8b0-0f0cbb1a6f85",
+        parametersHash: testArgumentsHash,
       };
     });
 
@@ -101,8 +101,8 @@ describe("find test entities counts by statuses", () => {
       return {
         launchId: launch.id,
         statusId: undefined,
-        correlationId: testCorrelationId,
-        argumentsHash: testArgumentsHash,
+        testCaseId: testCorrelationId,
+        parametersHash: testArgumentsHash,
       };
     });
 
@@ -111,8 +111,8 @@ describe("find test entities counts by statuses", () => {
       return {
         launchId: launch.id,
         statusId: DEFAULT_TEST_STATUSES.PASSED.id,
-        correlationId: "a5ac058d-60cf-4a50-a809-a20360617a3f",
-        argumentsHash: "5bfdd3a6-9bd4-4603-8764-08fae78e4a6e",
+        testCaseId: "a5ac058d-60cf-4a50-a809-a20360617a3f",
+        parametersHash: "5bfdd3a6-9bd4-4603-8764-08fae78e4a6e",
       };
     });
 
@@ -191,8 +191,8 @@ describe("find test entities counts by statuses", () => {
 
     await generator.tests.createTest({
       launchId: launch.id,
-      correlationId: testCorrelationId,
-      argumentsHash: testArgumentsHash,
+      testCaseId: testCorrelationId,
+      parametersHash: testArgumentsHash,
       startedTimestamp: timestampBefore,
       finishedTimestamp: after({
         timestamp: timestampBefore,
@@ -203,8 +203,8 @@ describe("find test entities counts by statuses", () => {
 
     await generator.tests.createTest({
       launchId: launch.id,
-      correlationId: testCorrelationId,
-      argumentsHash: testArgumentsHash,
+      testCaseId: testCorrelationId,
+      parametersHash: testArgumentsHash,
       statusId: undefined,
     });
 
@@ -273,8 +273,8 @@ describe("find test entities counts by statuses", () => {
 
     await generator.tests.createTest({
       launchId: launch.id,
-      correlationId: testCorrelationId,
-      argumentsHash: testArgumentsHash,
+      testCaseId: testCorrelationId,
+      parametersHash: testArgumentsHash,
       startedTimestamp: timestampBefore,
       finishedTimestamp: earlier({
         timestamp: timestampAfter,
@@ -285,8 +285,8 @@ describe("find test entities counts by statuses", () => {
 
     await generator.tests.createTest({
       launchId: launch.id,
-      correlationId: testCorrelationId,
-      argumentsHash: testArgumentsHash,
+      testCaseId: testCorrelationId,
+      parametersHash: testArgumentsHash,
       startedTimestamp: timestampBefore,
       finishedTimestamp: timestampAfter,
       statusId: failedStatusId,
@@ -354,8 +354,8 @@ describe("find test entities counts by statuses", () => {
       return {
         launchId: launch1.id,
         statusId: passedStatusId,
-        correlationId: "d7fe4a92-1c56-4b38-8a7e-9fd3c5e2a64b",
-        argumentsHash: "e91a38b5-4728-4f67-bcd2-3c7250d8e7f6",
+        testCaseId: "d7fe4a92-1c56-4b38-8a7e-9fd3c5e2a64b",
+        parametersHash: "e91a38b5-4728-4f67-bcd2-3c7250d8e7f6",
       };
     });
 
@@ -364,8 +364,8 @@ describe("find test entities counts by statuses", () => {
       return {
         launchId: launch2.id,
         statusId: passedStatusId,
-        correlationId: "84a6c95d-3e71-4b0f-9c2a-1d85fe7b3c6e",
-        argumentsHash: "2a9e31f8-7db6-4c05-b817-5e394fd87a2c",
+        testCaseId: "84a6c95d-3e71-4b0f-9c2a-1d85fe7b3c6e",
+        parametersHash: "2a9e31f8-7db6-4c05-b817-5e394fd87a2c",
       };
     });
 

@@ -28,7 +28,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
       const launch = await generator.launches.create();
       const request: CreateTestRequestBodyRequiredFields = {
         id: newUuidV7(),
-        title: "New test",
+        name: "New test",
         launchId: launch.id,
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
         entityType: type,
@@ -42,16 +42,16 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           id: request.id,
           entityType: type,
-          title: request.title,
+          name: request.name,
           startedTimestamp: request.startedTimestamp.toISOString(),
           launchId: launch.id,
-          argumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
-          correlationId: "a82e0cae-7b09-c036-14ef-82daed8fa042",
-          externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
+          parametersHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
+          testCaseId: "a82e0cae-7b09-c036-14ef-82daed8fa042",
+          externalParametersHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
           attributes: [],
-          businessPath: "",
-          codeLanguage: "",
-          codePath: "",
+          behavior: "",
+          language: "",
+          codeRef: "",
         },
       });
     });
@@ -62,11 +62,11 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         id: newUuidV7(),
         launchId: launch.id,
         entityType: type,
-        title: "New test",
+        name: "New test",
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
         finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
         statusId: DEFAULT_TEST_STATUSES.PASSED.id,
-        arguments: [
+        parameters: [
           {
             name: "Argument1",
             type: "String",
@@ -78,7 +78,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
             value: "value2",
           },
         ],
-        externalArguments: [
+        externalParameters: [
           {
             name: "ExternalArgument1",
             type: "String",
@@ -90,14 +90,14 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
             value: "value2",
           },
         ],
-        correlationId: "bbb93ef2-6e3c-101f-f11c-dd21cab08a95",
-        argumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a96",
-        externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
+        testCaseId: "bbb93ef2-6e3c-101f-f11c-dd21cab08a95",
+        parametersHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a96",
+        externalParametersHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
         attributes: [
           { key: "env", value: "ci" },
           { value: "smoke" },
         ],
-        businessPath: "Checkout/Cart",
+        behavior: "Checkout/Cart",
       };
 
       const response = await client.createTest({ body: request });
@@ -108,32 +108,32 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           id: request.id,
           entityType: type,
-          title: request.title,
+          name: request.name,
           startedTimestamp: request.startedTimestamp.toISOString(),
           finishedTimestamp: request.finishedTimestamp.toISOString(),
           statusId: request.statusId,
           launchId: launch.id,
-          arguments: request.arguments,
-          externalArguments: request.externalArguments,
-          argumentsHash: request.argumentsHash,
-          correlationId: request.correlationId,
-          externalArgumentsHash: request.externalArgumentsHash,
+          parameters: request.parameters,
+          externalParameters: request.externalParameters,
+          parametersHash: request.parametersHash,
+          testCaseId: request.testCaseId,
+          externalParametersHash: request.externalParametersHash,
           attributes: request.attributes,
-          businessPath: "Checkout/Cart",
-          codeLanguage: "",
-          codePath: "",
+          behavior: "Checkout/Cart",
+          language: "",
+          codeRef: "",
         },
       });
     });
 
-    test("correlationId is different for different names if not provided", async () => {
+    test("testCaseId is different for different names if not provided", async () => {
       const launch = await generator.launches.create();
 
       const test1 = await client.createTest({
         body: {
           id: newUuidV7(),
           entityType: type,
-          title: "Test1",
+          name: "Test1",
           launchId: launch.id,
           startedTimestamp: new Date("2024-07-21T06:52:32Z"),
         },
@@ -145,7 +145,7 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           id: newUuidV7(),
           entityType: type,
-          title: "Test2",
+          name: "Test2",
           launchId: launch.id,
           startedTimestamp: new Date("2024-07-21T06:52:32Z"),
         },
@@ -153,18 +153,18 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
 
       expect_toBe(test2.status, 201);
 
-      expect(test1.body.correlationId).not.toEqual(test2.body.correlationId);
+      expect(test1.body.testCaseId).not.toEqual(test2.body.testCaseId);
     });
 
-    test("with arguments, but without argumentsHash", async () => {
+    test("with parameters, but without parametersHash", async () => {
       const launch = await generator.launches.create();
       const request: CreateTestRequestBody = {
         id: newUuidV7(),
-        title: "New test",
+        name: "New test",
         entityType: type,
         startedTimestamp: new Date("2024-07-21T06:52:32Z"),
         launchId: launch.id,
-        arguments: [
+        parameters: [
           {
             name: "Argument1",
             type: "String",
@@ -186,10 +186,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         body: {
           id: request.id,
           entityType: type,
-          title: "New test",
+          name: "New test",
           startedTimestamp: request.startedTimestamp.toISOString(),
           launchId: launch.id,
-          arguments: [
+          parameters: [
             {
               name: "Argument1",
               type: "String",
@@ -201,18 +201,18 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
               value: "value2",
             },
           ],
-          argumentsHash: "d5a4cc62-597d-4a85-6860-b5cbea7b529e",
-          correlationId: "a82e0cae-7b09-c036-14ef-82daed8fa042",
-          externalArgumentsHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
+          parametersHash: "d5a4cc62-597d-4a85-6860-b5cbea7b529e",
+          testCaseId: "a82e0cae-7b09-c036-14ef-82daed8fa042",
+          externalParametersHash: "bbb93ef2-6e3c-101f-f11c-dd21cab08a94",
           attributes: [],
-          businessPath: "",
-          codeLanguage: "",
-          codePath: "",
+          behavior: "",
+          language: "",
+          codeRef: "",
         },
       });
     });
 
-    test("arguments hash is same for same arguments", async () => {
+    test("parameters hash is same for same parameters", async () => {
       const testsGenerator = generator.tests;
       const testsArguments: Argument[] = [
         {
@@ -229,17 +229,17 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
 
       const first = await testsGenerator.create({
         entityType: type,
-        arguments: testsArguments,
+        parameters: testsArguments,
       });
       const second = await testsGenerator.create({
         entityType: type,
-        arguments: testsArguments,
+        parameters: testsArguments,
       });
 
-      expect(first.argumentsHash).toEqual(second.argumentsHash);
+      expect(first.parametersHash).toEqual(second.parametersHash);
     });
 
-    test("arguments hash is different for different arguments", async () => {
+    test("parameters hash is different for different parameters", async () => {
       const testsGenerator = generator.tests;
       const testsArguments1: Argument[] = [
         {
@@ -269,14 +269,14 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
 
       const first = await testsGenerator.create({
         entityType: type,
-        arguments: testsArguments1,
+        parameters: testsArguments1,
       });
       const second = await testsGenerator.create({
         entityType: type,
-        arguments: testsArguments2,
+        parameters: testsArguments2,
       });
 
-      expect(first.argumentsHash).not.toEqual(second.argumentsHash);
+      expect(first.parametersHash).not.toEqual(second.parametersHash);
     });
   }),
 );
@@ -284,6 +284,6 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
 type CreateTestRequestBodyRequiredFields =
   RemoveNullishProps<CreateTestRequestBody>;
 type CreateTestRequestBodyAllFieldsRequired = Required<CreateTestRequestBody>;
-type Argument = NonNullable<CreateTestRequestBody["arguments"]>[0];
+type Argument = NonNullable<CreateTestRequestBody["parameters"]>[0];
 type CreateTestRequestBody = CreateTestRequest["body"];
 type CreateTestRequest = { body: NonNullable<CreateTestData["body"]> };

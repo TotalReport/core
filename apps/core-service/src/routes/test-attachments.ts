@@ -118,7 +118,7 @@ const toResponse = (attachment: TestAttachmentEntity) => ({
   id: attachment.id,
   testId: attachment.testId,
   launchId: attachment.launchId,
-  correlationId: attachment.correlationId,
+  testCaseId: attachment.testCaseId,
   testStartedTimestamp: attachment.testStartedTimestamp.toISOString(),
   name: attachment.name,
   contentType: attachment.contentType,

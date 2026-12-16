@@ -235,50 +235,50 @@ export const buildTestsFilterPath = ({
 };
 
 export type TestsIdentityFilterLinkParams = {
-  correlationId: string;
-  argumentsHash?: string;
-  externalArgumentsHash?: string;
+  testCaseId: string;
+  parametersHash?: string;
+  externalParametersHash?: string;
 };
 
 /**
  * Build a /tests deep-link by identity fields.
  * Does not enable uniqueness dedupe — returns the full matching list (history).
  * - correlation only
- * - correlation + argumentsHash (params)
- * - those plus externalArgumentsHash (overall)
+ * - correlation + parametersHash (params)
+ * - those plus externalParametersHash (overall)
  */
 export const buildTestsIdentityFilterPath = ({
-  correlationId,
-  argumentsHash,
-  externalArgumentsHash,
+  testCaseId,
+  parametersHash,
+  externalParametersHash,
 }: TestsIdentityFilterLinkParams): string => {
   const params = new URLSearchParams();
-  params.set('correlationId', correlationId);
-  if (argumentsHash) {
-    params.set('argumentsHash', argumentsHash);
+  params.set('testCaseId', testCaseId);
+  if (parametersHash) {
+    params.set('parametersHash', parametersHash);
   }
-  if (externalArgumentsHash) {
-    params.set('externalArgumentsHash', externalArgumentsHash);
+  if (externalParametersHash) {
+    params.set('externalParametersHash', externalParametersHash);
   }
   return `/tests?${params.toString()}`;
 };
 
 export type TestsUniquenessFilterLinkParams = {
   mode: 'params' | 'overall';
-  correlationId: string;
-  argumentsHash: string;
-  externalArgumentsHash?: string;
+  testCaseId: string;
+  parametersHash: string;
+  externalParametersHash?: string;
 };
 
 export const buildTestsUniquenessFilterPath = ({
   mode,
-  correlationId,
-  argumentsHash,
-  externalArgumentsHash,
+  testCaseId,
+  parametersHash,
+  externalParametersHash,
 }: TestsUniquenessFilterLinkParams): string =>
   buildTestsIdentityFilterPath({
-    correlationId,
-    argumentsHash,
-    externalArgumentsHash:
-      mode === 'overall' ? externalArgumentsHash : undefined,
+    testCaseId,
+    parametersHash,
+    externalParametersHash:
+      mode === 'overall' ? externalParametersHash : undefined,
   });

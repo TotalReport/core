@@ -22,7 +22,7 @@ Teams compose their own reporting workspace: each squad installs or authors **da
 
 1. **Register** — id, name, version, compatible host range.
 2. **Declare** — which dashboard slots it fills (e.g. `launch-overview`, `project-home`, `test-side-panel`).
-3. **Fetch** — use host-injected API client + context (`projectId`, `launchId`, `correlationId`, date range).
+3. **Fetch** — use host-injected API client + context (`projectId`, `launchId`, `testCaseId`, date range).
 4. **Render** — React component returned from the plugin entry; host supplies layout chrome and auth.
 
 ## Host responsibilities

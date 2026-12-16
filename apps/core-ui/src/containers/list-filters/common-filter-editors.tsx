@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input.js';
 import { FilterEditorShell } from '@/containers/list-filters/filter-editor-shell.jsx';
 
 type TitleCapableFilters = {
-  'title~cnt'?: string;
+  'name~cnt'?: string;
 };
 
 type AttrCapableFilters = {
@@ -22,19 +22,19 @@ export function TitleContainsFilterEditor<
   close: () => void;
 }) {
   const [filterValue, setFilterValue] = useState(
-    value?.['title~cnt'] ? value['title~cnt'] : '',
+    value?.['name~cnt'] ? value['name~cnt'] : '',
   );
 
   return (
     <FilterEditorShell
-      title="Title"
+      title="Name"
       onClose={close}
       onClear={() => setFilterValue('')}
-      onApply={() => apply({ ...value, 'title~cnt': filterValue || undefined })}
+      onApply={() => apply({ ...value, 'name~cnt': filterValue || undefined })}
     >
       <Input
         type="text"
-        placeholder="Filter by title..."
+        placeholder="Filter by name..."
         value={filterValue}
         onChange={e => setFilterValue(e.target.value)}
       />

@@ -17,7 +17,7 @@ describe("launches", () => {
   test("read launch by id", async () => {
     const request = {
       id: newUuidV7(),
-      title: "Launch 2",
+      name: "Launch 2",
       createdTimestamp: new Date("2024-07-21T06:52:32Z"),
       startedTimestamp: new Date("2024-07-21T06:52:35Z"),
       finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
@@ -38,7 +38,7 @@ describe("launches", () => {
       status: 200,
       body: {
         id: launchId,
-        title: request.title,
+        name: request.name,
         startedTimestamp: request.startedTimestamp.toISOString(),
         finishedTimestamp: request.finishedTimestamp.toISOString(),
         attributes: [],
@@ -48,12 +48,12 @@ describe("launches", () => {
 
   test("patch launch all fields", async () => {
     const launch = await generator.launches.create({
-      title: "Launch 1",
+      name: "Launch 1",
       startedTimestamp: new Date("2024-07-21T06:52:35Z"),
       finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
     });
     const patchRequest = {
-      title: "Launch 2",
+      name: "Launch 2",
       createdTimestamp: new Date("2024-08-21T06:47:32Z"),
       startedTimestamp: new Date("2024-08-21T06:51:35Z"),
       finishedTimestamp: new Date("2024-08-21T06:52:21Z"),
@@ -69,7 +69,7 @@ describe("launches", () => {
       status: 200,
       body: {
         id: launch.id,
-        title: patchRequest.title,
+        name: patchRequest.name,
         startedTimestamp: patchRequest.startedTimestamp.toISOString(),
         finishedTimestamp: patchRequest.finishedTimestamp.toISOString(),
         attributes: [],

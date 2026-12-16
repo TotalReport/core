@@ -33,7 +33,7 @@ interface LaunchesListContainerProps {
 export default function LaunchesListContainer({
   pagination: { page, pageSize, setPage, setPageSize },
   selection: { selectedId, onSelect },
-  filters: { 'title~cnt': titleContains, attr },
+  filters: { 'name~cnt': titleContains, attr },
   onAttributeClick,
 }: LaunchesListContainerProps) {
   const launchesQuery = useFindLaunches({
@@ -100,7 +100,7 @@ function LaunchesListItem({
 
   return (
     <SelectableListRow
-      title={launch.title}
+      title={launch.name}
       leading={
         <Rocket
           className="size-3.5 shrink-0 text-muted-foreground"
