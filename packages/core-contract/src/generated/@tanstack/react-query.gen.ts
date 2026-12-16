@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { createCodeLanguage, createLaunch, createTest, createTestStep, deleteCodeLanguage, deleteLaunch, deleteTest, deleteTestStep, findBusinessTree, findCodeLanguages, findCodeTree, findLaunches, findLaunchesCount, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, oauthCallback, type Options, patchCodeLanguage, patchLaunch, patchTest, patchTestStep, readCodeLanguage, readLaunch, readTest, readTestStatus, readTestStatusGroup, readTestStep, refreshToken, register } from '../sdk.gen.js';
-import type { CreateCodeLanguageData, CreateCodeLanguageResponse, CreateLaunchData, CreateLaunchResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteLaunchData, DeleteLaunchError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindBusinessTreeData, FindBusinessTreeResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindCodeTreeData, FindCodeTreeResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse } from '../types.gen.js';
+import { createArtifactType, createCodeLanguage, createLaunch, createTest, createTestArtifact, createTestStep, deleteArtifactType, deleteCodeLanguage, deleteLaunch, deleteTest, deleteTestArtifact, deleteTestStep, findArtifactTypes, findBusinessTree, findCodeLanguages, findCodeTree, findLaunches, findLaunchesCount, findTestArtifacts, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, oauthCallback, type Options, patchArtifactType, patchCodeLanguage, patchLaunch, patchTest, patchTestStep, readArtifactType, readCodeLanguage, readLaunch, readTest, readTestArtifact, readTestStatus, readTestStatusGroup, readTestStep, refreshToken, register } from '../sdk.gen.js';
+import type { CreateArtifactTypeData, CreateArtifactTypeResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateLaunchData, CreateLaunchResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteLaunchData, DeleteLaunchError, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindBusinessTreeData, FindBusinessTreeResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindCodeTreeData, FindCodeTreeResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -495,6 +495,193 @@ export const findTestStatusGroupsOptions = (options?: Options<FindTestStatusGrou
         return data;
     },
     queryKey: findTestStatusGroupsQueryKey(options)
+});
+
+export const findArtifactTypesQueryKey = (options?: Options<FindArtifactTypesData>) => createQueryKey('findArtifactTypes', options);
+
+/**
+ * List artifact types.
+ */
+export const findArtifactTypesOptions = (options?: Options<FindArtifactTypesData>) => queryOptions<FindArtifactTypesResponse, DefaultError, FindArtifactTypesResponse, ReturnType<typeof findArtifactTypesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findArtifactTypes({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findArtifactTypesQueryKey(options)
+});
+
+/**
+ * Declare an artifact type.
+ */
+export const createArtifactTypeMutation = (options?: Partial<Options<CreateArtifactTypeData>>): UseMutationOptions<CreateArtifactTypeResponse, DefaultError, Options<CreateArtifactTypeData>> => {
+    const mutationOptions: UseMutationOptions<CreateArtifactTypeResponse, DefaultError, Options<CreateArtifactTypeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createArtifactType({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete an artifact type that no artifact uses.
+ */
+export const deleteArtifactTypeMutation = (options?: Partial<Options<DeleteArtifactTypeData>>): UseMutationOptions<unknown, DeleteArtifactTypeError, Options<DeleteArtifactTypeData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DeleteArtifactTypeError, Options<DeleteArtifactTypeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteArtifactType({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readArtifactTypeQueryKey = (options: Options<ReadArtifactTypeData>) => createQueryKey('readArtifactType', options);
+
+/**
+ * Read an artifact type.
+ */
+export const readArtifactTypeOptions = (options: Options<ReadArtifactTypeData>) => queryOptions<ReadArtifactTypeResponse, ReadArtifactTypeError, ReadArtifactTypeResponse, ReturnType<typeof readArtifactTypeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readArtifactType({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readArtifactTypeQueryKey(options)
+});
+
+/**
+ * Update an artifact type title.
+ */
+export const patchArtifactTypeMutation = (options?: Partial<Options<PatchArtifactTypeData>>): UseMutationOptions<PatchArtifactTypeResponse, PatchArtifactTypeError, Options<PatchArtifactTypeData>> => {
+    const mutationOptions: UseMutationOptions<PatchArtifactTypeResponse, PatchArtifactTypeError, Options<PatchArtifactTypeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await patchArtifactType({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const findTestArtifactsQueryKey = (options?: Options<FindTestArtifactsData>) => createQueryKey('findTestArtifacts', options);
+
+/**
+ * Find test artifacts.
+ */
+export const findTestArtifactsOptions = (options?: Options<FindTestArtifactsData>) => queryOptions<FindTestArtifactsResponse, DefaultError, FindTestArtifactsResponse, ReturnType<typeof findTestArtifactsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findTestArtifacts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findTestArtifactsQueryKey(options)
+});
+
+export const findTestArtifactsInfiniteQueryKey = (options?: Options<FindTestArtifactsData>): QueryKey<Options<FindTestArtifactsData>> => createQueryKey('findTestArtifacts', options, true);
+
+/**
+ * Find test artifacts.
+ */
+export const findTestArtifactsInfiniteOptions = (options?: Options<FindTestArtifactsData>) => {
+    const opts = infiniteQueryOptions<FindTestArtifactsResponse, DefaultError, InfiniteData<FindTestArtifactsResponse>, QueryKey<Options<FindTestArtifactsData>>, number | null | Pick<QueryKey<Options<FindTestArtifactsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<FindTestArtifactsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await findTestArtifacts({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: findTestArtifactsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create a test artifact.
+ */
+export const createTestArtifactMutation = (options?: Partial<Options<CreateTestArtifactData>>): UseMutationOptions<CreateTestArtifactResponse, CreateTestArtifactError, Options<CreateTestArtifactData>> => {
+    const mutationOptions: UseMutationOptions<CreateTestArtifactResponse, CreateTestArtifactError, Options<CreateTestArtifactData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createTestArtifact({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a test artifact.
+ */
+export const deleteTestArtifactMutation = (options?: Partial<Options<DeleteTestArtifactData>>): UseMutationOptions<unknown, DeleteTestArtifactError, Options<DeleteTestArtifactData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DeleteTestArtifactError, Options<DeleteTestArtifactData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteTestArtifact({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readTestArtifactQueryKey = (options: Options<ReadTestArtifactData>) => createQueryKey('readTestArtifact', options);
+
+/**
+ * Read a test artifact by id.
+ */
+export const readTestArtifactOptions = (options: Options<ReadTestArtifactData>) => queryOptions<ReadTestArtifactResponse, ReadTestArtifactError, ReadTestArtifactResponse, ReturnType<typeof readTestArtifactQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readTestArtifact({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readTestArtifactQueryKey(options)
 });
 
 export const findCodeLanguagesQueryKey = (options?: Options<FindCodeLanguagesData>) => createQueryKey('findCodeLanguages', options);

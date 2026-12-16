@@ -4,6 +4,12 @@ export class ValidationError extends Error {
   }
 }
 
+export class ConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+  }
+}
+
 export class InvalidBusinessPathError extends ValidationError {
   constructor(message: string) {
     super(message);

@@ -2019,6 +2019,274 @@ paths:
                 required:
                   - items
       operationId: findTestStatusGroups
+  /v1/artifact-types:
+    get:
+      summary: List artifact types.
+      tags: []
+      parameters: []
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ArtifactType"
+                required:
+                  - items
+      operationId: findArtifactTypes
+    post:
+      summary: Declare an artifact type.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtifactTypeWrite"
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactType"
+      operationId: createArtifactType
+  /v1/artifact-types/{id}:
+    get:
+      summary: Read an artifact type.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+            pattern: "^[a-z][a-z0-9-]{0,31}$"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactType"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readArtifactType
+    patch:
+      summary: Update an artifact type title.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+            pattern: "^[a-z][a-z0-9-]{0,31}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtifactTypePatch"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactType"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: patchArtifactType
+    delete:
+      summary: Delete an artifact type that no artifact uses.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+            pattern: "^[a-z][a-z0-9-]{0,31}$"
+      responses:
+        "204":
+          description: "204"
+          content:
+            application/json:
+              schema: {}
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteArtifactType
+  /v1/test-artifacts:
+    post:
+      summary: Create a test artifact.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestArtifactWrite"
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestArtifact"
+        "409":
+          description: Artifact with this id already exists.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+      operationId: createTestArtifact
+    get:
+      summary: Find test artifacts.
+      tags: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            default: 10
+            type: integer
+            nullable: true
+        - name: offset
+          in: query
+          schema:
+            default: 0
+            type: integer
+            nullable: true
+        - name: typeId
+          in: query
+          description: Filter by artifact type id.
+          schema:
+            type: string
+            maxLength: 32
+            pattern: "^[a-z][a-z0-9-]{0,31}$"
+        - name: testId
+          in: query
+          description: Filter by parent test id.
+          schema:
+            type: string
+            format: uuid
+        - name: attr
+          in: query
+          description: Filter by artifact attributes. Use `key=value` or a bare `value`
+            (tag analog). Repeated values are AND-ed.
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                      limit:
+                        type: integer
+                      offset:
+                        type: integer
+                    required:
+                      - total
+                      - limit
+                      - offset
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TestArtifact"
+                required:
+                  - pagination
+                  - items
+      operationId: findTestArtifacts
+  /v1/test-artifacts/{id}:
+    get:
+      summary: Read a test artifact by id.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestArtifact"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readTestArtifact
+    delete:
+      summary: Delete a test artifact.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: "204"
+          content:
+            application/json:
+              schema: {}
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteTestArtifact
   /v1/code-languages:
     get:
       summary: List code language notations.
@@ -2655,6 +2923,152 @@ info:
     `pnpm generate`.
 components:
   schemas:
+    Attribute:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: Attribute key. Omit for a value-only tag analog.
+        value:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: Attribute value. Required.
+      required:
+        - value
+    ArtifactType:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+          description: Stable slug used as typeId when creating and searching artifacts.
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+        schema:
+          type: object
+          additionalProperties: true
+          description: JSON Schema that validates artifact payloads. Root type must be object.
+        createdTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - schema
+        - createdTimestamp
+    ArtifactTypeWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+        schema:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - title
+        - schema
+    ArtifactTypePatch:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+        - title
+    TestArtifact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        testId:
+          type: string
+          format: uuid
+        launchId:
+          type: string
+          format: uuid
+        correlationId:
+          type: string
+          format: uuid
+        testStartedTimestamp:
+          type: string
+          format: date-time
+        typeId:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        payload:
+          type: object
+          additionalProperties: true
+        attributes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attribute"
+        createdTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - testId
+        - launchId
+        - correlationId
+        - testStartedTimestamp
+        - typeId
+        - name
+        - payload
+        - attributes
+        - createdTimestamp
+    TestArtifactWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-provided artifact ID (must be UUIDv7).
+        testId:
+          type: string
+          format: uuid
+        typeId:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        payload:
+          type: object
+          additionalProperties: true
+        attributes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attribute"
+          description: Custom key=value labels on this artifact. Required; use [] for none.
+      required:
+        - id
+        - testId
+        - typeId
+        - name
+        - payload
+        - attributes
     CodeLanguage:
       type: object
       properties:

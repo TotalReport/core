@@ -2,7 +2,7 @@ import bodyParser from "body-parser";
 import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import * as OpenApiValidator from "express-openapi-validator";
-import { ValidationError } from "./errors/errors.js";
+import { ConflictError, ValidationError } from "./errors/errors.js";
 import { healthCheckRoute, setApiStarted } from "./routes/healthcheck.js";
 import {
   createLaunchRoute,
@@ -15,12 +15,25 @@ import {
 import { openapiSchema, openapiSpecPath } from "./routes/openapi_schema.js";
 import { authMiddleware } from "./middleware/auth.js";
 import {
+  createArtifactTypeRoute,
+  deleteArtifactTypeRoute,
+  findArtifactTypesRoute,
+  patchArtifactTypeRoute,
+  readArtifactTypeRoute,
+} from "./routes/artifact-types.js";
+import {
   createCodeLanguageRoute,
   deleteCodeLanguageRoute,
   findCodeLanguagesRoute,
   patchCodeLanguageRoute,
   readCodeLanguageRoute,
 } from "./routes/code-languages.js";
+import {
+  createTestArtifactRoute,
+  deleteTestArtifactRoute,
+  findTestArtifactsRoute,
+  readTestArtifactRoute,
+} from "./routes/test-artifacts.js";
 import {
   findTestStatusGroupsRoute,
   findTestStatusesRoute,
@@ -108,6 +121,17 @@ app.get("/v1/test-steps/:id", wrapRoute(readTestStepRoute));
 app.patch("/v1/test-steps/:id", wrapRoute(patchTestStepRoute));
 app.delete("/v1/test-steps/:id", wrapRoute(deleteTestStepRoute));
 
+app.get("/v1/artifact-types", wrapRoute(findArtifactTypesRoute));
+app.post("/v1/artifact-types", wrapRoute(createArtifactTypeRoute));
+app.get("/v1/artifact-types/:id", wrapRoute(readArtifactTypeRoute));
+app.patch("/v1/artifact-types/:id", wrapRoute(patchArtifactTypeRoute));
+app.delete("/v1/artifact-types/:id", wrapRoute(deleteArtifactTypeRoute));
+
+app.post("/v1/test-artifacts", wrapRoute(createTestArtifactRoute));
+app.get("/v1/test-artifacts", wrapRoute(findTestArtifactsRoute));
+app.get("/v1/test-artifacts/:id", wrapRoute(readTestArtifactRoute));
+app.delete("/v1/test-artifacts/:id", wrapRoute(deleteTestArtifactRoute));
+
 app.get("/v1/code-languages", wrapRoute(findCodeLanguagesRoute));
 app.post("/v1/code-languages", wrapRoute(createCodeLanguageRoute));
 app.get("/v1/code-languages/:id", wrapRoute(readCodeLanguageRoute));
@@ -130,6 +154,11 @@ app.get("/v1/auth/providers", wrapRoute(getProvidersRoute));
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   if (err instanceof ValidationError) {
     res.status(400).send({ message: err.message });
+    return;
+  }
+
+  if (err instanceof ConflictError) {
+    res.status(409).send({ message: err.message });
     return;
   }
 

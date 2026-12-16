@@ -2,7 +2,9 @@ import { BUILTIN_CODE_LANGUAGES } from "@total-report/core-contract/code-path";
 import { FIXTURE_IDS } from "@/storybook/fixtures/ids.js";
 import { statusHandlers } from "@/storybook/fixtures/statuses.js";
 import {
+  emptyTestArtifacts,
   emptyTests,
+  sampleTestArtifacts,
   sampleTestDetail,
   sampleTestSteps,
   sampleTests,
@@ -59,6 +61,7 @@ export function testDetailSuccessHandlers() {
     }),
     apiMock.readTest(FIXTURE_IDS.testDetail, sampleTestDetail),
     apiMock.findTestSteps(FIXTURE_IDS.testDetail, sampleTestSteps),
+    apiMock.findTestArtifacts(FIXTURE_IDS.testDetail, sampleTestArtifacts),
   ];
 }
 

@@ -27,5 +27,6 @@ The test entities have the next characteristics:
 11. Attributes — custom `key=value` labels (key optional; see [`05-attributes.md`](./05-attributes.md))
 12. Business path — slash-separated business ancestry for the Business tree (see [`06-business-path.md`](./06-business-path.md))
 13. Code path — language-specific source location for the code tree (see [`07-code-path.md`](./07-code-path.md))
+14. Artifacts — typed JSON measurements attached to the test and searchable on their own (see [`08-artifacts.md`](./08-artifacts.md))
 
 Every argument or external argument has a name, a type, and a value.

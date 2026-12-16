@@ -2,6 +2,50 @@
 
 import { z } from 'zod';
 
+export const zAttribute = z.object({
+    key: z.string().min(1).max(256).optional(),
+    value: z.string().min(1).max(256)
+});
+
+export const zArtifactType = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    title: z.string().min(1).max(256),
+    schema: z.record(z.unknown()),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zArtifactTypeWrite = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    title: z.string().min(1).max(256),
+    schema: z.record(z.unknown())
+});
+
+export const zArtifactTypePatch = z.object({
+    title: z.string().min(1).max(256)
+});
+
+export const zTestArtifact = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    launchId: z.string().uuid(),
+    correlationId: z.string().uuid(),
+    testStartedTimestamp: z.string().datetime(),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    name: z.string().min(1).max(256),
+    payload: z.record(z.unknown()),
+    attributes: z.array(zAttribute),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zTestArtifactWrite = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    name: z.string().min(1).max(256),
+    payload: z.record(z.unknown()),
+    attributes: z.array(zAttribute)
+});
+
 export const zCodeLanguage = z.object({
     id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
     label: z.string().min(1).max(64),
@@ -700,6 +744,87 @@ export const zFindTestStatusGroupsResponse = z.object({
         color: z.string()
     }))
 });
+
+/**
+ * 200
+ */
+export const zFindArtifactTypesResponse = z.object({
+    items: z.array(zArtifactType)
+});
+
+export const zCreateArtifactTypeBody = zArtifactTypeWrite;
+
+/**
+ * 201
+ */
+export const zCreateArtifactTypeResponse = zArtifactType;
+
+export const zDeleteArtifactTypePath = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/)
+});
+
+export const zReadArtifactTypePath = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/)
+});
+
+/**
+ * 200
+ */
+export const zReadArtifactTypeResponse = zArtifactType;
+
+export const zPatchArtifactTypeBody = zArtifactTypePatch;
+
+export const zPatchArtifactTypePath = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/)
+});
+
+/**
+ * 200
+ */
+export const zPatchArtifactTypeResponse = zArtifactType;
+
+export const zFindTestArtifactsQuery = z.object({
+    limit: z.number().int().nullish().default(10),
+    offset: z.number().int().nullish().default(0),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/).optional(),
+    testId: z.string().uuid().optional(),
+    attr: z.union([
+        z.string(),
+        z.array(z.string())
+    ]).optional()
+});
+
+/**
+ * 200
+ */
+export const zFindTestArtifactsResponse = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zTestArtifact)
+});
+
+export const zCreateTestArtifactBody = zTestArtifactWrite;
+
+/**
+ * 201
+ */
+export const zCreateTestArtifactResponse = zTestArtifact;
+
+export const zDeleteTestArtifactPath = z.object({
+    id: z.string().uuid()
+});
+
+export const zReadTestArtifactPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zReadTestArtifactResponse = zTestArtifact;
 
 /**
  * 200

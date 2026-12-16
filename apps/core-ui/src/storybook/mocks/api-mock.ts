@@ -3,6 +3,7 @@ import type {
   FindCodeTreeResponse,
   FindLaunchesCountResponse,
   FindLaunchesResponse,
+  FindTestArtifactsResponse,
   FindTestEntitiesCountsByStatusesResponse,
   FindTestStepsResponse,
   FindTestsResponse,
@@ -96,6 +97,35 @@ export class ApiMock {
         return HttpResponse.json({});
       },
     );
+  }
+
+  findTestArtifacts(testId: string, response: FindTestArtifactsResponse) {
+    return http.get(this.url('/v1/test-artifacts'), ({ request }) => {
+      const url = new URL(request.url);
+      if (!matchQuery(url, { testId })) return;
+      return HttpResponse.json(response);
+    });
+  }
+
+  findTestArtifactsInfinite(testId: string) {
+    return http.get(this.url('/v1/test-artifacts'), async ({ request }) => {
+      const url = new URL(request.url);
+      if (!matchQuery(url, { testId })) return;
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
+  }
+
+  findTestArtifactsCustom(
+    testId: string,
+    responseCode: number,
+    responseBody: JsonBody = null,
+  ) {
+    return http.get(this.url('/v1/test-artifacts'), ({ request }) => {
+      const url = new URL(request.url);
+      if (!matchQuery(url, { testId })) return;
+      return HttpResponse.json(responseBody, { status: responseCode });
+    });
   }
 
   findTestSteps(testId: string, response: FindTestStepsResponse) {

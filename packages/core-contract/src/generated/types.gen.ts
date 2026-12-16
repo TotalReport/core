@@ -4,6 +4,76 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type Attribute = {
+    /**
+     * Attribute key. Omit for a value-only tag analog.
+     */
+    key?: string;
+    /**
+     * Attribute value. Required.
+     */
+    value: string;
+};
+
+export type ArtifactType = {
+    /**
+     * Stable slug used as typeId when creating and searching artifacts.
+     */
+    id: string;
+    title: string;
+    /**
+     * JSON Schema that validates artifact payloads. Root type must be object.
+     */
+    schema: {
+        [key: string]: unknown;
+    };
+    createdTimestamp: string;
+};
+
+export type ArtifactTypeWrite = {
+    id: string;
+    title: string;
+    schema: {
+        [key: string]: unknown;
+    };
+};
+
+export type ArtifactTypePatch = {
+    title: string;
+};
+
+export type TestArtifact = {
+    id: string;
+    testId: string;
+    launchId: string;
+    correlationId: string;
+    testStartedTimestamp: string;
+    typeId: string;
+    name: string;
+    payload: {
+        [key: string]: unknown;
+    };
+    attributes: Array<Attribute>;
+    createdTimestamp: string;
+};
+
+export type TestArtifactWrite = {
+    /**
+     * Client-provided artifact ID (must be UUIDv7).
+     */
+    id: string;
+    testId: string;
+    typeId: string;
+    name: string;
+    payload: {
+        [key: string]: unknown;
+    };
+    /**
+     * Custom key=value labels on this artifact. Required; use [] for none.
+     */
+    attributes: Array<Attribute>;
+};
+
 export type CodeLanguage = {
     id: string;
     label: string;
@@ -1224,6 +1294,246 @@ export type FindTestStatusGroupsResponses = {
 };
 
 export type FindTestStatusGroupsResponse = FindTestStatusGroupsResponses[keyof FindTestStatusGroupsResponses];
+
+export type FindArtifactTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/artifact-types';
+};
+
+export type FindArtifactTypesResponses = {
+    /**
+     * 200
+     */
+    200: {
+        items: Array<ArtifactType>;
+    };
+};
+
+export type FindArtifactTypesResponse = FindArtifactTypesResponses[keyof FindArtifactTypesResponses];
+
+export type CreateArtifactTypeData = {
+    body: ArtifactTypeWrite;
+    path?: never;
+    query?: never;
+    url: '/v1/artifact-types';
+};
+
+export type CreateArtifactTypeResponses = {
+    /**
+     * 201
+     */
+    201: ArtifactType;
+};
+
+export type CreateArtifactTypeResponse = CreateArtifactTypeResponses[keyof CreateArtifactTypeResponses];
+
+export type DeleteArtifactTypeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/artifact-types/{id}';
+};
+
+export type DeleteArtifactTypeErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteArtifactTypeError = DeleteArtifactTypeErrors[keyof DeleteArtifactTypeErrors];
+
+export type DeleteArtifactTypeResponses = {
+    /**
+     * 204
+     */
+    204: unknown;
+};
+
+export type ReadArtifactTypeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/artifact-types/{id}';
+};
+
+export type ReadArtifactTypeErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadArtifactTypeError = ReadArtifactTypeErrors[keyof ReadArtifactTypeErrors];
+
+export type ReadArtifactTypeResponses = {
+    /**
+     * 200
+     */
+    200: ArtifactType;
+};
+
+export type ReadArtifactTypeResponse = ReadArtifactTypeResponses[keyof ReadArtifactTypeResponses];
+
+export type PatchArtifactTypeData = {
+    body: ArtifactTypePatch;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/artifact-types/{id}';
+};
+
+export type PatchArtifactTypeErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type PatchArtifactTypeError = PatchArtifactTypeErrors[keyof PatchArtifactTypeErrors];
+
+export type PatchArtifactTypeResponses = {
+    /**
+     * 200
+     */
+    200: ArtifactType;
+};
+
+export type PatchArtifactTypeResponse = PatchArtifactTypeResponses[keyof PatchArtifactTypeResponses];
+
+export type FindTestArtifactsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number | null;
+        offset?: number | null;
+        /**
+         * Filter by artifact type id.
+         */
+        typeId?: string;
+        /**
+         * Filter by parent test id.
+         */
+        testId?: string;
+        /**
+         * Filter by artifact attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
+         */
+        attr?: string | Array<string>;
+    };
+    url: '/v1/test-artifacts';
+};
+
+export type FindTestArtifactsResponses = {
+    /**
+     * 200
+     */
+    200: {
+        pagination: {
+            total: number;
+            limit: number;
+            offset: number;
+        };
+        items: Array<TestArtifact>;
+    };
+};
+
+export type FindTestArtifactsResponse = FindTestArtifactsResponses[keyof FindTestArtifactsResponses];
+
+export type CreateTestArtifactData = {
+    body: TestArtifactWrite;
+    path?: never;
+    query?: never;
+    url: '/v1/test-artifacts';
+};
+
+export type CreateTestArtifactErrors = {
+    /**
+     * Artifact with this id already exists.
+     */
+    409: {
+        message?: string;
+    };
+};
+
+export type CreateTestArtifactError = CreateTestArtifactErrors[keyof CreateTestArtifactErrors];
+
+export type CreateTestArtifactResponses = {
+    /**
+     * 201
+     */
+    201: TestArtifact;
+};
+
+export type CreateTestArtifactResponse = CreateTestArtifactResponses[keyof CreateTestArtifactResponses];
+
+export type DeleteTestArtifactData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/test-artifacts/{id}';
+};
+
+export type DeleteTestArtifactErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteTestArtifactError = DeleteTestArtifactErrors[keyof DeleteTestArtifactErrors];
+
+export type DeleteTestArtifactResponses = {
+    /**
+     * 204
+     */
+    204: unknown;
+};
+
+export type ReadTestArtifactData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/test-artifacts/{id}';
+};
+
+export type ReadTestArtifactErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadTestArtifactError = ReadTestArtifactErrors[keyof ReadTestArtifactErrors];
+
+export type ReadTestArtifactResponses = {
+    /**
+     * 200
+     */
+    200: TestArtifact;
+};
+
+export type ReadTestArtifactResponse = ReadTestArtifactResponses[keyof ReadTestArtifactResponses];
 
 export type FindCodeLanguagesData = {
     body?: never;

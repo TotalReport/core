@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { CreateCodeLanguageData, CreateCodeLanguageResponses, CreateLaunchData, CreateLaunchResponses, CreateTestData, CreateTestResponses, CreateTestStepData, CreateTestStepResponses, DeleteCodeLanguageData, DeleteCodeLanguageErrors, DeleteCodeLanguageResponses, DeleteLaunchData, DeleteLaunchErrors, DeleteLaunchResponses, DeleteTestData, DeleteTestErrors, DeleteTestResponses, DeleteTestStepData, DeleteTestStepErrors, DeleteTestStepResponses, FindBusinessTreeData, FindBusinessTreeResponses, FindCodeLanguagesData, FindCodeLanguagesResponses, FindCodeTreeData, FindCodeTreeResponses, FindLaunchesCountData, FindLaunchesCountResponses, FindLaunchesData, FindLaunchesResponses, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesErrors, FindTestEntitiesCountsByStatusesResponses, FindTestsData, FindTestsResponses, FindTestStatusesData, FindTestStatusesResponses, FindTestStatusGroupsData, FindTestStatusGroupsResponses, FindTestStepsData, FindTestStepsResponses, GetProvidersData, GetProvidersResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, PatchCodeLanguageData, PatchCodeLanguageErrors, PatchCodeLanguageResponses, PatchLaunchData, PatchLaunchErrors, PatchLaunchResponses, PatchTestData, PatchTestErrors, PatchTestResponses, PatchTestStepData, PatchTestStepErrors, PatchTestStepResponses, ReadCodeLanguageData, ReadCodeLanguageErrors, ReadCodeLanguageResponses, ReadLaunchData, ReadLaunchErrors, ReadLaunchResponses, ReadTestData, ReadTestErrors, ReadTestResponses, ReadTestStatusData, ReadTestStatusErrors, ReadTestStatusGroupData, ReadTestStatusGroupErrors, ReadTestStatusGroupResponses, ReadTestStatusResponses, ReadTestStepData, ReadTestStepResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterResponses } from './types.gen.js';
+import type { CreateArtifactTypeData, CreateArtifactTypeResponses, CreateCodeLanguageData, CreateCodeLanguageResponses, CreateLaunchData, CreateLaunchResponses, CreateTestArtifactData, CreateTestArtifactErrors, CreateTestArtifactResponses, CreateTestData, CreateTestResponses, CreateTestStepData, CreateTestStepResponses, DeleteArtifactTypeData, DeleteArtifactTypeErrors, DeleteArtifactTypeResponses, DeleteCodeLanguageData, DeleteCodeLanguageErrors, DeleteCodeLanguageResponses, DeleteLaunchData, DeleteLaunchErrors, DeleteLaunchResponses, DeleteTestArtifactData, DeleteTestArtifactErrors, DeleteTestArtifactResponses, DeleteTestData, DeleteTestErrors, DeleteTestResponses, DeleteTestStepData, DeleteTestStepErrors, DeleteTestStepResponses, FindArtifactTypesData, FindArtifactTypesResponses, FindBusinessTreeData, FindBusinessTreeResponses, FindCodeLanguagesData, FindCodeLanguagesResponses, FindCodeTreeData, FindCodeTreeResponses, FindLaunchesCountData, FindLaunchesCountResponses, FindLaunchesData, FindLaunchesResponses, FindTestArtifactsData, FindTestArtifactsResponses, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesErrors, FindTestEntitiesCountsByStatusesResponses, FindTestsData, FindTestsResponses, FindTestStatusesData, FindTestStatusesResponses, FindTestStatusGroupsData, FindTestStatusGroupsResponses, FindTestStepsData, FindTestStepsResponses, GetProvidersData, GetProvidersResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, PatchArtifactTypeData, PatchArtifactTypeErrors, PatchArtifactTypeResponses, PatchCodeLanguageData, PatchCodeLanguageErrors, PatchCodeLanguageResponses, PatchLaunchData, PatchLaunchErrors, PatchLaunchResponses, PatchTestData, PatchTestErrors, PatchTestResponses, PatchTestStepData, PatchTestStepErrors, PatchTestStepResponses, ReadArtifactTypeData, ReadArtifactTypeErrors, ReadArtifactTypeResponses, ReadCodeLanguageData, ReadCodeLanguageErrors, ReadCodeLanguageResponses, ReadLaunchData, ReadLaunchErrors, ReadLaunchResponses, ReadTestArtifactData, ReadTestArtifactErrors, ReadTestArtifactResponses, ReadTestData, ReadTestErrors, ReadTestResponses, ReadTestStatusData, ReadTestStatusErrors, ReadTestStatusGroupData, ReadTestStatusGroupErrors, ReadTestStatusGroupResponses, ReadTestStatusResponses, ReadTestStepData, ReadTestStepResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -164,6 +164,72 @@ export const patchTestStep = <ThrowOnError extends boolean = false>(options: Opt
  * Find all test status groups.
  */
 export const findTestStatusGroups = <ThrowOnError extends boolean = false>(options?: Options<FindTestStatusGroupsData, ThrowOnError>): RequestResult<FindTestStatusGroupsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindTestStatusGroupsResponses, unknown, ThrowOnError>({ url: '/v1/test-status-groups', ...options });
+
+/**
+ * List artifact types.
+ */
+export const findArtifactTypes = <ThrowOnError extends boolean = false>(options?: Options<FindArtifactTypesData, ThrowOnError>): RequestResult<FindArtifactTypesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindArtifactTypesResponses, unknown, ThrowOnError>({ url: '/v1/artifact-types', ...options });
+
+/**
+ * Declare an artifact type.
+ */
+export const createArtifactType = <ThrowOnError extends boolean = false>(options: Options<CreateArtifactTypeData, ThrowOnError>): RequestResult<CreateArtifactTypeResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateArtifactTypeResponses, unknown, ThrowOnError>({
+    url: '/v1/artifact-types',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete an artifact type that no artifact uses.
+ */
+export const deleteArtifactType = <ThrowOnError extends boolean = false>(options: Options<DeleteArtifactTypeData, ThrowOnError>): RequestResult<DeleteArtifactTypeResponses, DeleteArtifactTypeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteArtifactTypeResponses, DeleteArtifactTypeErrors, ThrowOnError>({ url: '/v1/artifact-types/{id}', ...options });
+
+/**
+ * Read an artifact type.
+ */
+export const readArtifactType = <ThrowOnError extends boolean = false>(options: Options<ReadArtifactTypeData, ThrowOnError>): RequestResult<ReadArtifactTypeResponses, ReadArtifactTypeErrors, ThrowOnError> => (options.client ?? client).get<ReadArtifactTypeResponses, ReadArtifactTypeErrors, ThrowOnError>({ url: '/v1/artifact-types/{id}', ...options });
+
+/**
+ * Update an artifact type title.
+ */
+export const patchArtifactType = <ThrowOnError extends boolean = false>(options: Options<PatchArtifactTypeData, ThrowOnError>): RequestResult<PatchArtifactTypeResponses, PatchArtifactTypeErrors, ThrowOnError> => (options.client ?? client).patch<PatchArtifactTypeResponses, PatchArtifactTypeErrors, ThrowOnError>({
+    url: '/v1/artifact-types/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Find test artifacts.
+ */
+export const findTestArtifacts = <ThrowOnError extends boolean = false>(options?: Options<FindTestArtifactsData, ThrowOnError>): RequestResult<FindTestArtifactsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindTestArtifactsResponses, unknown, ThrowOnError>({ url: '/v1/test-artifacts', ...options });
+
+/**
+ * Create a test artifact.
+ */
+export const createTestArtifact = <ThrowOnError extends boolean = false>(options: Options<CreateTestArtifactData, ThrowOnError>): RequestResult<CreateTestArtifactResponses, CreateTestArtifactErrors, ThrowOnError> => (options.client ?? client).post<CreateTestArtifactResponses, CreateTestArtifactErrors, ThrowOnError>({
+    url: '/v1/test-artifacts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a test artifact.
+ */
+export const deleteTestArtifact = <ThrowOnError extends boolean = false>(options: Options<DeleteTestArtifactData, ThrowOnError>): RequestResult<DeleteTestArtifactResponses, DeleteTestArtifactErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTestArtifactResponses, DeleteTestArtifactErrors, ThrowOnError>({ url: '/v1/test-artifacts/{id}', ...options });
+
+/**
+ * Read a test artifact by id.
+ */
+export const readTestArtifact = <ThrowOnError extends boolean = false>(options: Options<ReadTestArtifactData, ThrowOnError>): RequestResult<ReadTestArtifactResponses, ReadTestArtifactErrors, ThrowOnError> => (options.client ?? client).get<ReadTestArtifactResponses, ReadTestArtifactErrors, ThrowOnError>({ url: '/v1/test-artifacts/{id}', ...options });
 
 /**
  * List code language notations.

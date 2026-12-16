@@ -90,6 +90,15 @@ export const createApiClient = (
     readTestStep: bind(client, sdk.readTestStep as SdkFn),
     patchTestStep: bind(client, sdk.patchTestStep as SdkFn),
     deleteTestStep: bind(client, sdk.deleteTestStep as SdkFn),
+    findArtifactTypes: bind(client, sdk.findArtifactTypes as SdkFn),
+    createArtifactType: bind(client, sdk.createArtifactType as SdkFn),
+    readArtifactType: bind(client, sdk.readArtifactType as SdkFn),
+    patchArtifactType: bind(client, sdk.patchArtifactType as SdkFn),
+    deleteArtifactType: bind(client, sdk.deleteArtifactType as SdkFn),
+    createTestArtifact: bind(client, sdk.createTestArtifact as SdkFn),
+    findTestArtifacts: bind(client, sdk.findTestArtifacts as SdkFn),
+    readTestArtifact: bind(client, sdk.readTestArtifact as SdkFn),
+    deleteTestArtifact: bind(client, sdk.deleteTestArtifact as SdkFn),
     findCodeLanguages: bind(client, sdk.findCodeLanguages as SdkFn),
     createCodeLanguage: bind(client, sdk.createCodeLanguage as SdkFn),
     readCodeLanguage: bind(client, sdk.readCodeLanguage as SdkFn),
@@ -133,6 +142,15 @@ export type ApiClient = {
   readTestStep: (options?: CallOptions) => Promise<ApiResult>;
   patchTestStep: (options?: CallOptions) => Promise<ApiResult>;
   deleteTestStep: (options?: CallOptions) => Promise<ApiResult>;
+  findArtifactTypes: (options?: CallOptions) => Promise<ApiResult>;
+  createArtifactType: (options?: CallOptions) => Promise<ApiResult>;
+  readArtifactType: (options?: CallOptions) => Promise<ApiResult>;
+  patchArtifactType: (options?: CallOptions) => Promise<ApiResult>;
+  deleteArtifactType: (options?: CallOptions) => Promise<ApiResult>;
+  createTestArtifact: (options?: CallOptions) => Promise<ApiResult>;
+  findTestArtifacts: (options?: CallOptions) => Promise<ApiResult>;
+  readTestArtifact: (options?: CallOptions) => Promise<ApiResult>;
+  deleteTestArtifact: (options?: CallOptions) => Promise<ApiResult>;
   findCodeLanguages: (options?: CallOptions) => Promise<ApiResult>;
   createCodeLanguage: (options?: CallOptions) => Promise<ApiResult>;
   readCodeLanguage: (options?: CallOptions) => Promise<ApiResult>;

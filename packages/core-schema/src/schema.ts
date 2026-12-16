@@ -4,6 +4,7 @@ import {
   boolean,
   index,
   json,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -212,6 +213,75 @@ export const testEntitySteps = pgTable(
     process: varchar("process", { length: 256 }),
   },
   (table) => [index("test_entity_steps_test_id_idx").on(table.testId)],
+);
+
+/**
+ * Declared JSON Schema contract for test artifacts.
+ * Catalog starts empty; teams create types for concrete uses.
+ */
+export const artifactTypes = pgTable("artifact_types", {
+  id: varchar("id", { length: 32 }).primaryKey(),
+  title: varchar("title", { length: 256 }).notNull(),
+  schema: jsonb("schema").$type<Record<string, unknown>>().notNull(),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+});
+
+/**
+ * Typed JSON measurement attached to a test entity.
+ * Repeats with the same type and name are allowed; plugins average them.
+ */
+export const testArtifacts = pgTable(
+  "test_artifacts",
+  {
+    id: uuid("id").primaryKey(),
+    testId: uuid("test_id")
+      .references(() => testEntities.id, { onDelete: "cascade" })
+      .notNull(),
+    typeId: varchar("type_id", { length: 32 })
+      .references(() => artifactTypes.id)
+      .notNull(),
+    name: varchar("name", { length: 256 }).notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    createdTimestamp: timestamp("created_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+  },
+  (table) => [
+    index("test_artifacts_test_id_idx").on(table.testId),
+    index("test_artifacts_type_id_created_timestamp_idx").on(
+      table.typeId,
+      table.createdTimestamp,
+    ),
+  ],
+);
+
+/**
+ * Custom key=value labels on a test artifact.
+ * An empty `key` is the tag analog (value-only).
+ */
+export const testArtifactAttributes = pgTable(
+  "test_artifact_attributes",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    artifactId: uuid("artifact_id")
+      .references(() => testArtifacts.id, { onDelete: "cascade" })
+      .notNull(),
+    key: varchar("key", { length: 256 }).notNull().default(""),
+    value: varchar("value", { length: 256 }).notNull(),
+  },
+  (table) => [
+    index("test_artifact_attributes_artifact_id_idx").on(table.artifactId),
+    index("test_artifact_attributes_key_value_idx").on(table.key, table.value),
+    uniqueIndex("test_artifact_attributes_unique_idx").on(
+      table.artifactId,
+      table.key,
+      table.value,
+    ),
+  ],
 );
 
 export const users = pgTable("users", {

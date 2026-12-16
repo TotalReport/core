@@ -1,4 +1,5 @@
 import type {
+  FindTestArtifactsResponse,
   FindTestStepsResponse,
   FindTestsResponse,
   ReadTestResponse,
@@ -80,6 +81,41 @@ export const sampleTestDetail: ReadTestResponse = {
   businessPath: 'Checkout/Cart',
   codeLanguage: 'java',
   codePath: 'com.example.checkout.CartTest.addsItem',
+};
+
+export const sampleTestArtifacts: FindTestArtifactsResponse = {
+  pagination: { total: 2, limit: 50, offset: 0 },
+  items: [
+    {
+      id: FIXTURE_IDS.artifact1,
+      testId: FIXTURE_IDS.testDetail,
+      launchId: FIXTURE_IDS.launchA,
+      correlationId: '1a5b1bb0-6e35-43f4-8328-cd4188552949',
+      testStartedTimestamp: new Date(Date.now() - 1000 * 60 * 55).toISOString(),
+      typeId: 'tinybench',
+      name: 'Parse',
+      payload: { hz: 1000, mean: 0.001, rme: 1.2 },
+      attributes: [{ key: 'bench', value: 'parse' }],
+      createdTimestamp: now(),
+    },
+    {
+      id: FIXTURE_IDS.artifact2,
+      testId: FIXTURE_IDS.testDetail,
+      launchId: FIXTURE_IDS.launchA,
+      correlationId: '1a5b1bb0-6e35-43f4-8328-cd4188552949',
+      testStartedTimestamp: new Date(Date.now() - 1000 * 60 * 55).toISOString(),
+      typeId: 'tinybench',
+      name: 'Startup',
+      payload: { hz: 50, mean: 0.02, rme: 3.4 },
+      attributes: [{ key: 'bench', value: 'startup' }],
+      createdTimestamp: now(),
+    },
+  ],
+};
+
+export const emptyTestArtifacts: FindTestArtifactsResponse = {
+  pagination: { total: 0, limit: 50, offset: 0 },
+  items: [],
 };
 
 export const sampleTestSteps: FindTestStepsResponse = [

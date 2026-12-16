@@ -18,6 +18,7 @@
   "dependencies": {
     "@total-report/core-contract": "workspace:*",
     "@total-report/core-schema": "workspace:*",
+    "ajv": "^8.20.0",
     "body-parser": "^1.20.9",
     "cors": "^2.8.6",
     "date-fns": "^4.4.0",
