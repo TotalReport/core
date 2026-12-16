@@ -1,7 +1,8 @@
 # Plugin model
 
 > Product principle — informs MVP and long-term architecture.  
-> Detailed spike notes (multi-dashboard, `${var}`, compute/`db`, recalc): [`dashboards-design-notes.md`](./dashboards-design-notes.md).
+> Shipped domain model: [`../features/10-dashboards.md`](../features/10-dashboards.md).  
+> Early spike notes (multi-dashboard, `${var}`, compute/`db`, recalc): [`dashboards-design-notes.md`](./dashboards-design-notes.md).
 
 ## Goal
 
@@ -14,7 +15,7 @@ Teams compose their own reporting workspace: each squad installs or authors **da
 | **TypeScript end-to-end** | Plugins are authored in TS/TSX — same language as the UI host and API contracts. No JVM plugin classpath, no separate extension SDK in another language. |
 | **Low ceremony** | Adding a plugin should feel closer to Obsidian community plugins than to enterprise “integration projects”: manifest, entry module, enable in config. |
 | **Contract-stable data access** | Plugins call the host’s typed client (`@total-report/core-contract`) or host-provided hooks — not ad-hoc internal imports. |
-| **Dashboard-first** | Primary extension surface is **dashboard tiles/panels** that teams arrange per project, not one-off hooks buried in settings. |
+| **Dashboard-first** | Primary extension surface is **dashboard widgets** that teams arrange per project, not one-off hooks buried in settings. |
 | **Team-owned** | Plugins live in the team’s repo or a `plugins/` folder on the instance — curated by them, not only by Total Report releases. |
 
 ## What a plugin does

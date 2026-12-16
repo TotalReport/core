@@ -1,3 +1,4 @@
+import { DashboardsGenerator } from "./dashboard-generator.js";
 import { LaunchesGenerator } from "./launch-generator.js";
 import { TestsGenerator } from "./test-generator.js";
 import { TestStepsGenerator } from "./test-step-generator.js";
@@ -10,6 +11,7 @@ export class CoreEntititesGenerator {
   readonly tests: TestsGenerator;
   readonly testSteps: TestStepsGenerator;
   readonly users: UsersGenerator;
+  readonly dashboards: DashboardsGenerator;
 
   constructor(client: ClientType) {
     this.client = client;
@@ -17,5 +19,6 @@ export class CoreEntititesGenerator {
     this.tests = new TestsGenerator(this.client);
     this.testSteps = new TestStepsGenerator(this.client);
     this.users = new UsersGenerator(this.client);
+    this.dashboards = new DashboardsGenerator(this.client);
   }
 }

@@ -15,6 +15,8 @@ export type StatusCountProps = {
    */
   count: number;
   launchId?: string;
+  attr?: string[];
+  uniqueness?: 'params' | 'overall';
   entityType?: 'beforeTest' | 'test' | 'afterTest';
 };
 
@@ -22,6 +24,8 @@ export const StatusCount = ({
   statusId,
   count,
   launchId,
+  attr,
+  uniqueness,
   entityType,
 }: StatusCountProps) => {
   const statusQuery = useFindStatus({
@@ -39,6 +43,8 @@ export const StatusCount = ({
           launchId,
           entityType,
           statusIds: [statusId],
+          attr,
+          uniqueness,
         })
       : null;
 

@@ -1,3 +1,4 @@
+CREATE TYPE "public"."dashboard_widget_calculation_statuses" AS ENUM('idle', 'pending', 'running', 'ready', 'failed');--> statement-breakpoint
 CREATE TYPE "public"."test_entity_types" AS ENUM('beforeTest', 'test', 'afterTest');--> statement-breakpoint
 CREATE TABLE "artifact_types" (
 	"id" varchar(32) PRIMARY KEY NOT NULL,
@@ -54,6 +55,41 @@ CREATE TABLE "code_languages" (
 	"false_literal" varchar(16) NOT NULL,
 	"builtin" boolean DEFAULT false NOT NULL,
 	"created_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "dashboard_widget_types" (
+	"id" varchar(32) PRIMARY KEY NOT NULL,
+	"title" varchar(256) NOT NULL,
+	"config_schema" jsonb NOT NULL,
+	"data_schema" jsonb NOT NULL,
+	"created_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "dashboard_widgets" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"dashboard_id" uuid NOT NULL,
+	"type_id" varchar(32) NOT NULL,
+	"title" varchar(256) NOT NULL,
+	"config" jsonb NOT NULL,
+	"priority" integer NOT NULL,
+	"layout_w" integer NOT NULL,
+	"layout_h" integer NOT NULL,
+	"disabled" boolean DEFAULT false NOT NULL,
+	"calculation_status" "dashboard_widget_calculation_statuses" DEFAULT 'idle' NOT NULL,
+	"created_timestamp" timestamp NOT NULL,
+	"calculation_requested_timestamp" timestamp,
+	"calculation_started_timestamp" timestamp,
+	"calculated_timestamp" timestamp,
+	"data" jsonb,
+	"calculation_error" text
+);
+--> statement-breakpoint
+CREATE TABLE "dashboards" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"title" varchar(256) NOT NULL,
+	"variables" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"created_timestamp" timestamp NOT NULL,
+	"updated_timestamp" timestamp NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "launch_attributes" (
@@ -174,6 +210,8 @@ CREATE TABLE "users" (
 --> statement-breakpoint
 ALTER TABLE "attachment_storages" ADD CONSTRAINT "attachment_storages_type_id_attachment_storage_types_id_fk" FOREIGN KEY ("type_id") REFERENCES "public"."attachment_storage_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "auth_providers" ADD CONSTRAINT "auth_providers_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "dashboard_widgets" ADD CONSTRAINT "dashboard_widgets_dashboard_id_dashboards_id_fk" FOREIGN KEY ("dashboard_id") REFERENCES "public"."dashboards"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "dashboard_widgets" ADD CONSTRAINT "dashboard_widgets_type_id_dashboard_widget_types_id_fk" FOREIGN KEY ("type_id") REFERENCES "public"."dashboard_widget_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "launch_attributes" ADD CONSTRAINT "launch_attributes_launch_id_launches_id_fk" FOREIGN KEY ("launch_id") REFERENCES "public"."launches"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_artifact_attributes" ADD CONSTRAINT "test_artifact_attributes_artifact_id_test_artifacts_id_fk" FOREIGN KEY ("artifact_id") REFERENCES "public"."test_artifacts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -187,6 +225,8 @@ ALTER TABLE "test_entity_attributes" ADD CONSTRAINT "test_entity_attributes_test
 ALTER TABLE "test_entity_steps" ADD CONSTRAINT "test_entity_steps_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_statuses" ADD CONSTRAINT "test_statuses_group_id_test_status_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "public"."test_status_groups"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "attachment_storages_enabled_priority_idx" ON "attachment_storages" USING btree ("enabled","priority","id");--> statement-breakpoint
+CREATE INDEX "dashboard_widgets_dashboard_id_idx" ON "dashboard_widgets" USING btree ("dashboard_id");--> statement-breakpoint
+CREATE INDEX "dashboard_widgets_type_id_idx" ON "dashboard_widgets" USING btree ("type_id");--> statement-breakpoint
 CREATE INDEX "launch_attributes_launch_id_idx" ON "launch_attributes" USING btree ("launch_id");--> statement-breakpoint
 CREATE INDEX "launch_attributes_key_value_idx" ON "launch_attributes" USING btree ("key","value");--> statement-breakpoint
 CREATE UNIQUE INDEX "launch_attributes_unique_idx" ON "launch_attributes" USING btree ("launch_id","key","value");--> statement-breakpoint

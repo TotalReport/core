@@ -15,6 +15,158 @@ export type Attribute = {
     value: string;
 };
 
+export type DashboardWidgetCalculationStatus = 'idle' | 'pending' | 'running' | 'ready' | 'failed';
+
+export type DashboardWidgetType = {
+    id: string;
+    title: string;
+    /**
+     * JSON Schema for widget config.
+     */
+    configSchema: {
+        [key: string]: unknown;
+    };
+    /**
+     * JSON Schema for persisted calculation data.
+     */
+    dataSchema: {
+        [key: string]: unknown;
+    };
+    createdTimestamp: string;
+};
+
+export type Dashboard = {
+    id: string;
+    title: string;
+    /**
+     * Shared variables referenced by widget configs via ${name}.
+     */
+    variables: {
+        [key: string]: unknown;
+    };
+    createdTimestamp: string;
+    updatedTimestamp: string;
+};
+
+export type DashboardWrite = {
+    /**
+     * Client-provided dashboard ID (prefer UUIDv7).
+     */
+    id: string;
+    title: string;
+    variables?: {
+        [key: string]: unknown;
+    };
+};
+
+export type DashboardPatch = {
+    title?: string;
+    variables?: {
+        [key: string]: unknown;
+    };
+};
+
+export type DashboardDetail = {
+    id: string;
+    title: string;
+    variables: {
+        [key: string]: unknown;
+    };
+    createdTimestamp: string;
+    updatedTimestamp: string;
+    widgets: Array<DashboardWidget>;
+};
+
+export type DashboardWidget = {
+    id: string;
+    dashboardId: string;
+    typeId: string;
+    /**
+     * Display title; empty string hides the title in the tile header.
+     */
+    title: string;
+    /**
+     * Unresolved widget config (may contain ${var} references).
+     */
+    config: {
+        [key: string]: unknown;
+    };
+    /**
+     * Gap-based order rank; lower values appear higher on the page.
+     */
+    priority: number;
+    /**
+     * Width in 12-column desktop units.
+     */
+    layoutW: number;
+    /**
+     * Height in grid row units (min height).
+     */
+    layoutH: number;
+    disabled: boolean;
+    calculationStatus: DashboardWidgetCalculationStatus;
+    /**
+     * True when calculationStatus is pending or running.
+     */
+    isCalculating: boolean;
+    createdTimestamp: string;
+    calculationRequestedTimestamp: string | null;
+    calculationStartedTimestamp: string | null;
+    calculatedTimestamp: string | null;
+    /**
+     * Persisted calculation result (object or array). Null until first successful calc.
+     */
+    data: {
+        [key: string]: unknown;
+    } | null;
+    calculationError: string | null;
+};
+
+export type DashboardWidgetWrite = {
+    /**
+     * Client-provided widget ID (prefer UUIDv7).
+     */
+    id: string;
+    typeId: string;
+    /**
+     * Display title; empty string hides the title in the tile header.
+     */
+    title: string;
+    config: {
+        [key: string]: unknown;
+    };
+    layoutW?: number;
+    layoutH?: number;
+    disabled?: boolean;
+};
+
+export type DashboardWidgetPatch = {
+    title?: string;
+    config?: {
+        [key: string]: unknown;
+    };
+    layoutW?: number;
+    layoutH?: number;
+    disabled?: boolean;
+};
+
+/**
+ * Place the widget immediately before or after another widget. Server assigns a gap-based priority (rebalances the dashboard if needed).
+ *
+ */
+export type DashboardWidgetMove = {
+    placement: 'before' | 'after';
+    relativeToWidgetId: string;
+};
+
+export type DashboardLayoutWrite = {
+    items: Array<{
+        widgetId: string;
+        layoutW: number;
+        layoutH: number;
+    }>;
+};
+
 export type ArtifactType = {
     /**
      * Stable slug used as typeId when creating and searching artifacts.
@@ -2411,3 +2563,416 @@ export type GetProvidersResponses = {
 };
 
 export type GetProvidersResponse = GetProvidersResponses[keyof GetProvidersResponses];
+
+export type FindDashboardWidgetTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/dashboard-widget-types';
+};
+
+export type FindDashboardWidgetTypesResponses = {
+    /**
+     * 200
+     */
+    200: {
+        items: Array<DashboardWidgetType>;
+    };
+};
+
+export type FindDashboardWidgetTypesResponse = FindDashboardWidgetTypesResponses[keyof FindDashboardWidgetTypesResponses];
+
+export type ReadDashboardWidgetTypeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/dashboard-widget-types/{id}';
+};
+
+export type ReadDashboardWidgetTypeErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadDashboardWidgetTypeError = ReadDashboardWidgetTypeErrors[keyof ReadDashboardWidgetTypeErrors];
+
+export type ReadDashboardWidgetTypeResponses = {
+    /**
+     * 200
+     */
+    200: DashboardWidgetType;
+};
+
+export type ReadDashboardWidgetTypeResponse = ReadDashboardWidgetTypeResponses[keyof ReadDashboardWidgetTypeResponses];
+
+export type FindDashboardsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Filter by title contains (case-insensitive).
+         */
+        'title~cnt'?: string;
+        limit?: number | null;
+        offset?: number | null;
+    };
+    url: '/v1/dashboards';
+};
+
+export type FindDashboardsResponses = {
+    /**
+     * 200
+     */
+    200: {
+        pagination: {
+            total: number;
+            limit: number;
+            offset: number;
+        };
+        items: Array<Dashboard>;
+    };
+};
+
+export type FindDashboardsResponse = FindDashboardsResponses[keyof FindDashboardsResponses];
+
+export type CreateDashboardData = {
+    body: DashboardWrite;
+    path?: never;
+    query?: never;
+    url: '/v1/dashboards';
+};
+
+export type CreateDashboardResponses = {
+    /**
+     * 201
+     */
+    201: Dashboard;
+};
+
+export type CreateDashboardResponse = CreateDashboardResponses[keyof CreateDashboardResponses];
+
+export type DeleteDashboardData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{id}';
+};
+
+export type DeleteDashboardErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteDashboardError = DeleteDashboardErrors[keyof DeleteDashboardErrors];
+
+export type DeleteDashboardResponses = {
+    /**
+     * 204
+     */
+    204: unknown;
+};
+
+export type ReadDashboardData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{id}';
+};
+
+export type ReadDashboardErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadDashboardError = ReadDashboardErrors[keyof ReadDashboardErrors];
+
+export type ReadDashboardResponses = {
+    /**
+     * 200
+     */
+    200: DashboardDetail;
+};
+
+export type ReadDashboardResponse = ReadDashboardResponses[keyof ReadDashboardResponses];
+
+export type PatchDashboardData = {
+    body: DashboardPatch;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{id}';
+};
+
+export type PatchDashboardErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type PatchDashboardError = PatchDashboardErrors[keyof PatchDashboardErrors];
+
+export type PatchDashboardResponses = {
+    /**
+     * 200
+     */
+    200: Dashboard;
+};
+
+export type PatchDashboardResponse = PatchDashboardResponses[keyof PatchDashboardResponses];
+
+export type UpdateDashboardLayoutData = {
+    body: DashboardLayoutWrite;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{id}/layout';
+};
+
+export type UpdateDashboardLayoutErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type UpdateDashboardLayoutError = UpdateDashboardLayoutErrors[keyof UpdateDashboardLayoutErrors];
+
+export type UpdateDashboardLayoutResponses = {
+    /**
+     * 200
+     */
+    200: DashboardDetail;
+};
+
+export type UpdateDashboardLayoutResponse = UpdateDashboardLayoutResponses[keyof UpdateDashboardLayoutResponses];
+
+export type RecalculateDashboardData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{id}/recalculate';
+};
+
+export type RecalculateDashboardErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type RecalculateDashboardError = RecalculateDashboardErrors[keyof RecalculateDashboardErrors];
+
+export type RecalculateDashboardResponses = {
+    /**
+     * Recalculation enqueued.
+     */
+    202: DashboardDetail;
+};
+
+export type RecalculateDashboardResponse = RecalculateDashboardResponses[keyof RecalculateDashboardResponses];
+
+export type CreateDashboardWidgetData = {
+    body: DashboardWidgetWrite;
+    path: {
+        dashboardId: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{dashboardId}/widgets';
+};
+
+export type CreateDashboardWidgetErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type CreateDashboardWidgetError = CreateDashboardWidgetErrors[keyof CreateDashboardWidgetErrors];
+
+export type CreateDashboardWidgetResponses = {
+    /**
+     * 201
+     */
+    201: DashboardWidget;
+};
+
+export type CreateDashboardWidgetResponse = CreateDashboardWidgetResponses[keyof CreateDashboardWidgetResponses];
+
+export type DeleteDashboardWidgetData = {
+    body?: never;
+    path: {
+        dashboardId: string;
+        widgetId: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{dashboardId}/widgets/{widgetId}';
+};
+
+export type DeleteDashboardWidgetErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteDashboardWidgetError = DeleteDashboardWidgetErrors[keyof DeleteDashboardWidgetErrors];
+
+export type DeleteDashboardWidgetResponses = {
+    /**
+     * 204
+     */
+    204: unknown;
+};
+
+export type ReadDashboardWidgetData = {
+    body?: never;
+    path: {
+        dashboardId: string;
+        widgetId: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{dashboardId}/widgets/{widgetId}';
+};
+
+export type ReadDashboardWidgetErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadDashboardWidgetError = ReadDashboardWidgetErrors[keyof ReadDashboardWidgetErrors];
+
+export type ReadDashboardWidgetResponses = {
+    /**
+     * 200
+     */
+    200: DashboardWidget;
+};
+
+export type ReadDashboardWidgetResponse = ReadDashboardWidgetResponses[keyof ReadDashboardWidgetResponses];
+
+export type PatchDashboardWidgetData = {
+    body: DashboardWidgetPatch;
+    path: {
+        dashboardId: string;
+        widgetId: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{dashboardId}/widgets/{widgetId}';
+};
+
+export type PatchDashboardWidgetErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type PatchDashboardWidgetError = PatchDashboardWidgetErrors[keyof PatchDashboardWidgetErrors];
+
+export type PatchDashboardWidgetResponses = {
+    /**
+     * 200
+     */
+    200: DashboardWidget;
+};
+
+export type PatchDashboardWidgetResponse = PatchDashboardWidgetResponses[keyof PatchDashboardWidgetResponses];
+
+export type MoveDashboardWidgetData = {
+    body: DashboardWidgetMove;
+    path: {
+        dashboardId: string;
+        widgetId: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{dashboardId}/widgets/{widgetId}/move';
+};
+
+export type MoveDashboardWidgetErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type MoveDashboardWidgetError = MoveDashboardWidgetErrors[keyof MoveDashboardWidgetErrors];
+
+export type MoveDashboardWidgetResponses = {
+    /**
+     * Block moved.
+     */
+    200: DashboardDetail;
+};
+
+export type MoveDashboardWidgetResponse = MoveDashboardWidgetResponses[keyof MoveDashboardWidgetResponses];
+
+export type RecalculateDashboardWidgetData = {
+    body?: never;
+    path: {
+        dashboardId: string;
+        widgetId: string;
+    };
+    query?: never;
+    url: '/v1/dashboards/{dashboardId}/widgets/{widgetId}/recalculate';
+};
+
+export type RecalculateDashboardWidgetErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type RecalculateDashboardWidgetError = RecalculateDashboardWidgetErrors[keyof RecalculateDashboardWidgetErrors];
+
+export type RecalculateDashboardWidgetResponses = {
+    /**
+     * Recalculation enqueued.
+     */
+    202: DashboardWidget;
+};
+
+export type RecalculateDashboardWidgetResponse = RecalculateDashboardWidgetResponses[keyof RecalculateDashboardWidgetResponses];

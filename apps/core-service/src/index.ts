@@ -85,6 +85,25 @@ import {
   patchTestRoute,
   readTestRoute,
 } from "./routes/tests.js";
+import {
+  findDashboardWidgetTypesRoute,
+  readDashboardWidgetTypeRoute,
+} from "./routes/dashboard-widget-types.js";
+import {
+  createDashboardWidgetRoute,
+  createDashboardRoute,
+  deleteDashboardWidgetRoute,
+  deleteDashboardRoute,
+  findDashboardsRoute,
+  moveDashboardWidgetRoute,
+  patchDashboardWidgetRoute,
+  patchDashboardRoute,
+  readDashboardWidgetRoute,
+  readDashboardRoute,
+  recalculateDashboardWidgetRoute,
+  recalculateDashboardRoute,
+  updateDashboardLayoutRoute,
+} from "./routes/dashboards.js";
 import { wrapRoute } from "./utils/route-handler.js";
 
 const { urlencoded, json } = bodyParser;
@@ -193,6 +212,47 @@ app.get("/v1/test-status-groups", wrapRoute(findTestStatusGroupsRoute));
 app.get("/v1/test-statuses", wrapRoute(findTestStatusesRoute));
 app.get("/v1/test-status-groups/:id", wrapRoute(readTestStatusGroupRoute));
 app.get("/v1/test-statuses/:id", wrapRoute(readTestStatusRoute));
+
+app.get("/v1/dashboard-widget-types", wrapRoute(findDashboardWidgetTypesRoute));
+app.get(
+  "/v1/dashboard-widget-types/:id",
+  wrapRoute(readDashboardWidgetTypeRoute),
+);
+
+app.get("/v1/dashboards", wrapRoute(findDashboardsRoute));
+app.post("/v1/dashboards", wrapRoute(createDashboardRoute));
+app.get("/v1/dashboards/:id", wrapRoute(readDashboardRoute));
+app.patch("/v1/dashboards/:id", wrapRoute(patchDashboardRoute));
+app.delete("/v1/dashboards/:id", wrapRoute(deleteDashboardRoute));
+app.put("/v1/dashboards/:id/layout", wrapRoute(updateDashboardLayoutRoute));
+app.post(
+  "/v1/dashboards/:id/recalculate",
+  wrapRoute(recalculateDashboardRoute),
+);
+app.post(
+  "/v1/dashboards/:dashboardId/widgets",
+  wrapRoute(createDashboardWidgetRoute),
+);
+app.get(
+  "/v1/dashboards/:dashboardId/widgets/:widgetId",
+  wrapRoute(readDashboardWidgetRoute),
+);
+app.patch(
+  "/v1/dashboards/:dashboardId/widgets/:widgetId",
+  wrapRoute(patchDashboardWidgetRoute),
+);
+app.delete(
+  "/v1/dashboards/:dashboardId/widgets/:widgetId",
+  wrapRoute(deleteDashboardWidgetRoute),
+);
+app.post(
+  "/v1/dashboards/:dashboardId/widgets/:widgetId/move",
+  wrapRoute(moveDashboardWidgetRoute),
+);
+app.post(
+  "/v1/dashboards/:dashboardId/widgets/:widgetId/recalculate",
+  wrapRoute(recalculateDashboardWidgetRoute),
+);
 
 app.post("/v1/auth/register", wrapRoute(registerRoute));
 app.post("/v1/auth/login", wrapRoute(loginRoute));

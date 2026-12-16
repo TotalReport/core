@@ -18,6 +18,8 @@ export type StatusGroupDetailProps = {
    */
   counts: Map<string | null, number>;
   launchId?: string;
+  attr?: string[];
+  uniqueness?: 'params' | 'overall';
   entityType?: 'beforeTest' | 'test' | 'afterTest';
 };
 
@@ -25,6 +27,8 @@ export const StatusGroupDetail = ({
   groupId,
   counts,
   launchId,
+  attr,
+  uniqueness,
   entityType,
 }: StatusGroupDetailProps) => {
   // Only enable the query when we have a concrete group id (null means "not set")
@@ -50,6 +54,8 @@ export const StatusGroupDetail = ({
           launchId,
           entityType,
           statusIds: Array.from(counts.keys()),
+          attr,
+          uniqueness,
         })
       : null;
 
@@ -108,6 +114,8 @@ export const StatusGroupDetail = ({
               statusId={statusId}
               count={count}
               launchId={launchId}
+              attr={attr}
+              uniqueness={uniqueness}
               entityType={entityType}
             />
           ))}

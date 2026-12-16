@@ -129,6 +129,27 @@ export const createApiClient = (
     findTestStatuses: bind(client, sdk.findTestStatuses as SdkFn),
     readTestStatusGroup: bind(client, sdk.readTestStatusGroup as SdkFn),
     readTestStatus: bind(client, sdk.readTestStatus as SdkFn),
+    findDashboardWidgetTypes: bind(
+      client,
+      sdk.findDashboardWidgetTypes as SdkFn,
+    ),
+    readDashboardWidgetType: bind(client, sdk.readDashboardWidgetType as SdkFn),
+    findDashboards: bind(client, sdk.findDashboards as SdkFn),
+    createDashboard: bind(client, sdk.createDashboard as SdkFn),
+    readDashboard: bind(client, sdk.readDashboard as SdkFn),
+    patchDashboard: bind(client, sdk.patchDashboard as SdkFn),
+    deleteDashboard: bind(client, sdk.deleteDashboard as SdkFn),
+    updateDashboardLayout: bind(client, sdk.updateDashboardLayout as SdkFn),
+    recalculateDashboard: bind(client, sdk.recalculateDashboard as SdkFn),
+    createDashboardWidget: bind(client, sdk.createDashboardWidget as SdkFn),
+    readDashboardWidget: bind(client, sdk.readDashboardWidget as SdkFn),
+    patchDashboardWidget: bind(client, sdk.patchDashboardWidget as SdkFn),
+    deleteDashboardWidget: bind(client, sdk.deleteDashboardWidget as SdkFn),
+    moveDashboardWidget: bind(client, sdk.moveDashboardWidget as SdkFn),
+    recalculateDashboardWidget: bind(
+      client,
+      sdk.recalculateDashboardWidget as SdkFn,
+    ),
     register: bind(client, sdk.register as SdkFn),
     login: bind(client, sdk.login as SdkFn),
     refreshToken: bind(client, sdk.refreshToken as SdkFn),
@@ -193,6 +214,21 @@ export type ApiClient = {
   findTestStatuses: (options?: CallOptions) => Promise<ApiResult>;
   readTestStatusGroup: (options?: CallOptions) => Promise<ApiResult>;
   readTestStatus: (options?: CallOptions) => Promise<ApiResult>;
+  findDashboardWidgetTypes: (options?: CallOptions) => Promise<ApiResult>;
+  readDashboardWidgetType: (options?: CallOptions) => Promise<ApiResult>;
+  findDashboards: (options?: CallOptions) => Promise<ApiResult>;
+  createDashboard: (options?: CallOptions) => Promise<ApiResult>;
+  readDashboard: (options?: CallOptions) => Promise<ApiResult>;
+  patchDashboard: (options?: CallOptions) => Promise<ApiResult>;
+  deleteDashboard: (options?: CallOptions) => Promise<ApiResult>;
+  updateDashboardLayout: (options?: CallOptions) => Promise<ApiResult>;
+  recalculateDashboard: (options?: CallOptions) => Promise<ApiResult>;
+  createDashboardWidget: (options?: CallOptions) => Promise<ApiResult>;
+  readDashboardWidget: (options?: CallOptions) => Promise<ApiResult>;
+  patchDashboardWidget: (options?: CallOptions) => Promise<ApiResult>;
+  deleteDashboardWidget: (options?: CallOptions) => Promise<ApiResult>;
+  moveDashboardWidget: (options?: CallOptions) => Promise<ApiResult>;
+  recalculateDashboardWidget: (options?: CallOptions) => Promise<ApiResult>;
   register: (options?: CallOptions) => Promise<ApiResult>;
   login: (options?: CallOptions) => Promise<ApiResult>;
   refreshToken: (options?: CallOptions) => Promise<ApiResult>;

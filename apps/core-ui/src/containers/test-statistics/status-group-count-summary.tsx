@@ -9,6 +9,8 @@ export type StatusGroupSummaryProps = {
   groupId: string | null;
   count: number;
   launchId?: string;
+  attr?: string[];
+  uniqueness?: 'params' | 'overall';
   entityType?: 'beforeTest' | 'test' | 'afterTest';
   statusIds?: (string | null)[];
 };
@@ -17,6 +19,8 @@ export const StatusGroupCountSummary = ({
   groupId,
   count,
   launchId,
+  attr,
+  uniqueness,
   entityType,
   statusIds,
 }: StatusGroupSummaryProps) => {
@@ -34,6 +38,8 @@ export const StatusGroupCountSummary = ({
           launchId,
           entityType,
           statusIds: statusIds ?? [],
+          attr,
+          uniqueness,
         })
       : null;
 

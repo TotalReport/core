@@ -7,6 +7,105 @@ export const zAttribute = z.object({
     value: z.string().min(1).max(256)
 });
 
+export const zDashboardWidgetCalculationStatus = z.enum([
+    'idle',
+    'pending',
+    'running',
+    'ready',
+    'failed'
+]);
+
+export const zDashboardWidgetType = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    title: z.string().min(1).max(256),
+    configSchema: z.record(z.unknown()),
+    dataSchema: z.record(z.unknown()),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zDashboard = z.object({
+    id: z.string().uuid(),
+    title: z.string().min(1).max(256),
+    variables: z.record(z.unknown()),
+    createdTimestamp: z.string().datetime(),
+    updatedTimestamp: z.string().datetime()
+});
+
+export const zDashboardWrite = z.object({
+    id: z.string().uuid(),
+    title: z.string().min(1).max(256),
+    variables: z.record(z.unknown()).optional()
+});
+
+export const zDashboardPatch = z.object({
+    title: z.string().min(1).max(256).optional(),
+    variables: z.record(z.unknown()).optional()
+});
+
+export const zDashboardWidget = z.object({
+    id: z.string().uuid(),
+    dashboardId: z.string().uuid(),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    title: z.string().min(0).max(256),
+    config: z.record(z.unknown()),
+    priority: z.number().int(),
+    layoutW: z.number().int().gte(1).lte(12),
+    layoutH: z.number().int().gte(1).lte(24),
+    disabled: z.boolean(),
+    calculationStatus: zDashboardWidgetCalculationStatus,
+    isCalculating: z.boolean(),
+    createdTimestamp: z.string().datetime(),
+    calculationRequestedTimestamp: z.string().datetime().nullable(),
+    calculationStartedTimestamp: z.string().datetime().nullable(),
+    calculatedTimestamp: z.string().datetime().nullable(),
+    data: z.record(z.unknown()).nullable(),
+    calculationError: z.string().nullable()
+});
+
+export const zDashboardDetail = z.object({
+    id: z.string().uuid(),
+    title: z.string().min(1).max(256),
+    variables: z.record(z.unknown()),
+    createdTimestamp: z.string().datetime(),
+    updatedTimestamp: z.string().datetime(),
+    widgets: z.array(zDashboardWidget)
+});
+
+export const zDashboardWidgetWrite = z.object({
+    id: z.string().uuid(),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    title: z.string().min(0).max(256),
+    config: z.record(z.unknown()),
+    layoutW: z.number().int().gte(1).lte(12).optional().default(6),
+    layoutH: z.number().int().gte(1).lte(24).optional().default(2),
+    disabled: z.boolean().optional().default(false)
+});
+
+export const zDashboardWidgetPatch = z.object({
+    title: z.string().min(0).max(256).optional(),
+    config: z.record(z.unknown()).optional(),
+    layoutW: z.number().int().gte(1).lte(12).optional(),
+    layoutH: z.number().int().gte(1).lte(24).optional(),
+    disabled: z.boolean().optional()
+});
+
+/**
+ * Place the widget immediately before or after another widget. Server assigns a gap-based priority (rebalances the dashboard if needed).
+ *
+ */
+export const zDashboardWidgetMove = z.object({
+    placement: z.enum(['before', 'after']),
+    relativeToWidgetId: z.string().uuid()
+});
+
+export const zDashboardLayoutWrite = z.object({
+    items: z.array(z.object({
+        widgetId: z.string().uuid(),
+        layoutW: z.number().int().gte(1).lte(12),
+        layoutH: z.number().int().gte(1).lte(24)
+    }))
+});
+
 export const zArtifactType = z.object({
     id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
     title: z.string().min(1).max(256),
@@ -1181,3 +1280,148 @@ export const zGetProvidersResponse = z.array(z.object({
     provider: z.string(),
     authorizationUrl: z.string().url()
 }));
+
+/**
+ * 200
+ */
+export const zFindDashboardWidgetTypesResponse = z.object({
+    items: z.array(zDashboardWidgetType)
+});
+
+export const zReadDashboardWidgetTypePath = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/)
+});
+
+/**
+ * 200
+ */
+export const zReadDashboardWidgetTypeResponse = zDashboardWidgetType;
+
+export const zFindDashboardsQuery = z.object({
+    'title~cnt': z.string().max(256).optional(),
+    limit: z.number().int().nullish().default(10),
+    offset: z.number().int().nullish().default(0)
+});
+
+/**
+ * 200
+ */
+export const zFindDashboardsResponse = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zDashboard)
+});
+
+export const zCreateDashboardBody = zDashboardWrite;
+
+/**
+ * 201
+ */
+export const zCreateDashboardResponse = zDashboard;
+
+export const zDeleteDashboardPath = z.object({
+    id: z.string().uuid()
+});
+
+export const zReadDashboardPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zReadDashboardResponse = zDashboardDetail;
+
+export const zPatchDashboardBody = zDashboardPatch;
+
+export const zPatchDashboardPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zPatchDashboardResponse = zDashboard;
+
+export const zUpdateDashboardLayoutBody = zDashboardLayoutWrite;
+
+export const zUpdateDashboardLayoutPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zUpdateDashboardLayoutResponse = zDashboardDetail;
+
+export const zRecalculateDashboardPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * Recalculation enqueued.
+ */
+export const zRecalculateDashboardResponse = zDashboardDetail;
+
+export const zCreateDashboardWidgetBody = zDashboardWidgetWrite;
+
+export const zCreateDashboardWidgetPath = z.object({
+    dashboardId: z.string().uuid()
+});
+
+/**
+ * 201
+ */
+export const zCreateDashboardWidgetResponse = zDashboardWidget;
+
+export const zDeleteDashboardWidgetPath = z.object({
+    dashboardId: z.string().uuid(),
+    widgetId: z.string().uuid()
+});
+
+export const zReadDashboardWidgetPath = z.object({
+    dashboardId: z.string().uuid(),
+    widgetId: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zReadDashboardWidgetResponse = zDashboardWidget;
+
+export const zPatchDashboardWidgetBody = zDashboardWidgetPatch;
+
+export const zPatchDashboardWidgetPath = z.object({
+    dashboardId: z.string().uuid(),
+    widgetId: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zPatchDashboardWidgetResponse = zDashboardWidget;
+
+export const zMoveDashboardWidgetBody = zDashboardWidgetMove;
+
+export const zMoveDashboardWidgetPath = z.object({
+    dashboardId: z.string().uuid(),
+    widgetId: z.string().uuid()
+});
+
+/**
+ * Block moved.
+ */
+export const zMoveDashboardWidgetResponse = zDashboardDetail;
+
+export const zRecalculateDashboardWidgetPath = z.object({
+    dashboardId: z.string().uuid(),
+    widgetId: z.string().uuid()
+});
+
+/**
+ * Recalculation enqueued.
+ */
+export const zRecalculateDashboardWidgetResponse = zDashboardWidget;

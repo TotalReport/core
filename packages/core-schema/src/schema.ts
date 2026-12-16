@@ -357,6 +357,102 @@ export const testAttachments = pgTable(
   ],
 );
 
+export const dashboardWidgetCalculationStatuses = pgEnum(
+  "dashboard_widget_calculation_statuses",
+  ["idle", "pending", "running", "ready", "failed"],
+);
+
+/**
+ * Catalog of dashboard widget kinds (built-ins seeded; plugins register later).
+ */
+export const dashboardWidgetTypes = pgTable("dashboard_widget_types", {
+  id: varchar("id", { length: 32 }).primaryKey(),
+  title: varchar("title", { length: 256 }).notNull(),
+  configSchema: jsonb("config_schema")
+    .$type<Record<string, unknown>>()
+    .notNull(),
+  dataSchema: jsonb("data_schema")
+    .$type<Record<string, unknown>>()
+    .notNull(),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+});
+
+/**
+ * Customizable reporting page with shared variables for its widgets.
+ */
+export const dashboards = pgTable("dashboards", {
+  id: uuid("id").primaryKey(),
+  title: varchar("title", { length: 256 }).notNull(),
+  variables: jsonb("variables")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+});
+
+/**
+ * Placed widget instance on a dashboard with persisted calculation result.
+ */
+export const dashboardWidgets = pgTable(
+  "dashboard_widgets",
+  {
+    id: uuid("id").primaryKey(),
+    dashboardId: uuid("dashboard_id")
+      .references(() => dashboards.id, { onDelete: "cascade" })
+      .notNull(),
+    typeId: varchar("type_id", { length: 32 })
+      .references(() => dashboardWidgetTypes.id)
+      .notNull(),
+    title: varchar("title", { length: 256 }).notNull(),
+    config: jsonb("config").$type<Record<string, unknown>>().notNull(),
+    /** Gap-based order rank; lower = higher on the page. */
+    priority: integer("priority").notNull(),
+    layoutW: integer("layout_w").notNull(),
+    layoutH: integer("layout_h").notNull(),
+    disabled: boolean("disabled").notNull().default(false),
+    calculationStatus: dashboardWidgetCalculationStatuses(
+      "calculation_status",
+    )
+      .notNull()
+      .default("idle"),
+    createdTimestamp: timestamp("created_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+    calculationRequestedTimestamp: timestamp(
+      "calculation_requested_timestamp",
+      {
+        withTimezone: false,
+        mode: "date",
+      },
+    ),
+    calculationStartedTimestamp: timestamp("calculation_started_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }),
+    calculatedTimestamp: timestamp("calculated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }),
+    data: jsonb("data").$type<Record<string, unknown> | unknown[] | null>(),
+    calculationError: text("calculation_error"),
+  },
+  (table) => [
+    index("dashboard_widgets_dashboard_id_idx").on(table.dashboardId),
+    index("dashboard_widgets_type_id_idx").on(table.typeId),
+  ],
+);
+
 export const users = pgTable("users", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   email: varchar("email", { length: 256 }).notNull(),

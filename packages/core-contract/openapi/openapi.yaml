@@ -3270,6 +3270,463 @@ paths:
                     - provider
                     - authorizationUrl
       operationId: getProviders
+  /v1/dashboard-widget-types:
+    get:
+      summary: List dashboard widget types (built-in and future plugin catalog).
+      tags: []
+      parameters: []
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DashboardWidgetType"
+                required:
+                  - items
+      operationId: findDashboardWidgetTypes
+  /v1/dashboard-widget-types/{id}:
+    get:
+      summary: Read a dashboard widget type.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+            pattern: "^[a-z][a-z0-9-]{0,31}$"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardWidgetType"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readDashboardWidgetType
+  /v1/dashboards:
+    get:
+      summary: List dashboards.
+      tags: []
+      parameters:
+        - name: title~cnt
+          in: query
+          description: Filter by title contains (case-insensitive).
+          schema:
+            type: string
+            maxLength: 256
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+            nullable: true
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+            nullable: true
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                      limit:
+                        type: integer
+                      offset:
+                        type: integer
+                    required:
+                      - total
+                      - limit
+                      - offset
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Dashboard"
+                required:
+                  - pagination
+                  - items
+      operationId: findDashboards
+    post:
+      summary: Create a dashboard.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DashboardWrite"
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+      operationId: createDashboard
+  /v1/dashboards/{id}:
+    get:
+      summary: Read a dashboard with its blocks.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardDetail"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readDashboard
+    patch:
+      summary: Update dashboard title and/or parameters.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DashboardPatch"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: patchDashboard
+    delete:
+      summary: Delete a dashboard and its blocks.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: "204"
+          content:
+            application/json:
+              schema: {}
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteDashboard
+  /v1/dashboards/{id}/layout:
+    put:
+      summary: Batch-update block layout positions on a dashboard.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DashboardLayoutWrite"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardDetail"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: updateDashboardLayout
+  /v1/dashboards/{id}/recalculate:
+    post:
+      summary: Recalculate all non-disabled blocks on a dashboard.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "202":
+          description: Recalculation enqueued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardDetail"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: recalculateDashboard
+  /v1/dashboards/{dashboardId}/widgets:
+    post:
+      summary: Add a block to a dashboard.
+      tags: []
+      parameters:
+        - name: dashboardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DashboardWidgetWrite"
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardWidget"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: createDashboardWidget
+  /v1/dashboards/{dashboardId}/widgets/{widgetId}:
+    get:
+      summary: Read a dashboard widget.
+      tags: []
+      parameters:
+        - name: dashboardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: widgetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardWidget"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readDashboardWidget
+    patch:
+      summary: Update a dashboard widget.
+      tags: []
+      parameters:
+        - name: dashboardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: widgetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DashboardWidgetPatch"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardWidget"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: patchDashboardWidget
+    delete:
+      summary: Delete a dashboard widget.
+      tags: []
+      parameters:
+        - name: dashboardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: widgetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: "204"
+          content:
+            application/json:
+              schema: {}
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteDashboardWidget
+  /v1/dashboards/{dashboardId}/widgets/{widgetId}/move:
+    post:
+      summary: Move a block before or after another widget (gap-based priority).
+      tags: []
+      parameters:
+        - name: dashboardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: widgetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DashboardWidgetMove"
+      responses:
+        "200":
+          description: Block moved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardDetail"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: moveDashboardWidget
+  /v1/dashboards/{dashboardId}/widgets/{widgetId}/recalculate:
+    post:
+      summary: Recalculate a single dashboard widget.
+      tags: []
+      parameters:
+        - name: dashboardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: widgetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "202":
+          description: Recalculation enqueued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardWidget"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: recalculateDashboardWidget
 info:
   title: Total Report API
   version: 1.0.0
@@ -3292,6 +3749,307 @@ components:
           description: Attribute value. Required.
       required:
         - value
+    DashboardWidgetCalculationStatus:
+      type: string
+      enum:
+        - idle
+        - pending
+        - running
+        - ready
+        - failed
+    DashboardWidgetType:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+        configSchema:
+          type: object
+          additionalProperties: true
+          description: JSON Schema for widget config.
+        dataSchema:
+          type: object
+          additionalProperties: true
+          description: JSON Schema for persisted calculation data.
+        createdTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - configSchema
+        - dataSchema
+        - createdTimestamp
+    Dashboard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+        variables:
+          type: object
+          additionalProperties: true
+          description: Shared variables referenced by widget configs via ${name}.
+        createdTimestamp:
+          type: string
+          format: date-time
+        updatedTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - variables
+        - createdTimestamp
+        - updatedTimestamp
+    DashboardWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-provided dashboard ID (prefer UUIDv7).
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+        variables:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - title
+    DashboardPatch:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+        variables:
+          type: object
+          additionalProperties: true
+    DashboardDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+        variables:
+          type: object
+          additionalProperties: true
+        createdTimestamp:
+          type: string
+          format: date-time
+        updatedTimestamp:
+          type: string
+          format: date-time
+        widgets:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardWidget"
+      required:
+        - id
+        - title
+        - variables
+        - createdTimestamp
+        - updatedTimestamp
+        - widgets
+    DashboardWidget:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        dashboardId:
+          type: string
+          format: uuid
+        typeId:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        title:
+          type: string
+          minLength: 0
+          maxLength: 256
+          description: Display title; empty string hides the title in the tile header.
+        config:
+          type: object
+          additionalProperties: true
+          description: Unresolved widget config (may contain ${var} references).
+        priority:
+          type: integer
+          description: Gap-based order rank; lower values appear higher on the page.
+        layoutW:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Width in 12-column desktop units.
+        layoutH:
+          type: integer
+          minimum: 1
+          maximum: 24
+          description: Height in grid row units (min height).
+        disabled:
+          type: boolean
+        calculationStatus:
+          $ref: "#/components/schemas/DashboardWidgetCalculationStatus"
+        isCalculating:
+          type: boolean
+          description: True when calculationStatus is pending or running.
+        createdTimestamp:
+          type: string
+          format: date-time
+        calculationRequestedTimestamp:
+          type: string
+          format: date-time
+          nullable: true
+        calculationStartedTimestamp:
+          type: string
+          format: date-time
+          nullable: true
+        calculatedTimestamp:
+          type: string
+          format: date-time
+          nullable: true
+        data:
+          description: Persisted calculation result (object or array). Null until first successful calc.
+          type: object
+          nullable: true
+          additionalProperties: true
+        calculationError:
+          type: string
+          nullable: true
+      required:
+        - id
+        - dashboardId
+        - typeId
+        - title
+        - config
+        - priority
+        - layoutW
+        - layoutH
+        - disabled
+        - calculationStatus
+        - isCalculating
+        - createdTimestamp
+        - calculationRequestedTimestamp
+        - calculationStartedTimestamp
+        - calculatedTimestamp
+        - data
+        - calculationError
+    DashboardWidgetWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-provided widget ID (prefer UUIDv7).
+        typeId:
+          type: string
+          maxLength: 32
+          pattern: "^[a-z][a-z0-9-]{0,31}$"
+        title:
+          type: string
+          minLength: 0
+          maxLength: 256
+          description: Display title; empty string hides the title in the tile header.
+        config:
+          type: object
+          additionalProperties: true
+        layoutW:
+          type: integer
+          minimum: 1
+          maximum: 12
+          default: 6
+        layoutH:
+          type: integer
+          minimum: 1
+          maximum: 24
+          default: 2
+        disabled:
+          type: boolean
+          default: false
+      required:
+        - id
+        - typeId
+        - title
+        - config
+    DashboardWidgetPatch:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 0
+          maxLength: 256
+        config:
+          type: object
+          additionalProperties: true
+        layoutW:
+          type: integer
+          minimum: 1
+          maximum: 12
+        layoutH:
+          type: integer
+          minimum: 1
+          maximum: 24
+        disabled:
+          type: boolean
+    DashboardWidgetMove:
+      type: object
+      description: >
+        Place the widget immediately before or after another widget.
+        Server assigns a gap-based priority (rebalances the dashboard if needed).
+      properties:
+        placement:
+          type: string
+          enum:
+            - before
+            - after
+        relativeToWidgetId:
+          type: string
+          format: uuid
+      required:
+        - placement
+        - relativeToWidgetId
+    DashboardLayoutWrite:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              widgetId:
+                type: string
+                format: uuid
+              layoutW:
+                type: integer
+                minimum: 1
+                maximum: 12
+              layoutH:
+                type: integer
+                minimum: 1
+                maximum: 24
+            required:
+              - widgetId
+              - layoutW
+              - layoutH
+      required:
+        - items
     ArtifactType:
       type: object
       properties:

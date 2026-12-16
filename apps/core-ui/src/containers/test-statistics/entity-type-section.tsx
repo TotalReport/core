@@ -11,6 +11,8 @@ export type EntityTypeSectionProps = {
    */
   entityType: 'test' | 'beforeTest' | 'afterTest';
   launchId?: string;
+  attr?: string[];
+  uniqueness?: 'params' | 'overall';
   /**
    * Map of status group IDs to maps of status IDs to their counts.
    */
@@ -20,12 +22,19 @@ export type EntityTypeSectionProps = {
 export const EntityTypeSection = ({
   entityType,
   launchId,
+  attr,
+  uniqueness,
   counts,
 }: EntityTypeSectionProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const displayName = ENTITY_TYPE_LABELS[entityType];
-  const entityHref = buildTestsFilterPath({ launchId, entityType });
+  const entityHref = buildTestsFilterPath({
+    launchId,
+    entityType,
+    attr,
+    uniqueness,
+  });
 
   return (
     <div className="p-3">
@@ -42,7 +51,7 @@ export const EntityTypeSection = ({
           {entityHref != null && (
             <TestsFilterLinkButton
               href={entityHref}
-              label={`View all ${displayName.toLowerCase()} for this launch`}
+              label={`View all ${displayName.toLowerCase()}`}
             />
           )}
         </div>
@@ -57,6 +66,8 @@ export const EntityTypeSection = ({
                   : Array.from(groupData.values()).reduce((a, b) => a + b, 0)
               }
               launchId={launchId}
+              attr={attr}
+              uniqueness={uniqueness}
               entityType={entityType}
               statusIds={Array.from(groupData.keys())}
             />
@@ -73,6 +84,8 @@ export const EntityTypeSection = ({
                   groupId={groupId}
                   counts={groupCounts}
                   launchId={launchId}
+                  attr={attr}
+                  uniqueness={uniqueness}
                   entityType={entityType}
                 />
               </li>

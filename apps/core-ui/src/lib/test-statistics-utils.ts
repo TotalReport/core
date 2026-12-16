@@ -181,6 +181,9 @@ export type TestsFilterLinkParams = {
   launchId?: string;
   entityType?: TestEntityType;
   statusIds?: (string | null)[];
+  /** Attribute filter tokens (`value` or `key=value`), same as tests list `attr`. */
+  attr?: string[];
+  uniqueness?: 'params' | 'overall';
 };
 
 /** Build a /tests deep-link for launch and optional entity type / status IDs. */
@@ -188,10 +191,13 @@ export const buildTestsFilterPath = ({
   launchId,
   entityType,
   statusIds,
+  attr,
+  uniqueness,
 }: TestsFilterLinkParams): string | null => {
   const concreteIds = (statusIds ?? []).filter(
     (id): id is string => id != null && id !== '',
   );
+  const attrTokens = (attr ?? []).filter(token => token.length > 0);
 
   // API cannot filter "status not set" (null); only link when we have concrete IDs
   // or when no status filter was requested at all.
@@ -199,7 +205,13 @@ export const buildTestsFilterPath = ({
     return null;
   }
 
-  if (!launchId && !entityType && concreteIds.length === 0) {
+  if (
+    !launchId &&
+    !entityType &&
+    concreteIds.length === 0 &&
+    attrTokens.length === 0 &&
+    uniqueness === undefined
+  ) {
     return null;
   }
 
@@ -212,6 +224,12 @@ export const buildTestsFilterPath = ({
   }
   if (concreteIds.length > 0) {
     params.set('statusIds', concreteIds.join(','));
+  }
+  if (attrTokens.length > 0) {
+    params.set('attr', attrTokens.join('\n'));
+  }
+  if (uniqueness !== undefined) {
+    params.set('uniqueness', uniqueness);
   }
   return `/tests?${params.toString()}`;
 };

@@ -55,6 +55,10 @@
     "./user-generator": {
       "default": "./dist/user-generator.js",
       "types": "./dist/user-generator.d.ts"
+    },
+    "./dashboard": {
+      "default": "./dist/dashboard-generator.js",
+      "types": "./dist/dashboard-generator.d.ts"
     }
   },
   "scripts": {

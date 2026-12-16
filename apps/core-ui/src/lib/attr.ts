@@ -27,6 +27,42 @@ export function formatAttributeLabel(attribute: {
     : attribute.value;
 }
 
+/**
+ * Convert dashboard / API attribute filters into tests-list `attr` query tokens
+ * (`value` or `key=value`), matching {@link formatAttributeLabel}.
+ */
+export function attributesToAttrQuery(
+  attributes: unknown,
+): string[] | undefined {
+  if (!Array.isArray(attributes) || attributes.length === 0) {
+    return undefined;
+  }
+  const tokens: string[] = [];
+  for (const item of attributes) {
+    if (typeof item === 'string' && item.length > 0) {
+      tokens.push(item);
+      continue;
+    }
+    if (item === null || typeof item !== 'object') {
+      continue;
+    }
+    const record = item as { key?: unknown; value?: unknown };
+    if (typeof record.value !== 'string' || record.value.length === 0) {
+      continue;
+    }
+    tokens.push(
+      formatAttributeLabel({
+        key:
+          typeof record.key === 'string' && record.key.length > 0
+            ? record.key
+            : undefined,
+        value: record.value,
+      }),
+    );
+  }
+  return tokens.length > 0 ? tokens : undefined;
+}
+
 /** Append an attribute filter token if it is not already present. */
 export function appendAttrFilter(
   current: string[] | undefined,

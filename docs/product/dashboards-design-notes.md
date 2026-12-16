@@ -1,27 +1,29 @@
 # Dashboards & plugins — design notes
 
-> Captured from an early implementation spike that was **reverted**.  
-> Use this when re-implementing; do not treat it as shipped behavior.  
-> Complements the shorter product principle in [`plugin-model.md`](./plugin-model.md).
+> Captured from an early implementation spike that was **reverted**, then largely re-landed.  
+> **Shipped behavior** is documented in [`../features/10-dashboards.md`](../features/10-dashboards.md) (dashboards, **widgets**, **variables**, `${var}`, recalc, built-in `text` + `unique-test-status-counts`).  
+> Keep this file for historical context and plugin/compute ideas not yet in the feature doc.  
+> Complements the shorter product principle in [`plugin-model.md`](./plugin-model.md).  
+> Terminology note: early notes said “visualization”; the product name is **widget** (ReportPortal-aligned).
 
 ## Goal
 
-Teams compose reporting workspaces: many **dashboards** (e.g. one per release), each a grid of **visualizations** backed by **TypeScript plugins** (server compute + React UI).
+Teams compose reporting workspaces: many **dashboards** (e.g. one per release), each a grid of **widgets** backed by **TypeScript plugins** (server compute + React UI).
 
 ## Core model
 
 ### Dashboard
 
 - Free-form **variables**: `Record<string, unknown>` (e.g. `{ "launchIds": ["…"] }`).
-- Shared by all visualizations on that dashboard.
-- Changing variables does **not** auto-recalc (explicit recalc only).
+- Shared by all widgets on that dashboard.
+- Shipped behavior: changing variables **does** auto-recalc (see feature doc); this note originally assumed explicit-only.
 
-### Visualization
+### Widget (was “visualization” in the spike)
 
-- Plugin instance: `pluginId`, optional title, **config** (JSONB), grid layout (`x/y/w/h`, e.g. react-grid-layout).
+- Plugin instance: `pluginId` / `typeId`, optional title, **config** (JSONB), layout (`priority` + `w`/`h`; see shipped model in features/10-dashboards.md).
 - Calculation lifecycle: `idle | pending | running | ready | failed`.
 - Persisted **result** (JSONB) + `calculatedAt` + optional `calculationError`.
-- Recalc on demand (per tile or recalculate-all).
+- Recalc on demand (per tile or recalculate-all), plus auto on variables/config change.
 
 ### IDs
 

@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { createArtifactType, createAttachmentStorage, createCodeLanguage, createLaunch, createTest, createTestArtifact, createTestAttachment, createTestStep, deleteArtifactType, deleteAttachmentStorage, deleteCodeLanguage, deleteLaunch, deleteTest, deleteTestArtifact, deleteTestAttachment, deleteTestStep, findArtifactTypes, findAttachmentStorages, findAttachmentStorageTypes, findBusinessTree, findCodeLanguages, findCodeTree, findLaunches, findLaunchesCount, findTestArtifacts, findTestAttachments, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, oauthCallback, type Options, patchArtifactType, patchAttachmentStorage, patchCodeLanguage, patchLaunch, patchTest, patchTestStep, readArtifactType, readAttachmentStorage, readAttachmentStorageType, readCodeLanguage, readLaunch, readTest, readTestArtifact, readTestAttachment, readTestAttachmentContent, readTestStatus, readTestStatusGroup, readTestStep, refreshToken, register } from '../sdk.gen.js';
-import type { CreateArtifactTypeData, CreateArtifactTypeResponse, CreateAttachmentStorageData, CreateAttachmentStorageError, CreateAttachmentStorageResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateLaunchData, CreateLaunchResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestAttachmentData, CreateTestAttachmentError, CreateTestAttachmentResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteAttachmentStorageData, DeleteAttachmentStorageError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteLaunchData, DeleteLaunchError, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestAttachmentData, DeleteTestAttachmentError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindAttachmentStoragesData, FindAttachmentStoragesResponse, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponse, FindBusinessTreeData, FindBusinessTreeResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindCodeTreeData, FindCodeTreeResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestAttachmentsData, FindTestAttachmentsResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchAttachmentStorageData, PatchAttachmentStorageError, PatchAttachmentStorageResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadAttachmentStorageData, ReadAttachmentStorageError, ReadAttachmentStorageResponse, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeError, ReadAttachmentStorageTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestAttachmentContentData, ReadTestAttachmentContentError, ReadTestAttachmentContentResponse, ReadTestAttachmentData, ReadTestAttachmentError, ReadTestAttachmentResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse } from '../types.gen.js';
+import { createArtifactType, createAttachmentStorage, createCodeLanguage, createDashboard, createDashboardWidget, createLaunch, createTest, createTestArtifact, createTestAttachment, createTestStep, deleteArtifactType, deleteAttachmentStorage, deleteCodeLanguage, deleteDashboard, deleteDashboardWidget, deleteLaunch, deleteTest, deleteTestArtifact, deleteTestAttachment, deleteTestStep, findArtifactTypes, findAttachmentStorages, findAttachmentStorageTypes, findBusinessTree, findCodeLanguages, findCodeTree, findDashboards, findDashboardWidgetTypes, findLaunches, findLaunchesCount, findTestArtifacts, findTestAttachments, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, moveDashboardWidget, oauthCallback, type Options, patchArtifactType, patchAttachmentStorage, patchCodeLanguage, patchDashboard, patchDashboardWidget, patchLaunch, patchTest, patchTestStep, readArtifactType, readAttachmentStorage, readAttachmentStorageType, readCodeLanguage, readDashboard, readDashboardWidget, readDashboardWidgetType, readLaunch, readTest, readTestArtifact, readTestAttachment, readTestAttachmentContent, readTestStatus, readTestStatusGroup, readTestStep, recalculateDashboard, recalculateDashboardWidget, refreshToken, register, updateDashboardLayout } from '../sdk.gen.js';
+import type { CreateArtifactTypeData, CreateArtifactTypeResponse, CreateAttachmentStorageData, CreateAttachmentStorageError, CreateAttachmentStorageResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateDashboardData, CreateDashboardResponse, CreateDashboardWidgetData, CreateDashboardWidgetError, CreateDashboardWidgetResponse, CreateLaunchData, CreateLaunchResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestAttachmentData, CreateTestAttachmentError, CreateTestAttachmentResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteAttachmentStorageData, DeleteAttachmentStorageError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteDashboardData, DeleteDashboardError, DeleteDashboardWidgetData, DeleteDashboardWidgetError, DeleteLaunchData, DeleteLaunchError, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestAttachmentData, DeleteTestAttachmentError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindAttachmentStoragesData, FindAttachmentStoragesResponse, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponse, FindBusinessTreeData, FindBusinessTreeResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindCodeTreeData, FindCodeTreeResponse, FindDashboardsData, FindDashboardsResponse, FindDashboardWidgetTypesData, FindDashboardWidgetTypesResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestAttachmentsData, FindTestAttachmentsResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, MoveDashboardWidgetData, MoveDashboardWidgetError, MoveDashboardWidgetResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchAttachmentStorageData, PatchAttachmentStorageError, PatchAttachmentStorageResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchDashboardData, PatchDashboardError, PatchDashboardResponse, PatchDashboardWidgetData, PatchDashboardWidgetError, PatchDashboardWidgetResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadAttachmentStorageData, ReadAttachmentStorageError, ReadAttachmentStorageResponse, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeError, ReadAttachmentStorageTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadDashboardData, ReadDashboardError, ReadDashboardResponse, ReadDashboardWidgetData, ReadDashboardWidgetError, ReadDashboardWidgetResponse, ReadDashboardWidgetTypeData, ReadDashboardWidgetTypeError, ReadDashboardWidgetTypeResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestAttachmentContentData, ReadTestAttachmentContentError, ReadTestAttachmentContentResponse, ReadTestAttachmentData, ReadTestAttachmentError, ReadTestAttachmentResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RecalculateDashboardData, RecalculateDashboardError, RecalculateDashboardResponse, RecalculateDashboardWidgetData, RecalculateDashboardWidgetError, RecalculateDashboardWidgetResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse, UpdateDashboardLayoutData, UpdateDashboardLayoutError, UpdateDashboardLayoutResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1187,3 +1187,293 @@ export const getProvidersOptions = (options?: Options<GetProvidersData>) => quer
     },
     queryKey: getProvidersQueryKey(options)
 });
+
+export const findDashboardWidgetTypesQueryKey = (options?: Options<FindDashboardWidgetTypesData>) => createQueryKey('findDashboardWidgetTypes', options);
+
+/**
+ * List dashboard widget types (built-in and future plugin catalog).
+ */
+export const findDashboardWidgetTypesOptions = (options?: Options<FindDashboardWidgetTypesData>) => queryOptions<FindDashboardWidgetTypesResponse, DefaultError, FindDashboardWidgetTypesResponse, ReturnType<typeof findDashboardWidgetTypesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findDashboardWidgetTypes({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findDashboardWidgetTypesQueryKey(options)
+});
+
+export const readDashboardWidgetTypeQueryKey = (options: Options<ReadDashboardWidgetTypeData>) => createQueryKey('readDashboardWidgetType', options);
+
+/**
+ * Read a dashboard widget type.
+ */
+export const readDashboardWidgetTypeOptions = (options: Options<ReadDashboardWidgetTypeData>) => queryOptions<ReadDashboardWidgetTypeResponse, ReadDashboardWidgetTypeError, ReadDashboardWidgetTypeResponse, ReturnType<typeof readDashboardWidgetTypeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readDashboardWidgetType({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readDashboardWidgetTypeQueryKey(options)
+});
+
+export const findDashboardsQueryKey = (options?: Options<FindDashboardsData>) => createQueryKey('findDashboards', options);
+
+/**
+ * List dashboards.
+ */
+export const findDashboardsOptions = (options?: Options<FindDashboardsData>) => queryOptions<FindDashboardsResponse, DefaultError, FindDashboardsResponse, ReturnType<typeof findDashboardsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findDashboards({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findDashboardsQueryKey(options)
+});
+
+export const findDashboardsInfiniteQueryKey = (options?: Options<FindDashboardsData>): QueryKey<Options<FindDashboardsData>> => createQueryKey('findDashboards', options, true);
+
+/**
+ * List dashboards.
+ */
+export const findDashboardsInfiniteOptions = (options?: Options<FindDashboardsData>) => {
+    const opts = infiniteQueryOptions<FindDashboardsResponse, DefaultError, InfiniteData<FindDashboardsResponse>, QueryKey<Options<FindDashboardsData>>, number | null | Pick<QueryKey<Options<FindDashboardsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<FindDashboardsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await findDashboards({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: findDashboardsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create a dashboard.
+ */
+export const createDashboardMutation = (options?: Partial<Options<CreateDashboardData>>): UseMutationOptions<CreateDashboardResponse, DefaultError, Options<CreateDashboardData>> => {
+    const mutationOptions: UseMutationOptions<CreateDashboardResponse, DefaultError, Options<CreateDashboardData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createDashboard({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a dashboard and its blocks.
+ */
+export const deleteDashboardMutation = (options?: Partial<Options<DeleteDashboardData>>): UseMutationOptions<unknown, DeleteDashboardError, Options<DeleteDashboardData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DeleteDashboardError, Options<DeleteDashboardData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteDashboard({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readDashboardQueryKey = (options: Options<ReadDashboardData>) => createQueryKey('readDashboard', options);
+
+/**
+ * Read a dashboard with its blocks.
+ */
+export const readDashboardOptions = (options: Options<ReadDashboardData>) => queryOptions<ReadDashboardResponse, ReadDashboardError, ReadDashboardResponse, ReturnType<typeof readDashboardQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readDashboard({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readDashboardQueryKey(options)
+});
+
+/**
+ * Update dashboard title and/or parameters.
+ */
+export const patchDashboardMutation = (options?: Partial<Options<PatchDashboardData>>): UseMutationOptions<PatchDashboardResponse, PatchDashboardError, Options<PatchDashboardData>> => {
+    const mutationOptions: UseMutationOptions<PatchDashboardResponse, PatchDashboardError, Options<PatchDashboardData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await patchDashboard({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Batch-update block layout positions on a dashboard.
+ */
+export const updateDashboardLayoutMutation = (options?: Partial<Options<UpdateDashboardLayoutData>>): UseMutationOptions<UpdateDashboardLayoutResponse, UpdateDashboardLayoutError, Options<UpdateDashboardLayoutData>> => {
+    const mutationOptions: UseMutationOptions<UpdateDashboardLayoutResponse, UpdateDashboardLayoutError, Options<UpdateDashboardLayoutData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateDashboardLayout({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Recalculate all non-disabled blocks on a dashboard.
+ */
+export const recalculateDashboardMutation = (options?: Partial<Options<RecalculateDashboardData>>): UseMutationOptions<RecalculateDashboardResponse, RecalculateDashboardError, Options<RecalculateDashboardData>> => {
+    const mutationOptions: UseMutationOptions<RecalculateDashboardResponse, RecalculateDashboardError, Options<RecalculateDashboardData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await recalculateDashboard({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Add a block to a dashboard.
+ */
+export const createDashboardWidgetMutation = (options?: Partial<Options<CreateDashboardWidgetData>>): UseMutationOptions<CreateDashboardWidgetResponse, CreateDashboardWidgetError, Options<CreateDashboardWidgetData>> => {
+    const mutationOptions: UseMutationOptions<CreateDashboardWidgetResponse, CreateDashboardWidgetError, Options<CreateDashboardWidgetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createDashboardWidget({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a dashboard widget.
+ */
+export const deleteDashboardWidgetMutation = (options?: Partial<Options<DeleteDashboardWidgetData>>): UseMutationOptions<unknown, DeleteDashboardWidgetError, Options<DeleteDashboardWidgetData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DeleteDashboardWidgetError, Options<DeleteDashboardWidgetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteDashboardWidget({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readDashboardWidgetQueryKey = (options: Options<ReadDashboardWidgetData>) => createQueryKey('readDashboardWidget', options);
+
+/**
+ * Read a dashboard widget.
+ */
+export const readDashboardWidgetOptions = (options: Options<ReadDashboardWidgetData>) => queryOptions<ReadDashboardWidgetResponse, ReadDashboardWidgetError, ReadDashboardWidgetResponse, ReturnType<typeof readDashboardWidgetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readDashboardWidget({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readDashboardWidgetQueryKey(options)
+});
+
+/**
+ * Update a dashboard widget.
+ */
+export const patchDashboardWidgetMutation = (options?: Partial<Options<PatchDashboardWidgetData>>): UseMutationOptions<PatchDashboardWidgetResponse, PatchDashboardWidgetError, Options<PatchDashboardWidgetData>> => {
+    const mutationOptions: UseMutationOptions<PatchDashboardWidgetResponse, PatchDashboardWidgetError, Options<PatchDashboardWidgetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await patchDashboardWidget({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Move a block before or after another widget (gap-based priority).
+ */
+export const moveDashboardWidgetMutation = (options?: Partial<Options<MoveDashboardWidgetData>>): UseMutationOptions<MoveDashboardWidgetResponse, MoveDashboardWidgetError, Options<MoveDashboardWidgetData>> => {
+    const mutationOptions: UseMutationOptions<MoveDashboardWidgetResponse, MoveDashboardWidgetError, Options<MoveDashboardWidgetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await moveDashboardWidget({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Recalculate a single dashboard widget.
+ */
+export const recalculateDashboardWidgetMutation = (options?: Partial<Options<RecalculateDashboardWidgetData>>): UseMutationOptions<RecalculateDashboardWidgetResponse, RecalculateDashboardWidgetError, Options<RecalculateDashboardWidgetData>> => {
+    const mutationOptions: UseMutationOptions<RecalculateDashboardWidgetResponse, RecalculateDashboardWidgetError, Options<RecalculateDashboardWidgetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await recalculateDashboardWidget({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
