@@ -16,7 +16,7 @@ The user's word is a description of the idea. It is not the name. Write the esta
 
 ## Choose the name
 
-1. If `docs/features/`, `packages/core-contract/openapi/openapi.yaml`, or `packages/core-schema/src/schema.ts` already names this concept, use that name. Do not add a synonym or alias field.
+1. If `docs/motivation.md`, `packages/core-contract/openapi/openapi.yaml`, or `packages/core-schema/src/schema.ts` already names this concept, use that name. Do not add a synonym or alias field.
 2. Otherwise use the canonical term in [lexicon.md](lexicon.md).
 3. If the lexicon has no row, take the term used by the systems that own that kind of object (below). Require the primary system's word, confirmed by one other system, or one term that clearly dominates. For a report object, prefer the word a QA lead coming from ReportPortal already knows.
 4. If no established term exists, use a short concrete noun in the same shape as neighboring fields (`startedTimestamp`, not `timeWhenItBegan`). Say once that the term is new.

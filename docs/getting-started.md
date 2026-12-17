@@ -1,59 +1,50 @@
-# Getting started (early adopters)
+# Getting started
 
-> **Status**: Draft — complete after Docker Compose + JUnit adapter ship.  
-> Target reader: QA lead installing for workplace pilot.
+Install Total Report, sign in, and publish a launch. The product itself is described in [`motivation.md`](./motivation.md).
 
 ## Prerequisites
 
-- Docker & Docker Compose
-- JUnit-based CI (Maven/Gradle) for first integration
-- PostgreSQL included via Compose (no separate DB install)
+- Docker and Docker Compose
+- A CI job that produces a JUnit report
 
-## Quick start
+PostgreSQL is included in Compose.
+
+## Install
 
 ```shell
-# From repo root (once publishable image/compose exists)
 docker compose up -d
 ```
 
-Open UI: `http://localhost:<ui-port>`  
-API: `http://localhost:<api-port>` (see `CORE_SERVICE_PORT` in env)
+Open the UI, and the API on the port in `CORE_SERVICE_PORT`.
 
 ## First user
 
 1. Register an account.
-2. Verify email (pilot may allow manual DB flag — document actual flow).
-3. Log in — protected routes require verified active user.
+2. Verify the email.
+3. Log in. Protected routes require a verified, active user.
 
-## First launch from JUnit
+## First launch
 
-<!-- TODO: replace when JUnit adapter exists -->
+1. Run the CI job so it produces a JUnit report.
+2. Publish that report to the API.
+3. Open **Launches** and confirm the launch is there.
 
-1. Run tests in CI producing JUnit XML.
-2. Run Total Report JUnit adapter pointing at API URL + project ID.
-3. Open **Launches** in UI — confirm new launch appears.
+## History
 
-## Investigate test history
-
-1. Open a launch → failed test.
-2. Note the **test case id** on test detail.
-3. Open **History** — see status across prior launches.
+1. Open a launch, then a test.
+2. Read the test case id on the test.
+3. Open **History** for that test case.
 
 ## Configuration
 
 | Variable | Purpose |
 |----------|---------|
 | `CORE_SERVICE_PORT` | API port |
-| `AUTH_SECRET` | JWT signing — **change in production** |
+| `AUTH_SECRET` | Signing secret. Change it for a real deployment. |
 | `DB_URL` | PostgreSQL connection |
 
 ## Troubleshooting
 
-- **401/403**: user not verified or inactive — see auth docs in `AGENTS.md`.
-- **Empty launches**: check adapter logs and API URL.
-- **History empty**: prior launches must use the same test case id.
-
-## Next
-
-- Product context: [`product/brief.md`](./product/brief.md)
-- MVP scope: [`product/mvp-scope.md`](./product/mvp-scope.md)
+- **401 or 403** — the user is inactive, or the email is not verified.
+- **No launches** — check the publisher and the API URL.
+- **Empty history** — earlier launches need the same test case id.

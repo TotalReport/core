@@ -30,7 +30,7 @@ Never implement API shapes only in `core-service` or tests — edit the OpenAPI 
 - **Status / status group** — predefined outcome taxonomy (seeded).
 - **User** — email/password auth; must be active **and** email-verified to call protected APIs.
 
-Business context: `docs/product/` (priorities) and `docs/features/` (domain model).
+Business context: `docs/motivation.md`.
 
 ## Commands
 
@@ -54,7 +54,7 @@ Contract codegen: `pnpm --filter @total-report/core-contract generate`
 | UI data fetching | `apps/core-ui/src/hooks/api/` (wraps `src/lib/api-client.ts` + generated React Query options) |
 | UI pages | `apps/core-ui/src/routes/` |
 | UI components | `apps/core-ui/src/components/ui/` (shadcn-style), `src/containers/` (feature blocks) |
-| UI host primitives | `containers/list-filters`, `containers/list`, `containers/detail`; first dashboard slot `launch-overview` (`components/host/dashboard-slot.tsx`) — see `docs/product/plugin-model.md` |
+| UI host primitives | `containers/list-filters`, `containers/list`, `containers/detail`; first dashboard slot `launch-overview` (`components/host/dashboard-slot.tsx`). Dashboards and plugins: `docs/motivation.md` |
 | Integration test | `test/tests/{domain}/` — use `test/tools/auth.ts` + `core-entities-generator` |
 | New test factory | `packages/core-entities-generator/src/` |
 
