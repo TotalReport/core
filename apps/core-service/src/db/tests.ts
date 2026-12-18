@@ -1,6 +1,7 @@
 import {
   launches,
   testEntities,
+  testIssues,
   testStatuses,
 } from "@total-report/core-schema/schema";
 import {
@@ -9,6 +10,7 @@ import {
   countDistinct,
   desc,
   eq,
+  exists,
   ilike,
   inArray,
   like,
@@ -258,6 +260,22 @@ export class TestsDAO {
 
       if (search.launchId !== undefined) {
         filters.push(eq(testEntities.launchId, search.launchId));
+      }
+
+      if (search.issueId !== undefined) {
+        filters.push(
+          exists(
+            tx
+              .select({ id: testIssues.id })
+              .from(testIssues)
+              .where(
+                and(
+                  eq(testIssues.testId, testEntities.id),
+                  eq(testIssues.issueId, search.issueId),
+                ),
+              ),
+          ),
+        );
       }
 
       if (search.testCaseId !== undefined) {
@@ -1264,7 +1282,6 @@ export type TestStepRowUpdateableFields = {
   startedTimestamp: Date | null | undefined;
   finishedTimestamp: Date | null | undefined;
   isSuccessful: boolean | null | undefined;
-  errorMessage: string | null | undefined;
 };
 
 export type Override<
@@ -1278,6 +1295,7 @@ export type Override<
 export type TestEntitySearch = {
   entityTypes?: ("beforeTest" | "test" | "afterTest")[];
   launchId?: string;
+  issueId?: string;
   testCaseId?: string;
   parametersHash?: string;
   statusIds?: string[];

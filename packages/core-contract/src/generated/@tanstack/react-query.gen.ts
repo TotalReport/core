@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { createArtifactType, createAttachmentStorage, createCodeLanguage, createDashboard, createDashboardWidget, createLaunch, createTest, createTestArtifact, createTestAttachment, createTestStep, deleteArtifactType, deleteAttachmentStorage, deleteCodeLanguage, deleteDashboard, deleteDashboardWidget, deleteLaunch, deleteTest, deleteTestArtifact, deleteTestAttachment, deleteTestStep, findArtifactTypes, findAttachmentStorages, findAttachmentStorageTypes, findBehaviors, findCodeLanguages, findDashboards, findDashboardWidgetTypes, findLaunches, findLaunchesCount, findPackages, findTestArtifacts, findTestAttachments, findTestEntitiesCountsByStatuses, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, moveDashboardWidget, oauthCallback, type Options, patchArtifactType, patchAttachmentStorage, patchCodeLanguage, patchDashboard, patchDashboardWidget, patchLaunch, patchTest, patchTestStep, readArtifactType, readAttachmentStorage, readAttachmentStorageType, readCodeLanguage, readDashboard, readDashboardWidget, readDashboardWidgetType, readLaunch, readTest, readTestArtifact, readTestAttachment, readTestAttachmentContent, readTestStatus, readTestStatusGroup, readTestStep, recalculateDashboard, recalculateDashboardWidget, refreshToken, register, updateDashboardLayout } from '../sdk.gen.js';
-import type { CreateArtifactTypeData, CreateArtifactTypeResponse, CreateAttachmentStorageData, CreateAttachmentStorageError, CreateAttachmentStorageResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateDashboardData, CreateDashboardResponse, CreateDashboardWidgetData, CreateDashboardWidgetError, CreateDashboardWidgetResponse, CreateLaunchData, CreateLaunchResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestAttachmentData, CreateTestAttachmentError, CreateTestAttachmentResponse, CreateTestData, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteAttachmentStorageData, DeleteAttachmentStorageError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteDashboardData, DeleteDashboardError, DeleteDashboardWidgetData, DeleteDashboardWidgetError, DeleteLaunchData, DeleteLaunchError, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestAttachmentData, DeleteTestAttachmentError, DeleteTestData, DeleteTestError, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindAttachmentStoragesData, FindAttachmentStoragesResponse, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponse, FindBehaviorsData, FindBehaviorsResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindDashboardsData, FindDashboardsResponse, FindDashboardWidgetTypesData, FindDashboardWidgetTypesResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindPackagesData, FindPackagesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestAttachmentsData, FindTestAttachmentsResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, MoveDashboardWidgetData, MoveDashboardWidgetError, MoveDashboardWidgetResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchAttachmentStorageData, PatchAttachmentStorageError, PatchAttachmentStorageResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchDashboardData, PatchDashboardError, PatchDashboardResponse, PatchDashboardWidgetData, PatchDashboardWidgetError, PatchDashboardWidgetResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadAttachmentStorageData, ReadAttachmentStorageError, ReadAttachmentStorageResponse, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeError, ReadAttachmentStorageTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadDashboardData, ReadDashboardError, ReadDashboardResponse, ReadDashboardWidgetData, ReadDashboardWidgetError, ReadDashboardWidgetResponse, ReadDashboardWidgetTypeData, ReadDashboardWidgetTypeError, ReadDashboardWidgetTypeResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestAttachmentContentData, ReadTestAttachmentContentError, ReadTestAttachmentContentResponse, ReadTestAttachmentData, ReadTestAttachmentError, ReadTestAttachmentResponse, ReadTestData, ReadTestError, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RecalculateDashboardData, RecalculateDashboardError, RecalculateDashboardResponse, RecalculateDashboardWidgetData, RecalculateDashboardWidgetError, RecalculateDashboardWidgetResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse, UpdateDashboardLayoutData, UpdateDashboardLayoutError, UpdateDashboardLayoutResponse } from '../types.gen.js';
+import { countIssuesBySeverity, createArtifactType, createAttachmentStorage, createCodeLanguage, createDashboard, createDashboardWidget, createLaunch, createTest, createTestArtifact, createTestAttachment, createTestError, createTestStep, deleteArtifactType, deleteAttachmentStorage, deleteCodeLanguage, deleteDashboard, deleteDashboardWidget, deleteLaunch, deleteTest, deleteTestArtifact, deleteTestAttachment, deleteTestError, deleteTestStep, findArtifactTypes, findAttachmentStorages, findAttachmentStorageTypes, findBehaviors, findCodeLanguages, findDashboards, findDashboardWidgetTypes, findIssues, findLaunches, findLaunchesCount, findPackages, findTestArtifacts, findTestAttachments, findTestEntitiesCountsByStatuses, findTestErrors, findTestIssues, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, getProviders, healthCheck, login, logout, me, moveDashboardWidget, oauthCallback, type Options, patchArtifactType, patchAttachmentStorage, patchCodeLanguage, patchDashboard, patchDashboardWidget, patchIssue, patchLaunch, patchTest, patchTestIssue, patchTestStep, readArtifactType, readAttachmentStorage, readAttachmentStorageType, readCodeLanguage, readDashboard, readDashboardWidget, readDashboardWidgetType, readIssue, readLaunch, readTest, readTestArtifact, readTestAttachment, readTestAttachmentContent, readTestError, readTestStatus, readTestStatusGroup, readTestStep, recalculateDashboard, recalculateDashboardWidget, refreshToken, register, reportTestIssue, updateDashboardLayout } from '../sdk.gen.js';
+import type { CountIssuesBySeverityData, CountIssuesBySeverityResponse, CreateArtifactTypeData, CreateArtifactTypeResponse, CreateAttachmentStorageData, CreateAttachmentStorageError, CreateAttachmentStorageResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateDashboardData, CreateDashboardResponse, CreateDashboardWidgetData, CreateDashboardWidgetError, CreateDashboardWidgetResponse, CreateLaunchData, CreateLaunchResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestAttachmentData, CreateTestAttachmentError, CreateTestAttachmentResponse, CreateTestData, CreateTestErrorData, CreateTestErrorError, CreateTestErrorResponse, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteAttachmentStorageData, DeleteAttachmentStorageError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteDashboardData, DeleteDashboardError, DeleteDashboardWidgetData, DeleteDashboardWidgetError, DeleteLaunchData, DeleteLaunchError, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestAttachmentData, DeleteTestAttachmentError, DeleteTestData, DeleteTestError, DeleteTestErrorData, DeleteTestErrorError, DeleteTestErrorResponse, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindAttachmentStoragesData, FindAttachmentStoragesResponse, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponse, FindBehaviorsData, FindBehaviorsResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindDashboardsData, FindDashboardsResponse, FindDashboardWidgetTypesData, FindDashboardWidgetTypesResponse, FindIssuesData, FindIssuesResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindPackagesData, FindPackagesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestAttachmentsData, FindTestAttachmentsResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestErrorsData, FindTestErrorsResponse, FindTestIssuesData, FindTestIssuesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, MoveDashboardWidgetData, MoveDashboardWidgetError, MoveDashboardWidgetResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchAttachmentStorageData, PatchAttachmentStorageError, PatchAttachmentStorageResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchDashboardData, PatchDashboardError, PatchDashboardResponse, PatchDashboardWidgetData, PatchDashboardWidgetError, PatchDashboardWidgetResponse, PatchIssueData, PatchIssueError, PatchIssueResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestIssueData, PatchTestIssueError, PatchTestIssueResponse, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadAttachmentStorageData, ReadAttachmentStorageError, ReadAttachmentStorageResponse, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeError, ReadAttachmentStorageTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadDashboardData, ReadDashboardError, ReadDashboardResponse, ReadDashboardWidgetData, ReadDashboardWidgetError, ReadDashboardWidgetResponse, ReadDashboardWidgetTypeData, ReadDashboardWidgetTypeError, ReadDashboardWidgetTypeResponse, ReadIssueData, ReadIssueError, ReadIssueResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestAttachmentContentData, ReadTestAttachmentContentError, ReadTestAttachmentContentResponse, ReadTestAttachmentData, ReadTestAttachmentError, ReadTestAttachmentResponse, ReadTestData, ReadTestError, ReadTestErrorData, ReadTestErrorError, ReadTestErrorResponse, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, RecalculateDashboardData, RecalculateDashboardError, RecalculateDashboardResponse, RecalculateDashboardWidgetData, RecalculateDashboardWidgetError, RecalculateDashboardWidgetResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse, ReportTestIssueData, ReportTestIssueError, ReportTestIssueResponse, UpdateDashboardLayoutData, UpdateDashboardLayoutError, UpdateDashboardLayoutResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1477,3 +1477,256 @@ export const recalculateDashboardWidgetMutation = (options?: Partial<Options<Rec
     };
     return mutationOptions;
 };
+
+export const findIssuesQueryKey = (options?: Options<FindIssuesData>) => createQueryKey('findIssues', options);
+
+/**
+ * Find issues.
+ */
+export const findIssuesOptions = (options?: Options<FindIssuesData>) => queryOptions<FindIssuesResponse, DefaultError, FindIssuesResponse, ReturnType<typeof findIssuesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findIssues({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findIssuesQueryKey(options)
+});
+
+export const findIssuesInfiniteQueryKey = (options?: Options<FindIssuesData>): QueryKey<Options<FindIssuesData>> => createQueryKey('findIssues', options, true);
+
+/**
+ * Find issues.
+ */
+export const findIssuesInfiniteOptions = (options?: Options<FindIssuesData>) => {
+    const opts = infiniteQueryOptions<FindIssuesResponse, DefaultError, InfiniteData<FindIssuesResponse>, QueryKey<Options<FindIssuesData>>, number | Pick<QueryKey<Options<FindIssuesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<FindIssuesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await findIssues({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: findIssuesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const countIssuesBySeverityQueryKey = (options: Options<CountIssuesBySeverityData>) => createQueryKey('countIssuesBySeverity', options);
+
+/**
+ * Count reproduced issues in a launch by severity.
+ */
+export const countIssuesBySeverityOptions = (options: Options<CountIssuesBySeverityData>) => queryOptions<CountIssuesBySeverityResponse, DefaultError, CountIssuesBySeverityResponse, ReturnType<typeof countIssuesBySeverityQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await countIssuesBySeverity({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: countIssuesBySeverityQueryKey(options)
+});
+
+export const readIssueQueryKey = (options: Options<ReadIssueData>) => createQueryKey('readIssue', options);
+
+/**
+ * Read an issue by id.
+ */
+export const readIssueOptions = (options: Options<ReadIssueData>) => queryOptions<ReadIssueResponse, ReadIssueError, ReadIssueResponse, ReturnType<typeof readIssueQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readIssue({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readIssueQueryKey(options)
+});
+
+/**
+ * Set name, url, description, closedTimestamp, or severity on an issue.
+ */
+export const patchIssueMutation = (options?: Partial<Options<PatchIssueData>>): UseMutationOptions<PatchIssueResponse, PatchIssueError, Options<PatchIssueData>> => {
+    const mutationOptions: UseMutationOptions<PatchIssueResponse, PatchIssueError, Options<PatchIssueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await patchIssue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const findTestIssuesQueryKey = (options?: Options<FindTestIssuesData>) => createQueryKey('findTestIssues', options);
+
+/**
+ * Find test issue statuses.
+ */
+export const findTestIssuesOptions = (options?: Options<FindTestIssuesData>) => queryOptions<FindTestIssuesResponse, DefaultError, FindTestIssuesResponse, ReturnType<typeof findTestIssuesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findTestIssues({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findTestIssuesQueryKey(options)
+});
+
+export const findTestIssuesInfiniteQueryKey = (options?: Options<FindTestIssuesData>): QueryKey<Options<FindTestIssuesData>> => createQueryKey('findTestIssues', options, true);
+
+/**
+ * Find test issue statuses.
+ */
+export const findTestIssuesInfiniteOptions = (options?: Options<FindTestIssuesData>) => {
+    const opts = infiniteQueryOptions<FindTestIssuesResponse, DefaultError, InfiniteData<FindTestIssuesResponse>, QueryKey<Options<FindTestIssuesData>>, number | Pick<QueryKey<Options<FindTestIssuesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<FindTestIssuesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await findTestIssues({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: findTestIssuesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Report an issue status for a test.
+ */
+export const reportTestIssueMutation = (options?: Partial<Options<ReportTestIssueData>>): UseMutationOptions<ReportTestIssueResponse, ReportTestIssueError, Options<ReportTestIssueData>> => {
+    const mutationOptions: UseMutationOptions<ReportTestIssueResponse, ReportTestIssueError, Options<ReportTestIssueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reportTestIssue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set the status of a test issue.
+ */
+export const patchTestIssueMutation = (options?: Partial<Options<PatchTestIssueData>>): UseMutationOptions<PatchTestIssueResponse, PatchTestIssueError, Options<PatchTestIssueData>> => {
+    const mutationOptions: UseMutationOptions<PatchTestIssueResponse, PatchTestIssueError, Options<PatchTestIssueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await patchTestIssue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const findTestErrorsQueryKey = (options?: Options<FindTestErrorsData>) => createQueryKey('findTestErrors', options);
+
+/**
+ * Find test errors.
+ */
+export const findTestErrorsOptions = (options?: Options<FindTestErrorsData>) => queryOptions<FindTestErrorsResponse, DefaultError, FindTestErrorsResponse, ReturnType<typeof findTestErrorsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findTestErrors({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findTestErrorsQueryKey(options)
+});
+
+/**
+ * Create a test error.
+ */
+export const createTestErrorMutation = (options?: Partial<Options<CreateTestErrorData>>): UseMutationOptions<CreateTestErrorResponse, CreateTestErrorError, Options<CreateTestErrorData>> => {
+    const mutationOptions: UseMutationOptions<CreateTestErrorResponse, CreateTestErrorError, Options<CreateTestErrorData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createTestError({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a test error.
+ */
+export const deleteTestErrorMutation = (options?: Partial<Options<DeleteTestErrorData>>): UseMutationOptions<DeleteTestErrorResponse, DeleteTestErrorError, Options<DeleteTestErrorData>> => {
+    const mutationOptions: UseMutationOptions<DeleteTestErrorResponse, DeleteTestErrorError, Options<DeleteTestErrorData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteTestError({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readTestErrorQueryKey = (options: Options<ReadTestErrorData>) => createQueryKey('readTestError', options);
+
+/**
+ * Read a test error by id.
+ */
+export const readTestErrorOptions = (options: Options<ReadTestErrorData>) => queryOptions<ReadTestErrorResponse, ReadTestErrorError, ReadTestErrorResponse, ReturnType<typeof readTestErrorQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readTestError({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readTestErrorQueryKey(options)
+});

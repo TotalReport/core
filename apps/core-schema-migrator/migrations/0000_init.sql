@@ -1,4 +1,6 @@
 CREATE TYPE "public"."dashboard_widget_calculation_statuses" AS ENUM('idle', 'pending', 'running', 'ready', 'failed');--> statement-breakpoint
+CREATE TYPE "public"."issue_report_statuses" AS ENUM('reproduced', 'notReproduced', 'unknown');--> statement-breakpoint
+CREATE TYPE "public"."issue_severities" AS ENUM('blocker', 'critical', 'normal', 'minor', 'trivial');--> statement-breakpoint
 CREATE TYPE "public"."test_entity_types" AS ENUM('beforeTest', 'test', 'afterTest');--> statement-breakpoint
 CREATE TABLE "artifact_types" (
 	"id" varchar(32) PRIMARY KEY NOT NULL,
@@ -92,6 +94,17 @@ CREATE TABLE "dashboards" (
 	"updated_timestamp" timestamp NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "issues" (
+	"id" varchar(256) PRIMARY KEY NOT NULL,
+	"name" varchar(256) NOT NULL,
+	"url" varchar(2048) NOT NULL,
+	"description" text,
+	"severity" "issue_severities",
+	"closed_timestamp" timestamp,
+	"updated_timestamp" timestamp NOT NULL,
+	"created_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "launch_attributes" (
 	"id" bigserial PRIMARY KEY NOT NULL,
 	"launch_id" uuid NOT NULL,
@@ -177,9 +190,24 @@ CREATE TABLE "test_entity_steps" (
 	"started_timestamp" timestamp NOT NULL,
 	"finished_timestamp" timestamp,
 	"is_successful" boolean,
-	"error_message" text,
 	"thread" varchar(256),
 	"process" varchar(256)
+);
+--> statement-breakpoint
+CREATE TABLE "test_errors" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"test_id" uuid NOT NULL,
+	"step_id" uuid,
+	"name" varchar(256) NOT NULL,
+	"message" text NOT NULL,
+	"created_timestamp" timestamp NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "test_issues" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"issue_id" varchar(256) NOT NULL,
+	"test_id" uuid NOT NULL,
+	"status" "issue_report_statuses" NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "test_status_groups" (
@@ -223,6 +251,10 @@ ALTER TABLE "test_entities" ADD CONSTRAINT "test_entities_launch_id_launches_id_
 ALTER TABLE "test_entities" ADD CONSTRAINT "test_entities_status_id_test_statuses_id_fk" FOREIGN KEY ("status_id") REFERENCES "public"."test_statuses"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_entity_attributes" ADD CONSTRAINT "test_entity_attributes_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_entity_steps" ADD CONSTRAINT "test_entity_steps_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_errors" ADD CONSTRAINT "test_errors_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_errors" ADD CONSTRAINT "test_errors_step_id_test_entity_steps_id_fk" FOREIGN KEY ("step_id") REFERENCES "public"."test_entity_steps"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_issues" ADD CONSTRAINT "test_issues_issue_id_issues_id_fk" FOREIGN KEY ("issue_id") REFERENCES "public"."issues"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "test_issues" ADD CONSTRAINT "test_issues_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "test_statuses" ADD CONSTRAINT "test_statuses_group_id_test_status_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "public"."test_status_groups"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "attachment_storages_enabled_priority_idx" ON "attachment_storages" USING btree ("enabled","priority","id");--> statement-breakpoint
 CREATE INDEX "dashboard_widgets_dashboard_id_idx" ON "dashboard_widgets" USING btree ("dashboard_id");--> statement-breakpoint
@@ -243,4 +275,9 @@ CREATE INDEX "test_entities_code_ref_parent_idx" ON "test_entities" USING btree 
 CREATE INDEX "test_entity_attributes_test_id_idx" ON "test_entity_attributes" USING btree ("test_id");--> statement-breakpoint
 CREATE INDEX "test_entity_attributes_key_value_idx" ON "test_entity_attributes" USING btree ("key","value");--> statement-breakpoint
 CREATE UNIQUE INDEX "test_entity_attributes_unique_idx" ON "test_entity_attributes" USING btree ("test_id","key","value");--> statement-breakpoint
-CREATE INDEX "test_entity_steps_test_id_idx" ON "test_entity_steps" USING btree ("test_id");
+CREATE INDEX "test_entity_steps_test_id_idx" ON "test_entity_steps" USING btree ("test_id");--> statement-breakpoint
+CREATE INDEX "test_errors_test_id_created_timestamp_idx" ON "test_errors" USING btree ("test_id","created_timestamp");--> statement-breakpoint
+CREATE INDEX "test_errors_step_id_created_timestamp_idx" ON "test_errors" USING btree ("step_id","created_timestamp");--> statement-breakpoint
+CREATE UNIQUE INDEX "test_issues_test_id_issue_id_idx" ON "test_issues" USING btree ("test_id","issue_id");--> statement-breakpoint
+CREATE INDEX "test_issues_issue_id_status_idx" ON "test_issues" USING btree ("issue_id","status");--> statement-breakpoint
+CREATE INDEX "test_issues_test_id_idx" ON "test_issues" USING btree ("test_id");

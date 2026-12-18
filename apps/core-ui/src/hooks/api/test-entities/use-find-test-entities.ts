@@ -21,6 +21,7 @@ export const useFindTestEntities = ({
         limit: pagination.limit,
         uniqueness,
         ...filterParts.query,
+        issueId: filters.issueId,
         parametersHash: filters.parametersHash,
         externalParametersHash: filters.externalParametersHash,
       },
@@ -35,6 +36,7 @@ export type FindTestEntitiesParams = {
     'name~cnt'?: string;
     attr?: string[];
     launchId?: string;
+    issueId?: string;
     testCaseId?: string;
     parametersHash?: string;
     externalParametersHash?: string;

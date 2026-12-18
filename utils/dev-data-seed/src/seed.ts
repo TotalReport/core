@@ -84,6 +84,15 @@ type Platform =
   | "windows";
 type Channel = "nightly" | "release" | "debug";
 
+type SeedError = {
+  name: string;
+  message: string;
+  /** Index into `steps`. Omit for a test-level error. */
+  step?: number;
+};
+
+type IssueReportStatus = "reproduced" | "notReproduced" | "unknown";
+
 type Scenario = {
   /** Human-readable name that describes expected history behavior. */
   title: string;
@@ -105,6 +114,11 @@ type Scenario = {
   steps: string[];
   /** Shown on the last step when the test is not a clean pass or skip. */
   errorMessage?: string;
+  /**
+   * Recorded when the test fails, and when it passes with a warning.
+   * Falls back to a step assertion plus a test-level error from `errorMessage`.
+   */
+  errors?: SeedError[];
   process: string;
 };
 
@@ -222,6 +236,12 @@ const SCENARIOS: Scenario[] = [
       "Load the document list",
       "Check the browser console",
     ],
+    errors: [
+      {
+        name: "Warning",
+        message: "Console reported a failed font request",
+      },
+    ],
     attributes: [
       tag("stable"),
       tag("warning"),
@@ -242,6 +262,22 @@ const SCENARIOS: Scenario[] = [
     statusAt: () => S.FAILED.id,
     parameters: [arg("documentId", "string", "doc-42")],
     errorMessage: "Document doc-42 was still returned by GET",
+    errors: [
+      {
+        name: "HTTP",
+        message: "DELETE /documents/doc-42 returned 204",
+        step: 1,
+      },
+      {
+        name: "Assertion",
+        message: "Document doc-42 was still returned by GET",
+        step: 2,
+      },
+      {
+        name: "Error",
+        message: "Delete reported success and the document was still readable",
+      },
+    ],
     steps: [
       "Create a document",
       "DELETE /documents/{id}",
@@ -288,6 +324,19 @@ const SCENARIOS: Scenario[] = [
     statusAt: () => S.AUTOMATION_BUG.id,
     parameters: [arg("plan", "string", "pro")],
     errorMessage: "Could not find [data-plan]",
+    errors: [
+      {
+        name: "NoSuchElement",
+        message: "Could not find [data-plan]",
+        step: 1,
+      },
+      {
+        name: "Timeout",
+        message: "Plan card was not visible after 5s",
+        step: 1,
+      },
+      { name: "Error", message: "Could not find [data-plan]" },
+    ],
     steps: ["Open billing", "Locate the plan card", "Read the plan name"],
     attributes: [
       tag("stable"),
@@ -309,6 +358,19 @@ const SCENARIOS: Scenario[] = [
     statusAt: () => S.PRODUCT_BUG.id,
     parameters: [arg("amount", "decimal", "10.5"), arg("currency", "string", "USD")],
     errorMessage: "Invoice total was 10, expected 11",
+    errors: [
+      {
+        name: "Comparison",
+        message: "Half-up of 10.5 was 10",
+        step: 1,
+      },
+      {
+        name: "Assertion",
+        message: "Invoice total was 10, expected 11",
+        step: 2,
+      },
+      { name: "Error", message: "Invoice total was 10, expected 11" },
+    ],
     steps: [
       "Price a line at 10.5",
       "Apply half-up rounding",
@@ -334,6 +396,14 @@ const SCENARIOS: Scenario[] = [
     statusAt: (i, n) => (n - i <= 5 ? S.PASSED.id : S.AUTOMATION_BUG.id),
     parameters: [arg("silent", "boolean", "true")],
     errorMessage: "Installer exited with code 1603",
+    errors: [
+      {
+        name: "Process",
+        message: "Installer exited with code 1603",
+        step: 0,
+      },
+      { name: "Error", message: "Installer exited with code 1603" },
+    ],
     steps: [
       "Run the installer",
       "Wait for the client",
@@ -358,6 +428,14 @@ const SCENARIOS: Scenario[] = [
     statusAt: () => S.SYSTEM_ISSUE.id,
     parameters: [arg("timeoutMs", "int", "5000")],
     errorMessage: "Identity provider timed out",
+    errors: [
+      {
+        name: "Timeout",
+        message: "Identity provider timed out after 5000ms",
+        step: 1,
+      },
+      { name: "Error", message: "Identity provider timed out" },
+    ],
     steps: ["Call the identity provider", "Wait for the token", "Give up"],
     attributes: [
       tag("stable"),
@@ -379,6 +457,11 @@ const SCENARIOS: Scenario[] = [
     statusAt: (i) => (i % 2 === 0 ? S.PASSED.id : S.FAILED.id),
     parameters: [arg("sessionId", "string", "sess-9")],
     errorMessage: "Refresh returned 401",
+    errors: [
+      { name: "HTTP", message: "Refresh returned 401", step: 1 },
+      { name: "Assertion", message: "Session was not renewed", step: 2 },
+      { name: "Error", message: "Refresh returned 401" },
+    ],
     steps: ["Expire the access token", "Call refresh", "Open a document"],
     attributes: [
       tag("flaky"),
@@ -420,6 +503,17 @@ const SCENARIOS: Scenario[] = [
     statusAt: () => S.NO_DEFECT.id,
     parameters: [arg("documentId", "string", "missing")],
     errorMessage: "Response included an unexpected stack trace",
+    errors: [
+      {
+        name: "Assertion",
+        message: "Response included an unexpected stack trace",
+        step: 1,
+      },
+      {
+        name: "Error",
+        message: "Response included an unexpected stack trace",
+      },
+    ],
     steps: ["GET /documents/missing", "Assert the status is 404"],
     attributes: [
       tag("stable"),
@@ -541,6 +635,22 @@ const SCENARIOS: Scenario[] = [
     statusAt: (i, n) => (n - i <= 3 ? S.FAILED.id : S.PASSED.id),
     parameters: [arg("plan", "string", "free")],
     errorMessage: "Create returned 201 after the quota was exhausted",
+    errors: [
+      {
+        name: "HTTP",
+        message: "Expected 403, got 201",
+        step: 1,
+      },
+      {
+        name: "Assertion",
+        message: "Create returned 201 after the quota was exhausted",
+        step: 1,
+      },
+      {
+        name: "Error",
+        message: "Create returned 201 after the quota was exhausted",
+      },
+    ],
     steps: [
       "Fill the workspace to the plan limit",
       "Create one more document",
@@ -642,6 +752,15 @@ const SCENARIOS: Scenario[] = [
     statusAt: (i, n) =>
       i < Math.floor(n / 3) ? S.SYSTEM_ISSUE.id : S.PASSED.id,
     errorMessage: "Gateway reset the connection",
+    errors: [
+      {
+        name: "Connection",
+        message: "Gateway reset the connection",
+        step: 0,
+      },
+      { name: "Timeout", message: "Health check did not answer", step: 1 },
+      { name: "Error", message: "Gateway reset the connection" },
+    ],
     steps: ["Resolve the gateway", "Check health"],
     attributes: [
       tag("timeline"),
@@ -711,11 +830,14 @@ type LaunchPlan = {
 const NIGHTLY_SNAPSHOT_VERSION = "3.2.0-SNAPSHOT";
 const DEBUG_VERSION = "3.2.0-debug";
 const NIGHTLY_COUNT = 12;
-const RELEASE_COUNT = 6;
 const DEBUG_COUNT = 4;
 
-/** Early releases run a subset; later releases add more scenarios. */
-const RELEASE_MIN_SCENARIOS = 8;
+/**
+ * Release launches, oldest first. Each one except the ends contains fewer
+ * tests than both neighbors, or more tests than both neighbors.
+ */
+const RELEASE_SCENARIO_COUNTS = [8, 16, 10, 22, 12, 20, 9, 24, 14, 18];
+const RELEASE_COUNT = RELEASE_SCENARIO_COUNTS.length;
 
 const DEBUG_SCENARIOS = SCENARIOS.filter((scenario) =>
   scenario.attributes?.some(
@@ -742,12 +864,159 @@ function releaseVersion(seriesIndex: number): string {
 }
 
 function releaseScenarios(seriesIndex: number): Scenario[] {
-  const count = Math.min(
-    SCENARIOS.length,
-    RELEASE_MIN_SCENARIOS + seriesIndex * 4,
-  );
-  return SCENARIOS.slice(0, count);
+  const count = RELEASE_SCENARIO_COUNTS[seriesIndex] ?? SCENARIOS.length;
+  return SCENARIOS.slice(0, Math.min(count, SCENARIOS.length));
 }
+
+const whenChecked = (statusId: StatusId): IssueReportStatus | null => {
+  if (statusId === S.SKIPPED.id) {
+    return null;
+  }
+  if (statusId === S.PASSED.id || statusId === S.NO_DEFECT.id) {
+    return "notReproduced";
+  }
+  if (
+    statusId === S.PASSED_WITH_WARNING.id ||
+    statusId === S.TO_INVESTIGATE.id
+  ) {
+    return "unknown";
+  }
+  return "reproduced";
+};
+
+type IssueLink = {
+  issueId: string;
+  name: string;
+  description?: string;
+  severity: "blocker" | "critical" | "normal" | "minor" | "trivial" | null;
+  /** Days before the seed clock. Omit while the ticket is open. */
+  closedDaysAgo?: number;
+  scenario: string;
+  report: (statusId: StatusId) => IssueReportStatus | null;
+};
+
+const trackerUrl = (issueId: string) =>
+  `https://tracker.example/browse/${issueId}`;
+
+const ISSUE_LINKS: IssueLink[] = [
+  {
+    issueId: "NIM-12",
+    name: "Delete still returns the document",
+    description:
+      "Delete returns **204**, then `GET /documents/doc-42` still returns the document.",
+    severity: "blocker",
+    scenario: "Always fails — API deletes a document",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-18",
+    name: "Invoice total rounds the wrong way",
+    description: "Half-up of `10.5` USD became **10**. Expected 11.",
+    severity: "critical",
+    scenario: "Always product bug — API invoice rounding",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-19",
+    name: "Receipt line shows the unrounded amount",
+    severity: "minor",
+    scenario: "Always product bug — API invoice rounding",
+    report: () => "unknown",
+  },
+  {
+    issueId: "NIM-21",
+    name: "Billing plan card is missing",
+    severity: "normal",
+    scenario: "Always automation bug — web billing plan card",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-7",
+    name: "Identity provider times out",
+    severity: "minor",
+    scenario: "Always system issue — API identity provider timeout",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-4",
+    name: "Silent installer exits 1603",
+    description:
+      "`msiexec` exited with code **1603**. Later launches pass.",
+    severity: "trivial",
+    closedDaysAgo: 6.5,
+    scenario: "Recently fixed — Windows silent install",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-30",
+    name: "Session refresh returns 401",
+    severity: "critical",
+    scenario: "Flaky pass / fail — web session refresh",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-33",
+    name: "Activity feed is out of order",
+    severity: "normal",
+    scenario: "Pass → warning → fail — web activity feed",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-15",
+    name: "Offline edits stay pending",
+    severity: null,
+    scenario: "Flaky pass / to-investigate — iOS offline queue",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-2",
+    name: "Gateway resets the connection",
+    description:
+      "The gateway reset the connection on the early launches. The ticket was closed, and those launches still reproduced it.",
+    severity: "blocker",
+    closedDaysAgo: 40,
+    scenario: "Env noise then stable — API gateway",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-9",
+    name: "Token endpoint returns 503",
+    severity: "trivial",
+    scenario: "Fails periodically — API token refresh",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-27",
+    name: "Quota allows one extra document",
+    severity: "critical",
+    scenario: "Newly failing — API quota check",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-44",
+    name: "Unknown document includes a stack trace",
+    severity: "trivial",
+    closedDaysAgo: 30,
+    scenario: "Always no defect — API unknown document",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-40",
+    name: "Repeated create makes a second document",
+    severity: "normal",
+    scenario: "Fail → investigate → no defect — API idempotent create",
+    report: whenChecked,
+  },
+  {
+    issueId: "NIM-36",
+    name: "Tax rate is missing for EU",
+    severity: "minor",
+    scenario: "Triaged to product bug — API tax region",
+    report: whenChecked,
+  },
+];
+
+let seededAt = new Date();
 
 function buildLaunchPlans(): LaunchPlan[] {
   const plans: LaunchPlan[] = [];
@@ -832,6 +1101,24 @@ function withRunAttributes(
   ];
 }
 
+function errorsFor(scenario: Scenario, statusId: StatusId): SeedError[] {
+  const failed = STEP_FAILURE_STATUSES.has(statusId);
+  const warning = statusId === S.PASSED_WITH_WARNING.id;
+  if (scenario.errors && (failed || warning)) {
+    return scenario.errors;
+  }
+  if (!failed) {
+    return [];
+  }
+  const message = scenario.errorMessage ?? "Step failed";
+  const last = Math.max(scenario.steps.length - 1, 0);
+  const errors: SeedError[] = [{ name: "Error", message }];
+  if (scenario.steps.length > 0) {
+    errors.unshift({ name: "Assertion", message, step: last });
+  }
+  return errors;
+}
+
 async function seedSteps(
   testId: string,
   scenario: Scenario,
@@ -840,27 +1127,90 @@ async function seedSteps(
   finished: Date,
 ) {
   const steps = scenario.steps;
-  if (steps.length === 0) {
-    return;
+  const errors = errorsFor(scenario, statusId);
+  const created: {
+    id: string;
+    startedTimestamp: string;
+    finishedTimestamp?: string | null;
+  }[] = [];
+  if (steps.length > 0) {
+    const startMs = started.getTime();
+    const span = Math.max(finished.getTime() - startMs, steps.length);
+    const failed = STEP_FAILURE_STATUSES.has(statusId);
+    for (let i = 0; i < steps.length; i++) {
+      const unsuccessful =
+        failed &&
+        (i === steps.length - 1 || errors.some((error) => error.step === i));
+      const step = (await entities.testSteps.create({
+        testId,
+        name: steps[i]!,
+        startedTimestamp: new Date(
+          startMs + Math.floor((span * i) / steps.length),
+        ),
+        finishedTimestamp: new Date(
+          startMs + Math.floor((span * (i + 1)) / steps.length),
+        ),
+        isSuccessful: !unsuccessful,
+        thread: "main",
+        process: scenario.process,
+      })) as {
+        id: string;
+        startedTimestamp: string;
+        finishedTimestamp?: string | null;
+      };
+      created.push(step);
+    }
   }
-  const startMs = started.getTime();
-  const span = Math.max(finished.getTime() - startMs, steps.length);
-  const failed = STEP_FAILURE_STATUSES.has(statusId);
-  for (let i = 0; i < steps.length; i++) {
-    const unsuccessful = failed && i === steps.length - 1;
-    await entities.testSteps.create({
+
+  for (let index = 0; index < errors.length; index++) {
+    const error = errors[index]!;
+    const step =
+      error.step === undefined ? undefined : created[error.step];
+    if (error.step !== undefined && step === undefined) {
+      throw new Error(
+        `Scenario "${scenario.title}" error "${error.name}" points at missing step ${error.step}.`,
+      );
+    }
+    const base = new Date(
+      step?.finishedTimestamp ?? step?.startedTimestamp ?? finished,
+    );
+    await entities.testErrors.create({
       testId,
-      name: steps[i]!,
-      startedTimestamp: new Date(startMs + Math.floor((span * i) / steps.length)),
-      finishedTimestamp: new Date(
-        startMs + Math.floor((span * (i + 1)) / steps.length),
-      ),
-      isSuccessful: !unsuccessful,
-      errorMessage: unsuccessful
-        ? (scenario.errorMessage ?? "Step failed")
-        : undefined,
-      thread: "main",
-      process: scenario.process,
+      stepId: step?.id,
+      name: error.name,
+      message: error.message,
+      createdTimestamp: new Date(base.getTime() + index),
+    });
+  }
+}
+
+async function seedIssues(
+  testId: string,
+  scenario: Scenario,
+  statusId: StatusId,
+  started: Date,
+) {
+  const links = ISSUE_LINKS.filter((link) => link.scenario === scenario.title);
+  for (const link of links) {
+    const status = link.report(statusId);
+    if (status === null) {
+      continue;
+    }
+    await entities.issues.report({
+      testId,
+      issueId: link.issueId,
+      name: link.name,
+      url: trackerUrl(link.issueId),
+      status,
+      updatedTimestamp: started,
+      closedTimestamp:
+        link.closedDaysAgo === undefined
+          ? null
+          : sub(seededAt, {
+              minutes: Math.round(link.closedDaysAgo * 24 * 60),
+            }),
+      description: link.description ?? null,
+      severity: link.severity,
     });
   }
 }
@@ -929,6 +1279,12 @@ async function upsertScenario(
     new Date(startedTimestamp),
     new Date(finishedTimestamp),
   );
+  await seedIssues(
+    test.id,
+    scenario,
+    statusId,
+    new Date(startedTimestamp),
+  );
 
   return { test, nextCursor: new Date(finishedTimestamp) };
 }
@@ -945,6 +1301,23 @@ try {
     throw new Error("At least half of the seed scenarios must set parameters.");
   }
 
+  for (let i = 1; i < RELEASE_SCENARIO_COUNTS.length - 1; i++) {
+    const count = RELEASE_SCENARIO_COUNTS[i]!;
+    const previous = RELEASE_SCENARIO_COUNTS[i - 1]!;
+    const next = RELEASE_SCENARIO_COUNTS[i + 1]!;
+    const fewer = count < previous && count < next;
+    const more = count > previous && count > next;
+    if (!fewer && !more) {
+      throw new Error(
+        `Release ${releaseVersion(i)} must contain fewer or more tests than both neighboring releases.`,
+      );
+    }
+  }
+  if (Math.max(...RELEASE_SCENARIO_COUNTS) > SCENARIOS.length) {
+    throw new Error("A release asks for more scenarios than exist.");
+  }
+
+  seededAt = new Date();
   const plans = buildLaunchPlans();
 
   for (let i = 0; i < plans.length; i++) {
@@ -991,10 +1364,13 @@ try {
 
   console.log("Dev data seed finished.");
   console.log(
-    `Channels: ${NIGHTLY_COUNT} nightly @ ${NIGHTLY_SNAPSHOT_VERSION}, ${RELEASE_COUNT} release (growing ${RELEASE_MIN_SCENARIOS}→${releaseScenarios(RELEASE_COUNT - 1).length}), ${DEBUG_COUNT} debug @ ${DEBUG_VERSION}.`,
+    `Channels: ${NIGHTLY_COUNT} nightly @ ${NIGHTLY_SNAPSHOT_VERSION}, ${RELEASE_COUNT} release (${RELEASE_SCENARIO_COUNTS.join(", ")} tests), ${DEBUG_COUNT} debug @ ${DEBUG_VERSION}.`,
   );
   console.log(
     `Scenarios: ${SCENARIOS.length}, code paths ${withCodePath}, with parameters ${withArguments}. Suites: web, api, client. Platforms: web, server, android, ios, deb, rpm, windows.`,
+  );
+  console.log(
+    `Issues: ${ISSUE_LINKS.length} (${ISSUE_LINKS.map((link) => link.issueId).join(", ")}).`,
   );
   console.log("Scenarios:");
   for (const scenario of SCENARIOS) {

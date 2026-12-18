@@ -30,7 +30,6 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
         startedTimestamp: new Date("2024-07-21T06:52:35Z"),
         finishedTimestamp: new Date("2024-07-21T06:53:21Z"),
         isSuccessful: false,
-        errorMessage: "Error message 1",
       });
 
       const response = await client.patchTestStep({
@@ -40,7 +39,6 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           startedTimestamp: new Date("2024-07-21T06:53:35Z"),
           finishedTimestamp: new Date("2024-07-21T06:54:21Z"),
           isSuccessful: true,
-          errorMessage: null,
         },
       });
 

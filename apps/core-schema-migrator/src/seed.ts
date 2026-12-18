@@ -12,6 +12,7 @@ import {
   attachmentStorages,
   attachmentStorageTypes,
   codeLanguages,
+  dashboardWidgets,
   dashboardWidgetTypes,
   testStatusGroups,
   testStatuses,
@@ -258,6 +259,13 @@ const seed = async (url: string) => {
         dataSchema: sql`excluded.data_schema`,
       },
     });
+  // Withdrawn until the severity widget is implemented properly.
+  await db
+    .delete(dashboardWidgets)
+    .where(eq(dashboardWidgets.typeId, "issue-severity-counts"));
+  await db
+    .delete(dashboardWidgetTypes)
+    .where(eq(dashboardWidgetTypes.id, "issue-severity-counts"));
   console.log("Seeding dashboard widget types is finished.");
 };
 

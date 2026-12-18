@@ -714,6 +714,13 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: issueId
+          in: query
+          description: Tests that reported this issue. The issue id is the tracker key.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
         - name: statusIds
           in: query
           schema:
@@ -1721,8 +1728,6 @@ paths:
                   nullable: true
                 isSuccessful:
                   type: boolean
-                errorMessage:
-                  type: string
                 thread:
                   type: string
                   maxLength: 256
@@ -1758,8 +1763,6 @@ paths:
                     format: date-time
                   isSuccessful:
                     type: boolean
-                  errorMessage:
-                    type: string
                   thread:
                     type: string
                     maxLength: 256
@@ -1809,8 +1812,6 @@ paths:
                       format: date-time
                     isSuccessful:
                       type: boolean
-                    errorMessage:
-                      type: string
                     thread:
                       type: string
                       maxLength: 256
@@ -1858,8 +1859,6 @@ paths:
                     format: date-time
                   isSuccessful:
                     type: boolean
-                  errorMessage:
-                    type: string
                   thread:
                     type: string
                     maxLength: 256
@@ -1904,9 +1903,6 @@ paths:
                 isSuccessful:
                   type: boolean
                   nullable: true
-                errorMessage:
-                  type: string
-                  nullable: true
                 thread:
                   type: string
                   maxLength: 256
@@ -1939,8 +1935,6 @@ paths:
                     format: date-time
                   isSuccessful:
                     type: boolean
-                  errorMessage:
-                    type: string
                   thread:
                     type: string
                     maxLength: 256
@@ -3727,6 +3721,348 @@ paths:
                 type: object
                 properties: {}
       operationId: recalculateDashboardWidget
+  /v1/issues:
+    get:
+      summary: Find issues.
+      tags: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            default: 10
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            default: 0
+            type: integer
+            minimum: 0
+        - name: id
+          in: query
+          description: Exact issue id (tracker key).
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+        - name: name~cnt
+          in: query
+          description: Case-insensitive name contains.
+          schema:
+            type: string
+            maxLength: 256
+        - name: closed
+          in: query
+          description: True when closedTimestamp is set. False when the issue is open.
+          schema:
+            type: boolean
+        - name: severity
+          in: query
+          schema:
+            $ref: "#/components/schemas/IssueSeverity"
+        - name: launchId
+          in: query
+          description: Issues with a reproduced status on a test in this launch.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssueList"
+      operationId: findIssues
+  /v1/issues/counts:
+    get:
+      summary: Count reproduced issues in a launch by severity.
+      tags: []
+      parameters:
+        - name: launchId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssueSeverityCounts"
+      operationId: countIssuesBySeverity
+  /v1/issues/{id}:
+    get:
+      summary: Read an issue by id.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssueDetail"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readIssue
+    patch:
+      summary: Set name, url, description, closedTimestamp, or severity on an issue.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IssuePatch"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssueDetail"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: patchIssue
+  /v1/test-issues:
+    post:
+      summary: Report an issue status for a test.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestIssueWrite"
+      responses:
+        "201":
+          description: Created the test issue row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestIssue"
+        "200":
+          description: Updated the existing test issue row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestIssue"
+        "404":
+          description: Test was not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: reportTestIssue
+    get:
+      summary: Find test issue statuses.
+      tags: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            default: 10
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            default: 0
+            type: integer
+            minimum: 0
+        - name: testId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: issueId
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/IssueReportStatus"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestIssueList"
+      operationId: findTestIssues
+  /v1/test-issues/{id}:
+    patch:
+      summary: Set the status of a test issue.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestIssuePatch"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestIssue"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: patchTestIssue
+  /v1/test-errors:
+    post:
+      summary: Create a test error.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestErrorWrite"
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestError"
+        "404":
+          description: Test or step was not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+        "409":
+          description: Error with this id already exists.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+      operationId: createTestError
+    get:
+      summary: Find test errors.
+      tags: []
+      parameters:
+        - name: testId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: stepId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestError"
+      operationId: findTestErrors
+  /v1/test-errors/{id}:
+    get:
+      summary: Read a test error by id.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestError"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readTestError
+    delete:
+      summary: Delete a test error.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: "204"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteTestError
 info:
   title: Total Report API
   version: 1.0.0
@@ -4622,3 +4958,379 @@ components:
           minLength: 1
           maxLength: 16
 
+
+    IssueReportStatus:
+      type: string
+      enum:
+        - reproduced
+        - notReproduced
+        - unknown
+    IssueSeverity:
+      type: string
+      enum:
+        - blocker
+        - critical
+        - normal
+        - minor
+        - trivial
+    IssueCounts:
+      type: object
+      properties:
+        reproducedCount:
+          type: integer
+        reproducedWhileClosedCount:
+          type: integer
+        notReproducedCount:
+          type: integer
+        unknownCount:
+          type: integer
+      required:
+        - reproducedCount
+        - reproducedWhileClosedCount
+        - notReproducedCount
+        - unknownCount
+    Issue:
+      allOf:
+        - $ref: "#/components/schemas/IssueCounts"
+        - type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            name:
+              type: string
+              minLength: 1
+              maxLength: 256
+            url:
+              type: string
+              minLength: 1
+              maxLength: 2048
+              pattern: "^https?://\\S+$"
+            severity:
+              type: string
+              nullable: true
+              enum:
+                - blocker
+                - critical
+                - normal
+                - minor
+                - trivial
+                - null
+            closedTimestamp:
+              type: string
+              format: date-time
+              nullable: true
+            updatedTimestamp:
+              type: string
+              format: date-time
+            createdTimestamp:
+              type: string
+              format: date-time
+              description: When the issue was first stored. Later reports do not move it.
+          required:
+            - id
+            - name
+            - url
+            - severity
+            - closedTimestamp
+            - updatedTimestamp
+            - createdTimestamp
+    IssueDetail:
+      allOf:
+        - $ref: "#/components/schemas/Issue"
+        - type: object
+          properties:
+            description:
+              type: string
+              nullable: true
+              maxLength: 32768
+          required:
+            - description
+    IssueList:
+      type: object
+      properties:
+        pagination:
+          type: object
+          properties:
+            total:
+              type: integer
+            limit:
+              type: integer
+            offset:
+              type: integer
+          required:
+            - total
+            - limit
+            - offset
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Issue"
+      required:
+        - pagination
+        - items
+    IssuePatch:
+      type: object
+      minProperties: 1
+      description: Omitted fields stay. Null or an empty description clears it. updatedTimestamp becomes the server time.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        url:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: "^https?://\\S+$"
+        description:
+          type: string
+          nullable: true
+          maxLength: 32768
+        closedTimestamp:
+          type: string
+          format: date-time
+          nullable: true
+        severity:
+          type: string
+          nullable: true
+          enum:
+            - blocker
+            - critical
+            - normal
+            - minor
+            - trivial
+            - null
+    IssueSeverityCount:
+      type: object
+      properties:
+        severity:
+          type: string
+          nullable: true
+          enum:
+            - blocker
+            - critical
+            - normal
+            - minor
+            - trivial
+            - null
+        count:
+          type: integer
+        reproducedWhileClosedCount:
+          type: integer
+      required:
+        - severity
+        - count
+        - reproducedWhileClosedCount
+    IssueSeverityCounts:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/IssueSeverityCount"
+      required:
+        - items
+    TestIssueWrite:
+      type: object
+      properties:
+        testId:
+          type: string
+          format: uuid
+        issueId:
+          type: string
+          minLength: 1
+          maxLength: 256
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        url:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: "^https?://\\S+$"
+        status:
+          $ref: "#/components/schemas/IssueReportStatus"
+        updatedTimestamp:
+          type: string
+          format: date-time
+        closedTimestamp:
+          type: string
+          format: date-time
+          nullable: true
+        description:
+          type: string
+          nullable: true
+          maxLength: 32768
+        severity:
+          type: string
+          nullable: true
+          enum:
+            - blocker
+            - critical
+            - normal
+            - minor
+            - trivial
+            - null
+      required:
+        - testId
+        - issueId
+        - name
+        - url
+        - status
+        - updatedTimestamp
+        - closedTimestamp
+        - description
+        - severity
+    TestIssue:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        issueId:
+          type: string
+        name:
+          type: string
+        url:
+          type: string
+        description:
+          type: string
+          nullable: true
+        severity:
+          type: string
+          nullable: true
+          enum:
+            - blocker
+            - critical
+            - normal
+            - minor
+            - trivial
+            - null
+        closedTimestamp:
+          type: string
+          format: date-time
+          nullable: true
+        updatedTimestamp:
+          type: string
+          format: date-time
+        status:
+          $ref: "#/components/schemas/IssueReportStatus"
+        testId:
+          type: string
+          format: uuid
+        launchId:
+          type: string
+          format: uuid
+        testCaseId:
+          type: string
+          format: uuid
+        testName:
+          type: string
+        testStartedTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - issueId
+        - name
+        - url
+        - description
+        - severity
+        - closedTimestamp
+        - updatedTimestamp
+        - status
+        - testId
+        - launchId
+        - testCaseId
+        - testName
+        - testStartedTimestamp
+    TestIssueList:
+      type: object
+      properties:
+        pagination:
+          type: object
+          properties:
+            total:
+              type: integer
+            limit:
+              type: integer
+            offset:
+              type: integer
+          required:
+            - total
+            - limit
+            - offset
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestIssue"
+      required:
+        - pagination
+        - items
+    TestIssuePatch:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/IssueReportStatus"
+      required:
+        - status
+    TestErrorWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-provided error ID (prefer UUIDv7).
+        testId:
+          type: string
+          format: uuid
+        stepId:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        message:
+          type: string
+          maxLength: 65536
+        createdTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - testId
+        - name
+        - message
+        - createdTimestamp
+    TestError:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        testId:
+          type: string
+          format: uuid
+        stepId:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        message:
+          type: string
+        createdTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - testId
+        - stepId
+        - name
+        - message
+        - createdTimestamp

@@ -207,11 +207,104 @@ export const testEntitySteps = pgTable(
       mode: "date",
     }),
     isSuccessful: boolean("is_successful"),
-    errorMessage: text("error_message"),
     thread: varchar("thread", { length: 256 }),
     process: varchar("process", { length: 256 }),
   },
   (table) => [index("test_entity_steps_test_id_idx").on(table.testId)],
+);
+
+export const issueReportStatuses = pgEnum("issue_report_statuses", [
+  "reproduced",
+  "notReproduced",
+  "unknown",
+]);
+
+export const issueSeverities = pgEnum("issue_severities", [
+  "blocker",
+  "critical",
+  "normal",
+  "minor",
+  "trivial",
+]);
+
+/**
+ * A tracker issue (for example a Jira key). One row per key on this instance.
+ */
+export const issues = pgTable("issues", {
+  id: varchar("id", { length: 256 }).primaryKey(),
+  name: varchar("name", { length: 256 }).notNull(),
+  url: varchar("url", { length: 2048 }).notNull(),
+  description: text("description"),
+  severity: issueSeverities("severity"),
+  closedTimestamp: timestamp("closed_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  createdTimestamp: timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+});
+
+/**
+ * One test's status for an issue. At most one row per test and issue.
+ */
+export const testIssues = pgTable(
+  "test_issues",
+  {
+    id: uuid("id").primaryKey(),
+    issueId: varchar("issue_id", { length: 256 })
+      .references(() => issues.id, { onDelete: "cascade" })
+      .notNull(),
+    testId: uuid("test_id")
+      .references(() => testEntities.id, { onDelete: "cascade" })
+      .notNull(),
+    status: issueReportStatuses("status").notNull(),
+  },
+  (table) => [
+    uniqueIndex("test_issues_test_id_issue_id_idx").on(
+      table.testId,
+      table.issueId,
+    ),
+    index("test_issues_issue_id_status_idx").on(table.issueId, table.status),
+    index("test_issues_test_id_idx").on(table.testId),
+  ],
+);
+
+/**
+ * An assertion or exception on a test, or on one of its steps.
+ */
+export const testErrors = pgTable(
+  "test_errors",
+  {
+    id: uuid("id").primaryKey(),
+    testId: uuid("test_id")
+      .references(() => testEntities.id, { onDelete: "cascade" })
+      .notNull(),
+    stepId: uuid("step_id").references(() => testEntitySteps.id, {
+      onDelete: "cascade",
+    }),
+    name: varchar("name", { length: 256 }).notNull(),
+    message: text("message").notNull(),
+    createdTimestamp: timestamp("created_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+  },
+  (table) => [
+    index("test_errors_test_id_created_timestamp_idx").on(
+      table.testId,
+      table.createdTimestamp,
+    ),
+    index("test_errors_step_id_created_timestamp_idx").on(
+      table.stepId,
+      table.createdTimestamp,
+    ),
+  ],
 );
 
 /**

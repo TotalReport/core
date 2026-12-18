@@ -66,6 +66,11 @@ export function launchesListErrorHandlers() {
 export function launchDetailSuccessHandlers() {
   return [
     apiMock.readLaunch(FIXTURE_IDS.launchA, sampleLaunchDetail),
+    apiMock.countIssuesBySeverity(FIXTURE_IDS.launchA, {
+      items: [
+        { severity: 'blocker', count: 2, reproducedWhileClosedCount: 1 },
+      ],
+    }),
     apiMock.findTestEntitiesCountsByStatuses(
       { distinct: true, launchId: FIXTURE_IDS.launchA },
       [

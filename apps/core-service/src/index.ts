@@ -3,7 +3,7 @@ import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import * as OpenApiValidator from "express-openapi-validator";
 import multer from "multer";
-import { ConflictError, ValidationError } from "./errors/errors.js";
+import { ConflictError, NotFoundError, ValidationError } from "./errors/errors.js";
 import { healthCheckRoute, setApiStarted } from "./routes/healthcheck.js";
 import {
   createLaunchRoute,
@@ -68,6 +68,21 @@ import {
   oauthCallbackRoute,
   getProvidersRoute,
 } from "./routes/auth.js";
+import {
+  countIssuesBySeverityRoute,
+  findIssuesRoute,
+  findTestIssuesRoute,
+  patchIssueRoute,
+  patchTestIssueRoute,
+  readIssueRoute,
+  reportTestIssueRoute,
+} from "./routes/issues.js";
+import {
+  createTestErrorRoute,
+  deleteTestErrorRoute,
+  findTestErrorsRoute,
+  readTestErrorRoute,
+} from "./routes/test-errors.js";
 import {
   createTestStepRoute,
   deleteTestStepRoute,
@@ -254,6 +269,19 @@ app.post(
   wrapRoute(recalculateDashboardWidgetRoute),
 );
 
+app.get("/v1/issues/counts", wrapRoute(countIssuesBySeverityRoute));
+app.get("/v1/issues", wrapRoute(findIssuesRoute));
+app.get("/v1/issues/:id", wrapRoute(readIssueRoute));
+app.patch("/v1/issues/:id", wrapRoute(patchIssueRoute));
+app.post("/v1/test-issues", wrapRoute(reportTestIssueRoute));
+app.get("/v1/test-issues", wrapRoute(findTestIssuesRoute));
+app.patch("/v1/test-issues/:id", wrapRoute(patchTestIssueRoute));
+
+app.post("/v1/test-errors", wrapRoute(createTestErrorRoute));
+app.get("/v1/test-errors", wrapRoute(findTestErrorsRoute));
+app.get("/v1/test-errors/:id", wrapRoute(readTestErrorRoute));
+app.delete("/v1/test-errors/:id", wrapRoute(deleteTestErrorRoute));
+
 app.post("/v1/auth/register", wrapRoute(registerRoute));
 app.post("/v1/auth/login", wrapRoute(loginRoute));
 app.post("/v1/auth/refresh", wrapRoute(refreshTokenRoute));
@@ -265,6 +293,11 @@ app.get("/v1/auth/providers", wrapRoute(getProvidersRoute));
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   if (err instanceof ValidationError) {
     res.status(400).send({ message: err.message });
+    return;
+  }
+
+  if (err instanceof NotFoundError) {
+    res.status(404).send({ message: err.message });
     return;
   }
 

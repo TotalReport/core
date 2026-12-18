@@ -1,5 +1,6 @@
 import { Link, useLocation } from '@modern-js/runtime/router';
 import {
+  Bug,
   Code2,
   LayoutDashboard,
   ListChecks,
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { title: 'Dashboards', href: '/dashboards', icon: LayoutDashboard },
   { title: 'Launches', href: '/launches', icon: Rocket },
   { title: 'Tests', href: '/tests', icon: ListChecks },
+  { title: 'Issues', href: '/issues', icon: Bug },
   { title: 'Behaviors', href: '/behaviors', icon: Network },
   { title: 'Packages', href: '/packages', icon: Code2 },
 ] as const;

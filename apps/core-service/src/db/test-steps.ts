@@ -38,7 +38,6 @@ export class TestStepsDAO {
       startedTimestamp: testStepsRow.startedTimestamp ?? undefined,
       finishedTimestamp: testStepsRow.finishedTimestamp ?? undefined,
       isSuccessful: testStepsRow.isSuccessful ?? undefined,
-      errorMessage: testStepsRow.errorMessage ?? undefined,
       thread: testStepsRow.thread ?? undefined,
       process: testStepsRow.process ?? undefined,
     };
@@ -140,7 +139,6 @@ export type CreateTestStep = {
   startedTimestamp: Date;
   finishedTimestamp: Date | undefined;
   isSuccessful: boolean | undefined;
-  errorMessage: string | undefined;
   thread: string | undefined;
   process: string | undefined;
 };
@@ -151,7 +149,6 @@ export type PatchTestStep = {
   startedTimestamp: Date | undefined;
   finishedTimestamp: Date | null | undefined;
   isSuccessful: boolean | null | undefined;
-  errorMessage: string | null | undefined;
   thread: string | null | undefined;
   process: string | null | undefined;
 };
@@ -164,7 +161,6 @@ const takeUpdateableFields = (args: PatchTestStep): UpdateableFields => {
     startedTimestamp: args.startedTimestamp,
     finishedTimestamp: args.finishedTimestamp,
     isSuccessful: args.isSuccessful,
-    errorMessage: args.errorMessage,
     thread: args.thread,
     process: args.process,
   };
@@ -196,10 +192,6 @@ const applyPatch = (args: {
       args.patch.isSuccessful,
       args.row.isSuccessful
     ),
-    errorMessage: firstNotUndefined(
-      args.patch.errorMessage,
-      args.row.errorMessage
-    ),
     thread: firstNotUndefined(
       args.patch.thread,
       args.row.thread
@@ -228,7 +220,6 @@ const convertRowToEntity = (row: TestStepsRow): TestStepEntity => {
     startedTimestamp: row.startedTimestamp,
     finishedTimestamp: nullToUndefined(row.finishedTimestamp),
     isSuccessful: nullToUndefined(row.isSuccessful),
-    errorMessage: nullToUndefined(row.errorMessage),
     thread: nullToUndefined(row.thread),
     process: nullToUndefined(row.process),
   };
@@ -250,7 +241,6 @@ type UpdateableFields = {
   startedTimestamp: Date | undefined;
   finishedTimestamp: Date | null | undefined;
   isSuccessful: boolean | null | undefined;
-  errorMessage: string | null | undefined;
   thread: string | null | undefined;
   process: string | null | undefined;
 };

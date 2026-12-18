@@ -348,6 +348,127 @@ export type CodeLanguagePatch = {
     falseLiteral?: string;
 };
 
+export type IssueReportStatus = 'reproduced' | 'notReproduced' | 'unknown';
+
+export type IssueSeverity = 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial';
+
+export type IssueCounts = {
+    reproducedCount: number;
+    reproducedWhileClosedCount: number;
+    notReproducedCount: number;
+    unknownCount: number;
+};
+
+export type Issue = IssueCounts & {
+    id: string;
+    name: string;
+    url: string;
+    severity: 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial' | null;
+    closedTimestamp: string | null;
+    updatedTimestamp: string;
+    /**
+     * When the issue was first stored. Later reports do not move it.
+     */
+    createdTimestamp: string;
+};
+
+export type IssueDetail = Issue & {
+    description: string | null;
+};
+
+export type IssueList = {
+    pagination: {
+        total: number;
+        limit: number;
+        offset: number;
+    };
+    items: Array<Issue>;
+};
+
+/**
+ * Omitted fields stay. Null or an empty description clears it. updatedTimestamp becomes the server time.
+ */
+export type IssuePatch = {
+    name?: string;
+    url?: string;
+    description?: string | null;
+    closedTimestamp?: string | null;
+    severity?: 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial' | null;
+};
+
+export type IssueSeverityCount = {
+    severity: 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial' | null;
+    count: number;
+    reproducedWhileClosedCount: number;
+};
+
+export type IssueSeverityCounts = {
+    items: Array<IssueSeverityCount>;
+};
+
+export type TestIssueWrite = {
+    testId: string;
+    issueId: string;
+    name: string;
+    url: string;
+    status: IssueReportStatus;
+    updatedTimestamp: string;
+    closedTimestamp: string | null;
+    description: string | null;
+    severity: 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial' | null;
+};
+
+export type TestIssue = {
+    id: string;
+    issueId: string;
+    name: string;
+    url: string;
+    description: string | null;
+    severity: 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial' | null;
+    closedTimestamp: string | null;
+    updatedTimestamp: string;
+    status: IssueReportStatus;
+    testId: string;
+    launchId: string;
+    testCaseId: string;
+    testName: string;
+    testStartedTimestamp: string;
+};
+
+export type TestIssueList = {
+    pagination: {
+        total: number;
+        limit: number;
+        offset: number;
+    };
+    items: Array<TestIssue>;
+};
+
+export type TestIssuePatch = {
+    status: IssueReportStatus;
+};
+
+export type TestErrorWrite = {
+    /**
+     * Client-provided error ID (prefer UUIDv7).
+     */
+    id: string;
+    testId: string;
+    stepId?: string | null;
+    name: string;
+    message: string;
+    createdTimestamp: string;
+};
+
+export type TestError = {
+    id: string;
+    testId: string;
+    stepId: string | null;
+    name: string;
+    message: string;
+    createdTimestamp: string;
+};
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -661,6 +782,10 @@ export type FindTestsData = {
          * The launch ID the tests belong to.
          */
         launchId?: string;
+        /**
+         * Tests that reported this issue. The issue id is the tracker key.
+         */
+        issueId?: string;
         statusIds?: Array<string | null>;
         /**
          * The test case id the tests have.
@@ -1330,7 +1455,6 @@ export type FindTestStepsResponses = {
         startedTimestamp: string;
         finishedTimestamp?: string;
         isSuccessful?: boolean;
-        errorMessage?: string;
         thread?: string;
         process?: string;
     }>;
@@ -1352,7 +1476,6 @@ export type CreateTestStepData = {
         startedTimestamp: string | null;
         finishedTimestamp?: string | null;
         isSuccessful?: boolean;
-        errorMessage?: string;
         thread?: string;
         process?: string;
     };
@@ -1372,7 +1495,6 @@ export type CreateTestStepResponses = {
         startedTimestamp: string;
         finishedTimestamp?: string;
         isSuccessful?: boolean;
-        errorMessage?: string;
         thread?: string;
         process?: string;
     };
@@ -1427,7 +1549,6 @@ export type ReadTestStepResponses = {
         startedTimestamp: string;
         finishedTimestamp?: string;
         isSuccessful?: boolean;
-        errorMessage?: string;
         thread?: string;
         process?: string;
     };
@@ -1444,7 +1565,6 @@ export type PatchTestStepData = {
         startedTimestamp?: string | null;
         finishedTimestamp?: string | null;
         isSuccessful?: boolean | null;
-        errorMessage?: string | null;
         thread?: string | null;
         process?: string | null;
     };
@@ -1477,7 +1597,6 @@ export type PatchTestStepResponses = {
         startedTimestamp: string;
         finishedTimestamp?: string;
         isSuccessful?: boolean;
-        errorMessage?: string;
         thread?: string;
         process?: string;
     };
@@ -2976,3 +3095,307 @@ export type RecalculateDashboardWidgetResponses = {
 };
 
 export type RecalculateDashboardWidgetResponse = RecalculateDashboardWidgetResponses[keyof RecalculateDashboardWidgetResponses];
+
+export type FindIssuesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+        offset?: number;
+        /**
+         * Exact issue id (tracker key).
+         */
+        id?: string;
+        /**
+         * Case-insensitive name contains.
+         */
+        'name~cnt'?: string;
+        /**
+         * True when closedTimestamp is set. False when the issue is open.
+         */
+        closed?: boolean;
+        severity?: IssueSeverity;
+        /**
+         * Issues with a reproduced status on a test in this launch.
+         */
+        launchId?: string;
+    };
+    url: '/v1/issues';
+};
+
+export type FindIssuesResponses = {
+    /**
+     * 200
+     */
+    200: IssueList;
+};
+
+export type FindIssuesResponse = FindIssuesResponses[keyof FindIssuesResponses];
+
+export type CountIssuesBySeverityData = {
+    body?: never;
+    path?: never;
+    query: {
+        launchId: string;
+    };
+    url: '/v1/issues/counts';
+};
+
+export type CountIssuesBySeverityResponses = {
+    /**
+     * 200
+     */
+    200: IssueSeverityCounts;
+};
+
+export type CountIssuesBySeverityResponse = CountIssuesBySeverityResponses[keyof CountIssuesBySeverityResponses];
+
+export type ReadIssueData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/issues/{id}';
+};
+
+export type ReadIssueErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadIssueError = ReadIssueErrors[keyof ReadIssueErrors];
+
+export type ReadIssueResponses = {
+    /**
+     * 200
+     */
+    200: IssueDetail;
+};
+
+export type ReadIssueResponse = ReadIssueResponses[keyof ReadIssueResponses];
+
+export type PatchIssueData = {
+    body: IssuePatch;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/issues/{id}';
+};
+
+export type PatchIssueErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type PatchIssueError = PatchIssueErrors[keyof PatchIssueErrors];
+
+export type PatchIssueResponses = {
+    /**
+     * 200
+     */
+    200: IssueDetail;
+};
+
+export type PatchIssueResponse = PatchIssueResponses[keyof PatchIssueResponses];
+
+export type FindTestIssuesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+        offset?: number;
+        testId?: string;
+        issueId?: string;
+        status?: IssueReportStatus;
+    };
+    url: '/v1/test-issues';
+};
+
+export type FindTestIssuesResponses = {
+    /**
+     * 200
+     */
+    200: TestIssueList;
+};
+
+export type FindTestIssuesResponse = FindTestIssuesResponses[keyof FindTestIssuesResponses];
+
+export type ReportTestIssueData = {
+    body: TestIssueWrite;
+    path?: never;
+    query?: never;
+    url: '/v1/test-issues';
+};
+
+export type ReportTestIssueErrors = {
+    /**
+     * Test was not found.
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReportTestIssueError = ReportTestIssueErrors[keyof ReportTestIssueErrors];
+
+export type ReportTestIssueResponses = {
+    /**
+     * Updated the existing test issue row.
+     */
+    200: TestIssue;
+    /**
+     * Created the test issue row.
+     */
+    201: TestIssue;
+};
+
+export type ReportTestIssueResponse = ReportTestIssueResponses[keyof ReportTestIssueResponses];
+
+export type PatchTestIssueData = {
+    body: TestIssuePatch;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/test-issues/{id}';
+};
+
+export type PatchTestIssueErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type PatchTestIssueError = PatchTestIssueErrors[keyof PatchTestIssueErrors];
+
+export type PatchTestIssueResponses = {
+    /**
+     * 200
+     */
+    200: TestIssue;
+};
+
+export type PatchTestIssueResponse = PatchTestIssueResponses[keyof PatchTestIssueResponses];
+
+export type FindTestErrorsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        testId?: string;
+        stepId?: string;
+    };
+    url: '/v1/test-errors';
+};
+
+export type FindTestErrorsResponses = {
+    /**
+     * 200
+     */
+    200: Array<TestError>;
+};
+
+export type FindTestErrorsResponse = FindTestErrorsResponses[keyof FindTestErrorsResponses];
+
+export type CreateTestErrorData = {
+    body: TestErrorWrite;
+    path?: never;
+    query?: never;
+    url: '/v1/test-errors';
+};
+
+export type CreateTestErrorErrors = {
+    /**
+     * Test or step was not found.
+     */
+    404: {
+        [key: string]: unknown;
+    };
+    /**
+     * Error with this id already exists.
+     */
+    409: {
+        message?: string;
+    };
+};
+
+export type CreateTestErrorError = CreateTestErrorErrors[keyof CreateTestErrorErrors];
+
+export type CreateTestErrorResponses = {
+    /**
+     * 201
+     */
+    201: TestError;
+};
+
+export type CreateTestErrorResponse = CreateTestErrorResponses[keyof CreateTestErrorResponses];
+
+export type DeleteTestErrorData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/test-errors/{id}';
+};
+
+export type DeleteTestErrorErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteTestErrorError = DeleteTestErrorErrors[keyof DeleteTestErrorErrors];
+
+export type DeleteTestErrorResponses = {
+    /**
+     * 204
+     */
+    204: void;
+};
+
+export type DeleteTestErrorResponse = DeleteTestErrorResponses[keyof DeleteTestErrorResponses];
+
+export type ReadTestErrorData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/test-errors/{id}';
+};
+
+export type ReadTestErrorErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadTestErrorError = ReadTestErrorErrors[keyof ReadTestErrorErrors];
+
+export type ReadTestErrorResponses = {
+    /**
+     * 200
+     */
+    200: TestError;
+};
+
+export type ReadTestErrorResponse = ReadTestErrorResponses[keyof ReadTestErrorResponses];

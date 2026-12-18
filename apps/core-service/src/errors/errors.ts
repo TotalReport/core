@@ -10,6 +10,12 @@ export class ConflictError extends Error {
   }
 }
 
+export class NotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+  }
+}
+
 export class InvalidBehaviorError extends ValidationError {
   constructor(message: string) {
     super(message);

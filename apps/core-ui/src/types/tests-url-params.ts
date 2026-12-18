@@ -4,6 +4,7 @@ export type TestsUrlParams = {
   'name~cnt': string | undefined;
   attr: string | undefined;
   launchId: string | undefined;
+  issueId?: string;
   testCaseId: string | undefined;
   parametersHash: string | undefined;
   externalParametersHash: string | undefined;

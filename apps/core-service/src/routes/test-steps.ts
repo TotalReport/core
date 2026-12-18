@@ -22,7 +22,6 @@ export const createTestStepRoute: CreateTestStepRoute = async ({ body }) => {
     startedTimestamp: toDate(body.startedTimestamp),
     finishedTimestamp: toOptionalDate(body.finishedTimestamp ?? undefined),
     isSuccessful: body.isSuccessful,
-    errorMessage: body.errorMessage,
     process: body.process,
     thread: body.thread,
   });
@@ -100,7 +99,6 @@ export const convertToResponseBody = (
     startedTimestamp: testStep.startedTimestamp.toISOString(),
     finishedTimestamp: testStep.finishedTimestamp?.toISOString(),
     isSuccessful: testStep.isSuccessful,
-    errorMessage: testStep.errorMessage,
     process: testStep.process,
     thread: testStep.thread,
   };
@@ -115,7 +113,6 @@ const patchRequestToPatchArgs = (input: PatchTestStepInput): PatchTestStep => {
     startedTimestamp: toOptionalDate(input.body.startedTimestamp ?? undefined),
     finishedTimestamp: toOptionalDate(input.body.finishedTimestamp),
     isSuccessful: input.body.isSuccessful,
-    errorMessage: input.body.errorMessage,
     process: input.body.process,
     thread: input.body.thread,
   };

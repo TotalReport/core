@@ -65,6 +65,24 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
     ),
   },
   {
+    id: 'issue',
+    isFilterActive: urlParams =>
+      urlParams?.issueId !== undefined && urlParams.issueId !== '',
+    chipLabel: filters => `Issue: ${filters.issueId}`,
+    clear: filters => ({ ...filters, issueId: undefined }),
+    view: (value, open) => (
+      <FilterSummaryCard
+        label="Issue"
+        value={value?.issueId}
+        placeholder="Filter tests by issue"
+        onClick={open}
+      />
+    ),
+    editor: (value, apply, close) => (
+      <IssueFilterEditor value={value} apply={apply} close={close} />
+    ),
+  },
+  {
     id: 'testCaseId',
     isFilterActive: urlParams =>
       urlParams?.testCaseId !== undefined && urlParams?.testCaseId !== '',
@@ -216,6 +234,7 @@ type TestEntityFiltersChromeProps = {
   filters: TestsUrlFilters;
   onFiltersChange: (params: TestsUrlFilters) => void;
   uniqueness?: UniquenessControl;
+  includeIssue?: boolean;
   children: ReactNode;
 };
 
@@ -225,8 +244,12 @@ export function TestEntityFiltersChrome({
   filters,
   onFiltersChange,
   uniqueness,
+  includeIssue = false,
   children,
 }: TestEntityFiltersChromeProps) {
+  const filterItems = includeIssue
+    ? TEST_ENTITY_FILTERS
+    : TEST_ENTITY_FILTERS.filter(item => item.id !== 'issue');
   const uniquenessDefault =
     uniqueness?.defaultValue ?? (uniqueness?.allowNone ? 'none' : 'params');
   const uniquenessChipVisible =
@@ -237,7 +260,7 @@ export function TestEntityFiltersChrome({
       title={title}
       sheetDescription={sheetDescription}
       filters={filters}
-      filterItems={TEST_ENTITY_FILTERS}
+      filterItems={filterItems}
       onFiltersChange={onFiltersChange}
       extraChips={
         uniquenessChipVisible && uniqueness
@@ -381,6 +404,42 @@ function LaunchFilterView({
       placeholder="Filter tests by launch"
       onClick={open}
     />
+  );
+}
+
+function IssueFilterEditor({
+  value,
+  apply,
+  close,
+}: {
+  value: TestsUrlFilters;
+  apply: (v: TestsUrlFilters) => void;
+  close: () => void;
+}) {
+  const [filterValue, setFilterValue] = useState<string>(value?.issueId ?? '');
+
+  return (
+    <FilterEditorShell
+      title="Issue"
+      onClose={close}
+      onClear={() => setFilterValue('')}
+      onApply={() =>
+        apply({
+          ...value,
+          issueId: filterValue.trim() || undefined,
+        })
+      }
+    >
+      <Input
+        type="text"
+        placeholder="Issue id…"
+        value={filterValue}
+        onChange={e => setFilterValue(e.target.value)}
+      />
+      <p className="text-xs text-muted-foreground">
+        Exact match on the issue id, the tracker key.
+      </p>
+    </FilterEditorShell>
   );
 }
 

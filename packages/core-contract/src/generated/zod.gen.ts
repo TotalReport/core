@@ -271,6 +271,161 @@ export const zCodeLanguagePatch = z.object({
     falseLiteral: z.string().min(1).max(16).optional()
 });
 
+export const zIssueReportStatus = z.enum([
+    'reproduced',
+    'notReproduced',
+    'unknown'
+]);
+
+export const zIssueSeverity = z.enum([
+    'blocker',
+    'critical',
+    'normal',
+    'minor',
+    'trivial'
+]);
+
+export const zIssueCounts = z.object({
+    reproducedCount: z.number().int(),
+    reproducedWhileClosedCount: z.number().int(),
+    notReproducedCount: z.number().int(),
+    unknownCount: z.number().int()
+});
+
+export const zIssue = zIssueCounts.and(z.object({
+    id: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
+    url: z.string().min(1).max(2048).regex(/^https?:\/\/\S+$/),
+    severity: z.enum([
+        'blocker',
+        'critical',
+        'normal',
+        'minor',
+        'trivial'
+    ]).nullable(),
+    closedTimestamp: z.string().datetime().nullable(),
+    updatedTimestamp: z.string().datetime(),
+    createdTimestamp: z.string().datetime()
+}));
+
+export const zIssueDetail = zIssue.and(z.object({
+    description: z.string().max(32768).nullable()
+}));
+
+export const zIssueList = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zIssue)
+});
+
+/**
+ * Omitted fields stay. Null or an empty description clears it. updatedTimestamp becomes the server time.
+ */
+export const zIssuePatch = z.object({
+    name: z.string().min(1).max(256).optional(),
+    url: z.string().min(1).max(2048).regex(/^https?:\/\/\S+$/).optional(),
+    description: z.string().max(32768).nullish(),
+    closedTimestamp: z.string().datetime().nullish(),
+    severity: z.enum([
+        'blocker',
+        'critical',
+        'normal',
+        'minor',
+        'trivial'
+    ]).nullish()
+});
+
+export const zIssueSeverityCount = z.object({
+    severity: z.enum([
+        'blocker',
+        'critical',
+        'normal',
+        'minor',
+        'trivial'
+    ]).nullable(),
+    count: z.number().int(),
+    reproducedWhileClosedCount: z.number().int()
+});
+
+export const zIssueSeverityCounts = z.object({
+    items: z.array(zIssueSeverityCount)
+});
+
+export const zTestIssueWrite = z.object({
+    testId: z.string().uuid(),
+    issueId: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
+    url: z.string().min(1).max(2048).regex(/^https?:\/\/\S+$/),
+    status: zIssueReportStatus,
+    updatedTimestamp: z.string().datetime(),
+    closedTimestamp: z.string().datetime().nullable(),
+    description: z.string().max(32768).nullable(),
+    severity: z.enum([
+        'blocker',
+        'critical',
+        'normal',
+        'minor',
+        'trivial'
+    ]).nullable()
+});
+
+export const zTestIssue = z.object({
+    id: z.string().uuid(),
+    issueId: z.string(),
+    name: z.string(),
+    url: z.string(),
+    description: z.string().nullable(),
+    severity: z.enum([
+        'blocker',
+        'critical',
+        'normal',
+        'minor',
+        'trivial'
+    ]).nullable(),
+    closedTimestamp: z.string().datetime().nullable(),
+    updatedTimestamp: z.string().datetime(),
+    status: zIssueReportStatus,
+    testId: z.string().uuid(),
+    launchId: z.string().uuid(),
+    testCaseId: z.string().uuid(),
+    testName: z.string(),
+    testStartedTimestamp: z.string().datetime()
+});
+
+export const zTestIssueList = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zTestIssue)
+});
+
+export const zTestIssuePatch = z.object({
+    status: zIssueReportStatus
+});
+
+export const zTestErrorWrite = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    stepId: z.string().uuid().nullish(),
+    name: z.string().min(1).max(256),
+    message: z.string().max(65536),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zTestError = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    stepId: z.string().uuid().nullable(),
+    name: z.string(),
+    message: z.string(),
+    createdTimestamp: z.string().datetime()
+});
+
 /**
  * 200
  */
@@ -415,6 +570,7 @@ export const zFindTestsQuery = z.object({
         'afterTest'
     ])).optional(),
     launchId: z.string().uuid().optional(),
+    issueId: z.string().min(1).max(256).optional(),
     statusIds: z.array(z.string().nullable()).optional(),
     testCaseId: z.string().uuid().optional(),
     parametersHash: z.string().nullish(),
@@ -792,7 +948,6 @@ export const zFindTestStepsResponse = z.array(z.object({
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
-    errorMessage: z.string().optional(),
     thread: z.string().max(256).optional(),
     process: z.string().max(256).optional()
 }));
@@ -807,7 +962,6 @@ export const zCreateTestStepBody = z.object({
     startedTimestamp: z.string().datetime().nullable(),
     finishedTimestamp: z.string().datetime().nullish(),
     isSuccessful: z.boolean().optional(),
-    errorMessage: z.string().optional(),
     thread: z.string().max(256).optional(),
     process: z.string().max(256).optional()
 });
@@ -822,7 +976,6 @@ export const zCreateTestStepResponse = z.object({
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
-    errorMessage: z.string().optional(),
     thread: z.string().max(256).optional(),
     process: z.string().max(256).optional()
 });
@@ -845,7 +998,6 @@ export const zReadTestStepResponse = z.object({
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
-    errorMessage: z.string().optional(),
     thread: z.string().max(256).optional(),
     process: z.string().max(256).optional()
 });
@@ -858,7 +1010,6 @@ export const zPatchTestStepBody = z.object({
     startedTimestamp: z.string().datetime().nullish(),
     finishedTimestamp: z.string().datetime().nullish(),
     isSuccessful: z.boolean().nullish(),
-    errorMessage: z.string().nullish(),
     thread: z.string().max(256).nullish(),
     process: z.string().max(256).nullish()
 });
@@ -877,7 +1028,6 @@ export const zPatchTestStepResponse = z.object({
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
-    errorMessage: z.string().optional(),
     thread: z.string().max(256).optional(),
     process: z.string().max(256).optional()
 });
@@ -1425,3 +1575,113 @@ export const zRecalculateDashboardWidgetPath = z.object({
  * Recalculation enqueued.
  */
 export const zRecalculateDashboardWidgetResponse = zDashboardWidget;
+
+export const zFindIssuesQuery = z.object({
+    limit: z.number().int().gte(1).lte(100).optional().default(10),
+    offset: z.number().int().gte(0).optional().default(0),
+    id: z.string().min(1).max(256).optional(),
+    'name~cnt': z.string().max(256).optional(),
+    closed: z.boolean().optional(),
+    severity: zIssueSeverity.optional(),
+    launchId: z.string().uuid().optional()
+});
+
+/**
+ * 200
+ */
+export const zFindIssuesResponse = zIssueList;
+
+export const zCountIssuesBySeverityQuery = z.object({
+    launchId: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zCountIssuesBySeverityResponse = zIssueSeverityCounts;
+
+export const zReadIssuePath = z.object({
+    id: z.string().min(1).max(256)
+});
+
+/**
+ * 200
+ */
+export const zReadIssueResponse = zIssueDetail;
+
+export const zPatchIssueBody = zIssuePatch;
+
+export const zPatchIssuePath = z.object({
+    id: z.string().min(1).max(256)
+});
+
+/**
+ * 200
+ */
+export const zPatchIssueResponse = zIssueDetail;
+
+export const zFindTestIssuesQuery = z.object({
+    limit: z.number().int().gte(1).lte(100).optional().default(10),
+    offset: z.number().int().gte(0).optional().default(0),
+    testId: z.string().uuid().optional(),
+    issueId: z.string().min(1).max(256).optional(),
+    status: zIssueReportStatus.optional()
+});
+
+/**
+ * 200
+ */
+export const zFindTestIssuesResponse = zTestIssueList;
+
+export const zReportTestIssueBody = zTestIssueWrite;
+
+/**
+ * Updated the existing test issue row.
+ */
+export const zReportTestIssueResponse = zTestIssue;
+
+export const zPatchTestIssueBody = zTestIssuePatch;
+
+export const zPatchTestIssuePath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zPatchTestIssueResponse = zTestIssue;
+
+export const zFindTestErrorsQuery = z.object({
+    testId: z.string().uuid().optional(),
+    stepId: z.string().uuid().optional()
+});
+
+/**
+ * 200
+ */
+export const zFindTestErrorsResponse = z.array(zTestError);
+
+export const zCreateTestErrorBody = zTestErrorWrite;
+
+/**
+ * 201
+ */
+export const zCreateTestErrorResponse = zTestError;
+
+export const zDeleteTestErrorPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 204
+ */
+export const zDeleteTestErrorResponse = z.void();
+
+export const zReadTestErrorPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zReadTestErrorResponse = zTestError;

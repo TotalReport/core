@@ -128,7 +128,6 @@ export const sampleTestSteps: FindTestStepsResponse = [
     process: '1',
     startedTimestamp: now(),
     finishedTimestamp: now(),
-    errorMessage: undefined,
   },
   {
     id: FIXTURE_IDS.step2,
@@ -139,6 +138,5 @@ export const sampleTestSteps: FindTestStepsResponse = [
     process: '2',
     startedTimestamp: now(),
     finishedTimestamp: now(),
-    errorMessage: 'Something went wrong',
   },
 ];

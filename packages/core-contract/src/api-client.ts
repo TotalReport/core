@@ -90,6 +90,17 @@ export const createApiClient = (
     readTestStep: bind(client, sdk.readTestStep as SdkFn),
     patchTestStep: bind(client, sdk.patchTestStep as SdkFn),
     deleteTestStep: bind(client, sdk.deleteTestStep as SdkFn),
+    findIssues: bind(client, sdk.findIssues as SdkFn),
+    countIssuesBySeverity: bind(client, sdk.countIssuesBySeverity as SdkFn),
+    readIssue: bind(client, sdk.readIssue as SdkFn),
+    patchIssue: bind(client, sdk.patchIssue as SdkFn),
+    reportTestIssue: bind(client, sdk.reportTestIssue as SdkFn),
+    findTestIssues: bind(client, sdk.findTestIssues as SdkFn),
+    patchTestIssue: bind(client, sdk.patchTestIssue as SdkFn),
+    createTestError: bind(client, sdk.createTestError as SdkFn),
+    findTestErrors: bind(client, sdk.findTestErrors as SdkFn),
+    readTestError: bind(client, sdk.readTestError as SdkFn),
+    deleteTestError: bind(client, sdk.deleteTestError as SdkFn),
     findArtifactTypes: bind(client, sdk.findArtifactTypes as SdkFn),
     createArtifactType: bind(client, sdk.createArtifactType as SdkFn),
     readArtifactType: bind(client, sdk.readArtifactType as SdkFn),
@@ -184,6 +195,17 @@ export type ApiClient = {
   readTestStep: (options?: CallOptions) => Promise<ApiResult>;
   patchTestStep: (options?: CallOptions) => Promise<ApiResult>;
   deleteTestStep: (options?: CallOptions) => Promise<ApiResult>;
+  findIssues: (options?: CallOptions) => Promise<ApiResult>;
+  countIssuesBySeverity: (options?: CallOptions) => Promise<ApiResult>;
+  readIssue: (options?: CallOptions) => Promise<ApiResult>;
+  patchIssue: (options?: CallOptions) => Promise<ApiResult>;
+  reportTestIssue: (options?: CallOptions) => Promise<ApiResult>;
+  findTestIssues: (options?: CallOptions) => Promise<ApiResult>;
+  patchTestIssue: (options?: CallOptions) => Promise<ApiResult>;
+  createTestError: (options?: CallOptions) => Promise<ApiResult>;
+  findTestErrors: (options?: CallOptions) => Promise<ApiResult>;
+  readTestError: (options?: CallOptions) => Promise<ApiResult>;
+  deleteTestError: (options?: CallOptions) => Promise<ApiResult>;
   findArtifactTypes: (options?: CallOptions) => Promise<ApiResult>;
   createArtifactType: (options?: CallOptions) => Promise<ApiResult>;
   readArtifactType: (options?: CallOptions) => Promise<ApiResult>;

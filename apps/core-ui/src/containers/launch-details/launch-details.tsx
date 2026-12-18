@@ -7,6 +7,7 @@ import { DetailPageLayout } from '@/containers/detail/detail-page-layout.js';
 import { MetaField, MetaGrid } from '@/containers/detail/meta-grid.js';
 import { useFindLaunch } from '@/hooks/api/launches/use-find-launch.js';
 import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
+import { LaunchIssueSeverity } from './launch-issue-severity.jsx';
 import { TestsFilterLinkButton } from '../test-statistics/tests-filter-link-button.jsx';
 import { TestsStatistics } from '../test-statistics/tests-statistics.jsx';
 
@@ -101,6 +102,7 @@ function LaunchDetailsContent({
               <TestsStatistics launchId={launch.body.id} />
             </DashboardSlot>
           </div>
+          <LaunchIssueSeverity launchId={launch.body.id} />
         </MetaGrid>
       </div>
     </div>

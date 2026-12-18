@@ -62,6 +62,11 @@ export function testDetailSuccessHandlers() {
     apiMock.readTest(FIXTURE_IDS.testDetail, sampleTestDetail),
     apiMock.findTestSteps(FIXTURE_IDS.testDetail, sampleTestSteps),
     apiMock.findTestArtifacts(FIXTURE_IDS.testDetail, sampleTestArtifacts),
+    apiMock.findTestIssues(FIXTURE_IDS.testDetail, {
+      pagination: { total: 0, limit: 100, offset: 0 },
+      items: [],
+    }),
+    apiMock.findTestErrors(FIXTURE_IDS.testDetail, []),
   ];
 }
 
@@ -78,11 +83,26 @@ export function testDetailErrorHandlers() {
 }
 
 export function testStepsSuccessHandlers() {
-  return [apiMock.findTestSteps(FIXTURE_IDS.testDetail, sampleTestSteps)];
+  return [
+    apiMock.findTestSteps(FIXTURE_IDS.testDetail, sampleTestSteps),
+    apiMock.findTestErrors(FIXTURE_IDS.testDetail, [
+      {
+        id: '018f0000-0000-7000-8000-000000000067',
+        testId: FIXTURE_IDS.testDetail,
+        stepId: FIXTURE_IDS.step2,
+        name: 'Assertion',
+        message: 'Something went wrong',
+        createdTimestamp: new Date().toISOString(),
+      },
+    ]),
+  ];
 }
 
 export function testStepsLoadingHandlers() {
-  return [apiMock.findTestStepsInfinite(FIXTURE_IDS.testDetail)];
+  return [
+    apiMock.findTestStepsInfinite(FIXTURE_IDS.testDetail),
+    apiMock.findTestErrorsInfinite(FIXTURE_IDS.testDetail),
+  ];
 }
 
 export function testStepsErrorHandlers() {
@@ -90,5 +110,6 @@ export function testStepsErrorHandlers() {
     apiMock.findTestStepsCustom(FIXTURE_IDS.testDetail, 500, {
       error: "Internal server error",
     }),
+    apiMock.findTestErrors(FIXTURE_IDS.testDetail, []),
   ];
 }

@@ -29,5 +29,7 @@ The test entities have the next characteristics:
 13. Code ref — language-specific source location for the Packages tree (see [`07-code-ref.md`](./07-code-ref.md))
 14. Artifacts — typed JSON measurements attached to the test and searchable on their own (see [`08-artifacts.md`](./08-artifacts.md))
 15. Attachments — opaque files (screenshots, archives) stored outside the database (see [`09-attachments.md`](./09-attachments.md))
+16. Issues — tracker tickets and whether this test reproduced them. The tests list can be filtered by issue id (see [`11-issues.md`](./11-issues.md))
+17. Errors — one or more name-and-message failures on the test or a step (see [`12-errors.md`](./12-errors.md))
 
 Every parameter or external parameter has a name, a type, and a value.

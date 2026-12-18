@@ -3,8 +3,12 @@ import type {
   FindPackagesResponse,
   FindLaunchesCountResponse,
   FindLaunchesResponse,
+  CountIssuesBySeverityResponse,
+  FindIssuesResponse,
+  FindTestIssuesResponse,
   FindTestArtifactsResponse,
   FindTestEntitiesCountsByStatusesResponse,
+  FindTestErrorsResponse,
   FindTestStepsResponse,
   FindTestsResponse,
   ReadLaunchResponse,
@@ -557,6 +561,59 @@ export class ApiMock {
         return;
       }
       return HttpResponse.json(responseBody, { status: responseCode });
+    });
+  }
+
+  countIssuesBySeverity(
+    launchId: string,
+    response: CountIssuesBySeverityResponse,
+  ) {
+    return http.get(this.url('/v1/issues/counts'), ({ request }) => {
+      const url = new URL(request.url);
+      if (!matchQuery(url, { launchId })) return;
+      return HttpResponse.json(response);
+    });
+  }
+
+  findIssues(response: FindIssuesResponse) {
+    return http.get(this.url('/v1/issues'), () => HttpResponse.json(response));
+  }
+
+  findIssuesInfinite() {
+    return http.get(this.url('/v1/issues'), async () => {
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
+  }
+
+  findIssuesCustom(responseCode: number, responseBody: JsonBody = null) {
+    return http.get(this.url('/v1/issues'), () =>
+      HttpResponse.json(responseBody, { status: responseCode }),
+    );
+  }
+
+  findTestIssues(testId: string, response: FindTestIssuesResponse) {
+    return http.get(this.url('/v1/test-issues'), ({ request }) => {
+      const url = new URL(request.url);
+      if (!matchQuery(url, { testId })) return;
+      return HttpResponse.json(response);
+    });
+  }
+
+  findTestErrors(testId: string, response: FindTestErrorsResponse) {
+    return http.get(this.url('/v1/test-errors'), ({ request }) => {
+      const url = new URL(request.url);
+      if (!matchQuery(url, { testId })) return;
+      return HttpResponse.json(response);
+    });
+  }
+
+  findTestErrorsInfinite(testId: string) {
+    return http.get(this.url('/v1/test-errors'), async ({ request }) => {
+      const url = new URL(request.url);
+      if (!matchQuery(url, { testId })) return;
+      await delay('infinite');
+      return HttpResponse.json({});
     });
   }
 }

@@ -2,7 +2,7 @@
   "name": "total-report",
   "private": true,
   "scripts": {
-    "dev:setup": "docker compose --env-file ./.env.dev -f ./dev-db.docker-compose.yml up -d",
+    "dev:setup": "docker compose --env-file ./.env.dev -f ./dev-db.docker-compose.yml up --wait -d",
     "dev:teardown": "docker compose --env-file ./.env.dev -f ./dev-db.docker-compose.yml down",
     "dev": "dotenv -e .env.dev -- turbo run dev",
     "build": "dotenv -e .env.dev -- turbo run build",

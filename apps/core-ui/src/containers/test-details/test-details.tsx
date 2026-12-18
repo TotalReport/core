@@ -22,6 +22,7 @@ import { useFindCodeLanguages } from "@/hooks/api/code-languages/use-find-code-l
 import { useReadTest } from "@/hooks/api/tests/use-read-test.js";
 import { buildTestsIdentityFilterPath } from "@/lib/test-statistics-utils.js";
 import { TestDetailsArtifacts } from "./test-details-artifacts.jsx";
+import { TestDetailsIssues } from "./test-details-issues.jsx";
 import { TestDetailsAttachments } from "./test-details-attachments.jsx";
 import { TestDetailsStatus } from "./test-details-status.jsx";
 import { TestDetailsSteps } from "./test-details-steps.jsx";
@@ -225,6 +226,7 @@ function TestDetailsContent({
       <TestDetailsSteps testId={test.body.id} />
       <TestDetailsArtifacts testId={test.body.id} />
       <TestDetailsAttachments testId={test.body.id} />
+      <TestDetailsIssues testId={test.body.id} />
     </div>
   );
 }

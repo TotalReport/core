@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client/index.js';
-import type { CreateArtifactTypeData, CreateArtifactTypeResponses, CreateAttachmentStorageData, CreateAttachmentStorageErrors, CreateAttachmentStorageResponses, CreateCodeLanguageData, CreateCodeLanguageResponses, CreateDashboardData, CreateDashboardResponses, CreateDashboardWidgetData, CreateDashboardWidgetErrors, CreateDashboardWidgetResponses, CreateLaunchData, CreateLaunchResponses, CreateTestArtifactData, CreateTestArtifactErrors, CreateTestArtifactResponses, CreateTestAttachmentData, CreateTestAttachmentErrors, CreateTestAttachmentResponses, CreateTestData, CreateTestResponses, CreateTestStepData, CreateTestStepResponses, DeleteArtifactTypeData, DeleteArtifactTypeErrors, DeleteArtifactTypeResponses, DeleteAttachmentStorageData, DeleteAttachmentStorageErrors, DeleteAttachmentStorageResponses, DeleteCodeLanguageData, DeleteCodeLanguageErrors, DeleteCodeLanguageResponses, DeleteDashboardData, DeleteDashboardErrors, DeleteDashboardResponses, DeleteDashboardWidgetData, DeleteDashboardWidgetErrors, DeleteDashboardWidgetResponses, DeleteLaunchData, DeleteLaunchErrors, DeleteLaunchResponses, DeleteTestArtifactData, DeleteTestArtifactErrors, DeleteTestArtifactResponses, DeleteTestAttachmentData, DeleteTestAttachmentErrors, DeleteTestAttachmentResponses, DeleteTestData, DeleteTestErrors, DeleteTestResponses, DeleteTestStepData, DeleteTestStepErrors, DeleteTestStepResponses, FindArtifactTypesData, FindArtifactTypesResponses, FindAttachmentStoragesData, FindAttachmentStoragesResponses, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponses, FindBehaviorsData, FindBehaviorsResponses, FindCodeLanguagesData, FindCodeLanguagesResponses, FindDashboardsData, FindDashboardsResponses, FindDashboardWidgetTypesData, FindDashboardWidgetTypesResponses, FindLaunchesCountData, FindLaunchesCountResponses, FindLaunchesData, FindLaunchesResponses, FindPackagesData, FindPackagesResponses, FindTestArtifactsData, FindTestArtifactsResponses, FindTestAttachmentsData, FindTestAttachmentsResponses, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesErrors, FindTestEntitiesCountsByStatusesResponses, FindTestsData, FindTestsResponses, FindTestStatusesData, FindTestStatusesResponses, FindTestStatusGroupsData, FindTestStatusGroupsResponses, FindTestStepsData, FindTestStepsResponses, GetProvidersData, GetProvidersResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, MoveDashboardWidgetData, MoveDashboardWidgetErrors, MoveDashboardWidgetResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, PatchArtifactTypeData, PatchArtifactTypeErrors, PatchArtifactTypeResponses, PatchAttachmentStorageData, PatchAttachmentStorageErrors, PatchAttachmentStorageResponses, PatchCodeLanguageData, PatchCodeLanguageErrors, PatchCodeLanguageResponses, PatchDashboardData, PatchDashboardErrors, PatchDashboardResponses, PatchDashboardWidgetData, PatchDashboardWidgetErrors, PatchDashboardWidgetResponses, PatchLaunchData, PatchLaunchErrors, PatchLaunchResponses, PatchTestData, PatchTestErrors, PatchTestResponses, PatchTestStepData, PatchTestStepErrors, PatchTestStepResponses, ReadArtifactTypeData, ReadArtifactTypeErrors, ReadArtifactTypeResponses, ReadAttachmentStorageData, ReadAttachmentStorageErrors, ReadAttachmentStorageResponses, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeErrors, ReadAttachmentStorageTypeResponses, ReadCodeLanguageData, ReadCodeLanguageErrors, ReadCodeLanguageResponses, ReadDashboardData, ReadDashboardErrors, ReadDashboardResponses, ReadDashboardWidgetData, ReadDashboardWidgetErrors, ReadDashboardWidgetResponses, ReadDashboardWidgetTypeData, ReadDashboardWidgetTypeErrors, ReadDashboardWidgetTypeResponses, ReadLaunchData, ReadLaunchErrors, ReadLaunchResponses, ReadTestArtifactData, ReadTestArtifactErrors, ReadTestArtifactResponses, ReadTestAttachmentContentData, ReadTestAttachmentContentErrors, ReadTestAttachmentContentResponses, ReadTestAttachmentData, ReadTestAttachmentErrors, ReadTestAttachmentResponses, ReadTestData, ReadTestErrors, ReadTestResponses, ReadTestStatusData, ReadTestStatusErrors, ReadTestStatusGroupData, ReadTestStatusGroupErrors, ReadTestStatusGroupResponses, ReadTestStatusResponses, ReadTestStepData, ReadTestStepResponses, RecalculateDashboardData, RecalculateDashboardErrors, RecalculateDashboardResponses, RecalculateDashboardWidgetData, RecalculateDashboardWidgetErrors, RecalculateDashboardWidgetResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterResponses, UpdateDashboardLayoutData, UpdateDashboardLayoutErrors, UpdateDashboardLayoutResponses } from './types.gen.js';
+import type { CountIssuesBySeverityData, CountIssuesBySeverityResponses, CreateArtifactTypeData, CreateArtifactTypeResponses, CreateAttachmentStorageData, CreateAttachmentStorageErrors, CreateAttachmentStorageResponses, CreateCodeLanguageData, CreateCodeLanguageResponses, CreateDashboardData, CreateDashboardResponses, CreateDashboardWidgetData, CreateDashboardWidgetErrors, CreateDashboardWidgetResponses, CreateLaunchData, CreateLaunchResponses, CreateTestArtifactData, CreateTestArtifactErrors, CreateTestArtifactResponses, CreateTestAttachmentData, CreateTestAttachmentErrors, CreateTestAttachmentResponses, CreateTestData, CreateTestErrorData, CreateTestErrorErrors, CreateTestErrorResponses, CreateTestResponses, CreateTestStepData, CreateTestStepResponses, DeleteArtifactTypeData, DeleteArtifactTypeErrors, DeleteArtifactTypeResponses, DeleteAttachmentStorageData, DeleteAttachmentStorageErrors, DeleteAttachmentStorageResponses, DeleteCodeLanguageData, DeleteCodeLanguageErrors, DeleteCodeLanguageResponses, DeleteDashboardData, DeleteDashboardErrors, DeleteDashboardResponses, DeleteDashboardWidgetData, DeleteDashboardWidgetErrors, DeleteDashboardWidgetResponses, DeleteLaunchData, DeleteLaunchErrors, DeleteLaunchResponses, DeleteTestArtifactData, DeleteTestArtifactErrors, DeleteTestArtifactResponses, DeleteTestAttachmentData, DeleteTestAttachmentErrors, DeleteTestAttachmentResponses, DeleteTestData, DeleteTestErrorData, DeleteTestErrorErrors, DeleteTestErrorResponses, DeleteTestErrors, DeleteTestResponses, DeleteTestStepData, DeleteTestStepErrors, DeleteTestStepResponses, FindArtifactTypesData, FindArtifactTypesResponses, FindAttachmentStoragesData, FindAttachmentStoragesResponses, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponses, FindBehaviorsData, FindBehaviorsResponses, FindCodeLanguagesData, FindCodeLanguagesResponses, FindDashboardsData, FindDashboardsResponses, FindDashboardWidgetTypesData, FindDashboardWidgetTypesResponses, FindIssuesData, FindIssuesResponses, FindLaunchesCountData, FindLaunchesCountResponses, FindLaunchesData, FindLaunchesResponses, FindPackagesData, FindPackagesResponses, FindTestArtifactsData, FindTestArtifactsResponses, FindTestAttachmentsData, FindTestAttachmentsResponses, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesErrors, FindTestEntitiesCountsByStatusesResponses, FindTestErrorsData, FindTestErrorsResponses, FindTestIssuesData, FindTestIssuesResponses, FindTestsData, FindTestsResponses, FindTestStatusesData, FindTestStatusesResponses, FindTestStatusGroupsData, FindTestStatusGroupsResponses, FindTestStepsData, FindTestStepsResponses, GetProvidersData, GetProvidersResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, MoveDashboardWidgetData, MoveDashboardWidgetErrors, MoveDashboardWidgetResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, PatchArtifactTypeData, PatchArtifactTypeErrors, PatchArtifactTypeResponses, PatchAttachmentStorageData, PatchAttachmentStorageErrors, PatchAttachmentStorageResponses, PatchCodeLanguageData, PatchCodeLanguageErrors, PatchCodeLanguageResponses, PatchDashboardData, PatchDashboardErrors, PatchDashboardResponses, PatchDashboardWidgetData, PatchDashboardWidgetErrors, PatchDashboardWidgetResponses, PatchIssueData, PatchIssueErrors, PatchIssueResponses, PatchLaunchData, PatchLaunchErrors, PatchLaunchResponses, PatchTestData, PatchTestErrors, PatchTestIssueData, PatchTestIssueErrors, PatchTestIssueResponses, PatchTestResponses, PatchTestStepData, PatchTestStepErrors, PatchTestStepResponses, ReadArtifactTypeData, ReadArtifactTypeErrors, ReadArtifactTypeResponses, ReadAttachmentStorageData, ReadAttachmentStorageErrors, ReadAttachmentStorageResponses, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeErrors, ReadAttachmentStorageTypeResponses, ReadCodeLanguageData, ReadCodeLanguageErrors, ReadCodeLanguageResponses, ReadDashboardData, ReadDashboardErrors, ReadDashboardResponses, ReadDashboardWidgetData, ReadDashboardWidgetErrors, ReadDashboardWidgetResponses, ReadDashboardWidgetTypeData, ReadDashboardWidgetTypeErrors, ReadDashboardWidgetTypeResponses, ReadIssueData, ReadIssueErrors, ReadIssueResponses, ReadLaunchData, ReadLaunchErrors, ReadLaunchResponses, ReadTestArtifactData, ReadTestArtifactErrors, ReadTestArtifactResponses, ReadTestAttachmentContentData, ReadTestAttachmentContentErrors, ReadTestAttachmentContentResponses, ReadTestAttachmentData, ReadTestAttachmentErrors, ReadTestAttachmentResponses, ReadTestData, ReadTestErrorData, ReadTestErrorErrors, ReadTestErrorResponses, ReadTestErrors, ReadTestResponses, ReadTestStatusData, ReadTestStatusErrors, ReadTestStatusGroupData, ReadTestStatusGroupErrors, ReadTestStatusGroupResponses, ReadTestStatusResponses, ReadTestStepData, ReadTestStepResponses, RecalculateDashboardData, RecalculateDashboardErrors, RecalculateDashboardResponses, RecalculateDashboardWidgetData, RecalculateDashboardWidgetErrors, RecalculateDashboardWidgetResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterResponses, ReportTestIssueData, ReportTestIssueErrors, ReportTestIssueResponses, UpdateDashboardLayoutData, UpdateDashboardLayoutErrors, UpdateDashboardLayoutResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -546,3 +546,86 @@ export const moveDashboardWidget = <ThrowOnError extends boolean = false>(option
  * Recalculate a single dashboard widget.
  */
 export const recalculateDashboardWidget = <ThrowOnError extends boolean = false>(options: Options<RecalculateDashboardWidgetData, ThrowOnError>): RequestResult<RecalculateDashboardWidgetResponses, RecalculateDashboardWidgetErrors, ThrowOnError> => (options.client ?? client).post<RecalculateDashboardWidgetResponses, RecalculateDashboardWidgetErrors, ThrowOnError>({ url: '/v1/dashboards/{dashboardId}/widgets/{widgetId}/recalculate', ...options });
+
+/**
+ * Find issues.
+ */
+export const findIssues = <ThrowOnError extends boolean = false>(options?: Options<FindIssuesData, ThrowOnError>): RequestResult<FindIssuesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindIssuesResponses, unknown, ThrowOnError>({ url: '/v1/issues', ...options });
+
+/**
+ * Count reproduced issues in a launch by severity.
+ */
+export const countIssuesBySeverity = <ThrowOnError extends boolean = false>(options: Options<CountIssuesBySeverityData, ThrowOnError>): RequestResult<CountIssuesBySeverityResponses, unknown, ThrowOnError> => (options.client ?? client).get<CountIssuesBySeverityResponses, unknown, ThrowOnError>({ url: '/v1/issues/counts', ...options });
+
+/**
+ * Read an issue by id.
+ */
+export const readIssue = <ThrowOnError extends boolean = false>(options: Options<ReadIssueData, ThrowOnError>): RequestResult<ReadIssueResponses, ReadIssueErrors, ThrowOnError> => (options.client ?? client).get<ReadIssueResponses, ReadIssueErrors, ThrowOnError>({ url: '/v1/issues/{id}', ...options });
+
+/**
+ * Set name, url, description, closedTimestamp, or severity on an issue.
+ */
+export const patchIssue = <ThrowOnError extends boolean = false>(options: Options<PatchIssueData, ThrowOnError>): RequestResult<PatchIssueResponses, PatchIssueErrors, ThrowOnError> => (options.client ?? client).patch<PatchIssueResponses, PatchIssueErrors, ThrowOnError>({
+    url: '/v1/issues/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Find test issue statuses.
+ */
+export const findTestIssues = <ThrowOnError extends boolean = false>(options?: Options<FindTestIssuesData, ThrowOnError>): RequestResult<FindTestIssuesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindTestIssuesResponses, unknown, ThrowOnError>({ url: '/v1/test-issues', ...options });
+
+/**
+ * Report an issue status for a test.
+ */
+export const reportTestIssue = <ThrowOnError extends boolean = false>(options: Options<ReportTestIssueData, ThrowOnError>): RequestResult<ReportTestIssueResponses, ReportTestIssueErrors, ThrowOnError> => (options.client ?? client).post<ReportTestIssueResponses, ReportTestIssueErrors, ThrowOnError>({
+    url: '/v1/test-issues',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set the status of a test issue.
+ */
+export const patchTestIssue = <ThrowOnError extends boolean = false>(options: Options<PatchTestIssueData, ThrowOnError>): RequestResult<PatchTestIssueResponses, PatchTestIssueErrors, ThrowOnError> => (options.client ?? client).patch<PatchTestIssueResponses, PatchTestIssueErrors, ThrowOnError>({
+    url: '/v1/test-issues/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Find test errors.
+ */
+export const findTestErrors = <ThrowOnError extends boolean = false>(options?: Options<FindTestErrorsData, ThrowOnError>): RequestResult<FindTestErrorsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FindTestErrorsResponses, unknown, ThrowOnError>({ url: '/v1/test-errors', ...options });
+
+/**
+ * Create a test error.
+ */
+export const createTestError = <ThrowOnError extends boolean = false>(options: Options<CreateTestErrorData, ThrowOnError>): RequestResult<CreateTestErrorResponses, CreateTestErrorErrors, ThrowOnError> => (options.client ?? client).post<CreateTestErrorResponses, CreateTestErrorErrors, ThrowOnError>({
+    url: '/v1/test-errors',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a test error.
+ */
+export const deleteTestError = <ThrowOnError extends boolean = false>(options: Options<DeleteTestErrorData, ThrowOnError>): RequestResult<DeleteTestErrorResponses, DeleteTestErrorErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTestErrorResponses, DeleteTestErrorErrors, ThrowOnError>({ url: '/v1/test-errors/{id}', ...options });
+
+/**
+ * Read a test error by id.
+ */
+export const readTestError = <ThrowOnError extends boolean = false>(options: Options<ReadTestErrorData, ThrowOnError>): RequestResult<ReadTestErrorResponses, ReadTestErrorErrors, ThrowOnError> => (options.client ?? client).get<ReadTestErrorResponses, ReadTestErrorErrors, ThrowOnError>({ url: '/v1/test-errors/{id}', ...options });
