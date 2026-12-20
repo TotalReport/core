@@ -1,17 +1,19 @@
 import type {
+  CountIssuesBySeverityResponse,
   FindBehaviorsResponse,
-  FindPackagesResponse,
+  FindIssuesResponse,
   FindLaunchesCountResponse,
   FindLaunchesResponse,
-  CountIssuesBySeverityResponse,
-  FindIssuesResponse,
-  FindTestIssuesResponse,
+  FindPackagesResponse,
+  FindPluginsResponse,
   FindTestArtifactsResponse,
   FindTestEntitiesCountsByStatusesResponse,
   FindTestErrorsResponse,
+  FindTestIssuesResponse,
   FindTestStepsResponse,
   FindTestsResponse,
   ReadLaunchResponse,
+  ReadPluginUninstallImpactResponse,
   ReadTestResponse,
   ReadTestStatusGroupResponse,
   ReadTestStatusResponse,
@@ -527,22 +529,19 @@ export class ApiMock {
   findBehaviorsInfinite(
     filters: { uniqueness?: string; behaviorPrefix?: string } = {},
   ) {
-    return http.get(
-      this.url('/v1/tests/behaviors'),
-      async ({ request }) => {
-        const url = new URL(request.url);
-        if (
-          !matchQuery(url, {
-            uniqueness: filters.uniqueness ?? 'params',
-            behaviorPrefix: filters.behaviorPrefix,
-          })
-        ) {
-          return;
-        }
-        await delay('infinite');
-        return HttpResponse.json({});
-      },
-    );
+    return http.get(this.url('/v1/tests/behaviors'), async ({ request }) => {
+      const url = new URL(request.url);
+      if (
+        !matchQuery(url, {
+          uniqueness: filters.uniqueness ?? 'params',
+          behaviorPrefix: filters.behaviorPrefix,
+        })
+      ) {
+        return;
+      }
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
   }
 
   findBehaviorsCustom(
@@ -615,6 +614,33 @@ export class ApiMock {
       await delay('infinite');
       return HttpResponse.json({});
     });
+  }
+
+  findPlugins(response: FindPluginsResponse) {
+    return http.get(this.url('/v1/plugins'), () => HttpResponse.json(response));
+  }
+
+  findPluginsInfinite() {
+    return http.get(this.url('/v1/plugins'), async () => {
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
+  }
+
+  findPluginsCustom(responseCode: number, responseBody: JsonBody = null) {
+    return http.get(this.url('/v1/plugins'), () =>
+      HttpResponse.json(responseBody, { status: responseCode }),
+    );
+  }
+
+  readPluginUninstallImpact(
+    pluginId: string,
+    response: ReadPluginUninstallImpactResponse,
+  ) {
+    return http.get(
+      this.idPath('/v1/plugins/{id}/uninstall-impact', pluginId),
+      () => HttpResponse.json(response),
+    );
   }
 }
 

@@ -15,8 +15,54 @@ export const zDashboardWidgetCalculationStatus = z.enum([
     'failed'
 ]);
 
+export const zErrorMessage = z.object({
+    message: z.string()
+});
+
+/**
+ * installing, upgrading and uninstalling mean a background job is running. uninstalled is kept only for default plugins.
+ */
+export const zPluginState = z.enum([
+    'installing',
+    'upgrading',
+    'installed',
+    'failed',
+    'uninstalling',
+    'uninstalled'
+]);
+
+export const zPlugin = z.object({
+    id: z.string().max(48).regex(/^[a-z][a-z0-9-]{0,47}$/),
+    name: z.string(),
+    version: z.string(),
+    apiVersion: z.number().int(),
+    description: z.string().optional(),
+    source: z.enum(['default', 'uploaded']),
+    state: zPluginState,
+    error: z.string().optional(),
+    targetVersion: z.string().optional(),
+    widgetTypeIds: z.array(z.string()),
+    uiManifestUrl: z.string().optional(),
+    installedTimestamp: z.string().datetime(),
+    updatedTimestamp: z.string().datetime()
+});
+
+export const zPluginUninstallImpact = z.object({
+    widgetTypes: z.array(z.object({
+        id: z.string(),
+        title: z.string()
+    })),
+    dashboards: z.array(z.object({
+        id: z.string().uuid(),
+        title: z.string(),
+        widgetCount: z.number().int()
+    })),
+    widgetCount: z.number().int()
+});
+
 export const zDashboardWidgetType = z.object({
     id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    pluginId: z.string().nullish(),
     title: z.string().min(1).max(256),
     configSchema: z.record(z.unknown()),
     dataSchema: z.record(z.unknown()),
@@ -426,6 +472,8 @@ export const zTestError = z.object({
     createdTimestamp: z.string().datetime()
 });
 
+export const zPluginId = z.string().max(48).regex(/^[a-z][a-z0-9-]{0,47}$/);
+
 /**
  * 200
  */
@@ -810,11 +858,25 @@ export const zFindPackagesResponse = z.object({
 
 export const zFindTestEntitiesCountsByStatusesQuery = z.object({
     launchId: z.string().uuid().optional(),
+    entityTypes: z.array(z.enum([
+        'beforeTest',
+        'test',
+        'afterTest'
+    ])).optional(),
+    attr: z.union([
+        z.string(),
+        z.array(z.string())
+    ]).optional(),
+    uniqueness: z.enum([
+        'none',
+        'params',
+        'overall'
+    ]).optional(),
     distinct: z.union([
         z.boolean(),
         z.enum(['true']),
         z.enum(['false'])
-    ])
+    ]).optional()
 });
 
 /**
@@ -1430,6 +1492,58 @@ export const zGetProvidersResponse = z.array(z.object({
     provider: z.string(),
     authorizationUrl: z.string().url()
 }));
+
+/**
+ * 200
+ */
+export const zFindPluginsResponse = z.object({
+    items: z.array(zPlugin)
+});
+
+export const zCreatePluginBody = z.object({
+    file: z.string().optional()
+});
+
+/**
+ * The package is stored; the install or upgrade job runs in the background.
+ */
+export const zCreatePluginResponse = zPlugin;
+
+export const zUninstallPluginPath = z.object({
+    id: z.string().max(48).regex(/^[a-z][a-z0-9-]{0,47}$/)
+});
+
+/**
+ * The uninstall job is queued; the plugin is in the `uninstalling` state.
+ */
+export const zUninstallPluginResponse = zPlugin;
+
+export const zReadPluginPath = z.object({
+    id: z.string().max(48).regex(/^[a-z][a-z0-9-]{0,47}$/)
+});
+
+/**
+ * 200
+ */
+export const zReadPluginResponse = zPlugin;
+
+export const zInstallPluginPath = z.object({
+    id: z.string().max(48).regex(/^[a-z][a-z0-9-]{0,47}$/)
+});
+
+/**
+ * The install job is queued.
+ */
+export const zInstallPluginResponse = zPlugin;
+
+export const zReadPluginUninstallImpactPath = z.object({
+    id: z.string().max(48).regex(/^[a-z][a-z0-9-]{0,47}$/)
+});
+
+/**
+ * 200
+ */
+export const zReadPluginUninstallImpactResponse = zPluginUninstallImpact;
 
 /**
  * 200

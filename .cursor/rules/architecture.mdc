@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Total Report architecture
 
-pnpm + Turbo monorepo. Workspace: `apps/*`, `packages/*`, `test`, `utils/*`.
+pnpm + Turbo monorepo. Workspace: `apps/*`, `packages/*`, `plugins/*`, `test`, `utils/*`.
 
 ## Package roles
 
@@ -15,8 +15,11 @@ pnpm + Turbo monorepo. Workspace: `apps/*`, `packages/*`, `test`, `utils/*`.
 - `core-schema-migrator` — runs migrations + seed on dev/test startup.
 - `core-entities-generator` — creates entities via the public API (used by tests).
 - `core-ui` — Modern.js SPA; Hey API client + TanStack Query options from `core-contract`.
+- `plugin-api` — public plugin contract (lifecycle hooks, `ServerContext`, `UiContext`, `PluginApiClient`). Plugins import only this.
+- `plugin-build` — `total-report-plugin build`: bundles `src/server.ts` and the `src/ui.tsx` Module Federation remote into `release/<id>-<version>.zip`.
+- `plugins/*` — default plugins (`text`, `unique-test-status-counts`), installed by `core-service` on start.
 
-Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`, never `core-service` internals or Drizzle tables. Inside `core-service`, keep HTTP mapping in `src/routes/` and persistence in `src/db/` (see `core-service.mdc`).
+Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`, never `core-service` internals or Drizzle tables. Plugins talk to the host only via `plugin-api` (`ctx.api`, `ctx.database`, `ctx.host.components`). Inside `core-service`, keep HTTP mapping in `src/routes/` and persistence in `src/db/` (see `core-service.mdc`).
 
 ## Adding an API endpoint (order matters)
 

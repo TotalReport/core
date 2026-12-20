@@ -15,11 +15,15 @@ WORKDIR /usr/src/app
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm --filter "@total-report/core-schema" run build
 RUN pnpm --filter "@total-report/core-contract" run build
+RUN pnpm --filter "@total-report/plugin-api" run build
+RUN pnpm --filter "@total-report/plugin-build" run build
+RUN pnpm --filter "./plugins/*" run build
 RUN pnpm --filter "@total-report/core-service" run build
 RUN pnpm --filter "@total-report/core-schema-migrator" run build
 # RUN pnpm run -r build
 RUN pnpm deploy --filter=core-schema-migrator --prod /prod/total-report-core-schema-migrator
 RUN pnpm deploy --filter=core-service --prod /prod/total-report-core-service
+RUN mkdir -p /prod/plugins-default && cp plugins/*/release/*.zip /prod/plugins-default/
 
 FROM base AS total-report-core-schema-migrator
 
@@ -30,6 +34,8 @@ CMD [ "pnpm", "migrate" ]
 FROM base AS total-report-core-service
 
 COPY --from=build /prod/total-report-core-service /prod/total-report-core-service
+COPY --from=build /prod/plugins-default /prod/plugins-default
+ENV PLUGINS_DEFAULT_DIR=/prod/plugins-default
 WORKDIR /prod/total-report-core-service
 HEALTHCHECK --interval=10s --timeout=1s --start-period=5s CMD ["node", "./dist/healthcheck.js"]
 CMD [ "pnpm", "start" ]

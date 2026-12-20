@@ -13,6 +13,9 @@ Proof-of-concept test reporting platform (monorepo). Read this before exploring 
 | UI | `apps/core-ui` | Modern.js, React 19, TanStack Query, Tailwind, Radix |
 | Integration tests | `test/` | Mocha + earl + generated SDK (`api-client` adapter) |
 | Test data | `packages/core-entities-generator` | API-based factories |
+| Plugin contract | `packages/plugin-api` | Lifecycle, server and UI context types shared by host and plugins |
+| Plugin build | `packages/plugin-build` | `total-report-plugin build`: esbuild (server) + Rsbuild Module Federation (UI) → zip |
+| Default plugins | `plugins/*` | `text`, `unique-test-status-counts` widget types |
 
 ## Data flow (OpenAPI-first)
 
@@ -57,6 +60,8 @@ Contract codegen: `pnpm --filter @total-report/core-contract generate`
 | UI host primitives | `containers/list-filters`, `containers/list`, `containers/detail`; first dashboard slot `launch-overview` (`components/host/dashboard-slot.tsx`). Dashboards and plugins: `docs/motivation.md` |
 | Integration test | `test/tests/{domain}/` — use `test/tools/auth.ts` + `core-entities-generator` |
 | New test factory | `packages/core-entities-generator/src/` |
+| Dashboard widget type | New plugin under `plugins/` (copy `plugins/text`); contract in `packages/plugin-api`. Model: `docs/features/10-dashboards.md#plugins` |
+| Plugin host | `apps/core-service/src/plugins/` (jobs, runtime, migrations); `apps/core-ui/src/plugins/` (Module Federation runtime, registries, host components) |
 
 ## Cursor rules (auto-loaded by glob)
 

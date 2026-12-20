@@ -2,12 +2,14 @@ import {
   bigint,
   bigserial,
   boolean,
+  customType,
   index,
   integer,
   json,
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -453,11 +455,84 @@ export const dashboardWidgetCalculationStatuses = pgEnum(
   ["idle", "pending", "running", "ready", "failed"],
 );
 
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+export const pluginSources = pgEnum("plugin_sources", ["default", "uploaded"]);
+
 /**
- * Catalog of dashboard widget kinds (built-ins seeded; plugins register later).
+ * Lifecycle state. `installing`, `upgrading` and `uninstalling` mean a
+ * background job owns the plugin; `uninstalled` is kept only for default
+ * plugins so they are not reinstalled on the next start.
+ */
+export const pluginStates = pgEnum("plugin_states", [
+  "installing",
+  "upgrading",
+  "installed",
+  "failed",
+  "uninstalling",
+  "uninstalled",
+]);
+
+/**
+ * Installed plugins. The row describes the active version; `targetVersion`
+ * is the version a running install or upgrade job is moving to.
+ */
+export const plugins = pgTable("plugins", {
+  id: varchar("id", { length: 48 }).primaryKey(),
+  name: varchar("name", { length: 256 }).notNull(),
+  version: varchar("version", { length: 64 }).notNull(),
+  apiVersion: integer("api_version").notNull(),
+  description: text("description"),
+  source: pluginSources("source").notNull(),
+  state: pluginStates("state").notNull(),
+  error: text("error"),
+  targetVersion: varchar("target_version", { length: 64 }),
+  installedTimestamp: timestamp("installed_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  jobRequestedTimestamp: timestamp("job_requested_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }),
+});
+
+/**
+ * Uploaded plugin packages (zip). The service extracts them into a local
+ * cache, so every service instance can load the same files.
+ */
+export const pluginArchives = pgTable(
+  "plugin_archives",
+  {
+    pluginId: varchar("plugin_id", { length: 48 })
+      .references(() => plugins.id, { onDelete: "cascade" })
+      .notNull(),
+    version: varchar("version", { length: 64 }).notNull(),
+    archive: bytea("archive").notNull(),
+    createdTimestamp: timestamp("created_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.pluginId, table.version] }),
+  ],
+);
+
+/**
+ * Catalog of dashboard widget kinds. Plugins register them on load.
  */
 export const dashboardWidgetTypes = pgTable("dashboard_widget_types", {
   id: varchar("id", { length: 32 }).primaryKey(),
+  pluginId: varchar("plugin_id", { length: 48 }).references(() => plugins.id, {
+    onDelete: "cascade",
+  }),
   title: varchar("title", { length: 256 }).notNull(),
   configSchema: jsonb("config_schema")
     .$type<Record<string, unknown>>()

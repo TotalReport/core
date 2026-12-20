@@ -1,0 +1,16 @@
+/* Colors come from the host theme variables (--border, --muted-foreground, ...). */
+
+.tr-status-counts {
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+}
+
+.tr-status-counts > * + * {
+  border-top: 1px solid var(--border);
+}
+
+.tr-status-counts-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}

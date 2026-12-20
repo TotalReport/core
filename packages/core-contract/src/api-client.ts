@@ -145,6 +145,15 @@ export const createApiClient = (
       sdk.findDashboardWidgetTypes as SdkFn,
     ),
     readDashboardWidgetType: bind(client, sdk.readDashboardWidgetType as SdkFn),
+    findPlugins: bind(client, sdk.findPlugins as SdkFn),
+    createPlugin: bind(client, sdk.createPlugin as SdkFn),
+    readPlugin: bind(client, sdk.readPlugin as SdkFn),
+    uninstallPlugin: bind(client, sdk.uninstallPlugin as SdkFn),
+    installPlugin: bind(client, sdk.installPlugin as SdkFn),
+    readPluginUninstallImpact: bind(
+      client,
+      sdk.readPluginUninstallImpact as SdkFn,
+    ),
     findDashboards: bind(client, sdk.findDashboards as SdkFn),
     createDashboard: bind(client, sdk.createDashboard as SdkFn),
     readDashboard: bind(client, sdk.readDashboard as SdkFn),
@@ -238,6 +247,12 @@ export type ApiClient = {
   readTestStatus: (options?: CallOptions) => Promise<ApiResult>;
   findDashboardWidgetTypes: (options?: CallOptions) => Promise<ApiResult>;
   readDashboardWidgetType: (options?: CallOptions) => Promise<ApiResult>;
+  findPlugins: (options?: CallOptions) => Promise<ApiResult>;
+  createPlugin: (options?: CallOptions) => Promise<ApiResult>;
+  readPlugin: (options?: CallOptions) => Promise<ApiResult>;
+  uninstallPlugin: (options?: CallOptions) => Promise<ApiResult>;
+  installPlugin: (options?: CallOptions) => Promise<ApiResult>;
+  readPluginUninstallImpact: (options?: CallOptions) => Promise<ApiResult>;
   findDashboards: (options?: CallOptions) => Promise<ApiResult>;
   createDashboard: (options?: CallOptions) => Promise<ApiResult>;
   readDashboard: (options?: CallOptions) => Promise<ApiResult>;

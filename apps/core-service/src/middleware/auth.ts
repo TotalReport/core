@@ -1,10 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import { UsersDAO } from "../db/users.js";
+import { isInternalToken } from "../plugins/internal-auth.js";
 import { verifyAccessToken } from "../utils/auth-utils.js";
 import { canUseSystem } from "../utils/user-access.js";
 
 const AUTH_SECRET = process.env.AUTH_SECRET || "dev-secret";
 const usersDao = new UsersDAO();
+/** Plugin UI bundles: browsers fetch them without an Authorization header. */
+const PLUGIN_UI_FILES = /^\/v1\/plugins\/[^/]+\/[^/]+\/ui\//;
 
 export const authMiddleware = async (
   req: Request,
@@ -15,7 +18,12 @@ export const authMiddleware = async (
 
   const path = req.path || "";
 
-  if (path === "/openapi" || path === "/healthcheck" || path.startsWith("/v1/auth")) {
+  if (
+    path === "/openapi" ||
+    path === "/healthcheck" ||
+    path.startsWith("/v1/auth") ||
+    PLUGIN_UI_FILES.test(path)
+  ) {
     return next();
   }
 
@@ -28,6 +36,10 @@ export const authMiddleware = async (
   }
 
   const token = authHeader.slice("Bearer ".length);
+  if (isInternalToken(token)) {
+    (req as any).user = { system: true };
+    return next();
+  }
   const payload = verifyAccessToken(token, AUTH_SECRET);
   if (!payload) {
     res.status(401).send({ message: "Unauthorized" });

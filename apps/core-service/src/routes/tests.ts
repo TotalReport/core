@@ -215,12 +215,13 @@ const convertToResponseBody = (response: TestEntity) => {
 
 export const findTestEntitiesCountsByStatusesRoute: FindTestEntitiesStatusesCountsByStatusesRoute =
   async ({ query }) => {
-    const search = {
+    const distinct = query.distinct === true || query.distinct === "true";
+    const searchResults = await new TestsDAO().countsByStatuses({
       launchId: query.launchId,
-      distinct: query.distinct === true || query.distinct === "true",
-    };
-
-    const searchResults = await new TestsDAO().countsByStatuses(search);
+      entityTypes: query.entityTypes,
+      attr: parseAttrParams(query.attr),
+      uniqueness: query.uniqueness ?? (distinct ? "overall" : "none"),
+    });
 
     return {
       status: 200,

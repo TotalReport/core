@@ -1,5 +1,5 @@
-import { dashboardWidgets } from "@total-report/core-schema/schema";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { dashboards, dashboardWidgets } from "@total-report/core-schema/schema";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { db as defaultDB } from "./setup.js";
@@ -266,6 +266,50 @@ export class DashboardWidgetsDAO {
       )
       .returning({ id: dashboardWidgets.id });
     return rows.length > 0;
+  }
+
+  /** Widgets of the given types, grouped by dashboard. */
+  async countByTypeIdsPerDashboard(
+    typeIds: string[],
+  ): Promise<Array<{ id: string; title: string; widgetCount: number }>> {
+    if (typeIds.length === 0) {
+      return [];
+    }
+    return await this.db
+      .select({
+        id: dashboards.id,
+        title: dashboards.title,
+        widgetCount: count(),
+      })
+      .from(dashboardWidgets)
+      .innerJoin(dashboards, eq(dashboardWidgets.dashboardId, dashboards.id))
+      .where(inArray(dashboardWidgets.typeId, typeIds))
+      .groupBy(dashboards.id, dashboards.title)
+      .orderBy(asc(dashboards.title), asc(dashboards.id));
+  }
+
+  /** Deletes up to `limit` widgets of the given types; returns how many. */
+  async deleteBatchByTypeIds(typeIds: string[], limit: number): Promise<number> {
+    if (typeIds.length === 0) {
+      return 0;
+    }
+    const batch = this.db
+      .select({ id: dashboardWidgets.id })
+      .from(dashboardWidgets)
+      .where(inArray(dashboardWidgets.typeId, typeIds))
+      .limit(limit);
+    const rows = await this.db
+      .delete(dashboardWidgets)
+      .where(inArray(dashboardWidgets.id, batch))
+      .returning({ dashboardId: dashboardWidgets.dashboardId });
+    const dashboardIds = [...new Set(rows.map((row) => row.dashboardId))];
+    if (dashboardIds.length > 0) {
+      await this.db
+        .update(dashboards)
+        .set({ updatedTimestamp: new Date() })
+        .where(inArray(dashboards.id, dashboardIds));
+    }
+    return rows.length;
   }
 }
 

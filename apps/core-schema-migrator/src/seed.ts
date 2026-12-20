@@ -4,7 +4,6 @@ import {
   DEFAULT_ATTACHMENT_STORAGE_PATH,
   DEFAULT_ATTACHMENT_STORAGE_TYPES,
   DEFAULT_CODE_LANGUAGES,
-  DEFAULT_DASHBOARD_WIDGET_TYPES,
   DEFAULT_TEST_STATUSES,
   TEST_STATUS_GROUPS,
 } from "@total-report/core-schema/constants";
@@ -238,27 +237,7 @@ const seed = async (url: string) => {
   }
   console.log("Seeding default attachment storage is finished.");
 
-  console.log("Seeding dashboard widget types.");
-  const dashboardWidgetTypeValues = Object.values(
-    DEFAULT_DASHBOARD_WIDGET_TYPES,
-  ).map((widgetType) => ({
-    id: widgetType.id,
-    title: widgetType.title,
-    configSchema: widgetType.configSchema,
-    dataSchema: widgetType.dataSchema,
-    createdTimestamp: new Date(),
-  }));
-  await db
-    .insert(dashboardWidgetTypes)
-    .values(dashboardWidgetTypeValues)
-    .onConflictDoUpdate({
-      target: dashboardWidgetTypes.id,
-      set: {
-        title: sql`excluded.title`,
-        configSchema: sql`excluded.config_schema`,
-        dataSchema: sql`excluded.data_schema`,
-      },
-    });
+  // Widget types come from plugins, installed by the service.
   // Withdrawn until the severity widget is implemented properly.
   await db
     .delete(dashboardWidgets)
@@ -266,7 +245,6 @@ const seed = async (url: string) => {
   await db
     .delete(dashboardWidgetTypes)
     .where(eq(dashboardWidgetTypes.id, "issue-severity-counts"));
-  console.log("Seeding dashboard widget types is finished.");
 };
 
 await seed(process.env["DB_URL"]!);

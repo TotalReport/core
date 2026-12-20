@@ -17,8 +17,77 @@ export type Attribute = {
 
 export type DashboardWidgetCalculationStatus = 'idle' | 'pending' | 'running' | 'ready' | 'failed';
 
+export type ErrorMessage = {
+    message: string;
+};
+
+/**
+ * installing, upgrading and uninstalling mean a background job is running. uninstalled is kept only for default plugins.
+ */
+export type PluginState = 'installing' | 'upgrading' | 'installed' | 'failed' | 'uninstalling' | 'uninstalled';
+
+export type Plugin = {
+    id: string;
+    name: string;
+    /**
+     * Active version (major.minor.patch).
+     */
+    version: string;
+    /**
+     * Plugin API version the plugin was built against.
+     */
+    apiVersion: number;
+    description?: string;
+    /**
+     * default plugins ship with the service and are installed on first start.
+     */
+    source: 'default' | 'uploaded';
+    state: PluginState;
+    /**
+     * Last job failure. Set with state failed, or after a failed upgrade that kept the old version.
+     */
+    error?: string;
+    /**
+     * Version a running install or upgrade job moves to.
+     */
+    targetVersion?: string;
+    /**
+     * Widget types registered by the loaded plugin.
+     */
+    widgetTypeIds: Array<string>;
+    /**
+     * Module Federation manifest (mf-manifest.json) of the plugin UI, relative to the API base URL. Absent when the plugin has no UI or is not loaded. Served without authentication.
+     */
+    uiManifestUrl?: string;
+    installedTimestamp: string;
+    updatedTimestamp: string;
+};
+
+export type PluginUninstallImpact = {
+    widgetTypes: Array<{
+        id: string;
+        title: string;
+    }>;
+    /**
+     * Dashboards that lose widgets.
+     */
+    dashboards: Array<{
+        id: string;
+        title: string;
+        widgetCount: number;
+    }>;
+    /**
+     * Widgets deleted across all dashboards.
+     */
+    widgetCount: number;
+};
+
 export type DashboardWidgetType = {
     id: string;
+    /**
+     * Plugin that registers the widget type.
+     */
+    pluginId?: string | null;
     title: string;
     /**
      * JSON Schema for widget config.
@@ -468,6 +537,8 @@ export type TestError = {
     message: string;
     createdTimestamp: string;
 };
+
+export type PluginId = string;
 
 export type HealthCheckData = {
     body?: never;
@@ -1196,9 +1267,23 @@ export type FindPackagesResponse = FindPackagesResponses[keyof FindPackagesRespo
 export type FindTestEntitiesCountsByStatusesData = {
     body?: never;
     path?: never;
-    query: {
+    query?: {
         launchId?: string;
-        distinct: boolean | 'true' | 'false';
+        entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
+        /**
+         * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
+         */
+        attr?: string | Array<string>;
+        /**
+         * Deduping mode. none = every matching entity; params = testCaseId+parametersHash; overall also includes externalParametersHash. Takes precedence over `distinct`.
+         */
+        uniqueness?: 'none' | 'params' | 'overall';
+        /**
+         * Same as `uniqueness=overall`. Use `uniqueness` instead.
+         *
+         * @deprecated
+         */
+        distinct?: boolean | 'true' | 'false';
     };
     url: '/v1/tests/counts/statuses';
 };
@@ -2683,6 +2768,174 @@ export type GetProvidersResponses = {
 
 export type GetProvidersResponse = GetProvidersResponses[keyof GetProvidersResponses];
 
+export type FindPluginsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/plugins';
+};
+
+export type FindPluginsResponses = {
+    /**
+     * 200
+     */
+    200: {
+        items: Array<Plugin>;
+    };
+};
+
+export type FindPluginsResponse = FindPluginsResponses[keyof FindPluginsResponses];
+
+export type CreatePluginData = {
+    body: {
+        /**
+         * Plugin zip with manifest.json, server.js, optional ui/ and migrations/.
+         */
+        file?: Blob | File;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/plugins';
+};
+
+export type CreatePluginErrors = {
+    /**
+     * The package is invalid.
+     */
+    400: ErrorMessage;
+    /**
+     * Same or older version, a job is running, or the upgrade drops widget types in use.
+     */
+    409: ErrorMessage;
+};
+
+export type CreatePluginError = CreatePluginErrors[keyof CreatePluginErrors];
+
+export type CreatePluginResponses = {
+    /**
+     * The package is stored; the install or upgrade job runs in the background.
+     */
+    202: Plugin;
+};
+
+export type CreatePluginResponse = CreatePluginResponses[keyof CreatePluginResponses];
+
+export type UninstallPluginData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/plugins/{id}';
+};
+
+export type UninstallPluginErrors = {
+    /**
+     * 404
+     */
+    404: ErrorMessage;
+    /**
+     * Another job is running for the plugin, or it is already uninstalled.
+     */
+    409: ErrorMessage;
+};
+
+export type UninstallPluginError = UninstallPluginErrors[keyof UninstallPluginErrors];
+
+export type UninstallPluginResponses = {
+    /**
+     * The uninstall job is queued; the plugin is in the `uninstalling` state.
+     */
+    202: Plugin;
+};
+
+export type UninstallPluginResponse = UninstallPluginResponses[keyof UninstallPluginResponses];
+
+export type ReadPluginData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/plugins/{id}';
+};
+
+export type ReadPluginErrors = {
+    /**
+     * 404
+     */
+    404: ErrorMessage;
+};
+
+export type ReadPluginError = ReadPluginErrors[keyof ReadPluginErrors];
+
+export type ReadPluginResponses = {
+    /**
+     * 200
+     */
+    200: Plugin;
+};
+
+export type ReadPluginResponse = ReadPluginResponses[keyof ReadPluginResponses];
+
+export type InstallPluginData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/plugins/{id}/install';
+};
+
+export type InstallPluginErrors = {
+    /**
+     * 404
+     */
+    404: ErrorMessage;
+    /**
+     * The plugin is installed or a job is running.
+     */
+    409: ErrorMessage;
+};
+
+export type InstallPluginError = InstallPluginErrors[keyof InstallPluginErrors];
+
+export type InstallPluginResponses = {
+    /**
+     * The install job is queued.
+     */
+    202: Plugin;
+};
+
+export type InstallPluginResponse = InstallPluginResponses[keyof InstallPluginResponses];
+
+export type ReadPluginUninstallImpactData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/plugins/{id}/uninstall-impact';
+};
+
+export type ReadPluginUninstallImpactErrors = {
+    /**
+     * 404
+     */
+    404: ErrorMessage;
+};
+
+export type ReadPluginUninstallImpactError = ReadPluginUninstallImpactErrors[keyof ReadPluginUninstallImpactErrors];
+
+export type ReadPluginUninstallImpactResponses = {
+    /**
+     * 200
+     */
+    200: PluginUninstallImpact;
+};
+
+export type ReadPluginUninstallImpactResponse = ReadPluginUninstallImpactResponses[keyof ReadPluginUninstallImpactResponses];
+
 export type FindDashboardWidgetTypesData = {
     body?: never;
     path?: never;
@@ -2935,6 +3188,10 @@ export type CreateDashboardWidgetErrors = {
     404: {
         [key: string]: unknown;
     };
+    /**
+     * The widget type's plugin is not installed.
+     */
+    409: ErrorMessage;
 };
 
 export type CreateDashboardWidgetError = CreateDashboardWidgetErrors[keyof CreateDashboardWidgetErrors];
@@ -3083,6 +3340,10 @@ export type RecalculateDashboardWidgetErrors = {
     404: {
         [key: string]: unknown;
     };
+    /**
+     * The widget type's plugin is not installed.
+     */
+    409: ErrorMessage;
 };
 
 export type RecalculateDashboardWidgetError = RecalculateDashboardWidgetErrors[keyof RecalculateDashboardWidgetErrors];

@@ -24,6 +24,26 @@
       "dependsOn": ["//#dev:setup", "@total-report/core-schema-migrator#dev"],
       "env": ["DB_URL", "DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME", "CORE_SERVICE_PORT", "CORE_SERVICE_PORT"]
     },
+    "@total-report/core-service#dev": {
+      "persistent": true,
+      "cache": false,
+      "dependsOn": [
+        "//#dev:setup",
+        "@total-report/core-schema-migrator#dev",
+        "@total-report/plugin-text#build",
+        "@total-report/plugin-unique-test-status-counts#build"
+      ],
+      "env": ["DB_URL", "DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME", "CORE_SERVICE_PORT"],
+      "passThroughEnv": ["PLUGINS_DEFAULT_DIR", "PLUGINS_CACHE_DIR", "PLUGIN_MAX_UPLOAD_BYTES"]
+    },
+    "@total-report/plugin-text#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist", "release"]
+    },
+    "@total-report/plugin-unique-test-status-counts#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist", "release"]
+    },
     "//#dockerize:core-schema-migrator": {
       "inputs": [
         "./apps/core-schema-migrator/migrations/**/*",
@@ -43,6 +63,14 @@
         "./packages/core-contract/src/**/*",
         "./packages/core-contract/package.json",
         "./packages/core-contract/tsconfig.json",
+        "./packages/plugin-api/src/**/*",
+        "./packages/plugin-api/package.json",
+        "./packages/plugin-build/src/**/*",
+        "./packages/plugin-build/package.json",
+        "./plugins/*/src/**/*",
+        "./plugins/*/migrations/**/*",
+        "./plugins/*/manifest.json",
+        "./plugins/*/package.json",
         "./Dockerfile"
       ],
       "outputs": ["./apps/core-service/dist/**/*"],

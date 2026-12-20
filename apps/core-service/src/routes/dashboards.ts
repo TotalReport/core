@@ -28,7 +28,8 @@ import {
   type DashboardWidgetEntity,
 } from "../db/dashboard-widgets.js";
 import { DashboardsDAO, type DashboardEntity } from "../db/dashboards.js";
-import { ValidationError } from "../errors/errors.js";
+import { isWidgetTypeAvailable } from "../dashboards/compute-registry.js";
+import { ConflictError, ValidationError } from "../errors/errors.js";
 import type { RouteHandler } from "../utils/route-handler.js";
 import { validateDashboardWidgetConfig } from "../validations/dashboard-widget-config.js";
 
@@ -172,6 +173,7 @@ export const createDashboardWidgetRoute: RouteHandler<
   if (widgetType === undefined) {
     throw new ValidationError(`Unknown widget type "${body.typeId}".`);
   }
+  assertWidgetTypeAvailable(body.typeId);
 
   validateDashboardWidgetConfig(widgetType.configSchema, body.config);
 
@@ -349,6 +351,7 @@ export const recalculateDashboardWidgetRoute: RouteHandler<
   if (widget === undefined) {
     return { status: 404, body: {} };
   }
+  assertWidgetTypeAvailable(widget.typeId);
   await enqueueSingleWidgetRecalculation(params.dashboardId, params.widgetId);
   await yieldEventLoop();
   const updated = await new DashboardWidgetsDAO().findById(
@@ -356,6 +359,14 @@ export const recalculateDashboardWidgetRoute: RouteHandler<
     params.widgetId,
   );
   return { status: 202, body: toWidgetResponse(updated!) };
+};
+
+const assertWidgetTypeAvailable = (typeId: string) => {
+  if (!isWidgetTypeAvailable(typeId)) {
+    throw new ConflictError(
+      `Widget type "${typeId}" is not available: its plugin is not loaded or is being uninstalled.`,
+    );
+  }
 };
 
 const loadDashboardDetail = async (id: string) => {

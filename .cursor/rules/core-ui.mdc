@@ -27,7 +27,13 @@ Shared building blocks for list and detail surfaces (plugin-ready host chrome):
 - `containers/detail/` — `DetailPageLayout`, `MetaGrid` / `MetaField`
 - `components/host/dashboard-slot.tsx` — first extension seam; slot id `launch-overview` on launch details
 
-Future dashboard plugins talk via `@total-report/core-contract` (and host slots) — never import `core-service` or Drizzle.
+## Plugin UIs
+
+- `src/plugins/federation.ts` — Module Federation host created at runtime (`@module-federation/runtime`); shares `react`, `react-dom`, `@tanstack/react-query`, `@total-report/plugin-api` as singletons. No bundler plugin on the host side.
+- `src/plugins/plugins-provider.tsx` — loads each installed plugin's remote from `uiManifestUrl`, calls `onload(ctx)`, unloads on uninstall/upgrade
+- `src/plugins/registry.ts` — widget renderers / editors / defaults by `typeId` (`useWidgetRenderer`, `useWidgetEditor`)
+- `src/plugins/host-components.tsx` — versioned host components exposed to plugins as `ctx.host.components` (e.g. `StatusCountsSection`)
+- Plugins never import core-ui modules; add a host component to `plugin-api` + `host-components.tsx` instead.
 
 ## Data fetching pattern
 

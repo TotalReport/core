@@ -119,6 +119,16 @@ import {
   recalculateDashboardRoute,
   updateDashboardLayoutRoute,
 } from "./routes/dashboards.js";
+import {
+  createPluginRoute,
+  findPluginsRoute,
+  installPluginRoute,
+  pluginUiFilesHandler,
+  readPluginRoute,
+  readPluginUninstallImpactRoute,
+  uninstallPluginRoute,
+} from "./routes/plugins.js";
+import { startPluginHost } from "./plugins/host.js";
 import { wrapRoute } from "./utils/route-handler.js";
 
 const { urlencoded, json } = bodyParser;
@@ -135,8 +145,17 @@ app.get("/openapi", openapiSchema);
 app.use(authMiddleware);
 
 const attachmentUpload = multer({ storage: multer.memoryStorage() });
+const pluginUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: Number(process.env.PLUGIN_MAX_UPLOAD_BYTES) || 52_428_800,
+  },
+});
 // Multer must run before openapi-validator so the multipart stream is still available.
 app.post("/v1/test-attachments", attachmentUpload.single("file"));
+app.post("/v1/plugins", pluginUpload.single("file"));
+
+app.get("/v1/plugins/:id/:version/ui/*", pluginUiFilesHandler);
 
 // Query/path params are always type-coerced (e.g. limit/offset to numbers, defaults applied);
 // `coerceTypes` would additionally coerce JSON bodies, so it stays off.
@@ -234,6 +253,16 @@ app.get(
   wrapRoute(readDashboardWidgetTypeRoute),
 );
 
+app.get("/v1/plugins", wrapRoute(findPluginsRoute));
+app.post("/v1/plugins", wrapRoute(createPluginRoute));
+app.get("/v1/plugins/:id", wrapRoute(readPluginRoute));
+app.delete("/v1/plugins/:id", wrapRoute(uninstallPluginRoute));
+app.post("/v1/plugins/:id/install", wrapRoute(installPluginRoute));
+app.get(
+  "/v1/plugins/:id/uninstall-impact",
+  wrapRoute(readPluginUninstallImpactRoute),
+);
+
 app.get("/v1/dashboards", wrapRoute(findDashboardsRoute));
 app.post("/v1/dashboards", wrapRoute(createDashboardRoute));
 app.get("/v1/dashboards/:id", wrapRoute(readDashboardRoute));
@@ -291,6 +320,13 @@ app.get("/v1/auth/oauth2/callback", wrapRoute(oauthCallbackRoute));
 app.get("/v1/auth/providers", wrapRoute(getProvidersRoute));
 
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  if (err instanceof multer.MulterError) {
+    res
+      .status(err.code === "LIMIT_FILE_SIZE" ? 413 : 400)
+      .send({ message: err.message });
+    return;
+  }
+
   if (err instanceof ValidationError) {
     res.status(400).send({ message: err.message });
     return;
@@ -322,7 +358,14 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 
 const port = process.env.CORE_SERVICE_PORT || 3333;
 
-app.listen(port, () => {
+app.listen(port, async () => {
   console.log(`Listening at http://localhost:${port}`);
+  // Plugins call this API, so they start after the server listens. The
+  // healthcheck reports started once default plugins are installed.
+  try {
+    await startPluginHost({ apiBaseUrl: `http://127.0.0.1:${port}` });
+  } catch (error) {
+    console.error("Starting plugins failed:", error);
+  }
   setApiStarted(true);
 });

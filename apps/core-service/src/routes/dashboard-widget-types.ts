@@ -2,6 +2,7 @@ import type {
   FindDashboardWidgetTypesData,
   ReadDashboardWidgetTypeData,
 } from "@total-report/core-contract/client/types";
+import { isWidgetTypeAvailable } from "../dashboards/compute-registry.js";
 import {
   DashboardWidgetTypesDAO,
   type DashboardWidgetTypeEntity,
@@ -14,7 +15,11 @@ export const findDashboardWidgetTypesRoute: RouteHandler<
   const items = await new DashboardWidgetTypesDAO().findAll();
   return {
     status: 200,
-    body: { items: items.map(toResponse) },
+    body: {
+      items: items
+        .filter((item) => isWidgetTypeAvailable(item.id))
+        .map(toResponse),
+    },
   };
 };
 
@@ -30,6 +35,7 @@ export const readDashboardWidgetTypeRoute: RouteHandler<
 
 const toResponse = (item: DashboardWidgetTypeEntity) => ({
   id: item.id,
+  pluginId: item.pluginId,
   title: item.title,
   configSchema: item.configSchema,
   dataSchema: item.dataSchema,
