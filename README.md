@@ -53,7 +53,7 @@ pnpm install
 pnpm dev
 ```
 
-Note: `pnpm dev` will start a local PostgreSQL instance using Docker Compose.
+Note: `pnpm dev` starts PostgreSQL and the widget worker with Docker Compose (`dev.docker-compose.yml`). The worker uses the production image, rebuilt on each start. Stop the containers with `pnpm dev:teardown`.
 
 Running tests
 

@@ -465,6 +465,78 @@ describe("find test entities counts by statuses", () => {
       ],
     });
   });
+
+  test("uniqueness=params ignores external parameters; overall does not", async () => {
+    const launch = await generator.launches.create({});
+    const passedStatusId = DEFAULT_TEST_STATUSES.PASSED.id;
+    const chrome = "3b1f2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+    const firefox = "9a8b7c6d-5e4f-4321-b0a9-8f7e6d5c4b3a";
+    for (const externalParametersHash of [chrome, firefox, firefox]) {
+      await generator.tests.createTest({
+        launchId: launch.id,
+        statusId: passedStatusId,
+        testCaseId: "0f9b8a52-7c3e-4b1d-9a6f-2e5d8c7b4a31",
+        parametersHash: "6d2e1f0a-8b9c-4d7e-a5f3-1c2b3a4d5e6f",
+        externalParametersHash,
+      });
+    }
+
+    const total = async (uniqueness: "none" | "params" | "overall") => {
+      const response = await client.findTestEntitiesCountsByStatuses({
+        query: { uniqueness },
+      });
+      expect_toBe(response.status, 200);
+      return (response.body as StatusesCountsResponse).reduce(
+        (sum, row) => sum + row.count,
+        0,
+      );
+    };
+
+    expect(await total("none")).toEqual(3);
+    expect(await total("params")).toEqual(1);
+    expect(await total("overall")).toEqual(2);
+  });
+
+  test("filters by entityTypes and attributes", async () => {
+    const launch = await generator.launches.create({});
+    const passedStatusId = DEFAULT_TEST_STATUSES.PASSED.id;
+    await generator.tests.createBeforeTest({
+      launchId: launch.id,
+      statusId: passedStatusId,
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passedStatusId,
+      attributes: [{ key: "suite", value: "smoke" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passedStatusId,
+      attributes: [{ key: "suite", value: "regression" }],
+    });
+
+    const byType = await client.findTestEntitiesCountsByStatuses({
+      query: { entityTypes: ["beforeTest"], uniqueness: "none" },
+    });
+    expect_toBe(byType.status, 200);
+    expect(
+      (byType.body as StatusesCountsResponse).map((row) => [
+        row.entityType,
+        row.count,
+      ]),
+    ).toEqual([["beforeTest", 1]]);
+
+    const byAttribute = await client.findTestEntitiesCountsByStatuses({
+      query: { entityTypes: ["test"], attr: ["suite=smoke"], uniqueness: "none" },
+    });
+    expect_toBe(byAttribute.status, 200);
+    expect(
+      (byAttribute.body as StatusesCountsResponse).map((row) => [
+        row.entityType,
+        row.count,
+      ]),
+    ).toEqual([["test", 1]]);
+  });
 });
 
 type StatusesCountsResponse = FindTestEntitiesCountsByStatusesResponse;

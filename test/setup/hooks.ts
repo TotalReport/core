@@ -3,7 +3,7 @@ import { execSync } from "child_process";
 
 export const mochaHooks = {
   beforeAll(this: Mocha.Context) {
-    this.timeout(20000);
+    this.timeout(30000);
     execSync("pnpm run test:app:up");
   },
   async afterAll(this: Mocha.Context) {

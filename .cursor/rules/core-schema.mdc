@@ -6,22 +6,24 @@ alwaysApply: false
 
 # core-schema & core-schema-migrator
 
-## Schema (`packages/core-schema/src/schema.ts`)
+## Schemas & isolation
 
-Drizzle `pgTable` definitions. Key tables: `launches`, `launch_attributes`, `test_entities`, `test_entity_attributes`, `test_entity_steps`, `test_statuses`, `test_status_groups`, `users`, `sessions`, `auth_providers`.
+- **`core` (`packages/core-schema/src/schema.ts`)** — Drizzle `pgSchema("core")` definitions for all application tables (`launches`, `launch_attributes`, `test_entities`, `test_entity_attributes`, `test_entity_steps`, `test_statuses`, `test_status_groups`, `users`, `sessions`, `auth_providers`, `dashboards`, `dashboard_widget_types`, `dashboard_widgets`, `plugins`, `plugin_archives`, …).
+  - UUID PKs for domain/report entities, `bigserial` for users/attributes, `varchar` slugs for statuses/types/plugins.
+  - JSON columns typed with `.$type<...>()`.
+  - Cascade deletes on launch → test_entities → steps; launch → launch_attributes; test_entities → test_entity_attributes; plugins → plugin_archives & dashboard_widget_types.
+- **`report` (`report.view(...)` in `schema.ts`)** — Read-only views over non-auth `core` tables granted to `report_reader`; `drizzle-kit generate` emits them, so never hand-write migration SQL. Never expose `sessions`, `auth_providers`, `plugin_archives`, `users.password_hash`, `attachment_storages.settings`, or `test_attachments.storage_key` in `report`. Cast `core` enum columns to text (`asText`) so roles without `USAGE ON SCHEMA core` can filter on them.
+- **`plugin_<id>` (managed at runtime by `widget-worker`)** — Per-plugin schema owned by Postgres role `plugin_<id>` (`MEMBER OF report_reader`, `search_path = plugin_<id>, report`).
 
-- IDs: `bigserial` for entities, `varchar(4)` for status IDs.
-- JSON columns typed with `.$type<...>()`.
-- Cascade deletes on launch → test_entities → steps; launch → launch_attributes; test_entities → test_entity_attributes.
+Constants (default statuses, storage types): `packages/core-schema/src/constants.ts`.
 
-Constants (default statuses): `packages/core-schema/src/constants.ts`.
-
-## Migrations (`apps/core-schema-migrator`)
+## Migrations & roles (`apps/core-schema-migrator`)
 
 - SQL migrations in `migrations/`
+- `seed.ts` seeds lookup rows and configures `report_reader` and `widget_worker` Postgres roles (`WIDGET_WORKER_DB_PASSWORD`)
 - `pnpm dev` in migrator: compile → `drizzle-kit migrate` → seed
-- Schema changes: edit `schema.ts` → `pnpm generate` → review SQL → commit migration
+- Schema changes: edit `schema.ts` → `pnpm generate` → update affected `report.*` views if reporting columns changed → review SQL → commit migration
 
 ## core-service usage
 
-DAOs import tables from `@total-report/core-schema/schema`; never duplicate table definitions in the service.
+DAOs import tables from `@total-report/core-schema/schema`; `core-service` connects with `search_path=core,public`. Never duplicate table definitions in services.

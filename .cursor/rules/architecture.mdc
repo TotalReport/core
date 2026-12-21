@@ -5,18 +5,22 @@ alwaysApply: true
 
 # Total Report architecture
 
-pnpm + Turbo monorepo. Workspace: `apps/*`, `packages/*`, `test`, `utils/*`.
+pnpm + Turbo monorepo. Workspace: `apps/*`, `packages/*`, `plugins/*`, `test`, `utils/*`.
 
 ## Package roles
 
 - `core-contract` — OpenAPI 3 YAML source of truth + Hey API generated SDK/Zod/React Query. UI and tests import this.
-- `core-schema` — Drizzle table definitions + constants (e.g. default statuses).
-- `core-service` — Express app + `express-openapi-validator`; route handlers call `*DAO` classes in `src/db/`.
-- `core-schema-migrator` — runs migrations + seed on dev/test startup.
+- `core-schema` — Drizzle table definitions in the Postgres `core` schema + constants (e.g. default statuses).
+- `core-service` — Express app + `express-openapi-validator`; route handlers call `*DAO` classes in `src/db/`. Never runs plugin code or widget calculations.
+- `widget-worker` — Separate worker service/container connected as Postgres role `widget_worker`. Runs plugin lifecycle (`installing`/`upgrading`/`uninstalling`) and widget `compute` inside per-plugin `worker_threads` connected as per-plugin Postgres role `plugin_<id>` (`search_path = plugin_<id>, report`).
+- `core-schema-migrator` — runs migrations generated from `core-schema` (`core` tables + `report` read-only views) and seeds lookup data + `report_reader`/`widget_worker` roles.
 - `core-entities-generator` — creates entities via the public API (used by tests).
-- `core-ui` — Modern.js SPA; Hey API client + TanStack Query options from `core-contract`.
+- `core-ui` — Modern.js SPA; Hey API client + TanStack Query options from `core-contract`; loads plugin UIs via `@module-federation/runtime`.
+- `widget-plugin-api` — public widget-plugin contract (`defineWidgetPlugin`, `PluginDatabase`, `defineUiPlugin`, `UiContext`). Plugins import only this.
+- `widget-plugin-build` — `total-report-widget-plugin build`: bundles `src/server.ts` and the `src/ui.tsx` Module Federation remote into `release/<id>-<version>.zip`.
+- `plugins/*` — default widget plugins (`text`, `unique-test-status-counts`), bootstrapped by `widget-worker` on startup.
 
-Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`, never `core-service` internals or Drizzle tables. Inside `core-service`, keep HTTP mapping in `src/routes/` and persistence in `src/db/` (see `core-service.mdc`).
+Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`, never `core-service` internals or Drizzle tables. Plugins import only `@total-report/widget-plugin-api`, query reporting data via `report.*` SQL views, and store custom state only in their own `plugin_<id>` schema. Inside `core-service`, keep HTTP mapping in `src/routes/` and persistence in `src/db/` (see `core-service.mdc`).
 
 ## Adding an API endpoint (order matters)
 
@@ -30,8 +34,8 @@ Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`,
 
 ## Auth
 
-Middleware (`auth.ts`) whitelists `/openapi`, `/healthcheck`, `/v1/auth/*`. All other routes need a verified active user (`canUseSystem`).
+Middleware (`auth.ts`) whitelists `/openapi`, `/healthcheck`, `/v1/auth/*`, and static plugin UI assets `/v1/plugins/{id}/{version}/ui/*`. All other routes need a verified active user (`canUseSystem`).
 
 ## Schema change
 
-Edit `packages/core-schema/src/schema.ts` → generate/migrate via `core-schema-migrator` → update OpenAPI if API shape changes → regenerate.
+Edit `packages/core-schema/src/schema.ts` → generate/migrate via `core-schema-migrator` (and update `report.*` views if reporting columns change) → update OpenAPI if API shape changes → regenerate.

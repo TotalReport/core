@@ -2,12 +2,13 @@
   "name": "total-report",
   "private": true,
   "scripts": {
-    "dev:setup": "docker compose --env-file ./.env.dev -f ./dev-db.docker-compose.yml up --wait -d",
-    "dev:teardown": "docker compose --env-file ./.env.dev -f ./dev-db.docker-compose.yml down",
+    "dev:setup": "docker compose --env-file ./.env.dev -f ./dev.docker-compose.yml up --wait -d",
+    "dev:teardown": "docker compose --env-file ./.env.dev -f ./dev.docker-compose.yml --profile worker down",
     "dev": "dotenv -e .env.dev -- turbo run dev",
     "build": "dotenv -e .env.dev -- turbo run build",
     "dockerize:core-schema-migrator": "docker build . --target total-report-core-schema-migrator --tag total-report-core-schema-migrator:latest",
     "dockerize:core-service": "docker build . --target total-report-core-service --tag total-report-core-service:latest",
+    "dockerize:widget-worker": "docker build . --target total-report-widget-worker --tag total-report-widget-worker:latest",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "test": "dotenv -e .env.test -- turbo run @total-report/test#test"
   },

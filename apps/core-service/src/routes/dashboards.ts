@@ -14,10 +14,6 @@ import type {
   UpdateDashboardLayoutData,
 } from "@total-report/core-contract/client/types";
 import {
-  enqueueDashboardRecalculation,
-  enqueueSingleWidgetRecalculation,
-} from "../dashboards/recalc-queue.js";
-import {
   computeMovePriority,
   nextAppendPriority,
   rebalancePriorities,
@@ -28,9 +24,38 @@ import {
   type DashboardWidgetEntity,
 } from "../db/dashboard-widgets.js";
 import { DashboardsDAO, type DashboardEntity } from "../db/dashboards.js";
-import { ValidationError } from "../errors/errors.js";
+import { ConflictError, ValidationError } from "../errors/errors.js";
 import type { RouteHandler } from "../utils/route-handler.js";
 import { validateDashboardWidgetConfig } from "../validations/dashboard-widget-config.js";
+
+const enqueueDashboardRecalculation = async (
+  dashboardId: string,
+): Promise<void> => {
+  const widgets = await new DashboardWidgetsDAO().findByDashboardId(
+    dashboardId,
+  );
+  const ids = widgets
+    .filter((widget) => !widget.disabled)
+    .map((widget) => widget.id);
+  if (ids.length === 0) {
+    return;
+  }
+  await new DashboardWidgetsDAO().markPending(ids);
+};
+
+const enqueueSingleWidgetRecalculation = async (
+  widgetId: string,
+): Promise<void> => {
+  await new DashboardWidgetsDAO().markPending([widgetId]);
+};
+
+const assertWidgetTypeAvailable = async (typeId: string): Promise<void> => {
+  if (!(await new DashboardWidgetTypesDAO().isAvailable(typeId))) {
+    throw new ConflictError(
+      `Widget type "${typeId}" is not available: its plugin is not installed or is being uninstalled.`,
+    );
+  }
+};
 
 export const findDashboardsRoute: RouteHandler<FindDashboardsData> = async ({
   query,
@@ -97,7 +122,6 @@ export const patchDashboardRoute: RouteHandler<PatchDashboardData> = async ({
 
   if (variablesChanged) {
     await enqueueDashboardRecalculation(params.id);
-    await yieldEventLoop();
   }
 
   return { status: 200, body: toDashboardResponse(updated) };
@@ -155,7 +179,6 @@ export const recalculateDashboardRoute: RouteHandler<
     return { status: 404, body: {} };
   }
   await enqueueDashboardRecalculation(params.id);
-  await yieldEventLoop();
   const detail = await loadDashboardDetail(params.id);
   return { status: 202, body: detail! };
 };
@@ -172,6 +195,7 @@ export const createDashboardWidgetRoute: RouteHandler<
   if (widgetType === undefined) {
     throw new ValidationError(`Unknown widget type "${body.typeId}".`);
   }
+  await assertWidgetTypeAvailable(body.typeId);
 
   validateDashboardWidgetConfig(widgetType.configSchema, body.config);
 
@@ -197,13 +221,12 @@ export const createDashboardWidgetRoute: RouteHandler<
   await new DashboardsDAO().touchUpdatedTimestamp(params.dashboardId);
 
   if (!disabled) {
-    await enqueueSingleWidgetRecalculation(params.dashboardId, created.id);
-    await yieldEventLoop();
-    const settled = await new DashboardWidgetsDAO().findById(
+    await enqueueSingleWidgetRecalculation(created.id);
+    const updated = await new DashboardWidgetsDAO().findById(
       params.dashboardId,
       created.id,
     );
-    return { status: 201, body: toWidgetResponse(settled ?? created) };
+    return { status: 201, body: toWidgetResponse(updated ?? created) };
   }
 
   return { status: 201, body: toWidgetResponse(created) };
@@ -267,13 +290,12 @@ export const patchDashboardWidgetRoute: RouteHandler<
   await new DashboardsDAO().touchUpdatedTimestamp(params.dashboardId);
 
   if (configChanged && !updated.disabled) {
-    await enqueueSingleWidgetRecalculation(params.dashboardId, params.widgetId);
-    await yieldEventLoop();
-    const settled = await new DashboardWidgetsDAO().findById(
+    await enqueueSingleWidgetRecalculation(params.widgetId);
+    const pending = await new DashboardWidgetsDAO().findById(
       params.dashboardId,
       params.widgetId,
     );
-    return { status: 200, body: toWidgetResponse(settled ?? updated) };
+    return { status: 200, body: toWidgetResponse(pending ?? updated) };
   }
 
   return { status: 200, body: toWidgetResponse(updated) };
@@ -349,8 +371,8 @@ export const recalculateDashboardWidgetRoute: RouteHandler<
   if (widget === undefined) {
     return { status: 404, body: {} };
   }
-  await enqueueSingleWidgetRecalculation(params.dashboardId, params.widgetId);
-  await yieldEventLoop();
+  await assertWidgetTypeAvailable(widget.typeId);
+  await enqueueSingleWidgetRecalculation(params.widgetId);
   const updated = await new DashboardWidgetsDAO().findById(
     params.dashboardId,
     params.widgetId,
@@ -401,11 +423,6 @@ export const toWidgetResponse = (widget: DashboardWidgetEntity) => ({
   data: widget.data,
   calculationError: widget.calculationError ?? null,
 });
-
-const yieldEventLoop = () =>
-  new Promise<void>((resolve) => {
-    setImmediate(resolve);
-  });
 
 const jsonEqual = (left: unknown, right: unknown): boolean =>
   JSON.stringify(left) === JSON.stringify(right);

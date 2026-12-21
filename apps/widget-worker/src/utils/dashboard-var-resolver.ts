@@ -107,7 +107,6 @@ const resolveString = (
 
   const whole = WHOLE_REF.exec(value);
   if (whole !== null) {
-    // Typed substitution — value is returned as-is (not re-resolved).
     return lookupParameter(whole[1]!, parameters);
   }
 
@@ -116,7 +115,6 @@ const resolveString = (
   while (i < value.length) {
     if (value[i] === "$" && value[i + 1] === "$") {
       if (value[i + 2] === "{") {
-        // $${name} → ${name} (literal; body not treated as a reference)
         const close = value.indexOf("}", i + 3);
         if (close === -1) {
           result += "$$";
@@ -139,15 +137,13 @@ const resolveString = (
         i += 1;
         continue;
       }
-      const name = value.slice(i + 2, close);
+      const name = value.slice(i, close + 1).slice(2, -1);
       if (!IDENTIFIER.test(name) || RESERVED_NAMES.has(name)) {
-        // Not a valid reference — leave the text as-is (no evaluation).
         result += value.slice(i, close + 1);
         i = close + 1;
         continue;
       }
       const paramValue = lookupParameter(name, parameters);
-      // Insert as data only; do not resolve `${…}` inside the value again.
       result +=
         typeof paramValue === "string"
           ? paramValue

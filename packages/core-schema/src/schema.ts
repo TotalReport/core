@@ -1,13 +1,16 @@
+import { getTableColumns, sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   bigserial,
   boolean,
+  customType,
   index,
   integer,
   json,
   jsonb,
-  pgEnum,
-  pgTable,
+  pgSchema,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -15,7 +18,13 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-export const testStatusGroups = pgTable("test_status_groups", {
+export const core = pgSchema("core");
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+export const testStatusGroups = core.table("test_status_groups", {
   id: varchar("id", { length: 4 }).primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
   createdTimestamp: timestamp("created_timestamp", {
@@ -25,7 +34,7 @@ export const testStatusGroups = pgTable("test_status_groups", {
   color: varchar("color", { length: 7 }).notNull(),
 });
 
-export const testStatuses = pgTable("test_statuses", {
+export const testStatuses = core.table("test_statuses", {
   id: varchar("id", { length: 4 }).primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
   createdTimestamp: timestamp("created_timestamp", {
@@ -42,7 +51,7 @@ export const testStatuses = pgTable("test_statuses", {
  * How a code language splits a path and prints arguments.
  * Shipped rows are seeded. Users add further rows through the API.
  */
-export const codeLanguages = pgTable("code_languages", {
+export const codeLanguages = core.table("code_languages", {
   id: varchar("id", { length: 32 }).primaryKey(),
   label: varchar("label", { length: 64 }).notNull(),
   separators: json("separators").$type<string[]>().notNull(),
@@ -68,7 +77,7 @@ export const codeLanguages = pgTable("code_languages", {
   }).notNull(),
 });
 
-export const launches = pgTable("launches", {
+export const launches = core.table("launches", {
   id: uuid("id").primaryKey(),
   name: varchar("name", { length: 256 }).notNull(),
   arguments: text("arguments"),
@@ -86,7 +95,7 @@ export const launches = pgTable("launches", {
  * Custom key=value labels on a launch.
  * An empty `key` is the tag analog (value-only).
  */
-export const launchAttributes = pgTable(
+export const launchAttributes = core.table(
   "launch_attributes",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -107,13 +116,13 @@ export const launchAttributes = pgTable(
   ],
 );
 
-export const testEntityTypes = pgEnum("test_entity_types", [
+export const testEntityTypes = core.enum("test_entity_types", [
   "beforeTest",
   "test",
   "afterTest",
 ]);
 
-export const testEntities = pgTable(
+export const testEntities = core.table(
   "test_entities",
   {
     //TODO: Indexed cascade deletes; revisit if large datasets show delete latency issues.
@@ -169,7 +178,7 @@ export const testEntities = pgTable(
  * Custom key=value labels on a test entity.
  * An empty `key` is the tag analog (value-only).
  */
-export const testEntityAttributes = pgTable(
+export const testEntityAttributes = core.table(
   "test_entity_attributes",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -190,7 +199,7 @@ export const testEntityAttributes = pgTable(
   ],
 );
 
-export const testEntitySteps = pgTable(
+export const testEntitySteps = core.table(
   "test_entity_steps",
   {
     testId: uuid("test_id")
@@ -213,13 +222,13 @@ export const testEntitySteps = pgTable(
   (table) => [index("test_entity_steps_test_id_idx").on(table.testId)],
 );
 
-export const issueReportStatuses = pgEnum("issue_report_statuses", [
+export const issueReportStatuses = core.enum("issue_report_statuses", [
   "reproduced",
   "notReproduced",
   "unknown",
 ]);
 
-export const issueSeverities = pgEnum("issue_severities", [
+export const issueSeverities = core.enum("issue_severities", [
   "blocker",
   "critical",
   "normal",
@@ -230,7 +239,7 @@ export const issueSeverities = pgEnum("issue_severities", [
 /**
  * A tracker issue (for example a Jira key). One row per key on this instance.
  */
-export const issues = pgTable("issues", {
+export const issues = core.table("issues", {
   id: varchar("id", { length: 256 }).primaryKey(),
   name: varchar("name", { length: 256 }).notNull(),
   url: varchar("url", { length: 2048 }).notNull(),
@@ -253,7 +262,7 @@ export const issues = pgTable("issues", {
 /**
  * One test's status for an issue. At most one row per test and issue.
  */
-export const testIssues = pgTable(
+export const testIssues = core.table(
   "test_issues",
   {
     id: uuid("id").primaryKey(),
@@ -278,7 +287,7 @@ export const testIssues = pgTable(
 /**
  * An assertion or exception on a test, or on one of its steps.
  */
-export const testErrors = pgTable(
+export const testErrors = core.table(
   "test_errors",
   {
     id: uuid("id").primaryKey(),
@@ -311,7 +320,7 @@ export const testErrors = pgTable(
  * Declared JSON Schema contract for test artifacts.
  * Catalog starts empty; teams create types for concrete uses.
  */
-export const artifactTypes = pgTable("artifact_types", {
+export const artifactTypes = core.table("artifact_types", {
   id: varchar("id", { length: 32 }).primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
   schema: jsonb("schema").$type<Record<string, unknown>>().notNull(),
@@ -325,7 +334,7 @@ export const artifactTypes = pgTable("artifact_types", {
  * Typed JSON measurement attached to a test entity.
  * Repeats with the same type and name are allowed; plugins average them.
  */
-export const testArtifacts = pgTable(
+export const testArtifacts = core.table(
   "test_artifacts",
   {
     id: uuid("id").primaryKey(),
@@ -355,7 +364,7 @@ export const testArtifacts = pgTable(
  * Custom key=value labels on a test artifact.
  * An empty `key` is the tag analog (value-only).
  */
-export const testArtifactAttributes = pgTable(
+export const testArtifactAttributes = core.table(
   "test_artifact_attributes",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -379,7 +388,7 @@ export const testArtifactAttributes = pgTable(
 /**
  * Driver-owned catalog of attachment storage backends (synced from code).
  */
-export const attachmentStorageTypes = pgTable("attachment_storage_types", {
+export const attachmentStorageTypes = core.table("attachment_storage_types", {
   id: varchar("id", { length: 32 }).primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
   settingsSchema: jsonb("settings_schema")
@@ -394,7 +403,7 @@ export const attachmentStorageTypes = pgTable("attachment_storage_types", {
 /**
  * Configured storage instances. Writes pick among enabled rows by priority.
  */
-export const attachmentStorages = pgTable(
+export const attachmentStorages = core.table(
   "attachment_storages",
   {
     id: varchar("id", { length: 64 }).primaryKey(),
@@ -423,7 +432,7 @@ export const attachmentStorages = pgTable(
 /**
  * Opaque file attached to a test entity; bytes live in the referenced storage.
  */
-export const testAttachments = pgTable(
+export const testAttachments = core.table(
   "test_attachments",
   {
     id: uuid("id").primaryKey(),
@@ -448,16 +457,87 @@ export const testAttachments = pgTable(
   ],
 );
 
-export const dashboardWidgetCalculationStatuses = pgEnum(
+export const dashboardWidgetCalculationStatuses = core.enum(
   "dashboard_widget_calculation_statuses",
   ["idle", "pending", "running", "ready", "failed"],
 );
 
+export const pluginSources = core.enum("plugin_sources", [
+  "default",
+  "uploaded",
+]);
+
 /**
- * Catalog of dashboard widget kinds (built-ins seeded; plugins register later).
+ * Lifecycle state. `installing`, `upgrading` and `uninstalling` mean a
+ * background job in `widget-worker` owns the plugin; `uninstalled` is kept
+ * only for default plugins so they are not reinstalled on the next start.
  */
-export const dashboardWidgetTypes = pgTable("dashboard_widget_types", {
+export const pluginStates = core.enum("plugin_states", [
+  "installing",
+  "upgrading",
+  "installed",
+  "failed",
+  "uninstalling",
+  "uninstalled",
+]);
+
+/**
+ * Installed widget plugins. The row describes the active version;
+ * `targetVersion` is the version a running install or upgrade job is moving to.
+ */
+export const plugins = core.table("plugins", {
+  id: varchar("id", { length: 48 }).primaryKey(),
+  name: varchar("name", { length: 256 }).notNull(),
+  version: varchar("version", { length: 64 }).notNull(),
+  apiVersion: integer("api_version").notNull(),
+  description: text("description"),
+  source: pluginSources("source").notNull(),
+  state: pluginStates("state").notNull(),
+  error: text("error"),
+  targetVersion: varchar("target_version", { length: 64 }),
+  hasUi: boolean("has_ui").notNull().default(false),
+  installedTimestamp: timestamp("installed_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }).notNull(),
+  jobRequestedTimestamp: timestamp("job_requested_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  }),
+});
+
+/**
+ * Uploaded widget plugin packages (zip), extracted on demand by `widget-worker`
+ * (for server execution) and `core-service` (for serving UI bundles).
+ */
+export const pluginArchives = core.table(
+  "plugin_archives",
+  {
+    pluginId: varchar("plugin_id", { length: 48 })
+      .references(() => plugins.id, { onDelete: "cascade" })
+      .notNull(),
+    version: varchar("version", { length: 64 }).notNull(),
+    archive: bytea("archive").notNull(),
+    createdTimestamp: timestamp("created_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.pluginId, table.version] })],
+);
+
+/**
+ * Catalog of dashboard widget kinds, registered by widget plugins on install/upgrade.
+ */
+export const dashboardWidgetTypes = core.table("dashboard_widget_types", {
   id: varchar("id", { length: 32 }).primaryKey(),
+  pluginId: varchar("plugin_id", { length: 48 }).references(() => plugins.id, {
+    onDelete: "cascade",
+  }),
   title: varchar("title", { length: 256 }).notNull(),
   configSchema: jsonb("config_schema")
     .$type<Record<string, unknown>>()
@@ -474,7 +554,7 @@ export const dashboardWidgetTypes = pgTable("dashboard_widget_types", {
 /**
  * Customizable reporting page with shared variables for its widgets.
  */
-export const dashboards = pgTable("dashboards", {
+export const dashboards = core.table("dashboards", {
   id: uuid("id").primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
   variables: jsonb("variables")
@@ -494,7 +574,7 @@ export const dashboards = pgTable("dashboards", {
 /**
  * Placed widget instance on a dashboard with persisted calculation result.
  */
-export const dashboardWidgets = pgTable(
+export const dashboardWidgets = core.table(
   "dashboard_widgets",
   {
     id: uuid("id").primaryKey(),
@@ -541,10 +621,14 @@ export const dashboardWidgets = pgTable(
   (table) => [
     index("dashboard_widgets_dashboard_id_idx").on(table.dashboardId),
     index("dashboard_widgets_type_id_idx").on(table.typeId),
+    index("dashboard_widgets_calculation_status_idx").on(
+      table.calculationStatus,
+      table.calculationRequestedTimestamp,
+    ),
   ],
 );
 
-export const users = pgTable("users", {
+export const users = core.table("users", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   email: varchar("email", { length: 256 }).notNull(),
   passwordHash: varchar("password_hash", { length: 256 }),
@@ -561,7 +645,7 @@ export const users = pgTable("users", {
   }),
 });
 
-export const authProviders = pgTable("auth_providers", {
+export const authProviders = core.table("auth_providers", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   userId: bigint("user_id", { mode: "number" })
     .references(() => users.id)
@@ -579,7 +663,7 @@ export const authProviders = pgTable("auth_providers", {
   }),
 });
 
-export const sessions = pgTable("sessions", {
+export const sessions = core.table("sessions", {
   id: uuid("id").primaryKey(),
   userId: bigint("user_id", { mode: "number" })
     .references(() => users.id)
@@ -597,4 +681,155 @@ export const sessions = pgTable("sessions", {
     withTimezone: false,
     mode: "date",
   }),
+});
+
+/**
+ * Read-only reporting surface for widget plugins (granted to `report_reader`).
+ * Never expose `sessions`, `auth_providers`, `plugin_archives`, or secret
+ * columns here.
+ */
+export const report = pgSchema("report");
+
+/** Enum columns are cast so roles without USAGE on `core` can compare them with text. */
+const asText = (column: AnyPgColumn, name: string) =>
+  sql<string>`${column}::text`.as(name);
+
+export const reportTestStatusGroups = report
+  .view("test_status_groups")
+  .as((qb) => qb.select(getTableColumns(testStatusGroups)).from(testStatusGroups));
+
+export const reportTestStatuses = report
+  .view("test_statuses")
+  .as((qb) => qb.select(getTableColumns(testStatuses)).from(testStatuses));
+
+export const reportCodeLanguages = report
+  .view("code_languages")
+  .as((qb) => qb.select(getTableColumns(codeLanguages)).from(codeLanguages));
+
+export const reportLaunches = report
+  .view("launches")
+  .as((qb) => qb.select(getTableColumns(launches)).from(launches));
+
+export const reportLaunchAttributes = report
+  .view("launch_attributes")
+  .as((qb) => qb.select(getTableColumns(launchAttributes)).from(launchAttributes));
+
+export const reportTestEntities = report.view("test_entities").as((qb) =>
+  qb
+    .select({
+      ...getTableColumns(testEntities),
+      entityType: asText(testEntities.entityType, "entity_type"),
+    })
+    .from(testEntities),
+);
+
+export const reportTestEntityAttributes = report
+  .view("test_entity_attributes")
+  .as((qb) =>
+    qb.select(getTableColumns(testEntityAttributes)).from(testEntityAttributes),
+  );
+
+export const reportTestEntitySteps = report
+  .view("test_entity_steps")
+  .as((qb) => qb.select(getTableColumns(testEntitySteps)).from(testEntitySteps));
+
+export const reportIssues = report.view("issues").as((qb) =>
+  qb
+    .select({
+      ...getTableColumns(issues),
+      severity: asText(issues.severity, "severity"),
+    })
+    .from(issues),
+);
+
+export const reportTestIssues = report.view("test_issues").as((qb) =>
+  qb
+    .select({
+      ...getTableColumns(testIssues),
+      status: asText(testIssues.status, "status"),
+    })
+    .from(testIssues),
+);
+
+export const reportTestErrors = report
+  .view("test_errors")
+  .as((qb) => qb.select(getTableColumns(testErrors)).from(testErrors));
+
+export const reportArtifactTypes = report
+  .view("artifact_types")
+  .as((qb) => qb.select(getTableColumns(artifactTypes)).from(artifactTypes));
+
+export const reportTestArtifacts = report
+  .view("test_artifacts")
+  .as((qb) => qb.select(getTableColumns(testArtifacts)).from(testArtifacts));
+
+export const reportTestArtifactAttributes = report
+  .view("test_artifact_attributes")
+  .as((qb) =>
+    qb
+      .select(getTableColumns(testArtifactAttributes))
+      .from(testArtifactAttributes),
+  );
+
+export const reportAttachmentStorageTypes = report
+  .view("attachment_storage_types")
+  .as((qb) =>
+    qb
+      .select(getTableColumns(attachmentStorageTypes))
+      .from(attachmentStorageTypes),
+  );
+
+export const reportAttachmentStorages = report
+  .view("attachment_storages")
+  .as((qb) => {
+    const { settings: _settings, ...columns } =
+      getTableColumns(attachmentStorages);
+    return qb.select(columns).from(attachmentStorages);
+  });
+
+export const reportTestAttachments = report
+  .view("test_attachments")
+  .as((qb) => {
+    const { storageKey: _storageKey, ...columns } =
+      getTableColumns(testAttachments);
+    return qb.select(columns).from(testAttachments);
+  });
+
+export const reportPlugins = report.view("plugins").as((qb) =>
+  qb
+    .select({
+      ...getTableColumns(plugins),
+      source: asText(plugins.source, "source"),
+      state: asText(plugins.state, "state"),
+    })
+    .from(plugins),
+);
+
+export const reportDashboardWidgetTypes = report
+  .view("dashboard_widget_types")
+  .as((qb) =>
+    qb.select(getTableColumns(dashboardWidgetTypes)).from(dashboardWidgetTypes),
+  );
+
+export const reportDashboards = report
+  .view("dashboards")
+  .as((qb) => qb.select(getTableColumns(dashboards)).from(dashboards));
+
+export const reportDashboardWidgets = report
+  .view("dashboard_widgets")
+  .as((qb) =>
+    qb
+      .select({
+        ...getTableColumns(dashboardWidgets),
+        calculationStatus: asText(
+          dashboardWidgets.calculationStatus,
+          "calculation_status",
+        ),
+      })
+      .from(dashboardWidgets),
+  );
+
+export const reportUsers = report.view("users").as((qb) => {
+  const { passwordHash: _passwordHash, ...columns } = getTableColumns(users);
+  return qb.select(columns).from(users);
 });

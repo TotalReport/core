@@ -20,6 +20,7 @@ import {
   parseAndValidateJsonObject,
 } from '@/lib/json-schema-validate.js';
 import { cn } from '@/lib/utils.js';
+import { useWidgetEditor } from '@/plugins/registry.js';
 import {
   clampLayoutH,
   clampLayoutW,
@@ -71,11 +72,9 @@ export function DashboardWidgetTile({
   saving?: boolean;
 }) {
   const tileRef = useRef<HTMLDivElement>(null);
-  const isTextWidget = widget.typeId === 'text';
+  const Editor = useWidgetEditor(widget.typeId);
   const [titleDraft, setTitleDraft] = useState(widget.title);
-  const [contentDraft, setContentDraft] = useState(
-    textContentFromConfig(widget.config),
-  );
+  const [editorDraft, setEditorDraft] = useState(widget.config);
   const [configDraft, setConfigDraft] = useState(
     JSON.stringify(widget.config, null, 2),
   );
@@ -86,7 +85,7 @@ export function DashboardWidgetTile({
   useEffect(() => {
     if (editing) {
       setTitleDraft(widget.title);
-      setContentDraft(textContentFromConfig(widget.config));
+      setEditorDraft(widget.config);
       setConfigDraft(JSON.stringify(widget.config, null, 2));
       setEditError(null);
     }
@@ -94,7 +93,7 @@ export function DashboardWidgetTile({
 
   const cancelEdit = () => {
     setTitleDraft(widget.title);
-    setContentDraft(textContentFromConfig(widget.config));
+    setEditorDraft(widget.config);
     setConfigDraft(JSON.stringify(widget.config, null, 2));
     setEditError(null);
     onEditingChange(false);
@@ -102,12 +101,10 @@ export function DashboardWidgetTile({
 
   const saveEdit = async () => {
     const title = titleDraft.trim();
-    const validated = isTextWidget
-      ? parseAndValidateJsonObject(
-          JSON.stringify({ content: contentDraft }),
-          configSchema,
-        )
-      : parseAndValidateJsonObject(configDraft, configSchema);
+    const validated = parseAndValidateJsonObject(
+      Editor !== undefined ? JSON.stringify(editorDraft) : configDraft,
+      configSchema,
+    );
     if (!validated.ok) {
       setEditError(validated.error);
       return;
@@ -413,22 +410,16 @@ export function DashboardWidgetTile({
       >
         {editing ? (
           <div className="flex min-h-28 flex-1 flex-col gap-2">
-            {isTextWidget ? (
-              <>
-                <Label htmlFor={`widget-content-${widget.id}`}>
-                  Content (Markdown)
-                </Label>
-                <textarea
-                  id={`widget-content-${widget.id}`}
-                  className="min-h-28 w-full flex-1 rounded-md border bg-background px-3 py-2 text-sm leading-relaxed"
-                  value={contentDraft}
-                  onChange={event => {
-                    setContentDraft(event.target.value);
-                    setEditError(null);
-                  }}
-                  aria-invalid={editError !== null}
-                />
-              </>
+            {Editor !== undefined ? (
+              <Editor
+                widgetId={widget.id}
+                config={editorDraft}
+                onChange={config => {
+                  setEditorDraft(config);
+                  setEditError(null);
+                }}
+                invalid={editError !== null}
+              />
             ) : (
               <>
                 <Label htmlFor={`widget-config-${widget.id}`}>
@@ -478,6 +469,3 @@ export function DashboardWidgetTile({
     </div>
   );
 }
-
-const textContentFromConfig = (config: Record<string, unknown>): string =>
-  typeof config.content === 'string' ? config.content : '';

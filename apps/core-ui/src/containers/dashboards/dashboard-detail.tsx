@@ -36,6 +36,7 @@ import { DashboardWidgetTile } from './dashboard-widget-tile.jsx';
 import {
   defaultWidgetConfig,
   defaultWidgetLayout,
+  defaultWidgetTitle,
 } from './default-widget-config.js';
 
 export function DashboardDetail({ dashboardId }: { dashboardId: string }) {
@@ -126,7 +127,7 @@ export function DashboardDetail({ dashboardId }: { dashboardId: string }) {
         body: {
           id,
           typeId,
-          title: typeId === 'text' ? '' : (selectedType?.title ?? typeId),
+          title: defaultWidgetTitle(typeId, selectedType?.title ?? typeId),
           config: defaultWidgetConfig(typeId),
           layoutW: layout.layoutW,
           layoutH: layout.layoutH,

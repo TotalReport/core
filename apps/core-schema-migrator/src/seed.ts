@@ -4,7 +4,6 @@ import {
   DEFAULT_ATTACHMENT_STORAGE_PATH,
   DEFAULT_ATTACHMENT_STORAGE_TYPES,
   DEFAULT_CODE_LANGUAGES,
-  DEFAULT_DASHBOARD_WIDGET_TYPES,
   DEFAULT_TEST_STATUSES,
   TEST_STATUS_GROUPS,
 } from "@total-report/core-schema/constants";
@@ -238,27 +237,7 @@ const seed = async (url: string) => {
   }
   console.log("Seeding default attachment storage is finished.");
 
-  console.log("Seeding dashboard widget types.");
-  const dashboardWidgetTypeValues = Object.values(
-    DEFAULT_DASHBOARD_WIDGET_TYPES,
-  ).map((widgetType) => ({
-    id: widgetType.id,
-    title: widgetType.title,
-    configSchema: widgetType.configSchema,
-    dataSchema: widgetType.dataSchema,
-    createdTimestamp: new Date(),
-  }));
-  await db
-    .insert(dashboardWidgetTypes)
-    .values(dashboardWidgetTypeValues)
-    .onConflictDoUpdate({
-      target: dashboardWidgetTypes.id,
-      set: {
-        title: sql`excluded.title`,
-        configSchema: sql`excluded.config_schema`,
-        dataSchema: sql`excluded.data_schema`,
-      },
-    });
+  // Widget types come from widget plugins, installed by widget-worker.
   // Withdrawn until the severity widget is implemented properly.
   await db
     .delete(dashboardWidgets)
@@ -266,7 +245,72 @@ const seed = async (url: string) => {
   await db
     .delete(dashboardWidgetTypes)
     .where(eq(dashboardWidgetTypes.id, "issue-severity-counts"));
-  console.log("Seeding dashboard widget types is finished.");
+
+  console.log("Configuring report_reader and widget_worker roles.");
+  const {
+    rows: [database],
+  } = await db.execute<{ name: string }>(
+    sql`select current_database() as name`,
+  );
+  await configurePluginRoles(client, database!.name);
+  console.log("Configuring report_reader and widget_worker roles is finished.");
+
+  await client.end();
+};
+
+/** Role and grant DDL has no Drizzle equivalent. */
+const configurePluginRoles = async (client: pg.Client, database: string) => {
+  const workerPassword =
+    process.env["WIDGET_WORKER_DB_PASSWORD"]?.trim() || "widget_worker";
+  const escapedPassword = client.escapeLiteral(workerPassword);
+  const escapedDb = client.escapeIdentifier(database);
+
+  await client.query(`
+    REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+
+    DO $$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'report_reader') THEN
+        CREATE ROLE report_reader NOLOGIN;
+      END IF;
+    END
+    $$;
+
+    GRANT USAGE ON SCHEMA report TO report_reader;
+    GRANT SELECT ON ALL TABLES IN SCHEMA report TO report_reader;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA report GRANT SELECT ON TABLES TO report_reader;
+
+    DO $$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'widget_worker') THEN
+        CREATE ROLE widget_worker LOGIN CREATEROLE PASSWORD ${escapedPassword};
+      ELSE
+        ALTER ROLE widget_worker WITH LOGIN CREATEROLE PASSWORD ${escapedPassword};
+      END IF;
+    END
+    $$;
+
+    GRANT CREATE, CONNECT, TEMPORARY ON DATABASE ${escapedDb} TO widget_worker;
+    GRANT report_reader TO widget_worker WITH ADMIN OPTION;
+
+    GRANT USAGE ON SCHEMA report TO widget_worker;
+    GRANT SELECT ON ALL TABLES IN SCHEMA report TO widget_worker;
+
+    GRANT USAGE ON SCHEMA core TO widget_worker;
+    GRANT SELECT, INSERT, UPDATE, DELETE
+      ON TABLE core.plugins, core.plugin_archives, core.dashboard_widget_types
+      TO widget_worker;
+    GRANT SELECT, DELETE ON TABLE core.dashboard_widgets TO widget_worker;
+    GRANT UPDATE (
+      calculation_status,
+      calculation_requested_timestamp,
+      calculation_started_timestamp,
+      calculated_timestamp,
+      data,
+      calculation_error
+    ) ON TABLE core.dashboard_widgets TO widget_worker;
+    GRANT SELECT, UPDATE (updated_timestamp) ON TABLE core.dashboards TO widget_worker;
+  `);
 };
 
 await seed(process.env["DB_URL"]!);

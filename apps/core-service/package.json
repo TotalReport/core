@@ -10,8 +10,7 @@
     "clean": "rimraf dist",
     "dev": "tsc && node dist/index.js",
     "build": "tsc",
-    "start": "node dist/index.js",
-    "test:unit": "tsc && node --test dist/utils/dashboard-var-resolver.test.js"
+    "start": "node dist/index.js"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +18,7 @@
   "dependencies": {
     "@total-report/core-contract": "workspace:*",
     "@total-report/core-schema": "workspace:*",
+    "@total-report/widget-plugin-api": "workspace:*",
     "ajv": "^8.20.0",
     "body-parser": "^1.20.9",
     "cors": "^2.8.6",
@@ -26,6 +26,7 @@
     "drizzle-orm": "^0.45.4",
     "express": "^4.22.3",
     "express-openapi-validator": "5.6.2",
+    "fflate": "0.8.3",
     "multer": "^2.5.0",
     "object-hash": "^3.0.0",
     "pg": "^8.23.1",

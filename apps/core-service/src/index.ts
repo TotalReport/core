@@ -2,7 +2,7 @@ import bodyParser from "body-parser";
 import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import * as OpenApiValidator from "express-openapi-validator";
-import multer from "multer";
+import multer, { MulterError } from "multer";
 import { ConflictError, NotFoundError, ValidationError } from "./errors/errors.js";
 import { healthCheckRoute, setApiStarted } from "./routes/healthcheck.js";
 import {
@@ -119,6 +119,15 @@ import {
   recalculateDashboardRoute,
   updateDashboardLayoutRoute,
 } from "./routes/dashboards.js";
+import {
+  createPluginRoute,
+  findPluginsRoute,
+  installPluginRoute,
+  pluginUiFilesHandler,
+  readPluginRoute,
+  readPluginUninstallImpactRoute,
+  uninstallPluginRoute,
+} from "./routes/plugins.js";
 import { wrapRoute } from "./utils/route-handler.js";
 
 const { urlencoded, json } = bodyParser;
@@ -131,12 +140,21 @@ app.use(json());
 
 app.get("/openapi", openapiSchema);
 
-// Authenticate requests for protected endpoints (whitelist openapi, healthcheck, and auth routes)
+// Authenticate requests for protected endpoints (whitelist openapi, healthcheck, auth, and plugin UI static assets)
 app.use(authMiddleware);
 
 const attachmentUpload = multer({ storage: multer.memoryStorage() });
+const pluginUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: Number(process.env.PLUGIN_MAX_UPLOAD_BYTES) || 52_428_800,
+  },
+});
 // Multer must run before openapi-validator so the multipart stream is still available.
 app.post("/v1/test-attachments", attachmentUpload.single("file"));
+app.post("/v1/plugins", pluginUpload.single("file"));
+
+app.get("/v1/plugins/:id/:version/ui/*", pluginUiFilesHandler);
 
 // Query/path params are always type-coerced (e.g. limit/offset to numbers, defaults applied);
 // `coerceTypes` would additionally coerce JSON bodies, so it stays off.
@@ -234,6 +252,16 @@ app.get(
   wrapRoute(readDashboardWidgetTypeRoute),
 );
 
+app.get("/v1/plugins", wrapRoute(findPluginsRoute));
+app.post("/v1/plugins", wrapRoute(createPluginRoute));
+app.get("/v1/plugins/:id", wrapRoute(readPluginRoute));
+app.delete("/v1/plugins/:id", wrapRoute(uninstallPluginRoute));
+app.post("/v1/plugins/:id/install", wrapRoute(installPluginRoute));
+app.get(
+  "/v1/plugins/:id/uninstall-impact",
+  wrapRoute(readPluginUninstallImpactRoute),
+);
+
 app.get("/v1/dashboards", wrapRoute(findDashboardsRoute));
 app.post("/v1/dashboards", wrapRoute(createDashboardRoute));
 app.get("/v1/dashboards/:id", wrapRoute(readDashboardRoute));
@@ -291,6 +319,12 @@ app.get("/v1/auth/oauth2/callback", wrapRoute(oauthCallbackRoute));
 app.get("/v1/auth/providers", wrapRoute(getProvidersRoute));
 
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  if (err instanceof MulterError) {
+    const status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    res.status(status).send({ message: err.message });
+    return;
+  }
+
   if (err instanceof ValidationError) {
     res.status(400).send({ message: err.message });
     return;

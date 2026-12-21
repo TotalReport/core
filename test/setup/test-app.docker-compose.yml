@@ -56,6 +56,23 @@ services:
     ports:
       - "${CORE_SERVICE_PORT}:${CORE_SERVICE_PORT}"
 
+
+  total-report-widget-worker:
+    image: total-report-widget-worker:latest
+    depends_on:
+      total-report-db:
+        condition: service_healthy
+      total-report-core-schema-migrator:
+        condition: service_completed_successfully
+    links:
+      - total-report-db:${DB_HOST}
+    restart: no
+    environment:
+      - NODE_ENV=production
+      - DB_URL=postgres://widget_worker:${WIDGET_WORKER_DB_PASSWORD:-widget_worker}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+      - WIDGET_CALCULATION_TIMEOUT_MS=4000
+      - PLUGIN_HOOK_TIMEOUT_MS=10000
+
 volumes:
   attachment-data:
   attachment-reserve:

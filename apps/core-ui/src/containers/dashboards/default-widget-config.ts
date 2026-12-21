@@ -1,29 +1,21 @@
+import { widgetDefaults } from '@/plugins/registry.js';
+
 export const defaultWidgetConfig = (
   typeId: string,
-): Record<string, unknown> => {
-  switch (typeId) {
-    case 'text':
-      return { content: '' };
-    case 'unique-test-status-counts':
-      return {
-        entityTypes: ['test'],
-        attributes: [],
-        uniqueness: 'params',
-      };
-    default:
-      return {};
-  }
-};
+): Record<string, unknown> => ({
+  ...(widgetDefaults.get(typeId)?.config ?? {}),
+});
+
+/** Title for a new widget; plugins may prefer an empty title. */
+export const defaultWidgetTitle = (typeId: string, typeTitle: string) =>
+  widgetDefaults.get(typeId)?.title ?? typeTitle;
 
 export const defaultWidgetLayout = (
   typeId: string,
 ): { layoutW: number; layoutH: number } => {
-  switch (typeId) {
-    case 'text':
-      return { layoutW: 6, layoutH: 2 };
-    case 'unique-test-status-counts':
-      return { layoutW: 6, layoutH: 3 };
-    default:
-      return { layoutW: 4, layoutH: 2 };
-  }
+  const layout = widgetDefaults.get(typeId)?.layout;
+  return {
+    layoutW: layout?.w ?? 4,
+    layoutH: layout?.h ?? 2,
+  };
 };

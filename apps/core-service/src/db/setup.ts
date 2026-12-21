@@ -3,8 +3,9 @@ import pg from "pg";
 
 const { Pool } = pg;
 
-const pool = new Pool({
+export const pool = new Pool({
   connectionString: process.env["DB_URL"],
+  options: "-c search_path=core,public",
 });
 
 export const db = drizzle(pool);

@@ -1302,9 +1302,40 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: entityTypes
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - beforeTest
+                - test
+                - afterTest
+        - name: attr
+          in: query
+          description: Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values
+            are AND-ed.
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+        - name: uniqueness
+          in: query
+          description: Deduping mode. none = every matching entity; params = testCaseId+parametersHash;
+            overall also includes externalParametersHash. Takes precedence over `distinct`.
+          schema:
+            type: string
+            enum:
+              - none
+              - params
+              - overall
         - name: distinct
           in: query
-          required: true
+          deprecated: true
+          description: Same as `uniqueness=overall`. Use `uniqueness` instead.
           schema:
             anyOf:
               - type: boolean
@@ -3264,9 +3295,155 @@ paths:
                     - provider
                     - authorizationUrl
       operationId: getProviders
+  /v1/plugins:
+    get:
+      summary: List plugins, including failed and uninstalled default ones.
+      tags: []
+      parameters: []
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Plugin"
+                required:
+                  - items
+      operationId: findPlugins
+    post:
+      summary: Upload a plugin package (zip). Installs a new plugin or upgrades an installed one in the background.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Plugin zip with manifest.json, server.js, optional ui/ and migrations/.
+      responses:
+        "202":
+          description: The package is stored; the install or upgrade job runs in the background.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plugin"
+        "400":
+          description: The package is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        "409":
+          description: Same or older version, a job is running, or the upgrade drops widget types in use.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+      operationId: createPlugin
+  /v1/plugins/{id}:
+    get:
+      summary: Read a plugin.
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/PluginId"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plugin"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+      operationId: readPlugin
+    delete:
+      summary: Uninstall a plugin in the background. Widgets of its widget types are deleted from all dashboards.
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/PluginId"
+      responses:
+        "202":
+          description: The uninstall job is queued; the plugin is in the `uninstalling` state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plugin"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        "409":
+          description: Another job is running for the plugin, or it is already uninstalled.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+      operationId: uninstallPlugin
+  /v1/plugins/{id}/install:
+    post:
+      summary: Install a failed plugin again, or reinstall an uninstalled default plugin from the bundled package.
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/PluginId"
+      responses:
+        "202":
+          description: The install job is queued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plugin"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        "409":
+          description: The plugin is installed or a job is running.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+      operationId: installPlugin
+  /v1/plugins/{id}/uninstall-impact:
+    get:
+      summary: What uninstalling the plugin deletes.
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/PluginId"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginUninstallImpact"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+      operationId: readPluginUninstallImpact
   /v1/dashboard-widget-types:
     get:
-      summary: List dashboard widget types (built-in and future plugin catalog).
+      summary: List dashboard widget types registered by loaded plugins.
       tags: []
       parameters: []
       responses:
@@ -3551,6 +3728,12 @@ paths:
               schema:
                 type: object
                 properties: {}
+        "409":
+          description: The widget type's plugin is not installed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
       operationId: createDashboardWidget
   /v1/dashboards/{dashboardId}/widgets/{widgetId}:
     get:
@@ -3720,6 +3903,12 @@ paths:
               schema:
                 type: object
                 properties: {}
+        "409":
+          description: The widget type's plugin is not installed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
       operationId: recalculateDashboardWidget
   /v1/issues:
     get:
@@ -4069,6 +4258,15 @@ info:
   description: Contract source of truth for Total Report. Edit this document; regenerate clients with
     `pnpm generate`.
 components:
+  parameters:
+    PluginId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        maxLength: 48
+        pattern: "^[a-z][a-z0-9-]{0,47}$"
   schemas:
     Attribute:
       type: object
@@ -4093,6 +4291,120 @@ components:
         - running
         - ready
         - failed
+    ErrorMessage:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+    PluginState:
+      type: string
+      enum:
+        - installing
+        - upgrading
+        - installed
+        - failed
+        - uninstalling
+        - uninstalled
+      description: installing, upgrading and uninstalling mean a background job is running. uninstalled is
+        kept only for default plugins.
+    Plugin:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 48
+          pattern: "^[a-z][a-z0-9-]{0,47}$"
+        name:
+          type: string
+        version:
+          type: string
+          description: Active version (major.minor.patch).
+        apiVersion:
+          type: integer
+          description: Plugin API version the plugin was built against.
+        description:
+          type: string
+        source:
+          type: string
+          enum:
+            - default
+            - uploaded
+          description: default plugins ship with the service and are installed on first start.
+        state:
+          $ref: "#/components/schemas/PluginState"
+        error:
+          type: string
+          description: Last job failure. Set with state failed, or after a failed upgrade that kept the old
+            version.
+        targetVersion:
+          type: string
+          description: Version a running install or upgrade job moves to.
+        widgetTypeIds:
+          type: array
+          items:
+            type: string
+          description: Widget types registered by the loaded plugin.
+        uiManifestUrl:
+          type: string
+          description: Module Federation manifest (mf-manifest.json) of the plugin UI, relative to the API
+            base URL. Absent when the plugin has no UI or is not loaded. Served without authentication.
+        installedTimestamp:
+          type: string
+          format: date-time
+        updatedTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - version
+        - apiVersion
+        - source
+        - state
+        - widgetTypeIds
+        - installedTimestamp
+        - updatedTimestamp
+    PluginUninstallImpact:
+      type: object
+      properties:
+        widgetTypes:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+            required:
+              - id
+              - title
+        dashboards:
+          type: array
+          description: Dashboards that lose widgets.
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+              widgetCount:
+                type: integer
+            required:
+              - id
+              - title
+              - widgetCount
+        widgetCount:
+          type: integer
+          description: Widgets deleted across all dashboards.
+      required:
+        - widgetTypes
+        - dashboards
+        - widgetCount
     DashboardWidgetType:
       type: object
       properties:
@@ -4100,6 +4412,10 @@ components:
           type: string
           maxLength: 32
           pattern: "^[a-z][a-z0-9-]{0,31}$"
+        pluginId:
+          type: string
+          nullable: true
+          description: Plugin that registers the widget type.
         title:
           type: string
           minLength: 1

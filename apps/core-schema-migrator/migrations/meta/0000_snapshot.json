@@ -1,12 +1,12 @@
 {
-  "id": "f664a876-db78-4f79-8492-5f3ddc778e09",
+  "id": "99d3ac8f-1551-49a5-9424-137b5ba2408f",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.artifact_types": {
+    "core.artifact_types": {
       "name": "artifact_types",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -41,9 +41,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.attachment_storage_types": {
+    "core.attachment_storage_types": {
       "name": "attachment_storage_types",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -78,9 +78,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.attachment_storages": {
+    "core.attachment_storages": {
       "name": "attachment_storages",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -165,6 +165,7 @@
           "name": "attachment_storages_type_id_attachment_storage_types_id_fk",
           "tableFrom": "attachment_storages",
           "tableTo": "attachment_storage_types",
+          "schemaTo": "core",
           "columnsFrom": [
             "type_id"
           ],
@@ -181,9 +182,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.auth_providers": {
+    "core.auth_providers": {
       "name": "auth_providers",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -234,6 +235,7 @@
           "name": "auth_providers_user_id_users_id_fk",
           "tableFrom": "auth_providers",
           "tableTo": "users",
+          "schemaTo": "core",
           "columnsFrom": [
             "user_id"
           ],
@@ -250,9 +252,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.code_languages": {
+    "core.code_languages": {
       "name": "code_languages",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -378,15 +380,21 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.dashboard_widget_types": {
+    "core.dashboard_widget_types": {
       "name": "dashboard_widget_types",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
           "type": "varchar(32)",
           "primaryKey": true,
           "notNull": true
+        },
+        "plugin_id": {
+          "name": "plugin_id",
+          "type": "varchar(48)",
+          "primaryKey": false,
+          "notNull": false
         },
         "title": {
           "name": "title",
@@ -414,16 +422,31 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "dashboard_widget_types_plugin_id_plugins_id_fk": {
+          "name": "dashboard_widget_types_plugin_id_plugins_id_fk",
+          "tableFrom": "dashboard_widget_types",
+          "tableTo": "plugins",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "plugin_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.dashboard_widgets": {
+    "core.dashboard_widgets": {
       "name": "dashboard_widgets",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -483,7 +506,7 @@
         "calculation_status": {
           "name": "calculation_status",
           "type": "dashboard_widget_calculation_statuses",
-          "typeSchema": "public",
+          "typeSchema": "core",
           "primaryKey": false,
           "notNull": true,
           "default": "'idle'"
@@ -555,6 +578,27 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "dashboard_widgets_calculation_status_idx": {
+          "name": "dashboard_widgets_calculation_status_idx",
+          "columns": [
+            {
+              "expression": "calculation_status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "calculation_requested_timestamp",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -562,6 +606,7 @@
           "name": "dashboard_widgets_dashboard_id_dashboards_id_fk",
           "tableFrom": "dashboard_widgets",
           "tableTo": "dashboards",
+          "schemaTo": "core",
           "columnsFrom": [
             "dashboard_id"
           ],
@@ -575,6 +620,7 @@
           "name": "dashboard_widgets_type_id_dashboard_widget_types_id_fk",
           "tableFrom": "dashboard_widgets",
           "tableTo": "dashboard_widget_types",
+          "schemaTo": "core",
           "columnsFrom": [
             "type_id"
           ],
@@ -591,9 +637,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.dashboards": {
+    "core.dashboards": {
       "name": "dashboards",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -635,9 +681,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.issues": {
+    "core.issues": {
       "name": "issues",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -666,7 +712,7 @@
         "severity": {
           "name": "severity",
           "type": "issue_severities",
-          "typeSchema": "public",
+          "typeSchema": "core",
           "primaryKey": false,
           "notNull": false
         },
@@ -697,9 +743,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.launch_attributes": {
+    "core.launch_attributes": {
       "name": "launch_attributes",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -797,6 +843,7 @@
           "name": "launch_attributes_launch_id_launches_id_fk",
           "tableFrom": "launch_attributes",
           "tableTo": "launches",
+          "schemaTo": "core",
           "columnsFrom": [
             "launch_id"
           ],
@@ -813,9 +860,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.launches": {
+    "core.launches": {
       "name": "launches",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -856,9 +903,163 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.sessions": {
+    "core.plugin_archives": {
+      "name": "plugin_archives",
+      "schema": "core",
+      "columns": {
+        "plugin_id": {
+          "name": "plugin_id",
+          "type": "varchar(48)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "archive": {
+          "name": "archive",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "plugin_archives_plugin_id_plugins_id_fk": {
+          "name": "plugin_archives_plugin_id_plugins_id_fk",
+          "tableFrom": "plugin_archives",
+          "tableTo": "plugins",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "plugin_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "plugin_archives_plugin_id_version_pk": {
+          "name": "plugin_archives_plugin_id_version_pk",
+          "columns": [
+            "plugin_id",
+            "version"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "core.plugins": {
+      "name": "plugins",
+      "schema": "core",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(48)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "api_version": {
+          "name": "api_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source": {
+          "name": "source",
+          "type": "plugin_sources",
+          "typeSchema": "core",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "plugin_states",
+          "typeSchema": "core",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "target_version": {
+          "name": "target_version",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "has_ui": {
+          "name": "has_ui",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "installed_timestamp": {
+          "name": "installed_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "job_requested_timestamp": {
+          "name": "job_requested_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "core.sessions": {
       "name": "sessions",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -903,6 +1104,7 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
+          "schemaTo": "core",
           "columnsFrom": [
             "user_id"
           ],
@@ -919,9 +1121,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_artifact_attributes": {
+    "core.test_artifact_attributes": {
       "name": "test_artifact_attributes",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -1019,6 +1221,7 @@
           "name": "test_artifact_attributes_artifact_id_test_artifacts_id_fk",
           "tableFrom": "test_artifact_attributes",
           "tableTo": "test_artifacts",
+          "schemaTo": "core",
           "columnsFrom": [
             "artifact_id"
           ],
@@ -1035,9 +1238,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_artifacts": {
+    "core.test_artifacts": {
       "name": "test_artifacts",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -1119,6 +1322,7 @@
           "name": "test_artifacts_test_id_test_entities_id_fk",
           "tableFrom": "test_artifacts",
           "tableTo": "test_entities",
+          "schemaTo": "core",
           "columnsFrom": [
             "test_id"
           ],
@@ -1132,6 +1336,7 @@
           "name": "test_artifacts_type_id_artifact_types_id_fk",
           "tableFrom": "test_artifacts",
           "tableTo": "artifact_types",
+          "schemaTo": "core",
           "columnsFrom": [
             "type_id"
           ],
@@ -1148,9 +1353,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_attachments": {
+    "core.test_attachments": {
       "name": "test_attachments",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -1238,6 +1443,7 @@
           "name": "test_attachments_test_id_test_entities_id_fk",
           "tableFrom": "test_attachments",
           "tableTo": "test_entities",
+          "schemaTo": "core",
           "columnsFrom": [
             "test_id"
           ],
@@ -1251,6 +1457,7 @@
           "name": "test_attachments_storage_id_attachment_storages_id_fk",
           "tableFrom": "test_attachments",
           "tableTo": "attachment_storages",
+          "schemaTo": "core",
           "columnsFrom": [
             "storage_id"
           ],
@@ -1267,9 +1474,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_entities": {
+    "core.test_entities": {
       "name": "test_entities",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "launch_id": {
           "name": "launch_id",
@@ -1286,7 +1493,7 @@
         "entity_type": {
           "name": "entity_type",
           "type": "test_entity_types",
-          "typeSchema": "public",
+          "typeSchema": "core",
           "primaryKey": false,
           "notNull": true
         },
@@ -1432,6 +1639,7 @@
           "name": "test_entities_launch_id_launches_id_fk",
           "tableFrom": "test_entities",
           "tableTo": "launches",
+          "schemaTo": "core",
           "columnsFrom": [
             "launch_id"
           ],
@@ -1445,6 +1653,7 @@
           "name": "test_entities_status_id_test_statuses_id_fk",
           "tableFrom": "test_entities",
           "tableTo": "test_statuses",
+          "schemaTo": "core",
           "columnsFrom": [
             "status_id"
           ],
@@ -1461,9 +1670,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_entity_attributes": {
+    "core.test_entity_attributes": {
       "name": "test_entity_attributes",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -1561,6 +1770,7 @@
           "name": "test_entity_attributes_test_id_test_entities_id_fk",
           "tableFrom": "test_entity_attributes",
           "tableTo": "test_entities",
+          "schemaTo": "core",
           "columnsFrom": [
             "test_id"
           ],
@@ -1577,9 +1787,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_entity_steps": {
+    "core.test_entity_steps": {
       "name": "test_entity_steps",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "test_id": {
           "name": "test_id",
@@ -1652,6 +1862,7 @@
           "name": "test_entity_steps_test_id_test_entities_id_fk",
           "tableFrom": "test_entity_steps",
           "tableTo": "test_entities",
+          "schemaTo": "core",
           "columnsFrom": [
             "test_id"
           ],
@@ -1668,9 +1879,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_errors": {
+    "core.test_errors": {
       "name": "test_errors",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -1758,6 +1969,7 @@
           "name": "test_errors_test_id_test_entities_id_fk",
           "tableFrom": "test_errors",
           "tableTo": "test_entities",
+          "schemaTo": "core",
           "columnsFrom": [
             "test_id"
           ],
@@ -1771,6 +1983,7 @@
           "name": "test_errors_step_id_test_entity_steps_id_fk",
           "tableFrom": "test_errors",
           "tableTo": "test_entity_steps",
+          "schemaTo": "core",
           "columnsFrom": [
             "step_id"
           ],
@@ -1787,9 +2000,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_issues": {
+    "core.test_issues": {
       "name": "test_issues",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -1812,7 +2025,7 @@
         "status": {
           "name": "status",
           "type": "issue_report_statuses",
-          "typeSchema": "public",
+          "typeSchema": "core",
           "primaryKey": false,
           "notNull": true
         }
@@ -1881,6 +2094,7 @@
           "name": "test_issues_issue_id_issues_id_fk",
           "tableFrom": "test_issues",
           "tableTo": "issues",
+          "schemaTo": "core",
           "columnsFrom": [
             "issue_id"
           ],
@@ -1894,6 +2108,7 @@
           "name": "test_issues_test_id_test_entities_id_fk",
           "tableFrom": "test_issues",
           "tableTo": "test_entities",
+          "schemaTo": "core",
           "columnsFrom": [
             "test_id"
           ],
@@ -1910,9 +2125,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_status_groups": {
+    "core.test_status_groups": {
       "name": "test_status_groups",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -1947,9 +2162,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.test_statuses": {
+    "core.test_statuses": {
       "name": "test_statuses",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -1988,6 +2203,7 @@
           "name": "test_statuses_group_id_test_status_groups_id_fk",
           "tableFrom": "test_statuses",
           "tableTo": "test_status_groups",
+          "schemaTo": "core",
           "columnsFrom": [
             "group_id"
           ],
@@ -2004,9 +2220,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.users": {
+    "core.users": {
       "name": "users",
-      "schema": "",
+      "schema": "core",
       "columns": {
         "id": {
           "name": "id",
@@ -2067,9 +2283,9 @@
     }
   },
   "enums": {
-    "public.dashboard_widget_calculation_statuses": {
+    "core.dashboard_widget_calculation_statuses": {
       "name": "dashboard_widget_calculation_statuses",
-      "schema": "public",
+      "schema": "core",
       "values": [
         "idle",
         "pending",
@@ -2078,18 +2294,18 @@
         "failed"
       ]
     },
-    "public.issue_report_statuses": {
+    "core.issue_report_statuses": {
       "name": "issue_report_statuses",
-      "schema": "public",
+      "schema": "core",
       "values": [
         "reproduced",
         "notReproduced",
         "unknown"
       ]
     },
-    "public.issue_severities": {
+    "core.issue_severities": {
       "name": "issue_severities",
-      "schema": "public",
+      "schema": "core",
       "values": [
         "blocker",
         "critical",
@@ -2098,9 +2314,29 @@
         "trivial"
       ]
     },
-    "public.test_entity_types": {
+    "core.plugin_sources": {
+      "name": "plugin_sources",
+      "schema": "core",
+      "values": [
+        "default",
+        "uploaded"
+      ]
+    },
+    "core.plugin_states": {
+      "name": "plugin_states",
+      "schema": "core",
+      "values": [
+        "installing",
+        "upgrading",
+        "installed",
+        "failed",
+        "uninstalling",
+        "uninstalled"
+      ]
+    },
+    "core.test_entity_types": {
       "name": "test_entity_types",
-      "schema": "public",
+      "schema": "core",
       "values": [
         "beforeTest",
         "test",
@@ -2108,11 +2344,1167 @@
       ]
     }
   },
-  "schemas": {},
+  "schemas": {
+    "core": "core",
+    "report": "report"
+  },
   "sequences": {},
   "roles": {},
   "policies": {},
-  "views": {},
+  "views": {
+    "report.artifact_types": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(32)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "schema": {
+          "name": "schema",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"title\", \"schema\", \"created_timestamp\" from \"core\".\"artifact_types\"",
+      "name": "artifact_types",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.attachment_storage_types": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(32)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "settings_schema": {
+          "name": "settings_schema",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"title\", \"settings_schema\", \"created_timestamp\" from \"core\".\"attachment_storage_types\"",
+      "name": "attachment_storage_types",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.attachment_storages": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(64)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "type_id": {
+          "name": "type_id",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_upload_bytes": {
+          "name": "max_upload_bytes",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "priority": {
+          "name": "priority",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skip_on_error": {
+          "name": "skip_on_error",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"type_id\", \"max_upload_bytes\", \"enabled\", \"priority\", \"skip_on_error\", \"updated_timestamp\" from \"core\".\"attachment_storages\"",
+      "name": "attachment_storages",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.code_languages": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(32)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "separators": {
+          "name": "separators",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fallback_separators": {
+          "name": "fallback_separators",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title_separator": {
+          "name": "title_separator",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "head_separator": {
+          "name": "head_separator",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path_separator": {
+          "name": "path_separator",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "after_file_separator": {
+          "name": "after_file_separator",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_extensions": {
+          "name": "file_extensions",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "method_rule": {
+          "name": "method_rule",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "strip_calls": {
+          "name": "strip_calls",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "strip_indexes": {
+          "name": "strip_indexes",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parameter_style": {
+          "name": "parameter_style",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pytest_markers": {
+          "name": "pytest_markers",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "null_literal": {
+          "name": "null_literal",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "true_literal": {
+          "name": "true_literal",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "false_literal": {
+          "name": "false_literal",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "builtin": {
+          "name": "builtin",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"label\", \"separators\", \"fallback_separators\", \"title_separator\", \"head_separator\", \"path_separator\", \"after_file_separator\", \"file_extensions\", \"method_rule\", \"strip_calls\", \"strip_indexes\", \"parameter_style\", \"pytest_markers\", \"null_literal\", \"true_literal\", \"false_literal\", \"builtin\", \"created_timestamp\" from \"core\".\"code_languages\"",
+      "name": "code_languages",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.dashboard_widget_types": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(32)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "plugin_id": {
+          "name": "plugin_id",
+          "type": "varchar(48)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "config_schema": {
+          "name": "config_schema",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_schema": {
+          "name": "data_schema",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"plugin_id\", \"title\", \"config_schema\", \"data_schema\", \"created_timestamp\" from \"core\".\"dashboard_widget_types\"",
+      "name": "dashboard_widget_types",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.dashboard_widgets": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "dashboard_id": {
+          "name": "dashboard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type_id": {
+          "name": "type_id",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "config": {
+          "name": "config",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "priority": {
+          "name": "priority",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "layout_w": {
+          "name": "layout_w",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "layout_h": {
+          "name": "layout_h",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calculation_requested_timestamp": {
+          "name": "calculation_requested_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "calculation_started_timestamp": {
+          "name": "calculation_started_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "calculated_timestamp": {
+          "name": "calculated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "calculation_error": {
+          "name": "calculation_error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"dashboard_id\", \"type_id\", \"title\", \"config\", \"priority\", \"layout_w\", \"layout_h\", \"disabled\", \"calculation_status\"::text as \"calculation_status\", \"created_timestamp\", \"calculation_requested_timestamp\", \"calculation_started_timestamp\", \"calculated_timestamp\", \"data\", \"calculation_error\" from \"core\".\"dashboard_widgets\"",
+      "name": "dashboard_widgets",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.dashboards": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "variables": {
+          "name": "variables",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"title\", \"variables\", \"created_timestamp\", \"updated_timestamp\" from \"core\".\"dashboards\"",
+      "name": "dashboards",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.issues": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(256)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar(2048)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_timestamp": {
+          "name": "closed_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"name\", \"url\", \"description\", \"severity\"::text as \"severity\", \"closed_timestamp\", \"updated_timestamp\", \"created_timestamp\" from \"core\".\"issues\"",
+      "name": "issues",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.launch_attributes": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "launch_id": {
+          "name": "launch_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"launch_id\", \"key\", \"value\" from \"core\".\"launch_attributes\"",
+      "name": "launch_attributes",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.launches": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "arguments": {
+          "name": "arguments",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "started_timestamp": {
+          "name": "started_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finished_timestamp": {
+          "name": "finished_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"name\", \"arguments\", \"started_timestamp\", \"finished_timestamp\" from \"core\".\"launches\"",
+      "name": "launches",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.plugins": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(48)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "api_version": {
+          "name": "api_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "target_version": {
+          "name": "target_version",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "has_ui": {
+          "name": "has_ui",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "installed_timestamp": {
+          "name": "installed_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "job_requested_timestamp": {
+          "name": "job_requested_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"name\", \"version\", \"api_version\", \"description\", \"source\"::text as \"source\", \"state\"::text as \"state\", \"error\", \"target_version\", \"has_ui\", \"installed_timestamp\", \"updated_timestamp\", \"job_requested_timestamp\" from \"core\".\"plugins\"",
+      "name": "plugins",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_artifact_attributes": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "artifact_id": {
+          "name": "artifact_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"artifact_id\", \"key\", \"value\" from \"core\".\"test_artifact_attributes\"",
+      "name": "test_artifact_attributes",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_artifacts": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "test_id": {
+          "name": "test_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type_id": {
+          "name": "type_id",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"test_id\", \"type_id\", \"name\", \"payload\", \"created_timestamp\" from \"core\".\"test_artifacts\"",
+      "name": "test_artifacts",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_attachments": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "test_id": {
+          "name": "test_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_type": {
+          "name": "content_type",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size_bytes": {
+          "name": "size_bytes",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "storage_id": {
+          "name": "storage_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"test_id\", \"name\", \"content_type\", \"size_bytes\", \"storage_id\", \"created_timestamp\" from \"core\".\"test_attachments\"",
+      "name": "test_attachments",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_entities": {
+      "columns": {
+        "launch_id": {
+          "name": "launch_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parameters": {
+          "name": "parameters",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "external_parameters": {
+          "name": "external_parameters",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "started_timestamp": {
+          "name": "started_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finished_timestamp": {
+          "name": "finished_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status_id": {
+          "name": "status_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "test_case_id": {
+          "name": "test_case_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parameters_hash": {
+          "name": "parameters_hash",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "external_parameters_hash": {
+          "name": "external_parameters_hash",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "behavior": {
+          "name": "behavior",
+          "type": "varchar(1024)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "language": {
+          "name": "language",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "code_ref": {
+          "name": "code_ref",
+          "type": "varchar(2048)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "code_ref_parent": {
+          "name": "code_ref_parent",
+          "type": "varchar(2048)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "test_method": {
+          "name": "test_method",
+          "type": "varchar(1024)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        }
+      },
+      "definition": "select \"launch_id\", \"id\", \"entity_type\"::text as \"entity_type\", \"name\", \"parameters\", \"external_parameters\", \"started_timestamp\", \"finished_timestamp\", \"status_id\", \"test_case_id\", \"parameters_hash\", \"external_parameters_hash\", \"behavior\", \"language\", \"code_ref\", \"code_ref_parent\", \"test_method\" from \"core\".\"test_entities\"",
+      "name": "test_entities",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_entity_attributes": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "test_id": {
+          "name": "test_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"test_id\", \"key\", \"value\" from \"core\".\"test_entity_attributes\"",
+      "name": "test_entity_attributes",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_entity_steps": {
+      "columns": {
+        "test_id": {
+          "name": "test_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_timestamp": {
+          "name": "started_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finished_timestamp": {
+          "name": "finished_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_successful": {
+          "name": "is_successful",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "thread": {
+          "name": "thread",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "process": {
+          "name": "process",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"test_id\", \"id\", \"name\", \"started_timestamp\", \"finished_timestamp\", \"is_successful\", \"thread\", \"process\" from \"core\".\"test_entity_steps\"",
+      "name": "test_entity_steps",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_errors": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "test_id": {
+          "name": "test_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "step_id": {
+          "name": "step_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "message": {
+          "name": "message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"test_id\", \"step_id\", \"name\", \"message\", \"created_timestamp\" from \"core\".\"test_errors\"",
+      "name": "test_errors",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_issues": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "issue_id": {
+          "name": "issue_id",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "test_id": {
+          "name": "test_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"issue_id\", \"test_id\", \"status\"::text as \"status\" from \"core\".\"test_issues\"",
+      "name": "test_issues",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_status_groups": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(4)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "color": {
+          "name": "color",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"title\", \"created_timestamp\", \"color\" from \"core\".\"test_status_groups\"",
+      "name": "test_status_groups",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.test_statuses": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(4)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "group_id": {
+          "name": "group_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "color": {
+          "name": "color",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"title\", \"created_timestamp\", \"group_id\", \"color\" from \"core\".\"test_statuses\"",
+      "name": "test_statuses",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
+    "report.users": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_email_verified": {
+          "name": "is_email_verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"email\", \"name\", \"is_active\", \"is_email_verified\", \"created_timestamp\", \"updated_timestamp\" from \"core\".\"users\"",
+      "name": "users",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    }
+  },
   "_meta": {
     "columns": {},
     "schemas": {},

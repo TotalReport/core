@@ -39,10 +39,7 @@ describe("resolveDashboardConfig", () => {
   });
 
   it("does not evaluate expressions or property access", () => {
-    assert.equal(
-      resolveDashboardConfig("${a+1}", { a: 1 }),
-      "${a+1}",
-    );
+    assert.equal(resolveDashboardConfig("${a+1}", { a: 1 }), "${a+1}");
     assert.equal(
       resolveDashboardConfig("${foo.bar}", { foo: { bar: 1 } }),
       "${foo.bar}",

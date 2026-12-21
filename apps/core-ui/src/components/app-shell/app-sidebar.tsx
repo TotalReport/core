@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Network,
+  Puzzle,
   Rocket,
   Settings,
 } from 'lucide-react';
@@ -35,6 +36,7 @@ const NAV_ITEMS = [
 ] as const;
 
 const FOOTER_ITEMS = [
+  { title: 'Plugins', href: '/plugins', icon: Puzzle },
   { title: 'Settings', href: '/settings', icon: Settings },
 ] as const;
 

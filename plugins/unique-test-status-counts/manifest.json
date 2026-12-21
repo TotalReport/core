@@ -1,0 +1,7 @@
+{
+  "id": "unique-test-status-counts",
+  "name": "Unique test status counts",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Dashboard widget with test counts by status, deduplicated across launches."
+}

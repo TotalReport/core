@@ -25,9 +25,11 @@
   },
   "dependencies": {
     "@modern-js/runtime": "3.16.1",
+    "@module-federation/runtime": "2.9.7",
     "@tanstack/react-query": "5.108.4",
     "@total-report/core-contract": "workspace:*",
     "@total-report/core-schema": "workspace:*",
+    "@total-report/widget-plugin-api": "workspace:*",
     "ajv": "8.20.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

@@ -15,15 +15,16 @@ The product intent for dashboards and plugins is in [`../motivation.md`](../moti
 | `variables` | Free-form JSON shared by all widgets (e.g. `{ "launchIds": ["…"] }`) |
 | `createdTimestamp` / `updatedTimestamp` | Audit |
 
-Changing **variables** (not title-only rename) triggers a full dashboard recalc. Widgets may reference variables with `${name}` in their config; the host resolves those only when calculating.
+Changing **variables** (not title-only rename) triggers a full dashboard recalc. Widgets may reference variables with `${name}` in their config; the worker resolves those only when calculating.
 
 ### Dashboard widget type (catalog)
 
-Stable slug catalog (seeded built-ins; plugins register later):
+Registered by installed widget plugins:
 
 | Field | Role |
 |-------|------|
-| `id` | Slug (`text`, `unique-test-status-counts`) |
+| `id` | Slug (`text`, `unique-test-status-counts`, or custom plugin type) |
+| `pluginId` | Owning plugin (`core.plugins.id`) |
 | `title` | Human label |
 | `configSchema` | JSON Schema for widget `config` |
 | `dataSchema` | JSON Schema for persisted `data` |
@@ -48,7 +49,7 @@ Stable slug catalog (seeded built-ins; plugins register later):
 
 ## Variable resolution (`${var}`)
 
-Resolved **before** compute on the server; unresolved config stays in the DB.
+Resolved **before** compute in `widget-worker`; unresolved config stays in the DB.
 
 - Whole-string `"${launchIds}"` → typed substitution (arrays/objects stay typed)
 - Interpolation in longer strings (e.g. `"Release ${name}"`)
@@ -71,7 +72,9 @@ Resolved **before** compute on the server; unresolved config stays in the DB.
 
 Manual recalculate (per widget / whole dashboard) remains available.
 
-## Built-in widget types (v1)
+## Default widget plugins
+
+Bundled under `plugins/` and installed on startup by `widget-worker` if absent:
 
 ### `text`
 
@@ -83,25 +86,39 @@ Manual recalculate (per widget / whole dashboard) remains available.
 
 ### `unique-test-status-counts`
 
-Counts unique tests matching a **test filter** (not launch-scoped):
+Counts unique tests matching a **test filter** (not launch-scoped), queried over `report.test_entities`, `report.test_entity_attributes`, and `report.test_statuses`:
 
 - Config:
   - `entityTypes` — optional `beforeTest` \| `test` \| `afterTest`
   - `attributes` — AND-ed filters: bare `"release"` (tag) or `{ "key"?, "value" }` (same as test list)
   - `uniqueness` — `params` (default) or `overall`
 - Data: `{ attributes, uniqueness, entityTypes, counts }` — filter fields are the **resolved** snapshot from calc time; `counts` is `{ entityType, statusGroupId, statusId, count }[]`
-- UI drill-down links prefer the resolved filters in `data` (so links match the numbers). Live `${var}` resolve from current dashboard variables is only a fallback for legacy payloads.
+- UI drill-down links prefer the resolved filters in `data` (so links match the numbers).
 
-## Recalc
+## Widget plugins {#plugins}
 
-- In-process async queue in `core-service` (no Redis in v1)
-- Also triggered automatically (see Auto-recalc triggers)
-- `POST /v1/dashboards/{id}/widgets/{widgetId}/recalculate`
-- `POST /v1/dashboards/{id}/recalculate` — all non-disabled widgets
-- Timeout and clear error message on failure
+Every widget type comes from a **widget plugin** package (`.zip` containing `manifest.json`, `server.js`, optional `migrations/*.sql`, and optional `ui/` Module Federation remote built by `@total-report/widget-plugin-build` against `@total-report/widget-plugin-api`).
+
+### Execution boundary (`apps/widget-worker`)
+
+- `core-service` never executes plugin code or widget calculations. It validates uploaded packages, stores archives in `core.plugin_archives`, marks plugin jobs (`installing`, `upgrading`, `uninstalling`) and widget recalculations (`pending`) in Postgres, and serves extracted static UI assets under `/v1/plugins/{id}/{version}/ui/*`.
+- `widget-worker` runs as a separate service/container connected as the restricted `widget_worker` Postgres role, wakes via `LISTEN plugin_jobs` and `LISTEN widget_calculations` (with polling fallback), and claims work with `FOR UPDATE SKIP LOCKED`.
+- Inside `widget-worker`, each plugin runs in its own Node `worker_thread` (`env: {}`, `resourceLimits`). Calculations and lifecycle hooks are bounded by timeouts; a hung calculation terminates and respawns that plugin's worker thread without blocking `core-service` or other plugins.
+
+### Database schemas and roles
+
+- **`core` schema** — owns all application tables (`users`, `sessions`, `auth_providers`, `launches`, `test_entities`, `dashboards`, `plugins`, `plugin_archives`, …). Only `core-service` (and `core-schema-migrator`) has general access; `widget_worker` has narrow table/column grants on plugin and dashboard tables only, and zero access to auth/session tables.
+- **`report` schema** — read-only SQL views over reporting tables in `core`, granted to role `report_reader`. Sensitive tables (`sessions`, `auth_providers`, `plugin_archives`) and secret columns (`users.password_hash`, `attachment_storages.settings`, `test_attachments.storage_key`) are omitted; `report.users` exposes only non-secret user columns (`id`, `email`, `name`, `is_active`, `is_email_verified`, `created_timestamp`, `updated_timestamp`).
+- **`plugin_<id>` schema and role** — created per plugin on install (`pluginSchemaName(id)`). The role is a member of `report_reader`, owns only `plugin_<id>` (`search_path = plugin_<id>, report`, `statement_timeout = '30s'`), runs the plugin's SQL migrations, and backs `ctx.database` during `onInstall`, `onUpgrade`, `onUninstall`, and `compute`. Uninstalling a plugin deletes its widgets and widget types and drops `plugin_<id>` schema and role; uninstalled default plugins remain listed as `uninstalled` so they can be reinstalled.
+
+### UI remote (`apps/core-ui`)
+
+- `PluginsProvider` syncs `GET /v1/plugins` with `@module-federation/runtime`, loading `./plugin` from each installed plugin's `uiManifestUrl` without a page reload and sharing `react`, `react-dom`, `@tanstack/react-query`, and `@total-report/widget-plugin-api` as singletons.
+- A UI plugin registers widget renderers, custom config editors, and creation defaults keyed by `typeId`; types without a loaded UI renderer fall back to JSON display/editing.
 
 ## API surface
 
+- `/v1/plugins` (list, upload, read, install default, uninstall impact, uninstall, static UI files)
 - `/v1/dashboard-widget-types`
 - `/v1/dashboards` (+ detail with nested `widgets`)
 - `/v1/dashboards/{id}/layout`
@@ -119,22 +136,6 @@ Contract-first: edit OpenAPI, then generate.
 
 ## UI
 
-- List: create / filter / open / delete
-- Detail: variables editor, add widget, responsive CSS grid, Recalc / Move / Disable / Delete per tile
-- Renderers registered by `typeId`; unknown types show JSON placeholder (plugin seam)
-
-## Plugin readiness (not implemented yet)
-
-- Widget types are a catalog with JSON Schemas
-- Compute registry is keyed by `typeId` (`registerWidgetComputeFn`)
-- UI renderers are keyed by `typeId`
-- Trusted in-process plugins can later register both sides without changing the persistence model
-
-## Out of scope (this slice)
-
-- Plugin SDK / marketplace / sandbox
-- Project scoping
-- Additional widget types (graphs, report tables)
-- Separate worker process / Redis
-- Grafana-style variable dropdown UI
-- ReportPortal-style absolute drag canvas
+- Plugins page (`/plugins`): install `.zip`, upgrade, inspect uninstall impact, uninstall, reinstall default plugins
+- Dashboards list: create / filter / open / delete
+- Dashboard detail: variables editor, add widget, responsive CSS grid, Recalc / Move / Disable / Delete per tile

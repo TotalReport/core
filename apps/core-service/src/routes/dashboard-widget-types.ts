@@ -11,10 +11,12 @@ import type { RouteHandler } from "../utils/route-handler.js";
 export const findDashboardWidgetTypesRoute: RouteHandler<
   FindDashboardWidgetTypesData
 > = async () => {
-  const items = await new DashboardWidgetTypesDAO().findAll();
+  const items = await new DashboardWidgetTypesDAO().findAvailable();
   return {
     status: 200,
-    body: { items: items.map(toResponse) },
+    body: {
+      items: items.map(toResponse),
+    },
   };
 };
 
@@ -30,6 +32,7 @@ export const readDashboardWidgetTypeRoute: RouteHandler<
 
 const toResponse = (item: DashboardWidgetTypeEntity) => ({
   id: item.id,
+  pluginId: item.pluginId,
   title: item.title,
   configSchema: item.configSchema,
   dataSchema: item.dataSchema,

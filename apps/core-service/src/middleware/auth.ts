@@ -4,6 +4,7 @@ import { verifyAccessToken } from "../utils/auth-utils.js";
 import { canUseSystem } from "../utils/user-access.js";
 
 const AUTH_SECRET = process.env.AUTH_SECRET || "dev-secret";
+const PLUGIN_UI_FILES = /^\/v1\/plugins\/[^/]+\/[^/]+\/ui\//;
 const usersDao = new UsersDAO();
 
 export const authMiddleware = async (
@@ -15,14 +16,23 @@ export const authMiddleware = async (
 
   const path = req.path || "";
 
-  if (path === "/openapi" || path === "/healthcheck" || path.startsWith("/v1/auth")) {
+  if (
+    path === "/openapi" ||
+    path === "/healthcheck" ||
+    path.startsWith("/v1/auth") ||
+    (req.method === "GET" && PLUGIN_UI_FILES.test(path))
+  ) {
     return next();
   }
 
   const authHeader = (req.headers.authorization || req.headers.Authorization) as
     | string
     | undefined;
-  if (!authHeader || typeof authHeader !== "string" || !authHeader.startsWith("Bearer ")) {
+  if (
+    !authHeader ||
+    typeof authHeader !== "string" ||
+    !authHeader.startsWith("Bearer ")
+  ) {
     res.status(401).send({ message: "Unauthorized" });
     return;
   }

@@ -1,0 +1,32 @@
+version: '3.9'
+name: total-report-core-dev
+services:
+  total-report-db-dev:
+    image: postgres:16-alpine
+    restart: no
+    environment:
+      PGPORT: ${DB_PORT}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - ${DB_PORT}:${DB_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Started by `@total-report/widget-worker#dev` once the migrator has created the roles.
+  total-report-widget-worker-dev:
+    profiles: ["worker"]
+    build:
+      context: .
+      target: total-report-widget-worker
+    image: total-report-widget-worker:dev
+    depends_on:
+      total-report-db-dev:
+        condition: service_healthy
+    restart: no
+    environment:
+      DB_URL: postgres://widget_worker:${WIDGET_WORKER_DB_PASSWORD:-widget_worker}@total-report-db-dev:${DB_PORT}/${DB_NAME}

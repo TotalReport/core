@@ -1,5 +1,4 @@
 import {
-  launches,
   testEntities,
   testIssues,
   testStatuses,
@@ -467,36 +466,56 @@ export class TestsDAO {
   }
 
   async countsByStatuses(params: CountsByStatusesFilter) {
-    const testEntitiesFiltered =
-      params.distinct === true
-        ? this.db
-            .$with("test_entities_filtered")
-            .as(distinctFilterTestEntities(this.db, params.launchId))
-        : this.db
-            .$with("test_entities_filtered")
-            .as(filterTestEntities(this.db, params.launchId));
+    const filters = buildTestEntityFilters(this.db, {
+      launchId: params.launchId,
+      entityTypes: params.entityTypes,
+      attr: params.attr,
+    });
+    const whereClause = filters.length > 0 ? and(...filters) : undefined;
 
-    const result = await this.db
-      .with(testEntitiesFiltered)
+    const partitionBy =
+      params.uniqueness === "overall"
+        ? sqlColumns(
+            testEntities.entityType,
+            testEntities.externalParametersHash,
+            testEntities.testCaseId,
+            testEntities.parametersHash,
+          )
+        : sqlColumns(
+            testEntities.entityType,
+            testEntities.testCaseId,
+            testEntities.parametersHash,
+          );
+
+    const ranked = this.db.$with("test_entities_filtered").as(
+      this.db
+        .select({
+          entityType: testEntities.entityType,
+          statusId: testEntities.statusId,
+          repeatCounter:
+            params.uniqueness === "none"
+              ? sql<number>`1`.as("repeat_counter")
+              : sql<number>`ROW_NUMBER() over (partition by ${partitionBy} order by ${desc(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
+                  "repeat_counter",
+                ),
+        })
+        .from(testEntities)
+        .where(whereClause),
+    );
+
+    return await this.db
+      .with(ranked)
       .select({
-        entityType: testEntitiesFiltered.entityType,
+        entityType: ranked.entityType,
         statusGroupId: testStatuses.groupId,
-        statusId: testEntitiesFiltered.statusId,
+        statusId: ranked.statusId,
         count: count(),
       })
-      .from(testEntitiesFiltered)
-      .leftJoin(
-        testStatuses,
-        eq(testEntitiesFiltered.statusId, testStatuses.id),
-      )
-      .groupBy(
-        testEntitiesFiltered.entityType,
-        testStatuses.groupId,
-        testEntitiesFiltered.statusId,
-      )
+      .from(ranked)
+      .leftJoin(testStatuses, eq(ranked.statusId, testStatuses.id))
+      .where(eq(ranked.repeatCounter, 1))
+      .groupBy(ranked.entityType, testStatuses.groupId, ranked.statusId)
       .execute();
-
-    return result;
   }
 
   /**
@@ -991,77 +1010,6 @@ const buildTestEntityFilters = (
   return filters;
 };
 
-const distinctFilterTestEntities = (
-  db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
-  launchId: string | undefined,
-) => {
-  const testEntitiesWithDuplicationCounter = db
-    .$with("test_entities_with_duplication_counter")
-    .as(
-      db
-        .select({
-          launchId: testEntities.launchId,
-          id: testEntities.id,
-          name: testEntities.name,
-          startedTimestamp: testEntities.startedTimestamp,
-          finishedTimestamp: testEntities.finishedTimestamp,
-          entityType: testEntities.entityType,
-          statusId: testEntities.statusId,
-          testCaseId: testEntities.testCaseId,
-          parametersHash: testEntities.parametersHash,
-          externalParametersHash: testEntities.externalParametersHash,
-          repeatCounter: sql`ROW_NUMBER() over (partition by ${sqlColumns(
-            testEntities.entityType,
-            testEntities.externalParametersHash,
-            testEntities.testCaseId,
-            testEntities.parametersHash,
-          )} order by ${desc(testEntities.finishedTimestamp)}, ${desc(testEntities.id)})`.as(
-            "repeat_counter",
-          ),
-        })
-        .from(testEntities)
-        .innerJoin(launches, eq(testEntities.launchId, launches.id))
-        .where(
-          launchId == undefined
-            ? undefined
-            : eq(testEntities.launchId, launchId),
-        ),
-    );
-
-  return db
-    .with(testEntitiesWithDuplicationCounter)
-    .select()
-    .from(testEntitiesWithDuplicationCounter)
-    .where(eq(testEntitiesWithDuplicationCounter.repeatCounter, 1));
-};
-
-const filterTestEntities = (
-  db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>,
-  launchId: string | undefined,
-) => {
-  return (
-    db
-      .select({
-        launchId: testEntities.launchId,
-        id: testEntities.id,
-        name: testEntities.name,
-        startedTimestamp: testEntities.startedTimestamp,
-        finishedTimestamp: testEntities.finishedTimestamp,
-        entityType: testEntities.entityType,
-        statusId: testEntities.statusId,
-        testCaseId: testEntities.testCaseId,
-        parametersHash: testEntities.parametersHash,
-        externalParametersHash: testEntities.externalParametersHash,
-      })
-      .from(testEntities)
-      //TODO: don't need join if reportId is not defined
-      .innerJoin(launches, eq(testEntities.launchId, launches.id))
-      .where(
-        launchId == undefined ? undefined : eq(testEntities.launchId, launchId),
-      )
-  );
-};
-
 export type CreateTestArguments = {
   id: string;
   launchId: string;
@@ -1339,7 +1287,9 @@ type TestEntityRow = {
 
 type CountsByStatusesFilter = {
   launchId?: string;
-  distinct: boolean;
+  entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+  attr?: Attribute[];
+  uniqueness: TestUniqueness;
 };
 
 const rowToEntitty = (row: TestEntityRow, attributes: Attribute[] = []) => {

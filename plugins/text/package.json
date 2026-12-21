@@ -1,0 +1,29 @@
+{
+  "name": "@total-report/plugin-text",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Default plugin: Markdown text dashboard widget.",
+  "engines": {
+    "node": ">=26",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "clean": "rimraf dist release",
+    "build": "tsc --noEmit -p tsconfig.json && total-report-widget-plugin build"
+  },
+  "dependencies": {
+    "@total-report/widget-plugin-api": "workspace:*",
+    "react": "19.3.1",
+    "react-markdown": "10.1.0",
+    "rehype-sanitize": "6.0.0",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@total-report/widget-plugin-build": "workspace:*",
+    "@total-report/typescript-config": "workspace:*",
+    "@types/react": "19.3.3",
+    "rimraf": "6.1.4",
+    "typescript": "5.9.3"
+  }
+}

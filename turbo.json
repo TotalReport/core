@@ -8,21 +8,45 @@
       "dependsOn": ["^build"],
       "outputs": ["dist"]
     },
+    "@total-report/plugin-text#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "release/**"]
+    },
+    "@total-report/plugin-unique-test-status-counts#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "release/**"]
+    },
     "//#dev:setup": {
-      "passThroughEnv": ["ProgramW6432"], // on Windows docker build doesn't work without this   
+      "passThroughEnv": ["ProgramW6432"], // on Windows docker build doesn't work without this
       "cache": false
     },
     "@total-report/core-schema-migrator#dev": {
       "persistent": false,
       "cache": false,
       "dependsOn": ["//#dev:setup"],
-      "env": ["DB_URL"]
+      "env": ["DB_URL", "WIDGET_WORKER_DB_PASSWORD"]
+    },
+    "@total-report/widget-worker#dev": {
+      "persistent": true,
+      "cache": false,
+      "dependsOn": ["//#dev:setup", "@total-report/core-schema-migrator#dev"],
+      "passThroughEnv": ["ProgramW6432"], // on Windows docker build doesn't work without this
+      "env": ["DB_PORT", "DB_NAME", "WIDGET_WORKER_DB_PASSWORD"]
     },
     "dev": {
       "persistent": true,
       "cache": false,
       "dependsOn": ["//#dev:setup", "@total-report/core-schema-migrator#dev"],
-      "env": ["DB_URL", "DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME", "CORE_SERVICE_PORT", "CORE_SERVICE_PORT"]
+      "env": [
+        "DB_URL",
+        "DB_HOST",
+        "DB_PORT",
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_NAME",
+        "CORE_SERVICE_PORT",
+        "PLUGINS_CACHE_DIR"
+      ]
     },
     "//#dockerize:core-schema-migrator": {
       "inputs": [
@@ -30,12 +54,14 @@
         "./apps/core-schema-migrator/src/**/*",
         "./apps/core-schema-migrator/package.json",
         "./apps/core-schema-migrator/tsconfig.json",
+        "./packages/core-schema/src/**/*",
+        "./packages/core-schema/package.json",
         "./Dockerfile"
       ],
       "outputs": ["./apps/core-schema-migrator/dist/**/*"],
       "passThroughEnv": ["ProgramW6432"] // on Windows docker build doesn't work without this
     },
-    "//#dockerize:core-service": {      
+    "//#dockerize:core-service": {
       "inputs": [
         "./apps/core-service/src/**/*",
         "./apps/core-service/package.json",
@@ -43,22 +69,56 @@
         "./packages/core-contract/src/**/*",
         "./packages/core-contract/package.json",
         "./packages/core-contract/tsconfig.json",
+        "./packages/core-schema/src/**/*",
+        "./packages/core-schema/package.json",
         "./Dockerfile"
       ],
       "outputs": ["./apps/core-service/dist/**/*"],
       "passThroughEnv": ["ProgramW6432"] // on Windows docker build doesn't work without this
     },
+    "//#dockerize:widget-worker": {
+      "inputs": [
+        "./apps/widget-worker/src/**/*",
+        "./apps/widget-worker/package.json",
+        "./apps/widget-worker/tsconfig.json",
+        "./packages/widget-plugin-api/src/**/*",
+        "./packages/widget-plugin-api/package.json",
+        "./packages/widget-plugin-build/src/**/*",
+        "./packages/widget-plugin-build/package.json",
+        "./plugins/text/plugin.json",
+        "./plugins/text/package.json",
+        "./plugins/text/src/**/*",
+        "./plugins/unique-test-status-counts/plugin.json",
+        "./plugins/unique-test-status-counts/package.json",
+        "./plugins/unique-test-status-counts/src/**/*",
+        "./Dockerfile"
+      ],
+      "outputs": [],
+      "passThroughEnv": ["ProgramW6432"] // on Windows docker build doesn't work without this
+    },
     "//#dockerize": {
       "dependsOn": [
         "//#dockerize:core-schema-migrator",
-        "//#dockerize:core-service"
+        "//#dockerize:core-service",
+        "//#dockerize:widget-worker"
       ]
     },
     "@total-report/test#test": {
-      "dependsOn": ["//#dockerize", "@total-report/core-service#build"],
+      "dependsOn": [
+        "//#dockerize",
+        "@total-report/core-service#build",
+        "@total-report/core-entities-generator#build"
+      ],
       "passThroughEnv": ["ProgramW6432"], // on Windows docker build doesn't work without this
-      "env": ["DB_URL", "DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME", "CORE_SERVICE_PORT"]
-
+      "env": [
+        "DB_URL",
+        "DB_HOST",
+        "DB_PORT",
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_NAME",
+        "CORE_SERVICE_PORT"
+      ]
     },
     "//#test": {
       "dependsOn": ["@total-report/test#test"]
