@@ -1,70 +1,76 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { useState } from 'react';
 import { fn } from 'storybook/test';
+import { Button } from '@/components/ui/button.js';
 import { withSize } from '@/storybook/decorators/index.js';
+import { listFilterItems, staticOptions } from './filter-items.jsx';
+import type { ListFilterItem } from './list-filter-types.js';
 import {
-  AttributesFilterEditor,
-  TitleContainsFilterEditor,
-} from './common-filter-editors.jsx';
-import { FilterSummaryCard } from './filter-summary-card.jsx';
-import type {
-  AttrCapableFilters,
-  ListFilterItem,
-} from './list-filter-types.js';
-import { ListFiltersChrome } from './list-filters-chrome.jsx';
+  ListFiltersChrome,
+  type ListFiltersChromeProps,
+} from './list-filters-chrome.jsx';
 
-type DemoFilters = AttrCapableFilters & { 'name~cnt'?: string };
+type DemoFilters = {
+  'name~cnt'?: string;
+  statusIds?: string[];
+  attr?: string[];
+  severity?: string;
+  testCaseId?: string;
+};
+
+const items = listFilterItems<DemoFilters>({ group: 'Test' });
 
 const demoFilterItems: ListFilterItem<DemoFilters>[] = [
-  {
-    id: 'title',
-    isFilterActive: filters => Boolean(filters?.['name~cnt']),
-    chipLabel: filters => `Name: ${filters['name~cnt']}`,
-    clear: filters => ({ ...filters, 'name~cnt': undefined }),
-    view: (filters, open) => (
-      <FilterSummaryCard
-        label="Title"
-        value={filters['name~cnt']}
-        placeholder="Filter by name"
-        onClick={open}
-      />
-    ),
-    editor: (filters, apply, close) => (
-      <TitleContainsFilterEditor value={filters} apply={apply} close={close} />
-    ),
-  },
-  {
-    id: 'attributes',
-    isFilterActive: filters => (filters?.attr?.length ?? 0) > 0,
-    chipLabel: filters => `Attrs: ${filters.attr?.join(', ')}`,
-    clear: filters => ({ ...filters, attr: undefined }),
-    view: (filters, open) => (
-      <FilterSummaryCard
-        label="Attributes"
-        value={filters.attr?.join(', ')}
-        placeholder="Filter by key=value"
-        onClick={open}
-      />
-    ),
-    editor: (filters, apply, close) => (
-      <AttributesFilterEditor value={filters} apply={apply} close={close} />
-    ),
-  },
+  items.search({ field: 'name~cnt' }),
+  items.options({
+    field: 'statusIds',
+    label: 'Status',
+    useOptions: staticOptions([
+      { id: 'PS', label: 'Passed', color: '#16a34a' },
+      { id: 'FL', label: 'Failed', color: '#dc2626' },
+      { id: 'PW', label: 'Passed with warning', color: '#ca8a04' },
+    ]),
+  }),
+  items.attributes({ field: 'attr' }),
+  items.select({
+    field: 'severity',
+    label: 'Severity',
+    options: [
+      { id: 'blocker', label: 'Blocker' },
+      { id: 'minor', label: 'Minor' },
+    ],
+  }),
+  items.text({ field: 'testCaseId', label: 'Correlation ID' }),
 ];
+
+function StatefulChrome(props: ListFiltersChromeProps<DemoFilters>) {
+  const [filters, setFilters] = useState(props.filters);
+  return (
+    <ListFiltersChrome
+      {...props}
+      filters={filters}
+      onFiltersChange={next => {
+        setFilters(next);
+        props.onFiltersChange(next);
+      }}
+    />
+  );
+}
 
 const meta = {
   title: 'Host/Filters/ListFiltersChrome',
   component: ListFiltersChrome<DemoFilters>,
+  render: args => <StatefulChrome {...args} />,
   decorators: [
     withSize({
-      width: 600,
+      width: 720,
       height: 400,
       className: 'flex flex-col rounded-md border',
     }),
   ],
   parameters: { layout: 'padded' },
   args: {
-    title: 'Launches',
-    sheetDescription: 'Narrow the list by title or attributes.',
+    title: 'Tests',
     filters: {},
     filterItems: demoFilterItems,
     onFiltersChange: fn(),
@@ -79,8 +85,20 @@ type Story = StoryObj<typeof meta>;
 
 export const NoFilters: Story = {};
 
-export const WithActiveChips: Story = {
+/** Name search, filter chips, and the Add filter dropdown. */
+export const WithFilterChips: Story = {
   args: {
-    filters: { 'name~cnt': 'checkout', attr: ['env=ci', 'smoke'] },
+    filters: {
+      'name~cnt': 'checkout',
+      statusIds: ['FL'],
+      attr: ['env=ci', 'smoke'],
+    },
+  },
+};
+
+export const WithActions: Story = {
+  args: {
+    title: 'Dashboards',
+    actions: <Button size="sm">Create</Button>,
   },
 };

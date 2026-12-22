@@ -1,11 +1,14 @@
-import { IssuesList } from '@/containers/issues/issues-list.jsx';
+import {
+  IssuesList,
+  type IssuesListFilters,
+} from '@/containers/issues/issues-list.jsx';
 import { useUrlParams } from '@/hooks/url/use-url-params.jsx';
-import { ISSUE_SEVERITIES, type IssueSeverity } from '@/lib/issues.js';
+import { asIssueSeverity } from '@/lib/issues.js';
 
 export const title = 'Issues - Total Report';
 
-const isSeverity = (value: string | undefined): value is IssueSeverity =>
-  ISSUE_SEVERITIES.some(severity => severity === value);
+const asClosed = (value: string | undefined): IssuesListFilters['closed'] =>
+  value === 'true' || value === 'false' ? value : undefined;
 
 export default function IssuesPage() {
   const { useParams } = useUrlParams();
@@ -41,30 +44,12 @@ export default function IssuesPage() {
           setPageSize: pageSize => setUrlParams({ pageSize, page: 1 }),
         }}
         filters={{
-          nameContains: urlParams['name~cnt'],
-          closed:
-            urlParams.closed === 'true'
-              ? true
-              : urlParams.closed === 'false'
-                ? false
-                : undefined,
-          severity: isSeverity(urlParams.severity) ? urlParams.severity : undefined,
+          'name~cnt': urlParams['name~cnt'],
+          closed: asClosed(urlParams.closed),
+          severity: asIssueSeverity(urlParams.severity) ?? undefined,
           launchId: urlParams.launchId,
         }}
-        onFiltersChange={filters =>
-          setUrlParams({
-            page: 1,
-            'name~cnt': filters.nameContains,
-            closed:
-              filters.closed === undefined
-                ? undefined
-                : filters.closed
-                  ? 'true'
-                  : 'false',
-            severity: filters.severity,
-            launchId: filters.launchId,
-          })
-        }
+        onFiltersChange={filters => setUrlParams({ page: 1, ...filters })}
       />
     </div>
   );

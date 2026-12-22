@@ -11,12 +11,24 @@ import {
 import { Input } from '@/components/ui/input.js';
 import { EntityListShell } from '@/containers/list/entity-list-shell.jsx';
 import { SelectableListRow } from '@/containers/list/selectable-list-row.jsx';
+import { listFilterItems } from '@/containers/list-filters/filter-items.jsx';
+import type { ListFilterItem } from '@/containers/list-filters/list-filter-types.js';
+import { ListFiltersChrome } from '@/containers/list-filters/list-filters-chrome.jsx';
 import { useFindDashboards } from '@/hooks/api/dashboards/use-find-dashboards.js';
 import {
   useCopyDashboard,
   useCreateDashboard,
   useDeleteDashboard,
 } from '@/hooks/api/dashboards/use-mutation-dashboards.js';
+
+type DashboardsFilters = { titleContains?: string };
+
+const DASHBOARD_FILTERS: ListFilterItem<DashboardsFilters>[] = [
+  listFilterItems<DashboardsFilters>().search({
+    field: 'titleContains',
+    placeholder: 'Search by title…',
+  }),
+];
 
 export function DashboardsList({
   pagination,
@@ -82,24 +94,15 @@ export function DashboardsList({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
-        <h1 className="text-lg font-semibold tracking-tight">Dashboards</h1>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+    <ListFiltersChrome
+      title="Dashboards"
+      filters={{ titleContains }}
+      filterItems={DASHBOARD_FILTERS}
+      onFiltersChange={next => onTitleContainsChange(next.titleContains)}
+      actions={
+        <>
           <Input
-            className="w-48"
-            placeholder="Filter by title"
-            value={titleContains ?? ''}
-            onChange={event =>
-              onTitleContainsChange(
-                event.target.value.trim() === ''
-                  ? undefined
-                  : event.target.value,
-              )
-            }
-          />
-          <Input
-            className="w-56"
+            className="h-8 w-56"
             placeholder="New dashboard title"
             value={draftTitle}
             onChange={event => setDraftTitle(event.target.value)}
@@ -118,9 +121,9 @@ export function DashboardsList({
             <Plus />
             Create
           </Button>
-        </div>
-      </div>
-
+        </>
+      }
+    >
       <EntityListShell
         isPending={query.isPending}
         isError={query.isError}
@@ -184,6 +187,6 @@ export function DashboardsList({
           ))}
         </div>
       </EntityListShell>
-    </div>
+    </ListFiltersChrome>
   );
 }

@@ -19,7 +19,6 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
   return (
     <TestEntityFiltersChrome
       title="Tests"
-      sheetDescription="Narrow the tests list by uniqueness, correlation, title, launch, issue, type, or attributes."
       includeIssue
       filters={filters}
       onFiltersChange={next => onFiltersChange({ ...filters, ...next })}
@@ -27,7 +26,6 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
         value: filters.uniqueness,
         onChange: uniqueness => onFiltersChange({ ...filters, uniqueness }),
         allowNone: true,
-        defaultValue: 'none',
       }}
     >
       <TestsList

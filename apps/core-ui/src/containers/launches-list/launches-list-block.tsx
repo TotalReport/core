@@ -1,56 +1,15 @@
-import {
-  AttributesFilterEditor,
-  TitleContainsFilterEditor,
-} from '@/containers/list-filters/common-filter-editors.jsx';
-import { FilterSummaryCard } from '@/containers/list-filters/filter-summary-card.jsx';
+import { listFilterItems } from '@/containers/list-filters/filter-items.jsx';
 import type { ListFilterItem } from '@/containers/list-filters/list-filter-types.js';
 import { ListFiltersChrome } from '@/containers/list-filters/list-filters-chrome.jsx';
 import { appendAttrFilter } from '@/lib/attr.js';
 import type { LaunchesUrlFilters } from '@/types/launches-url-params.js';
 import LaunchesList from './launches-list.jsx';
 
+const items = listFilterItems<LaunchesUrlFilters>();
+
 const LAUNCH_FILTERS: ListFilterItem<LaunchesUrlFilters>[] = [
-  {
-    id: 'title',
-    isFilterActive: urlParams =>
-      urlParams?.['name~cnt'] !== undefined && urlParams?.['name~cnt'] !== '',
-    chipLabel: filters => `Name: ${filters['name~cnt']}`,
-    clear: filters => ({ ...filters, 'name~cnt': undefined }),
-    view: (value, open) => (
-      <FilterSummaryCard
-        label="Name"
-        value={value?.['name~cnt']}
-        placeholder="Filter launches by name"
-        onClick={open}
-      />
-    ),
-    editor: (value, apply, close) => (
-      <TitleContainsFilterEditor value={value} apply={apply} close={close} />
-    ),
-  },
-  {
-    id: 'attributes',
-    isFilterActive: urlParams =>
-      urlParams?.attr !== undefined && urlParams.attr.length > 0,
-    chipLabel: filters => `Attrs: ${filters.attr?.join(', ')}`,
-    clear: filters => ({ ...filters, attr: undefined }),
-    view: (value, open) => (
-      <FilterSummaryCard
-        label="Attributes"
-        value={value?.attr?.join(', ')}
-        placeholder="Filter launches by key=value"
-        onClick={open}
-      />
-    ),
-    editor: (value, apply, close) => (
-      <AttributesFilterEditor
-        value={value}
-        apply={apply}
-        close={close}
-        placeholder={'env=prod\nnightly'}
-      />
-    ),
-  },
+  items.search({ field: 'name~cnt', placeholder: 'Search by launch name…' }),
+  items.attributes({ field: 'attr' }),
 ];
 
 export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
@@ -62,7 +21,6 @@ export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({
   return (
     <ListFiltersChrome
       title="Launches"
-      sheetDescription="Narrow the launches list by name or attributes."
       filters={filters}
       filterItems={LAUNCH_FILTERS}
       onFiltersChange={next => onFiltersChange(next)}

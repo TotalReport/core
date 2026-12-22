@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { withQueryClient } from '@/storybook/decorators/index.js';
+import { withQueryClient, withRouter } from '@/storybook/decorators/index.js';
 import { apiMock } from '@/storybook/mocks/api-mock.js';
 import { IssuesList } from './issues-list.jsx';
 
@@ -30,7 +30,7 @@ const empty = {
 const meta = {
   title: 'Containers/Issues/List',
   component: IssuesList,
-  decorators: [withQueryClient()],
+  decorators: [withRouter(), withQueryClient()],
   args: {
     filters: {},
     pagination: {

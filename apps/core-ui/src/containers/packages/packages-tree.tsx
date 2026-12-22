@@ -37,7 +37,6 @@ export function PackagesTree({ filters, onFiltersChange }: PackagesTreeProps) {
   return (
     <TestEntityFiltersChrome
       title="Packages"
-      sheetDescription="Narrow packages by uniqueness, test case, name, launch, type, or attributes."
       filters={filters}
       onFiltersChange={next => onFiltersChange({ ...filters, ...next })}
       uniqueness={{
@@ -48,7 +47,6 @@ export function PackagesTree({ filters, onFiltersChange }: PackagesTreeProps) {
             uniqueness: uniqueness === 'none' ? 'params' : uniqueness,
           }),
         allowNone: false,
-        defaultValue: 'params',
       }}
     >
       <div className="min-h-0 flex-1 overflow-auto">
