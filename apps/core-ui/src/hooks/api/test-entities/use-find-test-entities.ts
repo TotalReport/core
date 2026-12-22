@@ -35,6 +35,7 @@ export type FindTestEntitiesParams = {
     uniqueness?: TestUniqueness;
     'name~cnt'?: string;
     attr?: string[];
+    launchAttr?: string[];
     launchId?: string;
     issueId?: string;
     testCaseId?: string;

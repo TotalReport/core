@@ -9,6 +9,7 @@ export type TestEntityFilterQueryFields = {
   statusIds?: string[];
   'name~cnt'?: string;
   attr?: string[];
+  launchAttr?: string[];
 };
 
 export function testEntityFilterQueryParts(
@@ -22,6 +23,7 @@ export function testEntityFilterQueryParts(
       filters.statusIds,
       filters['name~cnt'],
       filters.attr,
+      filters.launchAttr,
     ] as const,
     query: {
       launchId: filters.launchId,
@@ -30,6 +32,7 @@ export function testEntityFilterQueryParts(
       statusIds: filters.statusIds,
       'name~cnt': filters['name~cnt'],
       attr: filters.attr,
+      launchAttr: filters.launchAttr,
     },
   };
 }

@@ -1,5 +1,5 @@
-import { PackagesTree } from '@/containers/packages/packages-tree.jsx';
 import type { BehaviorsTreeUniqueness } from '@/containers/list-filters/test-entity-filters.jsx';
+import { PackagesTree } from '@/containers/packages/packages-tree.jsx';
 import { useUrlParams } from '@/hooks/url/use-url-params.jsx';
 import { fromAttrQuery, toAttrQuery } from '@/lib/attr.js';
 
@@ -9,6 +9,7 @@ type CodeUrlParams = {
   uniqueness?: string;
   'name~cnt'?: string;
   attr?: string;
+  launchAttr?: string;
   launchId?: string;
   testCaseId?: string;
   entityTypes?: string;
@@ -26,6 +27,7 @@ function CodePageContent() {
     uniqueness: { defaultValue: 'params' },
     'name~cnt': { defaultValue: undefined },
     attr: { defaultValue: undefined },
+    launchAttr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
     testCaseId: { defaultValue: undefined },
     entityTypes: { defaultValue: undefined },
@@ -38,6 +40,7 @@ function CodePageContent() {
     uniqueness,
     'name~cnt': urlParams['name~cnt'],
     attr: toAttrQuery(urlParams.attr),
+    launchAttr: toAttrQuery(urlParams.launchAttr),
     launchId: urlParams.launchId,
     testCaseId: urlParams.testCaseId,
     entityTypes: urlParams.entityTypes
@@ -69,6 +72,7 @@ function CodePageContent() {
                 ? next.statusIds.join(',')
                 : undefined,
             attr: fromAttrQuery(next.attr),
+            launchAttr: fromAttrQuery(next.launchAttr),
           });
         }}
       />

@@ -3,6 +3,7 @@ export type TestsUrlParams = {
   pageSize: number;
   'name~cnt': string | undefined;
   attr: string | undefined;
+  launchAttr: string | undefined;
   launchId: string | undefined;
   issueId?: string;
   testCaseId: string | undefined;
@@ -27,6 +28,7 @@ export type TestsUrlFilters = Omit<
   | 'entityTypes'
   | 'statusIds'
   | 'attr'
+  | 'launchAttr'
   | 'testCaseId'
   | 'parametersHash'
   | 'externalParametersHash'
@@ -34,6 +36,7 @@ export type TestsUrlFilters = Omit<
   entityTypes?: ('beforeTest' | 'test' | 'afterTest')[] | undefined;
   statusIds?: string[] | undefined;
   attr?: string[];
+  launchAttr?: string[];
   testCaseId?: string | undefined;
   parametersHash?: string | undefined;
   externalParametersHash?: string | undefined;

@@ -33,6 +33,7 @@ export type FindPackagesParams = {
     uniqueness?: BehaviorsTreeUniqueness;
     'name~cnt'?: string;
     attr?: string[];
+    launchAttr?: string[];
     launchId?: string;
     testCaseId?: string;
     entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];

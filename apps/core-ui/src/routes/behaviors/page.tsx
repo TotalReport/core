@@ -9,6 +9,7 @@ type BusinessUrlParams = {
   uniqueness?: string;
   'name~cnt'?: string;
   attr?: string;
+  launchAttr?: string;
   launchId?: string;
   testCaseId?: string;
   entityTypes?: string;
@@ -26,6 +27,7 @@ function BusinessPageContent() {
     uniqueness: { defaultValue: 'params' },
     'name~cnt': { defaultValue: undefined },
     attr: { defaultValue: undefined },
+    launchAttr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
     testCaseId: { defaultValue: undefined },
     entityTypes: { defaultValue: undefined },
@@ -38,6 +40,7 @@ function BusinessPageContent() {
     uniqueness,
     'name~cnt': urlParams['name~cnt'],
     attr: toAttrQuery(urlParams.attr),
+    launchAttr: toAttrQuery(urlParams.launchAttr),
     launchId: urlParams.launchId,
     testCaseId: urlParams.testCaseId,
     entityTypes: urlParams.entityTypes
@@ -69,6 +72,7 @@ function BusinessPageContent() {
                 ? next.statusIds.join(',')
                 : undefined,
             attr: fromAttrQuery(next.attr),
+            launchAttr: fromAttrQuery(next.launchAttr),
           });
         }}
       />

@@ -52,12 +52,16 @@ const items = listFilterItems<TestsUrlFilters>({ group: 'Test' });
 
 /**
  * Launch filters narrow by the launch a test belongs to; test filters narrow
- * the tests themselves. Launch name and launch attributes would join `launch`
- * in the Launch group.
+ * the tests themselves.
  */
 const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
   items.search({ field: 'name~cnt', placeholder: 'Search by test name…' }),
   items.launch({ field: 'launchId' }),
+  items.attributes({
+    field: 'launchAttr',
+    label: 'Launch attributes',
+    group: 'Launch',
+  }),
   items.options({
     field: 'statusIds',
     label: 'Status',

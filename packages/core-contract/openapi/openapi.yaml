@@ -698,6 +698,16 @@ paths:
               - type: array
                 items:
                   type: string
+        - name: launchAttr
+          in: query
+          description: Filter by attributes of the launch the test entity belongs to. Use `key=value` or a
+            bare `value` (tag analog). Repeated values are AND-ed.
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
         - name: entityTypes
           in: query
           schema:
@@ -929,6 +939,16 @@ paths:
               - type: array
                 items:
                   type: string
+        - name: launchAttr
+          in: query
+          description: Filter by attributes of the launch the test entity belongs to. Use `key=value` or a
+            bare `value` (tag analog). Repeated values are AND-ed.
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
         - name: entityTypes
           in: query
           schema:
@@ -1103,6 +1123,16 @@ paths:
           in: query
           description: Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values
             are AND-ed.
+          schema:
+            oneOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+        - name: launchAttr
+          in: query
+          description: Filter by attributes of the launch the test entity belongs to. Use `key=value` or a
+            bare `value` (tag analog). Repeated values are AND-ed.
           schema:
             oneOf:
               - type: string

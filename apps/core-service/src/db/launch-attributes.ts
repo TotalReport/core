@@ -1,6 +1,7 @@
 import { launchAttributes, launches } from "@total-report/core-schema/schema";
 import { and, eq, exists, inArray } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import {
   Attribute,
@@ -70,14 +71,15 @@ export class LaunchAttributesDAO {
     return grouped;
   }
 
-  exists(attribute: Attribute) {
+  /** `launchId` is the outer query's launch id column (e.g. a test's launch). */
+  exists(attribute: Attribute, launchId: AnyPgColumn = launches.id) {
     return exists(
       this.db
         .select({ id: launchAttributes.id })
         .from(launchAttributes)
         .where(
           and(
-            eq(launchAttributes.launchId, launches.id),
+            eq(launchAttributes.launchId, launchId),
             eq(launchAttributes.key, toDbKey(attribute.key)),
             eq(launchAttributes.value, attribute.value),
           ),

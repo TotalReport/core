@@ -612,6 +612,10 @@ export const zFindTestsQuery = z.object({
         z.string(),
         z.array(z.string())
     ]).optional(),
+    launchAttr: z.union([
+        z.string(),
+        z.array(z.string())
+    ]).optional(),
     entityTypes: z.array(z.enum([
         'beforeTest',
         'test',
@@ -756,6 +760,10 @@ export const zFindBehaviorsQuery = z.object({
         z.string(),
         z.array(z.string())
     ]).optional(),
+    launchAttr: z.union([
+        z.string(),
+        z.array(z.string())
+    ]).optional(),
     entityTypes: z.array(z.enum([
         'beforeTest',
         'test',
@@ -804,6 +812,10 @@ export const zFindBehaviorsResponse = z.object({
 export const zFindPackagesQuery = z.object({
     'name~cnt': z.string().optional(),
     attr: z.union([
+        z.string(),
+        z.array(z.string())
+    ]).optional(),
+    launchAttr: z.union([
         z.string(),
         z.array(z.string())
     ]).optional(),

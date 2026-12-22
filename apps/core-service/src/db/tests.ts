@@ -46,6 +46,7 @@ import {
 } from "../validations/validations.js";
 import { Attribute } from "./attributes.js";
 import { db as defaultDB } from "./setup.js";
+import { LaunchAttributesDAO } from "./launch-attributes.js";
 import { TestAttributesDAO } from "./test-attributes.js";
 
 /**
@@ -254,61 +255,7 @@ export class TestsDAO {
     pagination: PaginationParams,
   ): Promise<Paginated<TestEntity>> {
     return await this.db.transaction(async (tx) => {
-      //TODO rewrite this mess fully to something more readable
-      const filters: SQLWrapper[] = [];
-
-      if (search.launchId !== undefined) {
-        filters.push(eq(testEntities.launchId, search.launchId));
-      }
-
-      if (search.issueId !== undefined) {
-        filters.push(
-          exists(
-            tx
-              .select({ id: testIssues.id })
-              .from(testIssues)
-              .where(
-                and(
-                  eq(testIssues.testId, testEntities.id),
-                  eq(testIssues.issueId, search.issueId),
-                ),
-              ),
-          ),
-        );
-      }
-
-      if (search.testCaseId !== undefined) {
-        filters.push(eq(testEntities.testCaseId, search.testCaseId));
-      }
-
-      if (search.parametersHash !== undefined) {
-        filters.push(eq(testEntities.parametersHash, search.parametersHash));
-      }
-
-      if (search.statusIds !== undefined) {
-        filters.push(inArray(testEntities.statusId, search.statusIds));
-      }
-
-      if (search.externalParametersHash !== undefined) {
-        filters.push(
-          eq(testEntities.externalParametersHash, search.externalParametersHash),
-        );
-      }
-
-      if (search.entityTypes !== undefined) {
-        filters.push(inArray(testEntities.entityType, search.entityTypes));
-      }
-
-      if (search.titleContains !== undefined) {
-        const escapedTitle = search.titleContains
-          .replace(/%/g, "\\%")
-          .replace(/_/g, "\\_");
-        filters.push(ilike(testEntities.name, `%${escapedTitle}%`));
-      }
-
-      for (const attribute of search.attr ?? []) {
-        filters.push(new TestAttributesDAO(tx).exists(attribute));
-      }
+      const filters = buildTestEntityFilters(tx, search);
 
       const uniqueness: TestUniqueness = search.uniqueness ?? "none";
       const partitionBy =
@@ -974,6 +921,28 @@ const buildTestEntityFilters = (
     filters.push(eq(testEntities.launchId, search.launchId));
   }
 
+  for (const attribute of search.launchAttr ?? []) {
+    filters.push(
+      new LaunchAttributesDAO(tx).exists(attribute, testEntities.launchId),
+    );
+  }
+
+  if (search.issueId !== undefined) {
+    filters.push(
+      exists(
+        tx
+          .select({ id: testIssues.id })
+          .from(testIssues)
+          .where(
+            and(
+              eq(testIssues.testId, testEntities.id),
+              eq(testIssues.issueId, search.issueId),
+            ),
+          ),
+      ),
+    );
+  }
+
   if (search.testCaseId !== undefined) {
     filters.push(eq(testEntities.testCaseId, search.testCaseId));
   }
@@ -1251,6 +1220,8 @@ export type TestEntitySearch = {
   uniqueness?: TestUniqueness;
   titleContains?: string;
   attr?: Attribute[];
+  /** Attributes of the launch the test entity belongs to. */
+  launchAttr?: Attribute[];
 };
 
 type TestEntityRow = {

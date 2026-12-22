@@ -28,6 +28,7 @@ function TestsPageContent() {
     uniqueness: { defaultValue: 'none' },
     'name~cnt': { defaultValue: undefined },
     attr: { defaultValue: undefined },
+    launchAttr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
     issueId: { defaultValue: undefined },
     testCaseId: { defaultValue: undefined },
@@ -47,6 +48,7 @@ function TestsPageContent() {
     uniqueness,
     'name~cnt': urlParams['name~cnt'],
     attr: toAttrQuery(urlParams.attr),
+    launchAttr: toAttrQuery(urlParams.launchAttr),
     launchId: urlParams.launchId,
     issueId: urlParams.issueId,
     testCaseId: urlParams.testCaseId,
@@ -98,6 +100,7 @@ function TestsPageContent() {
                 ? next.statusIds.join(',')
                 : undefined,
             attr: fromAttrQuery(next.attr),
+            launchAttr: fromAttrQuery(next.launchAttr),
             page: 1,
           });
         }}

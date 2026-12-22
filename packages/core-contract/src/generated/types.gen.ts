@@ -848,6 +848,10 @@ export type FindTestsData = {
          * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
         attr?: string | Array<string>;
+        /**
+         * Filter by attributes of the launch the test entity belongs to. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
+         */
+        launchAttr?: string | Array<string>;
         entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
         /**
          * The launch ID the tests belong to.
@@ -1077,6 +1081,10 @@ export type FindBehaviorsData = {
          * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
         attr?: string | Array<string>;
+        /**
+         * Filter by attributes of the launch the test entity belongs to. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
+         */
+        launchAttr?: string | Array<string>;
         entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
         /**
          * The launch ID the tests belong to.
@@ -1173,6 +1181,10 @@ export type FindPackagesData = {
          * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
         attr?: string | Array<string>;
+        /**
+         * Filter by attributes of the launch the test entity belongs to. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
+         */
+        launchAttr?: string | Array<string>;
         entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
         /**
          * The launch ID the tests belong to.
