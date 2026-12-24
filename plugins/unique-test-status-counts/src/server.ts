@@ -41,8 +41,9 @@ const queryUniqueTestStatusCounts = async (
     clauses.push(
       `EXISTS (
         SELECT 1
-        FROM report.test_entity_attributes a
-        WHERE a.test_id = te.id
+        FROM report.test_entity_attributes ta
+        JOIN report.attributes a ON a.id = ta.attribute_id
+        WHERE ta.test_id = te.id
           AND a.key = $${keyIdx}
           AND a.value = $${valIdx}
       )`,

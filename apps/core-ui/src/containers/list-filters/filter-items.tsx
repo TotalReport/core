@@ -1,3 +1,4 @@
+import type { AttributeEntity } from '@/hooks/api/attributes/use-attribute-suggestions.js';
 import {
   AttributeTokensEditor,
   type FilterOption,
@@ -162,10 +163,13 @@ export function listFilterItems<TFilters>({ group }: { group?: string } = {}) {
     /** Attribute tokens (`key=value` or a bare tag). */
     attributes: ({
       field,
+      entity,
       label = 'Attributes',
       group: attributesGroup,
     }: Partial<ChipConfig> & {
       field: FieldOf<TFilters, string[]>;
+      /** Entity whose attributes are suggested while typing. */
+      entity?: AttributeEntity;
     }): ChipFilterItem<TFilters> => ({
       ...chip(field, { label, group: attributesGroup }),
       summary: filters => (filters[field] as string[]).join(', '),
@@ -173,6 +177,7 @@ export function listFilterItems<TFilters>({ group }: { group?: string } = {}) {
         <AttributeTokensEditor
           tokens={filters[field] as string[] | undefined}
           onChange={value => apply(set(filters, field, value))}
+          entity={entity}
         />
       ),
     }),

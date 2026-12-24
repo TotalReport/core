@@ -250,6 +250,29 @@ paths:
                 required:
                   - count
       operationId: findLaunchesCount
+  /v1/launches/attributes/keys:
+    get:
+      summary: Find distinct attribute keys used by launches.
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/AttributeSuggestionSearch"
+        - $ref: "#/components/parameters/AttributeSuggestionLimit"
+      responses:
+        "200":
+          $ref: "#/components/responses/AttributeSuggestions"
+      operationId: findLaunchAttributeKeys
+  /v1/launches/attributes/values:
+    get:
+      summary: Find distinct attribute values used by launches for a key (or keyless tags).
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/AttributeSuggestionKey"
+        - $ref: "#/components/parameters/AttributeSuggestionSearch"
+        - $ref: "#/components/parameters/AttributeSuggestionLimit"
+      responses:
+        "200":
+          $ref: "#/components/responses/AttributeSuggestions"
+      operationId: findLaunchAttributeValues
   /v1/launches/{id}:
     get:
       summary: Read the launch by ID.
@@ -1412,6 +1435,29 @@ paths:
                 type: object
                 properties: {}
       operationId: findTestEntitiesCountsByStatuses
+  /v1/tests/attributes/keys:
+    get:
+      summary: Find distinct attribute keys used by tests.
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/AttributeSuggestionSearch"
+        - $ref: "#/components/parameters/AttributeSuggestionLimit"
+      responses:
+        "200":
+          $ref: "#/components/responses/AttributeSuggestions"
+      operationId: findTestAttributeKeys
+  /v1/tests/attributes/values:
+    get:
+      summary: Find distinct attribute values used by tests for a key (or keyless tags).
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/AttributeSuggestionKey"
+        - $ref: "#/components/parameters/AttributeSuggestionSearch"
+        - $ref: "#/components/parameters/AttributeSuggestionLimit"
+      responses:
+        "200":
+          $ref: "#/components/responses/AttributeSuggestions"
+      operationId: findTestAttributeValues
   /v1/tests/{id}:
     get:
       summary: Read the test by ID.
@@ -2292,6 +2338,29 @@ paths:
                   - pagination
                   - items
       operationId: findTestArtifacts
+  /v1/test-artifacts/attributes/keys:
+    get:
+      summary: Find distinct attribute keys used by test artifacts.
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/AttributeSuggestionSearch"
+        - $ref: "#/components/parameters/AttributeSuggestionLimit"
+      responses:
+        "200":
+          $ref: "#/components/responses/AttributeSuggestions"
+      operationId: findTestArtifactAttributeKeys
+  /v1/test-artifacts/attributes/values:
+    get:
+      summary: Find distinct attribute values used by test artifacts for a key (or keyless tags).
+      tags: []
+      parameters:
+        - $ref: "#/components/parameters/AttributeSuggestionKey"
+        - $ref: "#/components/parameters/AttributeSuggestionSearch"
+        - $ref: "#/components/parameters/AttributeSuggestionLimit"
+      responses:
+        "200":
+          $ref: "#/components/responses/AttributeSuggestions"
+      operationId: findTestArtifactAttributeValues
   /v1/test-artifacts/{id}:
     get:
       summary: Read a test artifact by id.
@@ -4297,7 +4366,47 @@ components:
         type: string
         maxLength: 48
         pattern: "^[a-z][a-z0-9-]{0,47}$"
+    AttributeSuggestionSearch:
+      name: search
+      in: query
+      description: Case-insensitive prefix. Empty or omitted lists everything.
+      schema:
+        type: string
+        maxLength: 256
+    AttributeSuggestionKey:
+      name: key
+      in: query
+      description: Attribute key whose values to list. Omit for keyless tags.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 256
+    AttributeSuggestionLimit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+  responses:
+    AttributeSuggestions:
+      description: "200"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AttributeSuggestions"
   schemas:
+    AttributeSuggestions:
+      type: object
+      description: Distinct attribute keys or values, sorted alphabetically.
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+      required:
+        - items
     Attribute:
       type: object
       properties:

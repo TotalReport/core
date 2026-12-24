@@ -1,7 +1,12 @@
 import { Check, X } from 'lucide-react';
-import { type KeyboardEvent, type ReactNode, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useId, useState } from 'react';
 import { Button } from '@/components/ui/button.js';
 import { Input } from '@/components/ui/input.js';
+import {
+  type AttributeEntity,
+  useAttributeKeySuggestions,
+  useAttributeValueSuggestions,
+} from '@/hooks/api/attributes/use-attribute-suggestions.js';
 import {
   appendAttrFilter,
   formatAttributeLabel,
@@ -169,17 +174,24 @@ export function SingleOptionEditor({
 
 /**
  * Attribute tokens (`key=value`, or a bare value for a tag). Not tied to a
- * field, so launch and test attribute filters share it.
+ * field, so launch and test attribute filters share it. `entity` enables key
+ * and value suggestions from that entity's attributes.
  */
 export function AttributeTokensEditor({
   tokens,
   onChange,
+  entity,
 }: {
   tokens: string[] | undefined;
   onChange: (tokens: string[] | undefined) => void;
+  entity?: AttributeEntity;
 }) {
   const [key, setKey] = useState('');
   const [value, setValue] = useState('');
+  const keyListId = useId();
+  const valueListId = useId();
+  const keySuggestions = useAttributeKeySuggestions(entity, key);
+  const valueSuggestions = useAttributeValueSuggestions(entity, key, value);
   const current = tokens ?? [];
   const draft = { key: key.trim() || undefined, value: value.trim() };
 
@@ -226,6 +238,8 @@ export function AttributeTokensEditor({
           aria-label="Attribute key"
           className="h-8 text-sm"
           placeholder="Key (optional)"
+          list={entity ? keyListId : undefined}
+          autoComplete="off"
           value={key}
           onChange={e => setKey(e.target.value)}
           onKeyDown={onEnter}
@@ -235,11 +249,19 @@ export function AttributeTokensEditor({
           aria-label="Attribute value"
           className="h-8 text-sm"
           placeholder="Value"
+          list={entity ? valueListId : undefined}
+          autoComplete="off"
           value={value}
           onChange={e => setValue(e.target.value)}
           onKeyDown={onEnter}
         />
       </div>
+      {entity && (
+        <>
+          <SuggestionList id={keyListId} items={keySuggestions} />
+          <SuggestionList id={valueListId} items={valueSuggestions} />
+        </>
+      )}
       <Button
         size="sm"
         className="w-full"
@@ -253,6 +275,16 @@ export function AttributeTokensEditor({
         attribute must match.
       </p>
     </div>
+  );
+}
+
+function SuggestionList({ id, items }: { id: string; items: string[] }) {
+  return (
+    <datalist id={id}>
+      {items.map(item => (
+        <option key={item} value={item} />
+      ))}
+    </datalist>
   );
 }
 

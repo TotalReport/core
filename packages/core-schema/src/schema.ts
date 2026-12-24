@@ -92,9 +92,27 @@ export const launches = core.table("launches", {
 });
 
 /**
- * Custom key=value labels on a launch.
+ * Distinct custom key=value labels, shared by launches, tests, and artifacts.
  * An empty `key` is the tag analog (value-only).
  */
+export const attributes = core.table(
+  "attributes",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    key: varchar("key", { length: 256 }).notNull().default(""),
+    value: varchar("value", { length: 256 }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("attributes_key_value_idx").on(table.key, table.value),
+    index("attributes_lower_key_idx").on(sql`lower(${table.key})`),
+    index("attributes_key_lower_value_idx").on(
+      table.key,
+      sql`lower(${table.value})`,
+    ),
+  ],
+);
+
+/** Attributes on a launch. */
 export const launchAttributes = core.table(
   "launch_attributes",
   {
@@ -102,17 +120,16 @@ export const launchAttributes = core.table(
     launchId: uuid("launch_id")
       .references(() => launches.id, { onDelete: "cascade" })
       .notNull(),
-    key: varchar("key", { length: 256 }).notNull().default(""),
-    value: varchar("value", { length: 256 }).notNull(),
+    attributeId: bigint("attribute_id", { mode: "number" })
+      .references(() => attributes.id, { onDelete: "restrict" })
+      .notNull(),
   },
   (table) => [
-    index("launch_attributes_launch_id_idx").on(table.launchId),
-    index("launch_attributes_key_value_idx").on(table.key, table.value),
     uniqueIndex("launch_attributes_unique_idx").on(
       table.launchId,
-      table.key,
-      table.value,
+      table.attributeId,
     ),
+    index("launch_attributes_attribute_id_idx").on(table.attributeId),
   ],
 );
 
@@ -174,10 +191,7 @@ export const testEntities = core.table(
   ],
 );
 
-/**
- * Custom key=value labels on a test entity.
- * An empty `key` is the tag analog (value-only).
- */
+/** Attributes on a test entity. */
 export const testEntityAttributes = core.table(
   "test_entity_attributes",
   {
@@ -185,17 +199,16 @@ export const testEntityAttributes = core.table(
     testId: uuid("test_id")
       .references(() => testEntities.id, { onDelete: "cascade" })
       .notNull(),
-    key: varchar("key", { length: 256 }).notNull().default(""),
-    value: varchar("value", { length: 256 }).notNull(),
+    attributeId: bigint("attribute_id", { mode: "number" })
+      .references(() => attributes.id, { onDelete: "restrict" })
+      .notNull(),
   },
   (table) => [
-    index("test_entity_attributes_test_id_idx").on(table.testId),
-    index("test_entity_attributes_key_value_idx").on(table.key, table.value),
     uniqueIndex("test_entity_attributes_unique_idx").on(
       table.testId,
-      table.key,
-      table.value,
+      table.attributeId,
     ),
+    index("test_entity_attributes_attribute_id_idx").on(table.attributeId),
   ],
 );
 
@@ -360,10 +373,7 @@ export const testArtifacts = core.table(
   ],
 );
 
-/**
- * Custom key=value labels on a test artifact.
- * An empty `key` is the tag analog (value-only).
- */
+/** Attributes on a test artifact. */
 export const testArtifactAttributes = core.table(
   "test_artifact_attributes",
   {
@@ -371,17 +381,16 @@ export const testArtifactAttributes = core.table(
     artifactId: uuid("artifact_id")
       .references(() => testArtifacts.id, { onDelete: "cascade" })
       .notNull(),
-    key: varchar("key", { length: 256 }).notNull().default(""),
-    value: varchar("value", { length: 256 }).notNull(),
+    attributeId: bigint("attribute_id", { mode: "number" })
+      .references(() => attributes.id, { onDelete: "restrict" })
+      .notNull(),
   },
   (table) => [
-    index("test_artifact_attributes_artifact_id_idx").on(table.artifactId),
-    index("test_artifact_attributes_key_value_idx").on(table.key, table.value),
     uniqueIndex("test_artifact_attributes_unique_idx").on(
       table.artifactId,
-      table.key,
-      table.value,
+      table.attributeId,
     ),
+    index("test_artifact_attributes_attribute_id_idx").on(table.attributeId),
   ],
 );
 
@@ -709,6 +718,10 @@ export const reportCodeLanguages = report
 export const reportLaunches = report
   .view("launches")
   .as((qb) => qb.select(getTableColumns(launches)).from(launches));
+
+export const reportAttributes = report
+  .view("attributes")
+  .as((qb) => qb.select(getTableColumns(attributes)).from(attributes));
 
 export const reportLaunchAttributes = report
   .view("launch_attributes")

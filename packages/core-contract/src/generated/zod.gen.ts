@@ -2,6 +2,13 @@
 
 import { z } from 'zod';
 
+/**
+ * Distinct attribute keys or values, sorted alphabetically.
+ */
+export const zAttributeSuggestions = z.object({
+    items: z.array(z.string())
+});
+
 export const zAttribute = z.object({
     key: z.string().min(1).max(256).optional(),
     value: z.string().min(1).max(256)
@@ -475,6 +482,18 @@ export const zTestError = z.object({
 export const zPluginId = z.string().max(48).regex(/^[a-z][a-z0-9-]{0,47}$/);
 
 /**
+ * Case-insensitive prefix. Empty or omitted lists everything.
+ */
+export const zAttributeSuggestionSearch = z.string().max(256);
+
+/**
+ * Attribute key whose values to list. Omit for keyless tags.
+ */
+export const zAttributeSuggestionKey = z.string().min(1).max(256);
+
+export const zAttributeSuggestionLimit = z.number().int().gte(1).lte(100).default(20);
+
+/**
  * 200
  */
 export const zHealthCheckResponse = z.object({
@@ -550,6 +569,27 @@ export const zCreateLaunchResponse = z.object({
 export const zFindLaunchesCountResponse = z.object({
     count: z.number().int()
 });
+
+export const zFindLaunchAttributeKeysQuery = z.object({
+    search: z.string().max(256).optional(),
+    limit: z.number().int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * 200
+ */
+export const zFindLaunchAttributeKeysResponse = zAttributeSuggestions;
+
+export const zFindLaunchAttributeValuesQuery = z.object({
+    key: z.string().min(1).max(256).optional(),
+    search: z.string().max(256).optional(),
+    limit: z.number().int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * 200
+ */
+export const zFindLaunchAttributeValuesResponse = zAttributeSuggestions;
 
 export const zDeleteLaunchPath = z.object({
     id: z.string().uuid()
@@ -905,6 +945,27 @@ export const zFindTestEntitiesCountsByStatusesResponse = z.array(z.object({
     count: z.number().int()
 }));
 
+export const zFindTestAttributeKeysQuery = z.object({
+    search: z.string().max(256).optional(),
+    limit: z.number().int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * 200
+ */
+export const zFindTestAttributeKeysResponse = zAttributeSuggestions;
+
+export const zFindTestAttributeValuesQuery = z.object({
+    key: z.string().min(1).max(256).optional(),
+    search: z.string().max(256).optional(),
+    limit: z.number().int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * 200
+ */
+export const zFindTestAttributeValuesResponse = zAttributeSuggestions;
+
 export const zDeleteTestPath = z.object({
     id: z.string().uuid()
 });
@@ -1185,6 +1246,27 @@ export const zCreateTestArtifactBody = zTestArtifactWrite;
  * 201
  */
 export const zCreateTestArtifactResponse = zTestArtifact;
+
+export const zFindTestArtifactAttributeKeysQuery = z.object({
+    search: z.string().max(256).optional(),
+    limit: z.number().int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * 200
+ */
+export const zFindTestArtifactAttributeKeysResponse = zAttributeSuggestions;
+
+export const zFindTestArtifactAttributeValuesQuery = z.object({
+    key: z.string().min(1).max(256).optional(),
+    search: z.string().max(256).optional(),
+    limit: z.number().int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * 200
+ */
+export const zFindTestArtifactAttributeValuesResponse = zAttributeSuggestions;
 
 export const zDeleteTestArtifactPath = z.object({
     id: z.string().uuid()

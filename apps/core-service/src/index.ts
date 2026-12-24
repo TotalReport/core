@@ -14,6 +14,14 @@ import {
   readLaunchRoute,
 } from "./routes/launches.js";
 import { openapiSchema, openapiSpecPath } from "./routes/openapi_schema.js";
+import {
+  findLaunchAttributeKeysRoute,
+  findLaunchAttributeValuesRoute,
+  findTestArtifactAttributeKeysRoute,
+  findTestArtifactAttributeValuesRoute,
+  findTestAttributeKeysRoute,
+  findTestAttributeValuesRoute,
+} from "./routes/attribute-suggestions.js";
 import { authMiddleware } from "./middleware/auth.js";
 import {
   createArtifactTypeRoute,
@@ -175,6 +183,14 @@ app.get("/healthcheck", wrapRoute(healthCheckRoute));
 app.post("/v1/launches", wrapRoute(createLaunchRoute));
 app.get("/v1/launches", wrapRoute(findLaunchesRoute));
 app.get("/v1/launches/count", wrapRoute(findLaunchesCountRoute));
+app.get(
+  "/v1/launches/attributes/keys",
+  wrapRoute(findLaunchAttributeKeysRoute),
+);
+app.get(
+  "/v1/launches/attributes/values",
+  wrapRoute(findLaunchAttributeValuesRoute),
+);
 app.get("/v1/launches/:id", wrapRoute(readLaunchRoute));
 app.patch("/v1/launches/:id", wrapRoute(patchLaunchRoute));
 app.delete("/v1/launches/:id", wrapRoute(deleteLaunchRoute));
@@ -183,6 +199,11 @@ app.post("/v1/tests", wrapRoute(createTestRoute));
 app.get("/v1/tests", wrapRoute(findTestsRoute));
 app.get("/v1/tests/behaviors", wrapRoute(findBehaviorsRoute));
 app.get("/v1/tests/packages", wrapRoute(findPackagesRoute));
+app.get("/v1/tests/attributes/keys", wrapRoute(findTestAttributeKeysRoute));
+app.get(
+  "/v1/tests/attributes/values",
+  wrapRoute(findTestAttributeValuesRoute),
+);
 app.get(
   "/v1/tests/counts/statuses",
   wrapRoute(findTestEntitiesCountsByStatusesRoute),
@@ -205,6 +226,14 @@ app.delete("/v1/artifact-types/:id", wrapRoute(deleteArtifactTypeRoute));
 
 app.post("/v1/test-artifacts", wrapRoute(createTestArtifactRoute));
 app.get("/v1/test-artifacts", wrapRoute(findTestArtifactsRoute));
+app.get(
+  "/v1/test-artifacts/attributes/keys",
+  wrapRoute(findTestArtifactAttributeKeysRoute),
+);
+app.get(
+  "/v1/test-artifacts/attributes/values",
+  wrapRoute(findTestArtifactAttributeValuesRoute),
+);
 app.get("/v1/test-artifacts/:id", wrapRoute(readTestArtifactRoute));
 app.delete("/v1/test-artifacts/:id", wrapRoute(deleteTestArtifactRoute));
 

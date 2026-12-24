@@ -4,6 +4,13 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+/**
+ * Distinct attribute keys or values, sorted alphabetically.
+ */
+export type AttributeSuggestions = {
+    items: Array<string>;
+};
+
 export type Attribute = {
     /**
      * Attribute key. Omit for a value-only tag analog.
@@ -540,6 +547,18 @@ export type TestError = {
 
 export type PluginId = string;
 
+/**
+ * Case-insensitive prefix. Empty or omitted lists everything.
+ */
+export type AttributeSuggestionSearch = string;
+
+/**
+ * Attribute key whose values to list. Omit for keyless tags.
+ */
+export type AttributeSuggestionKey = string;
+
+export type AttributeSuggestionLimit = number;
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -698,6 +717,54 @@ export type FindLaunchesCountResponses = {
 };
 
 export type FindLaunchesCountResponse = FindLaunchesCountResponses[keyof FindLaunchesCountResponses];
+
+export type FindLaunchAttributeKeysData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case-insensitive prefix. Empty or omitted lists everything.
+         */
+        search?: string;
+        limit?: number;
+    };
+    url: '/v1/launches/attributes/keys';
+};
+
+export type FindLaunchAttributeKeysResponses = {
+    /**
+     * 200
+     */
+    200: AttributeSuggestions;
+};
+
+export type FindLaunchAttributeKeysResponse = FindLaunchAttributeKeysResponses[keyof FindLaunchAttributeKeysResponses];
+
+export type FindLaunchAttributeValuesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Attribute key whose values to list. Omit for keyless tags.
+         */
+        key?: string;
+        /**
+         * Case-insensitive prefix. Empty or omitted lists everything.
+         */
+        search?: string;
+        limit?: number;
+    };
+    url: '/v1/launches/attributes/values';
+};
+
+export type FindLaunchAttributeValuesResponses = {
+    /**
+     * 200
+     */
+    200: AttributeSuggestions;
+};
+
+export type FindLaunchAttributeValuesResponse = FindLaunchAttributeValuesResponses[keyof FindLaunchAttributeValuesResponses];
 
 export type DeleteLaunchData = {
     body?: never;
@@ -1325,6 +1392,54 @@ export type FindTestEntitiesCountsByStatusesResponses = {
 
 export type FindTestEntitiesCountsByStatusesResponse = FindTestEntitiesCountsByStatusesResponses[keyof FindTestEntitiesCountsByStatusesResponses];
 
+export type FindTestAttributeKeysData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case-insensitive prefix. Empty or omitted lists everything.
+         */
+        search?: string;
+        limit?: number;
+    };
+    url: '/v1/tests/attributes/keys';
+};
+
+export type FindTestAttributeKeysResponses = {
+    /**
+     * 200
+     */
+    200: AttributeSuggestions;
+};
+
+export type FindTestAttributeKeysResponse = FindTestAttributeKeysResponses[keyof FindTestAttributeKeysResponses];
+
+export type FindTestAttributeValuesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Attribute key whose values to list. Omit for keyless tags.
+         */
+        key?: string;
+        /**
+         * Case-insensitive prefix. Empty or omitted lists everything.
+         */
+        search?: string;
+        limit?: number;
+    };
+    url: '/v1/tests/attributes/values';
+};
+
+export type FindTestAttributeValuesResponses = {
+    /**
+     * 200
+     */
+    200: AttributeSuggestions;
+};
+
+export type FindTestAttributeValuesResponse = FindTestAttributeValuesResponses[keyof FindTestAttributeValuesResponses];
+
 export type DeleteTestData = {
     body?: never;
     path: {
@@ -1907,6 +2022,54 @@ export type CreateTestArtifactResponses = {
 };
 
 export type CreateTestArtifactResponse = CreateTestArtifactResponses[keyof CreateTestArtifactResponses];
+
+export type FindTestArtifactAttributeKeysData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case-insensitive prefix. Empty or omitted lists everything.
+         */
+        search?: string;
+        limit?: number;
+    };
+    url: '/v1/test-artifacts/attributes/keys';
+};
+
+export type FindTestArtifactAttributeKeysResponses = {
+    /**
+     * 200
+     */
+    200: AttributeSuggestions;
+};
+
+export type FindTestArtifactAttributeKeysResponse = FindTestArtifactAttributeKeysResponses[keyof FindTestArtifactAttributeKeysResponses];
+
+export type FindTestArtifactAttributeValuesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Attribute key whose values to list. Omit for keyless tags.
+         */
+        key?: string;
+        /**
+         * Case-insensitive prefix. Empty or omitted lists everything.
+         */
+        search?: string;
+        limit?: number;
+    };
+    url: '/v1/test-artifacts/attributes/values';
+};
+
+export type FindTestArtifactAttributeValuesResponses = {
+    /**
+     * 200
+     */
+    200: AttributeSuggestions;
+};
+
+export type FindTestArtifactAttributeValuesResponse = FindTestArtifactAttributeValuesResponses[keyof FindTestArtifactAttributeValuesResponses];
 
 export type DeleteTestArtifactData = {
     body?: never;

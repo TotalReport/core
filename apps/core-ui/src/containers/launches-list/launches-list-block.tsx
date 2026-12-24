@@ -9,7 +9,7 @@ const items = listFilterItems<LaunchesUrlFilters>();
 
 const LAUNCH_FILTERS: ListFilterItem<LaunchesUrlFilters>[] = [
   items.search({ field: 'name~cnt', placeholder: 'Search by launch name…' }),
-  items.attributes({ field: 'attr' }),
+  items.attributes({ field: 'attr', entity: 'launch' }),
 ];
 
 export const LaunchesListBlock: React.FC<LaunchesListBlockProps> = ({

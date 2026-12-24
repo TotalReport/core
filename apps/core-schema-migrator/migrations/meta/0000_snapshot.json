@@ -1,5 +1,5 @@
 {
-  "id": "99d3ac8f-1551-49a5-9424-137b5ba2408f",
+  "id": "5045d0b1-06f9-41b7-a754-0d5a802632f4",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -176,6 +176,96 @@
           "onUpdate": "no action"
         }
       },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "core.attributes": {
+      "name": "attributes",
+      "schema": "core",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "attributes_key_value_idx": {
+          "name": "attributes_key_value_idx",
+          "columns": [
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "value",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "attributes_lower_key_idx": {
+          "name": "attributes_lower_key_idx",
+          "columns": [
+            {
+              "expression": "lower(\"key\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "attributes_key_lower_value_idx": {
+          "name": "attributes_key_lower_value_idx",
+          "columns": [
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"value\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -759,57 +849,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "key": {
-          "name": "key",
-          "type": "varchar(256)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "value": {
-          "name": "value",
-          "type": "varchar(256)",
+        "attribute_id": {
+          "name": "attribute_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
       },
       "indexes": {
-        "launch_attributes_launch_id_idx": {
-          "name": "launch_attributes_launch_id_idx",
-          "columns": [
-            {
-              "expression": "launch_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "launch_attributes_key_value_idx": {
-          "name": "launch_attributes_key_value_idx",
-          "columns": [
-            {
-              "expression": "key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "value",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "launch_attributes_unique_idx": {
           "name": "launch_attributes_unique_idx",
           "columns": [
@@ -820,19 +867,28 @@
               "nulls": "last"
             },
             {
-              "expression": "key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "value",
+              "expression": "attribute_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "launch_attributes_attribute_id_idx": {
+          "name": "launch_attributes_attribute_id_idx",
+          "columns": [
+            {
+              "expression": "attribute_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -851,6 +907,20 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "launch_attributes_attribute_id_attributes_id_fk": {
+          "name": "launch_attributes_attribute_id_attributes_id_fk",
+          "tableFrom": "launch_attributes",
+          "tableTo": "attributes",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "attribute_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1137,57 +1207,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "key": {
-          "name": "key",
-          "type": "varchar(256)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "value": {
-          "name": "value",
-          "type": "varchar(256)",
+        "attribute_id": {
+          "name": "attribute_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
       },
       "indexes": {
-        "test_artifact_attributes_artifact_id_idx": {
-          "name": "test_artifact_attributes_artifact_id_idx",
-          "columns": [
-            {
-              "expression": "artifact_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "test_artifact_attributes_key_value_idx": {
-          "name": "test_artifact_attributes_key_value_idx",
-          "columns": [
-            {
-              "expression": "key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "value",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "test_artifact_attributes_unique_idx": {
           "name": "test_artifact_attributes_unique_idx",
           "columns": [
@@ -1198,19 +1225,28 @@
               "nulls": "last"
             },
             {
-              "expression": "key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "value",
+              "expression": "attribute_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "test_artifact_attributes_attribute_id_idx": {
+          "name": "test_artifact_attributes_attribute_id_idx",
+          "columns": [
+            {
+              "expression": "attribute_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -1229,6 +1265,20 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "test_artifact_attributes_attribute_id_attributes_id_fk": {
+          "name": "test_artifact_attributes_attribute_id_attributes_id_fk",
+          "tableFrom": "test_artifact_attributes",
+          "tableTo": "attributes",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "attribute_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1686,57 +1736,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "key": {
-          "name": "key",
-          "type": "varchar(256)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "value": {
-          "name": "value",
-          "type": "varchar(256)",
+        "attribute_id": {
+          "name": "attribute_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
       },
       "indexes": {
-        "test_entity_attributes_test_id_idx": {
-          "name": "test_entity_attributes_test_id_idx",
-          "columns": [
-            {
-              "expression": "test_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "test_entity_attributes_key_value_idx": {
-          "name": "test_entity_attributes_key_value_idx",
-          "columns": [
-            {
-              "expression": "key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "value",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "test_entity_attributes_unique_idx": {
           "name": "test_entity_attributes_unique_idx",
           "columns": [
@@ -1747,19 +1754,28 @@
               "nulls": "last"
             },
             {
-              "expression": "key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "value",
+              "expression": "attribute_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "test_entity_attributes_attribute_id_idx": {
+          "name": "test_entity_attributes_attribute_id_idx",
+          "columns": [
+            {
+              "expression": "attribute_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -1778,6 +1794,20 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "test_entity_attributes_attribute_id_attributes_id_fk": {
+          "name": "test_entity_attributes_attribute_id_attributes_id_fk",
+          "tableFrom": "test_entity_attributes",
+          "tableTo": "attributes",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "attribute_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -2469,6 +2499,34 @@
       "isExisting": false,
       "materialized": false
     },
+    "report.attributes": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"id\", \"key\", \"value\" from \"core\".\"attributes\"",
+      "name": "attributes",
+      "schema": "report",
+      "isExisting": false,
+      "materialized": false
+    },
     "report.code_languages": {
       "columns": {
         "id": {
@@ -2843,21 +2901,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "key": {
-          "name": "key",
-          "type": "varchar(256)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "value": {
-          "name": "value",
-          "type": "varchar(256)",
+        "attribute_id": {
+          "name": "attribute_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
       },
-      "definition": "select \"id\", \"launch_id\", \"key\", \"value\" from \"core\".\"launch_attributes\"",
+      "definition": "select \"id\", \"launch_id\", \"attribute_id\" from \"core\".\"launch_attributes\"",
       "name": "launch_attributes",
       "schema": "report",
       "isExisting": false,
@@ -2992,21 +3043,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "key": {
-          "name": "key",
-          "type": "varchar(256)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "value": {
-          "name": "value",
-          "type": "varchar(256)",
+        "attribute_id": {
+          "name": "attribute_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
       },
-      "definition": "select \"id\", \"artifact_id\", \"key\", \"value\" from \"core\".\"test_artifact_attributes\"",
+      "definition": "select \"id\", \"artifact_id\", \"attribute_id\" from \"core\".\"test_artifact_attributes\"",
       "name": "test_artifact_attributes",
       "schema": "report",
       "isExisting": false,
@@ -3232,21 +3276,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "key": {
-          "name": "key",
-          "type": "varchar(256)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "value": {
-          "name": "value",
-          "type": "varchar(256)",
+        "attribute_id": {
+          "name": "attribute_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
       },
-      "definition": "select \"id\", \"test_id\", \"key\", \"value\" from \"core\".\"test_entity_attributes\"",
+      "definition": "select \"id\", \"test_id\", \"attribute_id\" from \"core\".\"test_entity_attributes\"",
       "name": "test_entity_attributes",
       "schema": "report",
       "isExisting": false,

@@ -2,37 +2,43 @@ import {
   testEntities,
   testEntityAttributes,
 } from "@total-report/core-schema/schema";
-import { and, eq, exists, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import {
   Attribute,
-  emptyAttributeMap,
-  fromDbAttribute,
+  AttributeDictionaryDAO,
+  AttributeSuggestionQuery,
+  LinkedAttributes,
   normalizeAttributes,
-  toDbKey,
 } from "./attributes.js";
 import { db as defaultDB } from "./setup.js";
 
 export class TestAttributesDAO {
   db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>;
+  linked: LinkedAttributes;
 
   constructor(
     db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>> = defaultDB,
   ) {
     this.db = db;
+    this.linked = new LinkedAttributes(db, {
+      table: testEntityAttributes,
+      id: testEntityAttributes.id,
+      ownerId: testEntityAttributes.testId,
+      attributeId: testEntityAttributes.attributeId,
+    });
   }
 
   async create(testId: string, attributes: Attribute[]): Promise<Attribute[]> {
     const normalized = normalizeAttributes(attributes);
-    if (normalized.length > 0) {
-      await this.db.insert(testEntityAttributes).values(
-        normalized.map((attribute) => ({
-          testId,
-          key: toDbKey(attribute.key),
-          value: attribute.value,
-        })),
-      );
+    const attributeIds = await new AttributeDictionaryDAO(this.db).resolveIds(
+      normalized,
+    );
+    if (attributeIds.length > 0) {
+      await this.db
+        .insert(testEntityAttributes)
+        .values(attributeIds.map((attributeId) => ({ testId, attributeId })));
     }
 
     return normalized;
@@ -46,37 +52,21 @@ export class TestAttributesDAO {
     return this.create(testId, attributes);
   }
 
-  async findByTestIds(testIds: string[]): Promise<Map<string, Attribute[]>> {
-    const grouped = emptyAttributeMap(testIds);
-    if (testIds.length === 0) {
-      return grouped;
-    }
-
-    const rows = await this.db
-      .select()
-      .from(testEntityAttributes)
-      .where(inArray(testEntityAttributes.testId, testIds))
-      .orderBy(testEntityAttributes.id);
-
-    for (const row of rows) {
-      grouped.get(row.testId)?.push(fromDbAttribute(row));
-    }
-
-    return grouped;
+  findByTestIds(testIds: string[]): Promise<Map<string, Attribute[]>> {
+    return this.linked.findByOwnerIds(testIds);
   }
 
   exists(attribute: Attribute) {
-    return exists(
-      this.db
-        .select({ id: testEntityAttributes.id })
-        .from(testEntityAttributes)
-        .where(
-          and(
-            eq(testEntityAttributes.testId, testEntities.id),
-            eq(testEntityAttributes.key, toDbKey(attribute.key)),
-            eq(testEntityAttributes.value, attribute.value),
-          ),
-        ),
-    );
+    return this.linked.exists(attribute, testEntities.id);
+  }
+
+  findKeys(query: AttributeSuggestionQuery): Promise<string[]> {
+    return this.linked.findKeys(query);
+  }
+
+  findValues(
+    query: AttributeSuggestionQuery & { key?: string },
+  ): Promise<string[]> {
+    return this.linked.findValues(query);
   }
 }

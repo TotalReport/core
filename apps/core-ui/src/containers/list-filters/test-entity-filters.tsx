@@ -59,6 +59,7 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
   items.launch({ field: 'launchId' }),
   items.attributes({
     field: 'launchAttr',
+    entity: 'launch',
     label: 'Launch attributes',
     group: 'Launch',
   }),
@@ -77,7 +78,7 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
       { id: 'afterTest', label: 'After Test' },
     ]),
   }),
-  items.attributes({ field: 'attr' }),
+  items.attributes({ field: 'attr', entity: 'test' }),
   items.text({
     field: 'issueId',
     label: 'Issue',

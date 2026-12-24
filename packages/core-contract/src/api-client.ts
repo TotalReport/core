@@ -71,6 +71,11 @@ export const createApiClient = (
     createLaunch: bind(client, sdk.createLaunch as SdkFn),
     findLaunches: bind(client, sdk.findLaunches as SdkFn),
     findLaunchesCount: bind(client, sdk.findLaunchesCount as SdkFn),
+    findLaunchAttributeKeys: bind(client, sdk.findLaunchAttributeKeys as SdkFn),
+    findLaunchAttributeValues: bind(
+      client,
+      sdk.findLaunchAttributeValues as SdkFn,
+    ),
     readLaunch: bind(client, sdk.readLaunch as SdkFn),
     patchLaunch: bind(client, sdk.patchLaunch as SdkFn),
     deleteLaunch: bind(client, sdk.deleteLaunch as SdkFn),
@@ -78,6 +83,8 @@ export const createApiClient = (
     findTests: bind(client, sdk.findTests as SdkFn),
     findBehaviors: bind(client, sdk.findBehaviors as SdkFn),
     findPackages: bind(client, sdk.findPackages as SdkFn),
+    findTestAttributeKeys: bind(client, sdk.findTestAttributeKeys as SdkFn),
+    findTestAttributeValues: bind(client, sdk.findTestAttributeValues as SdkFn),
     findTestEntitiesCountsByStatuses: bind(
       client,
       sdk.findTestEntitiesCountsByStatuses as SdkFn,
@@ -108,6 +115,14 @@ export const createApiClient = (
     deleteArtifactType: bind(client, sdk.deleteArtifactType as SdkFn),
     createTestArtifact: bind(client, sdk.createTestArtifact as SdkFn),
     findTestArtifacts: bind(client, sdk.findTestArtifacts as SdkFn),
+    findTestArtifactAttributeKeys: bind(
+      client,
+      sdk.findTestArtifactAttributeKeys as SdkFn,
+    ),
+    findTestArtifactAttributeValues: bind(
+      client,
+      sdk.findTestArtifactAttributeValues as SdkFn,
+    ),
     readTestArtifact: bind(client, sdk.readTestArtifact as SdkFn),
     deleteTestArtifact: bind(client, sdk.deleteTestArtifact as SdkFn),
     findAttachmentStorageTypes: bind(
@@ -186,6 +201,8 @@ export type ApiClient = {
   createLaunch: (options?: CallOptions) => Promise<ApiResult>;
   findLaunches: (options?: CallOptions) => Promise<ApiResult>;
   findLaunchesCount: (options?: CallOptions) => Promise<ApiResult>;
+  findLaunchAttributeKeys: (options?: CallOptions) => Promise<ApiResult>;
+  findLaunchAttributeValues: (options?: CallOptions) => Promise<ApiResult>;
   readLaunch: (options?: CallOptions) => Promise<ApiResult>;
   patchLaunch: (options?: CallOptions) => Promise<ApiResult>;
   deleteLaunch: (options?: CallOptions) => Promise<ApiResult>;
@@ -193,6 +210,8 @@ export type ApiClient = {
   findTests: (options?: CallOptions) => Promise<ApiResult>;
   findBehaviors: (options?: CallOptions) => Promise<ApiResult>;
   findPackages: (options?: CallOptions) => Promise<ApiResult>;
+  findTestAttributeKeys: (options?: CallOptions) => Promise<ApiResult>;
+  findTestAttributeValues: (options?: CallOptions) => Promise<ApiResult>;
   findTestEntitiesCountsByStatuses: (
     options?: CallOptions,
   ) => Promise<ApiResult>;
@@ -222,6 +241,10 @@ export type ApiClient = {
   deleteArtifactType: (options?: CallOptions) => Promise<ApiResult>;
   createTestArtifact: (options?: CallOptions) => Promise<ApiResult>;
   findTestArtifacts: (options?: CallOptions) => Promise<ApiResult>;
+  findTestArtifactAttributeKeys: (options?: CallOptions) => Promise<ApiResult>;
+  findTestArtifactAttributeValues: (
+    options?: CallOptions,
+  ) => Promise<ApiResult>;
   readTestArtifact: (options?: CallOptions) => Promise<ApiResult>;
   deleteTestArtifact: (options?: CallOptions) => Promise<ApiResult>;
   findAttachmentStorageTypes: (options?: CallOptions) => Promise<ApiResult>;

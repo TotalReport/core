@@ -8,8 +8,9 @@ alwaysApply: false
 
 ## Schemas & isolation
 
-- **`core` (`packages/core-schema/src/schema.ts`)** — Drizzle `pgSchema("core")` definitions for all application tables (`launches`, `launch_attributes`, `test_entities`, `test_entity_attributes`, `test_entity_steps`, `test_statuses`, `test_status_groups`, `users`, `sessions`, `auth_providers`, `dashboards`, `dashboard_widget_types`, `dashboard_widgets`, `plugins`, `plugin_archives`, …).
+- **`core` (`packages/core-schema/src/schema.ts`)** — Drizzle `pgSchema("core")` definitions for all application tables (`attributes`, `launches`, `launch_attributes`, `test_entities`, `test_entity_attributes`, `test_entity_steps`, `test_statuses`, `test_status_groups`, `users`, `sessions`, `auth_providers`, `dashboards`, `dashboard_widget_types`, `dashboard_widgets`, `plugins`, `plugin_archives`, …).
   - UUID PKs for domain/report entities, `bigserial` for users/attributes, `varchar` slugs for statuses/types/plugins.
+  - `attributes` is a shared `(key, value)` dictionary; `launch_attributes`, `test_entity_attributes`, and `test_artifact_attributes` link an entity to an `attribute_id`. The `report` views mirror these tables 1:1; readers join `report.attributes` for `key`/`value`.
   - JSON columns typed with `.$type<...>()`.
   - Cascade deletes on launch → test_entities → steps; launch → launch_attributes; test_entities → test_entity_attributes; plugins → plugin_archives & dashboard_widget_types.
 - **`report` (`report.view(...)` in `schema.ts`)** — Read-only views over non-auth `core` tables granted to `report_reader`; `drizzle-kit generate` emits them, so never hand-write migration SQL. Never expose `sessions`, `auth_providers`, `plugin_archives`, `users.password_hash`, `attachment_storages.settings`, or `test_attachments.storage_key` in `report`. Cast `core` enum columns to text (`asText`) so roles without `USAGE ON SCHEMA core` can filter on them.

@@ -86,7 +86,7 @@ Bundled under `plugins/` and installed on startup by `widget-worker` if absent:
 
 ### `unique-test-status-counts`
 
-Counts unique tests matching a **test filter** (not launch-scoped), queried over `report.test_entities`, `report.test_entity_attributes`, and `report.test_statuses`:
+Counts unique tests matching a **test filter** (not launch-scoped), queried over `report.test_entities`, `report.test_entity_attributes` joined to `report.attributes`, and `report.test_statuses`:
 
 - Config:
   - `entityTypes` — optional `beforeTest` \| `test` \| `afterTest`
