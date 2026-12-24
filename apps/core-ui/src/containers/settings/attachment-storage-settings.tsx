@@ -30,6 +30,7 @@ export const AttachmentStorageSettings = () => {
   const [newMax, setNewMax] = useState('52428800');
   const [newPriority, setNewPriority] = useState('100');
   const [error, setError] = useState<string | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
 
   const items = storagesQuery.data?.body?.items ?? [];
 
@@ -48,8 +49,11 @@ export const AttachmentStorageSettings = () => {
         },
       });
       setNewId('');
+      setIsAdding(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create storage.');
+      setError(
+        err instanceof Error ? err.message : 'Failed to create storage.',
+      );
     }
   };
 
@@ -67,7 +71,9 @@ export const AttachmentStorageSettings = () => {
         },
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update storage.');
+      setError(
+        err instanceof Error ? err.message : 'Failed to update storage.',
+      );
     }
   };
 
@@ -95,9 +101,7 @@ export const AttachmentStorageSettings = () => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {error ? (
-          <p className="text-sm text-destructive">{error}</p>
-        ) : null}
+        {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
         {storagesQuery.isPending ? (
           <Skeleton className="h-24 w-full" />
@@ -117,51 +121,71 @@ export const AttachmentStorageSettings = () => {
           </ul>
         )}
 
-        <div className="space-y-3 border-t border-border pt-4">
-          <p className="text-sm font-medium">Add filesystem storage</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="storage-id">Id</Label>
-              <Input
-                id="storage-id"
-                value={newId}
-                onChange={event => setNewId(event.target.value)}
-                placeholder="reserve"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="storage-path">Path</Label>
-              <Input
-                id="storage-path"
-                value={newPath}
-                onChange={event => setNewPath(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="storage-max">Max upload bytes</Label>
-              <Input
-                id="storage-max"
-                value={newMax}
-                onChange={event => setNewMax(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="storage-priority">Priority</Label>
-              <Input
-                id="storage-priority"
-                value={newPriority}
-                onChange={event => setNewPriority(event.target.value)}
-              />
-            </div>
-          </div>
+        {!isAdding ? (
           <Button
             type="button"
-            onClick={() => void onCreate()}
-            disabled={createStorage.isPending || newId.trim().length === 0}
+            variant="outline"
+            onClick={() => setIsAdding(true)}
           >
-            Create storage
+            Add filesystem storage
           </Button>
-        </div>
+        ) : (
+          <div className="space-y-3 border-t border-border pt-4">
+            <p className="text-sm font-medium">Add filesystem storage</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label htmlFor="storage-id">Id</Label>
+                <Input
+                  id="storage-id"
+                  value={newId}
+                  onChange={event => setNewId(event.target.value)}
+                  placeholder="reserve"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="storage-path">Path</Label>
+                <Input
+                  id="storage-path"
+                  value={newPath}
+                  onChange={event => setNewPath(event.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="storage-max">Max upload bytes</Label>
+                <Input
+                  id="storage-max"
+                  value={newMax}
+                  onChange={event => setNewMax(event.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="storage-priority">Priority</Label>
+                <Input
+                  id="storage-priority"
+                  value={newPriority}
+                  onChange={event => setNewPriority(event.target.value)}
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                onClick={() => void onCreate()}
+                disabled={createStorage.isPending || newId.trim().length === 0}
+              >
+                Create storage
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsAdding(false)}
+                disabled={createStorage.isPending}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
