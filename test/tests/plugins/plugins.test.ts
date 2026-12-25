@@ -150,7 +150,7 @@ describe("plugins", function () {
     const response = await client.findPlugins();
     expect(response.status).toEqual(200);
     const plugins = (response.body as { items: Plugin[] }).items;
-    for (const id of ["text", "unique-test-status-counts"]) {
+    for (const id of ["text", "unique-test-status-counts", "status-dynamics"]) {
       const plugin = plugins.find((item) => item.id === id);
       expect(plugin?.source).toEqual("default");
       expect(plugin?.state).toEqual("installed");
@@ -378,7 +378,9 @@ export default {
     );
     expect((await waitUntilSettled(probeId))?.state).toEqual("installed");
 
-    const { settled } = await computeWidget(probeWidgetId, { email: userEmail });
+    const { settled } = await computeWidget(probeWidgetId, {
+      email: userEmail,
+    });
     expect(settled.calculationStatus).toEqual("ready");
     expect(settled.data).toEqual({
       ownNotes: ["own-write"],
@@ -420,9 +422,7 @@ export default {
   },
 };
 `;
-    await uploadPlugin(
-      pluginZip({ id, version: "1.0.0", server: cpuServer }),
-    );
+    await uploadPlugin(pluginZip({ id, version: "1.0.0", server: cpuServer }));
     expect((await waitUntilSettled(id))?.state).toEqual("installed");
 
     // 1. Non-blocking: start a 1500ms synchronous spin in widget-worker and

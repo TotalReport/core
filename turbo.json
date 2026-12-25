@@ -16,6 +16,10 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "release/**"]
     },
+    "@total-report/plugin-status-dynamics#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "release/**"]
+    },
     "//#dev:setup": {
       "passThroughEnv": ["ProgramW6432"], // on Windows docker build doesn't work without this
       "cache": false
@@ -91,6 +95,9 @@
         "./plugins/unique-test-status-counts/plugin.json",
         "./plugins/unique-test-status-counts/package.json",
         "./plugins/unique-test-status-counts/src/**/*",
+        "./plugins/status-dynamics/manifest.json",
+        "./plugins/status-dynamics/package.json",
+        "./plugins/status-dynamics/src/**/*",
         "./Dockerfile"
       ],
       "outputs": [],

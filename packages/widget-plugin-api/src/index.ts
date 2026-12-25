@@ -195,10 +195,19 @@ export interface PluginHostComponents {
   TestFilterBar: ComponentType<TestFilterBarProps>;
 }
 
+export interface PluginHost {
+  components: PluginHostComponents;
+  /**
+   * In-app navigation. `path` must be a same-origin path starting with `/`
+   * (for example `/tests?statusIds=FL`).
+   */
+  navigate(path: string): void;
+}
+
 export interface UiContext {
   pluginId: string;
   version: string;
-  host: { components: PluginHostComponents };
+  host: PluginHost;
   registerWidgetRenderer(
     typeId: string,
     component: ComponentType<WidgetRendererProps>,

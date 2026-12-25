@@ -28,6 +28,7 @@ describe("dashboards", () => {
     const ids = types.body.items.map((item) => item.id);
     expect(ids.includes("text")).toEqual(true);
     expect(ids.includes("unique-test-status-counts")).toEqual(true);
+    expect(ids.includes("status-dynamics")).toEqual(true);
   });
 
   test("creates, lists, patches, and deletes a dashboard", async () => {
@@ -119,9 +120,9 @@ describe("dashboards", () => {
       return;
     }
     const message = String((response.body as { message?: string }).message);
-    expect(message.includes("Widget config does not match type schema")).toEqual(
-      true,
-    );
+    expect(
+      message.includes("Widget config does not match type schema"),
+    ).toEqual(true);
   });
 
   test("create auto-recalcs; reading and layout updates do not", async () => {
@@ -164,7 +165,9 @@ describe("dashboards", () => {
     if (afterRead.status !== 200) {
       return;
     }
-    expect(afterRead.body.widgets[0]!.calculatedTimestamp).toEqual(calculatedAt);
+    expect(afterRead.body.widgets[0]!.calculatedTimestamp).toEqual(
+      calculatedAt,
+    );
     expect(afterRead.body.widgets[0]!.calculationStatus).toEqual("ready");
 
     const layout = await client.updateDashboardLayout({
@@ -527,6 +530,194 @@ describe("dashboards", () => {
     };
     expect(payload.attributes).toEqual([{ key: "version", value: "1.2.3" }]);
     expect(payload.counts.reduce((sum, row) => sum + row.count, 0)).toEqual(1);
+  });
+
+  test("status-dynamics counts each named filter independently", async () => {
+    const launch = await generator.launches.create();
+    const passed = DEFAULT_TEST_STATUSES.PASSED.id;
+    const failed = DEFAULT_TEST_STATUSES.FAILED.id;
+    const sharedCase = newUuidV7();
+    const argsHash = newUuidV7();
+
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passed,
+      testCaseId: sharedCase,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.2.3" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: failed,
+      testCaseId: sharedCase,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.3.0" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passed,
+      testCaseId: newUuidV7(),
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.3.0" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: failed,
+      attributes: [{ key: "version", value: "9.9.9" }],
+    });
+
+    const dashboard = await generator.dashboards.create({ variables: {} });
+    const widget = await generator.dashboards.createWidget(dashboard.id, {
+      typeId: "status-dynamics",
+      config: {
+        filters: [
+          {
+            name: "1.2.3",
+            entityTypes: ["test"],
+            attributes: [{ key: "version", value: "1.2.3" }],
+            uniqueness: "params",
+          },
+          {
+            name: "1.3.0",
+            entityTypes: ["test"],
+            attributes: [{ key: "version", value: "1.3.0" }],
+            uniqueness: "params",
+          },
+        ],
+      },
+    });
+
+    await client.recalculateDashboardWidget({
+      params: { dashboardId: dashboard.id, widgetId: widget.id },
+    });
+    const settled = await generator.dashboards.waitUntilWidgetSettled({
+      dashboardId: dashboard.id,
+      widgetId: widget.id,
+    });
+
+    expect(settled.calculationStatus).toEqual("ready");
+    expect(settled.data).not.toEqual(null);
+    const payload = settled.data as {
+      filters: Array<{
+        name: string;
+        uniqueness: string;
+        entityTypes: string[] | null;
+        attributes: Array<{ key?: string; value: string }>;
+        counts: Array<{ statusId: string | null; count: number }>;
+      }>;
+      statuses: Array<{ id: string }>;
+      statusGroups: Array<{ id: string }>;
+    };
+    expect(payload.filters.map((filter) => filter.name)).toEqual([
+      "1.2.3",
+      "1.3.0",
+    ]);
+    const first = payload.filters[0];
+    const second = payload.filters[1];
+    expect(first).not.toEqual(undefined);
+    expect(second).not.toEqual(undefined);
+    if (first === undefined || second === undefined) {
+      return;
+    }
+    expect(first.uniqueness).toEqual("params");
+    expect(first.entityTypes).toEqual(["test"]);
+    expect(first.attributes).toEqual([{ key: "version", value: "1.2.3" }]);
+    expect(first.counts.reduce((sum, row) => sum + row.count, 0)).toEqual(1);
+    expect(first.counts.find((row) => row.statusId === passed)?.count).toEqual(
+      1,
+    );
+    expect(second.counts.reduce((sum, row) => sum + row.count, 0)).toEqual(2);
+    expect(second.counts.find((row) => row.statusId === failed)?.count).toEqual(
+      1,
+    );
+    expect(second.counts.find((row) => row.statusId === passed)?.count).toEqual(
+      1,
+    );
+    expect(payload.statuses.some((status) => status.id === passed)).toEqual(
+      true,
+    );
+    expect(payload.statusGroups.length > 0).toEqual(true);
+  });
+
+  test("status-dynamics data snapshots resolved attribute vars", async () => {
+    const launch = await generator.launches.create();
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: DEFAULT_TEST_STATUSES.PASSED.id,
+      attributes: [{ key: "version", value: "1.2.3" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: DEFAULT_TEST_STATUSES.FAILED.id,
+      attributes: [{ key: "version", value: "1.3.0" }],
+    });
+
+    const dashboard = await generator.dashboards.create({
+      variables: { previous: "1.2.3", current: "1.3.0" },
+    });
+    const widget = await generator.dashboards.createWidget(dashboard.id, {
+      typeId: "status-dynamics",
+      config: {
+        filters: [
+          {
+            name: "Previous",
+            entityTypes: ["test"],
+            attributes: [{ key: "version", value: "${previous}" }],
+            uniqueness: "params",
+          },
+          {
+            name: "Current",
+            entityTypes: ["test"],
+            attributes: [{ key: "version", value: "${current}" }],
+            uniqueness: "params",
+          },
+        ],
+      },
+    });
+
+    await client.recalculateDashboardWidget({
+      params: { dashboardId: dashboard.id, widgetId: widget.id },
+    });
+    const settled = await generator.dashboards.waitUntilWidgetSettled({
+      dashboardId: dashboard.id,
+      widgetId: widget.id,
+    });
+
+    expect(settled.calculationStatus).toEqual("ready");
+    expect(settled.config).toEqual({
+      filters: [
+        {
+          name: "Previous",
+          entityTypes: ["test"],
+          attributes: [{ key: "version", value: "${previous}" }],
+          uniqueness: "params",
+        },
+        {
+          name: "Current",
+          entityTypes: ["test"],
+          attributes: [{ key: "version", value: "${current}" }],
+          uniqueness: "params",
+        },
+      ],
+    });
+    const payload = settled.data as {
+      filters: Array<{
+        attributes: Array<{ key?: string; value: string }>;
+        counts: Array<{ count: number }>;
+      }>;
+    };
+    expect(payload.filters[0]?.attributes).toEqual([
+      { key: "version", value: "1.2.3" },
+    ]);
+    expect(payload.filters[1]?.attributes).toEqual([
+      { key: "version", value: "1.3.0" },
+    ]);
+    expect(
+      payload.filters[0]?.counts.reduce((sum, row) => sum + row.count, 0),
+    ).toEqual(1);
+    expect(
+      payload.filters[1]?.counts.reduce((sum, row) => sum + row.count, 0),
+    ).toEqual(1);
   });
 
   test("recalculate-all skips disabled widgets", async () => {

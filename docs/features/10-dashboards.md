@@ -8,12 +8,12 @@ The product intent for dashboards and plugins is in [`../motivation.md`](../moti
 
 ### Dashboard
 
-| Field | Role |
-|-------|------|
-| `id` | Client-provided UUID (prefer UUIDv7) |
-| `title` | Display name |
-| `variables` | Free-form JSON shared by all widgets (e.g. `{ "launchIds": ["…"] }`) |
-| `createdTimestamp` / `updatedTimestamp` | Audit |
+| Field                                   | Role                                                                 |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `id`                                    | Client-provided UUID (prefer UUIDv7)                                 |
+| `title`                                 | Display name                                                         |
+| `variables`                             | Free-form JSON shared by all widgets (e.g. `{ "launchIds": ["…"] }`) |
+| `createdTimestamp` / `updatedTimestamp` | Audit                                                                |
 
 Changing **variables** (not title-only rename) triggers a full dashboard recalc. Widgets may reference variables with `${name}` in their config; the worker resolves those only when calculating.
 
@@ -21,31 +21,31 @@ Changing **variables** (not title-only rename) triggers a full dashboard recalc.
 
 Registered by installed widget plugins:
 
-| Field | Role |
-|-------|------|
-| `id` | Slug (`text`, `unique-test-status-counts`, or custom plugin type) |
-| `pluginId` | Owning plugin (`core.plugins.id`) |
-| `title` | Human label |
-| `configSchema` | JSON Schema for widget `config` |
-| `dataSchema` | JSON Schema for persisted `data` |
-| `createdTimestamp` | When the type row was created |
+| Field              | Role                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `id`               | Slug (`text`, `unique-test-status-counts`, `status-dynamics`, or custom plugin type) |
+| `pluginId`         | Owning plugin (`core.plugins.id`)                                                    |
+| `title`            | Human label                                                                          |
+| `configSchema`     | JSON Schema for widget `config`                                                      |
+| `dataSchema`       | JSON Schema for persisted `data`                                                     |
+| `createdTimestamp` | When the type row was created                                                        |
 
 ### Dashboard widget (instance)
 
-| Field | Role |
-|-------|------|
-| `id` | Client-provided UUID |
-| `typeId` | Catalog type |
-| `title` | Tile title (optional; empty hides title, shows calc date only) |
-| `config` | Unresolved config (may contain `${var}`) |
-| `priority` | Gap-based order rank (lower = higher on page); move uses midpoint / rebalance |
+| Field                 | Role                                                                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | Client-provided UUID                                                                                                                           |
+| `typeId`              | Catalog type                                                                                                                                   |
+| `title`               | Tile title (optional; empty hides title, shows calc date only)                                                                                 |
+| `config`              | Unresolved config (may contain `${var}`)                                                                                                       |
+| `priority`            | Gap-based order rank (lower = higher on page); move uses midpoint / rebalance                                                                  |
 | `layoutW` / `layoutH` | Width in 12-col desktop units (1–12); `layoutH` is **minimum** height in row units (tile grows with content). Responsive grid: 1 → 6 → 12 cols |
-| `disabled` | Skipped by recalculate-all; still shown greyed |
-| `calculationStatus` | `idle` \| `pending` \| `running` \| `ready` \| `failed` |
-| `isCalculating` | Derived: pending or running |
-| Timestamps | `created`, `calculationRequested`, `calculationStarted`, `calculated` |
-| `data` | Persisted result (null until first successful calc) |
-| `calculationError` | Set on failure |
+| `disabled`            | Skipped by recalculate-all; still shown greyed                                                                                                 |
+| `calculationStatus`   | `idle` \| `pending` \| `running` \| `ready` \| `failed`                                                                                        |
+| `isCalculating`       | Derived: pending or running                                                                                                                    |
+| Timestamps            | `created`, `calculationRequested`, `calculationStarted`, `calculated`                                                                          |
+| `data`                | Persisted result (null until first successful calc)                                                                                            |
+| `calculationError`    | Set on failure                                                                                                                                 |
 
 ## Variable resolution (`${var}`)
 
@@ -62,13 +62,13 @@ Resolved **before** compute in `widget-worker`; unresolved config stays in the D
 
 ## Auto-recalc triggers
 
-| Change | Recalc |
-|--------|--------|
-| Dashboard `variables` | All non-disabled widgets |
-| Dashboard title only | None |
-| Widget `config` | That widget (if not disabled) |
-| Widget title / layout / disabled only | None |
-| Widget create | That widget (if not disabled) |
+| Change                                | Recalc                        |
+| ------------------------------------- | ----------------------------- |
+| Dashboard `variables`                 | All non-disabled widgets      |
+| Dashboard title only                  | None                          |
+| Widget `config`                       | That widget (if not disabled) |
+| Widget title / layout / disabled only | None                          |
+| Widget create                         | That widget (if not disabled) |
 
 Manual recalculate (per widget / whole dashboard) remains available.
 
@@ -95,6 +95,19 @@ Counts unique tests matching a **test filter** (not launch-scoped), queried over
 - Data: `{ attributes, uniqueness, entityTypes, counts }` — filter fields are the **resolved** snapshot from calc time; `counts` is `{ entityType, statusGroupId, statusId, count }[]`
 - UI drill-down links prefer the resolved filters in `data` (so links match the numbers).
 
+### `status-dynamics`
+
+Stacked area chart of unique test status counts across named **test filters**, left to right. Each named filter is counted independently (same uniqueness and attribute matching as `unique-test-status-counts`); identities are not matched between filters.
+
+- Config: `{ "filters": [ … ] }` — ordered array, at least two items. Each item:
+  - `name` — chart X-axis label
+  - `entityTypes` — optional `beforeTest` \| `test` \| `afterTest`
+  - `attributes` — AND-ed filters, same shape as `unique-test-status-counts`
+  - `uniqueness` — `params` (default) or `overall`
+- Data: `{ filters, statuses, statusGroups }` — each filter is the **resolved** snapshot (`name`, `attributes`, `uniqueness`, `entityTypes`, `counts`); `statuses` / `statusGroups` carry titles and colors for the chart
+- UI: Apache ECharts stacked area, axis hover tooltip, PNG export; drill-down uses the resolved filter for that point
+- Edit UI: name, host test filter bar, reorder, add/remove (minimum two filters)
+
 ## Widget plugins {#plugins}
 
 Every widget type comes from a **widget plugin** package (`.zip` containing `manifest.json`, `server.js`, optional `migrations/*.sql`, and optional `ui/` Module Federation remote built by `@total-report/widget-plugin-build` against `@total-report/widget-plugin-api`).
@@ -115,6 +128,7 @@ Every widget type comes from a **widget plugin** package (`.zip` containing `man
 
 - `PluginsProvider` syncs `GET /v1/plugins` with `@module-federation/runtime`, loading `./plugin` from each installed plugin's `uiManifestUrl` without a page reload and sharing `react`, `react-dom`, `@tanstack/react-query`, and `@total-report/widget-plugin-api` as singletons.
 - A UI plugin registers widget renderers, custom config editors, and creation defaults keyed by `typeId`; types without a loaded UI renderer fall back to JSON display/editing.
+- Host UI context exposes `host.components` (`StatusCountsSection`, `TestFilterBar`) and `host.navigate(path)` for in-app drill-down.
 
 ## API surface
 

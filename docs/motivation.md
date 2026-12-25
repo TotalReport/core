@@ -72,7 +72,7 @@ Total Report is self-hosted test reporting. One installation is one project's re
 
 **Need:** Teams have reporting questions that default widgets cannot anticipate.
 
-**Solution:** New widget types are packaged in TypeScript as widget plugins with JSON Schemas for their config and persisted data, using the same model as the bundled plugins for Markdown commentary (`text`) and test status breakdowns (`unique-test-status-counts`).
+**Solution:** New widget types are packaged in TypeScript as widget plugins with JSON Schemas for their config and persisted data, using the same model as the bundled plugins for Markdown commentary (`text`), test status breakdowns (`unique-test-status-counts`), and status dynamics across named filters (`status-dynamics`).
 
 ## Publishing from CI
 

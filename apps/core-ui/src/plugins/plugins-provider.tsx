@@ -1,7 +1,9 @@
+import { useNavigate } from '@modern-js/runtime/router';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Plugin } from '@total-report/core-contract/client';
 import type {
   Disposer,
+  PluginHost,
   UiContext,
   UiPlugin,
 } from '@total-report/widget-plugin-api';
@@ -11,6 +13,22 @@ import { CORE_SERVICE_BASE_URL } from '@/lib/api-client.js';
 import { federation } from './federation.js';
 import { hostComponents } from './host-components.jsx';
 import { widgetDefaults, widgetEditors, widgetRenderers } from './registry.js';
+
+const isInAppPath = (path: string): boolean =>
+  path.startsWith('/') && !path.startsWith('//');
+
+let navigateInApp = (path: string) => {
+  if (isInAppPath(path)) {
+    window.location.assign(path);
+  }
+};
+
+const pluginHost: PluginHost = {
+  components: hostComponents,
+  navigate(path: string) {
+    navigateInApp(path);
+  },
+};
 
 type LoadedUi = { url: string; unload: () => void };
 
@@ -97,7 +115,7 @@ const loadUi = async (plugin: Plugin, url: string): Promise<LoadedUi> => {
   const ctx: UiContext = {
     pluginId: plugin.id,
     version: plugin.version,
-    host: { components: hostComponents },
+    host: pluginHost,
     registerWidgetRenderer: (typeId, component) =>
       track(widgetRenderers.register(plugin.id, typeId, component)),
     registerWidgetEditor: (typeId, component) =>
@@ -153,8 +171,15 @@ let syncing = Promise.resolve();
  * plugins and unloads removed ones without a page reload.
  */
 export function PluginsProvider({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const query = useFindPlugins();
+
+  navigateInApp = path => {
+    if (isInAppPath(path)) {
+      void navigate(path);
+    }
+  };
   const plugins = query.data?.body.items;
   const signature = useRef<string | undefined>(undefined);
 
