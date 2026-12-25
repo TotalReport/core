@@ -21,14 +21,14 @@ Changing **variables** (not title-only rename) triggers a full dashboard recalc.
 
 Registered by installed widget plugins:
 
-| Field              | Role                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| `id`               | Slug (`text`, `unique-test-status-counts`, `status-dynamics`, or custom plugin type) |
-| `pluginId`         | Owning plugin (`core.plugins.id`)                                                    |
-| `title`            | Human label                                                                          |
-| `configSchema`     | JSON Schema for widget `config`                                                      |
-| `dataSchema`       | JSON Schema for persisted `data`                                                     |
-| `createdTimestamp` | When the type row was created                                                        |
+| Field              | Role                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `id`               | Slug (`text`, `unique-test-status-counts`, `status-dynamics`, `status-transitions`, or custom plugin type) |
+| `pluginId`         | Owning plugin (`core.plugins.id`)                                                                          |
+| `title`            | Human label                                                                                                |
+| `configSchema`     | JSON Schema for widget `config`                                                                            |
+| `dataSchema`       | JSON Schema for persisted `data`                                                                           |
+| `createdTimestamp` | When the type row was created                                                                              |
 
 ### Dashboard widget (instance)
 
@@ -107,6 +107,16 @@ Stacked area chart of unique test status counts across named **test filters**, l
 - Data: `{ filters, statuses, statusGroups }` — each filter is the **resolved** snapshot (`name`, `attributes`, `uniqueness`, `entityTypes`, `counts`); `statuses` / `statusGroups` carry titles and colors for the chart
 - UI: Apache ECharts stacked area, axis hover tooltip, PNG export, and a read-only data view table; drill-down uses the resolved filter for that point
 - Edit UI: name, host test filter bar, reorder, add/remove (minimum two filters)
+
+### `status-transitions`
+
+Compares unique tests between two named **test filters**. The first filter is **from**, the second is **to**. Identities are matched with the same uniqueness keys as `unique-test-status-counts` (`params`: entity type + `testCaseId` + `parametersHash`; `overall` also includes `externalParametersHash`). Each identity is counted once per filter using the latest matching row.
+
+- Config: `{ "filters": [ from, to ] }` — exactly two named filters, same item shape as `status-dynamics`. Both filters must use the same `uniqueness`.
+- Data: `{ filters, statuses, statusGroups, transitions }` — `filters` is the **resolved** snapshot (`name`, `attributes`, `uniqueness`, `entityTypes`); `transitions` is `{ entityType, kind, fromStatusId, toStatusId, count }[]` where `kind` is `unchanged` \| `changed` \| `appeared` \| `disappeared`
+- Unchanged: same identity on both sides with the same status. Changed: same identity, different status, counted as directed `from → to`. Appeared: only on the to filter. Disappeared: only on the from filter.
+- UI: expandable status-count list per entity type (same chrome as `unique-test-status-counts`), with Unchanged / Changed status / Appeared / Disappeared sections. Status titles and colors come from the snapshotted metadata.
+- Edit UI: From/To name and host test filter bar for each of the two filters. Changing uniqueness on either filter writes the same uniqueness to both.
 
 ## Widget plugins {#plugins}
 

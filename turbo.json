@@ -20,6 +20,10 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "release/**"]
     },
+    "@total-report/plugin-status-transitions#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "release/**"]
+    },
     "//#dev:setup": {
       "passThroughEnv": ["ProgramW6432"], // on Windows docker build doesn't work without this
       "cache": false
@@ -98,6 +102,9 @@
         "./plugins/status-dynamics/manifest.json",
         "./plugins/status-dynamics/package.json",
         "./plugins/status-dynamics/src/**/*",
+        "./plugins/status-transitions/manifest.json",
+        "./plugins/status-transitions/package.json",
+        "./plugins/status-transitions/src/**/*",
         "./Dockerfile"
       ],
       "outputs": [],

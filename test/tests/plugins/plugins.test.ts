@@ -150,7 +150,12 @@ describe("plugins", function () {
     const response = await client.findPlugins();
     expect(response.status).toEqual(200);
     const plugins = (response.body as { items: Plugin[] }).items;
-    for (const id of ["text", "unique-test-status-counts", "status-dynamics"]) {
+    for (const id of [
+      "text",
+      "unique-test-status-counts",
+      "status-dynamics",
+      "status-transitions",
+    ]) {
       const plugin = plugins.find((item) => item.id === id);
       expect(plugin?.source).toEqual("default");
       expect(plugin?.state).toEqual("installed");

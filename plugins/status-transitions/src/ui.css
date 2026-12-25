@@ -1,0 +1,207 @@
+/* Colors come from the host theme variables (--border, --muted-foreground, ...). */
+
+.tr-status-transitions {
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+}
+
+.tr-status-transitions > * + * {
+  border-top: 1px solid var(--border);
+}
+
+.tr-status-transitions-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.tr-status-transitions-entity {
+  padding: 0.75rem;
+}
+
+.tr-status-transitions-entity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tr-status-transitions-toggle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tr-status-transitions-entity-name {
+  font-weight: 500;
+}
+
+.tr-status-transitions-kind-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.tr-status-transitions-kind-total {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.tr-status-transitions-kind-total strong {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.tr-status-transitions-chevron {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.25rem;
+  flex-shrink: 0;
+}
+
+.tr-status-transitions-entity-body {
+  margin-top: 0.5rem;
+  padding-left: 1.5rem;
+}
+
+.tr-status-transitions-kinds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tr-status-transitions-kind-header {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.tr-status-transitions-kind-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tr-status-transitions-kind-count {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.tr-status-transitions-kind-body {
+  margin-top: 0.5rem;
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tr-status-transitions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.tr-status-transitions-row-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tr-status-transitions-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tr-status-transitions-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+
+.tr-status-transitions-row-count {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.tr-status-transitions-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.tr-status-transitions-arrow {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.tr-status-transitions-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tr-status-transitions-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+}
+
+.tr-status-transitions-filter-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.tr-status-transitions-filter-header label {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.tr-status-transitions-filter-header input {
+  min-width: 8rem;
+  flex: 1;
+  border: 1px solid var(--input);
+  border-radius: 0.375rem;
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.tr-status-transitions-filter-header input[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.tr-status-transitions-filter-role {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}

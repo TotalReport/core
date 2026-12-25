@@ -1,0 +1,7 @@
+{
+  "id": "status-transitions",
+  "name": "Status transitions",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Dashboard widget that compares unique test statuses between two named filters."
+}

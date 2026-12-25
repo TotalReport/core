@@ -18,7 +18,7 @@ pnpm + Turbo monorepo. Workspace: `apps/*`, `packages/*`, `plugins/*`, `test`, `
 - `core-ui` — Modern.js SPA; Hey API client + TanStack Query options from `core-contract`; loads plugin UIs via `@module-federation/runtime`.
 - `widget-plugin-api` — public widget-plugin contract (`defineWidgetPlugin`, `PluginDatabase`, `defineUiPlugin`, `UiContext`). Plugins import only this.
 - `widget-plugin-build` — `total-report-widget-plugin build`: bundles `src/server.ts` and the `src/ui.tsx` Module Federation remote into `release/<id>-<version>.zip`.
-- `plugins/*` — default widget plugins (`text`, `unique-test-status-counts`), bootstrapped by `widget-worker` on startup.
+- `plugins/*` — default widget plugins (`text`, `unique-test-status-counts`, `status-dynamics`, `status-transitions`), bootstrapped by `widget-worker` on startup.
 
 Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`, never `core-service` internals or Drizzle tables. Plugins import only `@total-report/widget-plugin-api`, query reporting data via `report.*` SQL views, and store custom state only in their own `plugin_<id>` schema. Inside `core-service`, keep HTTP mapping in `src/routes/` and persistence in `src/db/` (see `core-service.mdc`).
 

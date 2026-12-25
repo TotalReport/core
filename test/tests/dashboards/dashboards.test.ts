@@ -29,6 +29,7 @@ describe("dashboards", () => {
     expect(ids.includes("text")).toEqual(true);
     expect(ids.includes("unique-test-status-counts")).toEqual(true);
     expect(ids.includes("status-dynamics")).toEqual(true);
+    expect(ids.includes("status-transitions")).toEqual(true);
   });
 
   test("creates, lists, patches, and deletes a dashboard", async () => {
@@ -718,6 +719,295 @@ describe("dashboards", () => {
     expect(
       payload.filters[1]?.counts.reduce((sum, row) => sum + row.count, 0),
     ).toEqual(1);
+  });
+
+  test("status-transitions matches unique tests and keeps directed status changes", async () => {
+    const launch = await generator.launches.create();
+    const passed = DEFAULT_TEST_STATUSES.PASSED.id;
+    const failed = DEFAULT_TEST_STATUSES.FAILED.id;
+    const argsHash = newUuidV7();
+    const passToFail = newUuidV7();
+    const failToPass = newUuidV7();
+    const unchanged = newUuidV7();
+    const appeared = newUuidV7();
+    const disappeared = newUuidV7();
+
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: failed,
+      testCaseId: passToFail,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.2.3" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passed,
+      testCaseId: passToFail,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.2.3" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: failed,
+      testCaseId: passToFail,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.3.0" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: failed,
+      testCaseId: failToPass,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.2.3" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passed,
+      testCaseId: failToPass,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.3.0" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passed,
+      testCaseId: unchanged,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.2.3" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passed,
+      testCaseId: unchanged,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.3.0" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passed,
+      testCaseId: appeared,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.3.0" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passed,
+      testCaseId: disappeared,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.2.3" }],
+    });
+
+    const dashboard = await generator.dashboards.create({ variables: {} });
+    const widget = await generator.dashboards.createWidget(dashboard.id, {
+      typeId: "status-transitions",
+      config: {
+        filters: [
+          {
+            name: "1.2.3",
+            entityTypes: ["test"],
+            attributes: [{ key: "version", value: "1.2.3" }],
+            uniqueness: "params",
+          },
+          {
+            name: "1.3.0",
+            entityTypes: ["test"],
+            attributes: [{ key: "version", value: "1.3.0" }],
+            uniqueness: "params",
+          },
+        ],
+      },
+    });
+
+    await client.recalculateDashboardWidget({
+      params: { dashboardId: dashboard.id, widgetId: widget.id },
+    });
+    const settled = await generator.dashboards.waitUntilWidgetSettled({
+      dashboardId: dashboard.id,
+      widgetId: widget.id,
+    });
+
+    expect(settled.calculationStatus).toEqual("ready");
+    expect(settled.data).not.toEqual(null);
+    const payload = settled.data as {
+      filters: Array<{
+        name: string;
+        uniqueness: string;
+        entityTypes: string[] | null;
+        attributes: Array<{ key?: string; value: string }>;
+      }>;
+      statuses: Array<{ id: string }>;
+      statusGroups: Array<{ id: string }>;
+      transitions: Array<{
+        entityType: string;
+        kind: string;
+        fromStatusId: string | null;
+        toStatusId: string | null;
+        count: number;
+      }>;
+    };
+    expect(payload.filters.map((filter) => filter.name)).toEqual([
+      "1.2.3",
+      "1.3.0",
+    ]);
+    expect(payload.filters[0]?.uniqueness).toEqual("params");
+    expect(payload.filters[0]?.entityTypes).toEqual(["test"]);
+    expect(payload.filters[0]?.attributes).toEqual([
+      { key: "version", value: "1.2.3" },
+    ]);
+    expect(payload.filters[1]?.attributes).toEqual([
+      { key: "version", value: "1.3.0" },
+    ]);
+
+    const countOf = (
+      kind: string,
+      fromStatusId: string | null,
+      toStatusId: string | null,
+    ) =>
+      payload.transitions.find(
+        (row) =>
+          row.entityType === "test" &&
+          row.kind === kind &&
+          row.fromStatusId === fromStatusId &&
+          row.toStatusId === toStatusId,
+      )?.count;
+    expect(countOf("changed", passed, failed)).toEqual(1);
+    expect(countOf("changed", failed, passed)).toEqual(1);
+    expect(countOf("unchanged", passed, passed)).toEqual(1);
+    expect(countOf("appeared", null, passed)).toEqual(1);
+    expect(countOf("disappeared", passed, null)).toEqual(1);
+    expect(payload.statuses.some((status) => status.id === passed)).toEqual(
+      true,
+    );
+    expect(payload.statusGroups.length > 0).toEqual(true);
+  });
+
+  test("status-transitions data snapshots resolved attribute vars", async () => {
+    const launch = await generator.launches.create();
+    const sharedCase = newUuidV7();
+    const argsHash = newUuidV7();
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: DEFAULT_TEST_STATUSES.PASSED.id,
+      testCaseId: sharedCase,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.2.3" }],
+    });
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: DEFAULT_TEST_STATUSES.FAILED.id,
+      testCaseId: sharedCase,
+      parametersHash: argsHash,
+      attributes: [{ key: "version", value: "1.3.0" }],
+    });
+
+    const dashboard = await generator.dashboards.create({
+      variables: { previous: "1.2.3", current: "1.3.0" },
+    });
+    const widget = await generator.dashboards.createWidget(dashboard.id, {
+      typeId: "status-transitions",
+      config: {
+        filters: [
+          {
+            name: "Previous",
+            entityTypes: ["test"],
+            attributes: [{ key: "version", value: "${previous}" }],
+            uniqueness: "params",
+          },
+          {
+            name: "Current",
+            entityTypes: ["test"],
+            attributes: [{ key: "version", value: "${current}" }],
+            uniqueness: "params",
+          },
+        ],
+      },
+    });
+
+    await client.recalculateDashboardWidget({
+      params: { dashboardId: dashboard.id, widgetId: widget.id },
+    });
+    const settled = await generator.dashboards.waitUntilWidgetSettled({
+      dashboardId: dashboard.id,
+      widgetId: widget.id,
+    });
+
+    expect(settled.calculationStatus).toEqual("ready");
+    expect(settled.config).toEqual({
+      filters: [
+        {
+          name: "Previous",
+          entityTypes: ["test"],
+          attributes: [{ key: "version", value: "${previous}" }],
+          uniqueness: "params",
+        },
+        {
+          name: "Current",
+          entityTypes: ["test"],
+          attributes: [{ key: "version", value: "${current}" }],
+          uniqueness: "params",
+        },
+      ],
+    });
+    const payload = settled.data as {
+      filters: Array<{
+        attributes: Array<{ key?: string; value: string }>;
+      }>;
+      transitions: Array<{
+        kind: string;
+        fromStatusId: string | null;
+        toStatusId: string | null;
+        count: number;
+      }>;
+    };
+    expect(payload.filters[0]?.attributes).toEqual([
+      { key: "version", value: "1.2.3" },
+    ]);
+    expect(payload.filters[1]?.attributes).toEqual([
+      { key: "version", value: "1.3.0" },
+    ]);
+    expect(
+      payload.transitions.find(
+        (row) =>
+          row.kind === "changed" &&
+          row.fromStatusId === DEFAULT_TEST_STATUSES.PASSED.id &&
+          row.toStatusId === DEFAULT_TEST_STATUSES.FAILED.id,
+      )?.count,
+    ).toEqual(1);
+  });
+
+  test("status-transitions fails when the two filters use different uniqueness", async () => {
+    const dashboard = await generator.dashboards.create({ variables: {} });
+    const widget = await generator.dashboards.createWidget(dashboard.id, {
+      typeId: "status-transitions",
+      config: {
+        filters: [
+          {
+            name: "From",
+            entityTypes: ["test"],
+            attributes: [],
+            uniqueness: "params",
+          },
+          {
+            name: "To",
+            entityTypes: ["test"],
+            attributes: [],
+            uniqueness: "overall",
+          },
+        ],
+      },
+    });
+
+    await client.recalculateDashboardWidget({
+      params: { dashboardId: dashboard.id, widgetId: widget.id },
+    });
+    const settled = await generator.dashboards.waitUntilWidgetSettled({
+      dashboardId: dashboard.id,
+      widgetId: widget.id,
+    });
+
+    expect(settled.calculationStatus).toEqual("failed");
+    expect(settled.calculationError).toEqual(
+      "Both filters must use the same uniqueness.",
+    );
   });
 
   test("recalculate-all skips disabled widgets", async () => {

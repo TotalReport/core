@@ -16,7 +16,7 @@ Proof-of-concept test reporting platform (monorepo). Read this before exploring 
 | Test data           | `packages/core-entities-generator` | API-based factories                                                                         |
 | Widget plugin API   | `packages/widget-plugin-api`       | Declarative server `WidgetPlugin` + `UiPlugin` types shared by worker, UI, and plugins      |
 | Widget plugin build | `packages/widget-plugin-build`     | `total-report-widget-plugin build`: esbuild (server) + Rsbuild Module Federation (UI) → zip |
-| Default plugins     | `plugins/*`                        | `text`, `unique-test-status-counts`, `status-dynamics` widget plugins                       |
+| Default plugins     | `plugins/*`                        | `text`, `unique-test-status-counts`, `status-dynamics`, `status-transitions` widget plugins |
 
 ## Data flow (OpenAPI-first)
 

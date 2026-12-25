@@ -634,6 +634,31 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  plugins/status-transitions:
+    dependencies:
+      '@total-report/widget-plugin-api':
+        specifier: workspace:*
+        version: link:../../packages/widget-plugin-api
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+    devDependencies:
+      '@total-report/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@total-report/widget-plugin-build':
+        specifier: workspace:*
+        version: link:../../packages/widget-plugin-build
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      rimraf:
+        specifier: 6.1.4
+        version: 6.1.4
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   plugins/text:
     dependencies:
       '@total-report/widget-plugin-api':
