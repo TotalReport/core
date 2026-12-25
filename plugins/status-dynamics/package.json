@@ -2,7 +2,7 @@
   "name": "@total-report/plugin-status-dynamics",
   "private": true,
   "type": "module",
-  "version": "1.0.11",
+  "version": "1.0.0",
   "description": "Default plugin: status dynamics dashboard widget.",
   "engines": {
     "node": ">=26",

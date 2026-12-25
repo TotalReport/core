@@ -20,8 +20,46 @@
 }
 
 .tr-status-dynamics-canvas {
+  position: relative;
   width: 100%;
   height: 16rem;
+}
+
+.tr-status-dynamics-table-wrap {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 0.25rem 0;
+}
+
+.tr-status-dynamics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  color: var(--foreground);
+}
+
+.tr-status-dynamics-table th,
+.tr-status-dynamics-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tr-status-dynamics-table th:first-child,
+.tr-status-dynamics-table td:first-child {
+  text-align: left;
+}
+
+.tr-status-dynamics-table thead th {
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.tr-status-dynamics-table tbody tr:last-child th,
+.tr-status-dynamics-table tbody tr:last-child td {
+  font-weight: 500;
 }
 
 .tr-status-dynamics-editor {

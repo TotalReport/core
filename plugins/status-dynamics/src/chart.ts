@@ -114,6 +114,52 @@ export const seriesForEntityType = (
   return series;
 };
 
+const escapeHtml = (value: string): string =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+const cellValue = (value: unknown): string => {
+  if (typeof value === "number") {
+    return String(value);
+  }
+  if (typeof value === "string") {
+    return escapeHtml(value);
+  }
+  return "";
+};
+
+const dataViewTable = (option: {
+  xAxis?: Array<{ data?: unknown[] }> | { data?: unknown[] };
+  series?: Array<{ name?: unknown; data?: unknown[] }>;
+}): string => {
+  const axis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis;
+  const categories = Array.isArray(axis?.data) ? axis.data : [];
+  const series = Array.isArray(option.series) ? option.series : [];
+  const header = [
+    "<th>Status</th>",
+    ...categories.map((category) => `<th>${cellValue(category)}</th>`),
+  ].join("");
+  const rows = series.map((item) => {
+    const name = typeof item.name === "string" ? item.name : "";
+    const data = Array.isArray(item.data) ? item.data : [];
+    const cells = categories.map(
+      (_, index) => `<td>${cellValue(data[index])}</td>`,
+    );
+    return `<tr><th>${escapeHtml(name)}</th>${cells.join("")}</tr>`;
+  });
+  const totals = categories.map((_, index) => {
+    const total = series.reduce((sum, item) => {
+      const value = Array.isArray(item.data) ? item.data[index] : 0;
+      return sum + (typeof value === "number" ? value : 0);
+    }, 0);
+    return `<td>${total}</td>`;
+  });
+  return `<div class="tr-status-dynamics-table-wrap"><table class="tr-status-dynamics-table"><thead><tr>${header}</tr></thead><tbody>${rows.join("")}<tr><th>Total</th>${totals.join("")}</tr></tbody></table></div>`;
+};
+
 export const stackedAreaOption = (options: {
   title: string;
   categories: string[];
@@ -137,9 +183,15 @@ export const stackedAreaOption = (options: {
     right: 0,
     padding: 0,
     itemSize: 15,
+    itemGap: 8,
     // The hover caption is drawn under the icon and mixes with the plot grid.
     showTitle: false,
     feature: {
+      dataView: {
+        readOnly: true,
+        lang: ["Data view", "Close", "Refresh"],
+        optionToContent: dataViewTable,
+      },
       saveAsImage: {
         type: "png" as const,
         name: options.title.length > 0 ? options.title : "status-dynamics",
@@ -151,7 +203,7 @@ export const stackedAreaOption = (options: {
   grid: {
     left: 40,
     right: 24,
-    // Icon is 15px; leave a small gap so it does not sit on the plot.
+    // Icons sit in the top band; keep the plot width independent of the toolbox.
     top: 32,
     bottom: 56,
   },

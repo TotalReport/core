@@ -105,7 +105,7 @@ Stacked area chart of unique test status counts across named **test filters**, l
   - `attributes` — AND-ed filters, same shape as `unique-test-status-counts`
   - `uniqueness` — `params` (default) or `overall`
 - Data: `{ filters, statuses, statusGroups }` — each filter is the **resolved** snapshot (`name`, `attributes`, `uniqueness`, `entityTypes`, `counts`); `statuses` / `statusGroups` carry titles and colors for the chart
-- UI: Apache ECharts stacked area, axis hover tooltip, PNG export; drill-down uses the resolved filter for that point
+- UI: Apache ECharts stacked area, axis hover tooltip, PNG export, and a read-only data view table; drill-down uses the resolved filter for that point
 - Edit UI: name, host test filter bar, reorder, add/remove (minimum two filters)
 
 ## Widget plugins {#plugins}
