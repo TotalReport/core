@@ -174,9 +174,25 @@ export interface StatusCountsSectionProps {
   };
 }
 
+/** Test filters a widget is configured with. Values may hold `${var}` placeholders. */
+export interface TestFilter {
+  entityTypes?: EntityType[];
+  attributes?: AttributeFilter[];
+  uniqueness?: Uniqueness;
+}
+
+export interface TestFilterBarProps {
+  value: TestFilter;
+  onChange(value: TestFilter): void;
+  /** Uniqueness modes to offer. Omit to hide the uniqueness control. */
+  uniquenessOptions?: Uniqueness[];
+}
+
 /** Host-rendered building blocks. Names are versioned with `apiVersion`. */
 export interface PluginHostComponents {
   StatusCountsSection: ComponentType<StatusCountsSectionProps>;
+  /** The filter bar of the Tests page (Add filter, chips, uniqueness). */
+  TestFilterBar: ComponentType<TestFilterBarProps>;
 }
 
 export interface UiContext {

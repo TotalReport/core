@@ -2,11 +2,18 @@ import {
   defineUiPlugin,
   type EntityType,
   type StatusCountsSectionProps,
+  type TestFilterBarProps,
   type TestStatusCount,
+  type WidgetEditorProps,
   type WidgetRendererProps,
 } from "@total-report/widget-plugin-api";
 import type { ComponentType } from "react";
-import { isRecord, normalizeAttributes, normalizeUniqueness } from "./config.js";
+import {
+  isRecord,
+  normalizeAttributes,
+  normalizeEntityTypes,
+  normalizeUniqueness,
+} from "./config.js";
 import "./ui.css";
 
 const ENTITY_TYPES: EntityType[] = ["test", "beforeTest", "afterTest"];
@@ -53,12 +60,41 @@ const createRenderer = (
     );
   };
 
+const createEditor = (TestFilterBar: ComponentType<TestFilterBarProps>) =>
+  function StatusCountsEditor({ config, onChange }: WidgetEditorProps) {
+    return (
+      <TestFilterBar
+        value={{
+          entityTypes: normalizeEntityTypes(config["entityTypes"]),
+          attributes: normalizeAttributes(config["attributes"]),
+          uniqueness: normalizeUniqueness(config["uniqueness"]),
+        }}
+        uniquenessOptions={["params", "overall"]}
+        onChange={(filter) =>
+          onChange({
+            // Omitted entity types mean all of them.
+            ...(filter.entityTypes !== undefined &&
+              filter.entityTypes.length > 0 && {
+                entityTypes: filter.entityTypes,
+              }),
+            attributes: filter.attributes ?? [],
+            uniqueness: normalizeUniqueness(filter.uniqueness),
+          })
+        }
+      />
+    );
+  };
+
 export default defineUiPlugin({
   onload(ctx) {
     const typeId = "unique-test-status-counts";
     ctx.registerWidgetRenderer(
       typeId,
       createRenderer(ctx.host.components.StatusCountsSection),
+    );
+    ctx.registerWidgetEditor(
+      typeId,
+      createEditor(ctx.host.components.TestFilterBar),
     );
     ctx.registerWidgetDefaults(typeId, {
       config: { entityTypes: ["test"], attributes: [], uniqueness: "params" },

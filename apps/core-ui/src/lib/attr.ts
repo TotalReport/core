@@ -63,6 +63,17 @@ export function attributesToAttrQuery(
   return tokens.length > 0 ? tokens : undefined;
 }
 
+/** Inverse of {@link formatAttributeLabel}: `key=value`, or a bare tag value. */
+export function parseAttributeLabel(label: string): {
+  key?: string;
+  value: string;
+} {
+  const eqIndex = label.indexOf('=');
+  return eqIndex <= 0
+    ? { value: label }
+    : { key: label.slice(0, eqIndex), value: label.slice(eqIndex + 1) };
+}
+
 /** Append an attribute filter token if it is not already present. */
 export function appendAttrFilter(
   current: string[] | undefined,

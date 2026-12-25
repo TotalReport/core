@@ -48,6 +48,12 @@ const useStatusOptions: FilterOptionsSource = () => {
   };
 };
 
+export const useEntityTypeOptions = staticOptions([
+  { id: 'beforeTest', label: 'Before Test' },
+  { id: 'test', label: 'Test' },
+  { id: 'afterTest', label: 'After Test' },
+]);
+
 const items = listFilterItems<TestsUrlFilters>({ group: 'Test' });
 
 /**
@@ -72,11 +78,7 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
   items.options({
     field: 'entityTypes',
     label: 'Type',
-    useOptions: staticOptions([
-      { id: 'beforeTest', label: 'Before Test' },
-      { id: 'test', label: 'Test' },
-      { id: 'afterTest', label: 'After Test' },
-    ]),
+    useOptions: useEntityTypeOptions,
   }),
   items.attributes({ field: 'attr', entity: 'test' }),
   items.text({
@@ -150,19 +152,18 @@ export function TestEntityFiltersChrome({
   );
 }
 
-function UniquenessSelect({
+export function UniquenessSelect({
   value,
   allowNone,
+  options = allowNone ? ['none', 'params', 'overall'] : ['params', 'overall'],
   onChange,
 }: {
   value: TestUniqueness;
-  allowNone: boolean;
+  allowNone?: boolean;
+  /** Overrides `allowNone`. */
+  options?: TestUniqueness[];
   onChange: (value: TestUniqueness) => void;
 }) {
-  const options: TestUniqueness[] = allowNone
-    ? ['none', 'params', 'overall']
-    : ['params', 'overall'];
-
   return (
     <Select
       value={value}
