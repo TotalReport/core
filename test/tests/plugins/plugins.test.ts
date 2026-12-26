@@ -502,11 +502,15 @@ export default {
   });
 
   test("an uninstalled default plugin stays listed and can be reinstalled", async () => {
+    const pluginUser = await findPluginUser("text");
     const uninstall = await client.uninstallPlugin({ params: { id: "text" } });
     expect(uninstall.status).toEqual(202);
     const uninstalled = await waitUntilSettled("text");
     expect(uninstalled?.state).toEqual("uninstalled");
     expect((await widgetTypeIds()).includes("text")).toEqual(false);
+    const deactivated = await findPluginUser("text");
+    expect(deactivated?.id).toEqual(pluginUser!.id);
+    expect(deactivated?.isActive).toEqual(false);
 
     const dashboard = await generator.dashboards.create({ variables: {} });
     const create = await client.createDashboardWidget({
@@ -521,5 +525,102 @@ export default {
     expect(reinstalled?.state).toEqual("installed");
     expect(reinstalled?.source).toEqual("default");
     expect((await widgetTypeIds()).includes("text")).toEqual(true);
+    const reactivated = await findPluginUser("text");
+    expect(reactivated?.id).toEqual(pluginUser!.id);
+    expect(reactivated?.isActive).toEqual(true);
+  });
+
+  test("creates a plugin user and lets compute call the API as that user", async () => {
+    const pluginUser = await findPluginUser("text");
+    expect(pluginUser?.type).toEqual("plugin");
+    expect(pluginUser?.pluginId).toEqual("text");
+    expect(pluginUser?.isActive).toEqual(true);
+    expect(pluginUser?.email).toEqual(null);
+
+    const id = randomPluginId();
+    const widgetTypeId = `${id}-api`;
+    const apiServer = `
+export default {
+  widgetTypes: {
+    [${JSON.stringify(widgetTypeId)}]: {
+      title: "API probe",
+      configSchema: { type: "object" },
+      dataSchema: { type: "object" },
+      async compute(ctx) {
+        const me = await ctx.api.request("/v1/auth/me");
+        const launches = await ctx.api.request("/v1/launches?limit=1&offset=0");
+        const created = await ctx.api.request("/v1/launches", {
+          method: "POST",
+          body: { id: "00000000-0000-7000-8000-000000000001", name: "plugin-write" },
+        });
+        return {
+          meStatus: me.status,
+          meType: me.body && me.body.type,
+          pluginId: me.body && me.body.pluginId,
+          launchesStatus: launches.status,
+          createStatus: created.status,
+        };
+      },
+    },
+  },
+};
+`;
+    await uploadPlugin(pluginZip({ id, version: "1.0.0", server: apiServer }));
+    expect((await waitUntilSettled(id))?.state).toEqual("installed");
+
+    const uploadedUser = await findPluginUser(id);
+    expect(uploadedUser?.type).toEqual("plugin");
+    expect(uploadedUser?.isActive).toEqual(true);
+
+    const { settled } = await computeWidget(widgetTypeId);
+    expect(settled.calculationStatus).toEqual("ready");
+    expect(settled.data).toEqual({
+      meStatus: 200,
+      meType: "plugin",
+      pluginId: id,
+      launchesStatus: 200,
+      createStatus: 403,
+    });
+  });
+
+  test("deactivates the plugin user on uninstall and reactivates the same id on reinstall", async () => {
+    const id = randomPluginId();
+    const widgetTypeId = `${id}-events`;
+    await uploadPlugin(
+      pluginZip({
+        id,
+        version: "1.0.0",
+        server: eventsServer(widgetTypeId),
+        migrations: { "0001_events.sql": EVENTS_MIGRATION },
+      }),
+    );
+    expect((await waitUntilSettled(id))?.state).toEqual("installed");
+    const created = await findPluginUser(id);
+    expect(created?.id).toBeA(Number);
+
+    const uninstall = await client.uninstallPlugin({ params: { id } });
+    expect(uninstall.status).toEqual(202);
+    expect(await waitUntilSettled(id)).toEqual(undefined);
+
+    const deactivated = await findPluginUser(id);
+    expect(deactivated?.id).toEqual(created!.id);
+    expect(deactivated?.isActive).toEqual(false);
+    expect(deactivated?.type).toEqual("plugin");
+
+    await uploadPlugin(
+      pluginZip({
+        id,
+        version: "1.0.0",
+        server: eventsServer(widgetTypeId),
+        migrations: { "0001_events.sql": EVENTS_MIGRATION },
+      }),
+    );
+    expect((await waitUntilSettled(id))?.state).toEqual("installed");
+    const reactivated = await findPluginUser(id);
+    expect(reactivated?.id).toEqual(created!.id);
+    expect(reactivated?.isActive).toEqual(true);
   });
 });
+
+const findPluginUser = async (pluginId: string) =>
+  generator.users.findByPluginId(pluginId);

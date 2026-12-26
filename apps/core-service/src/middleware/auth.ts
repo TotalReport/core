@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { UsersDAO } from "../db/users.js";
 import { verifyAccessToken } from "../utils/auth-utils.js";
-import { canUseSystem } from "../utils/user-access.js";
+import { canCallApi } from "../utils/user-access.js";
 
 const AUTH_SECRET = process.env.AUTH_SECRET || "dev-secret";
 const PLUGIN_UI_FILES = /^\/v1\/plugins\/[^/]+\/[^/]+\/ui\//;
@@ -46,7 +46,7 @@ export const authMiddleware = async (
 
   const userId = payload.sub as number;
   const user = await usersDao.findById(userId);
-  if (!user || !canUseSystem(user)) {
+  if (!user || !canCallApi(user, req.method)) {
     res.status(403).send({ message: "Forbidden" });
     return;
   }

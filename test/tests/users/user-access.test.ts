@@ -116,6 +116,35 @@ describe("user system access", () => {
     });
   });
 
+  test("me is forbidden when user is disabled", async () => {
+    const email = randomEmail();
+    const password = "Passw0rd!";
+
+    await generator.users.create({
+      email,
+      password,
+      isEmailVerified: true,
+    });
+
+    const loginResponse = await publicClient.login({ body: { email, password } });
+    expect(loginResponse.status).toEqual(200);
+    if (loginResponse.status !== 200) {
+      throw new Error("expected login 200");
+    }
+
+    await generator.users.updateFlags(email, { isActive: false });
+
+    const response = await authenticatedClient(
+      loginResponse.body.tokens.accessToken,
+    ).me();
+
+    expect(response).toEqual({
+      status: 403,
+      headers: expect.anything(),
+      body: {},
+    });
+  });
+
   test("refresh is forbidden when email is not verified", async () => {
     const email = randomEmail();
     const password = "Passw0rd!";

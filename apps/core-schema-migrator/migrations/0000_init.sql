@@ -8,6 +8,7 @@ CREATE TYPE "core"."issue_severities" AS ENUM('blocker', 'critical', 'normal', '
 CREATE TYPE "core"."plugin_sources" AS ENUM('default', 'uploaded');--> statement-breakpoint
 CREATE TYPE "core"."plugin_states" AS ENUM('installing', 'upgrading', 'installed', 'failed', 'uninstalling', 'uninstalled');--> statement-breakpoint
 CREATE TYPE "core"."test_entity_types" AS ENUM('beforeTest', 'test', 'afterTest');--> statement-breakpoint
+CREATE TYPE "core"."user_types" AS ENUM('user', 'plugin', 'service_account');--> statement-breakpoint
 CREATE TABLE "core"."artifact_types" (
 	"id" varchar(32) PRIMARY KEY NOT NULL,
 	"title" varchar(256) NOT NULL,
@@ -153,7 +154,8 @@ CREATE TABLE "core"."plugins" (
 	"has_ui" boolean DEFAULT false NOT NULL,
 	"installed_timestamp" timestamp NOT NULL,
 	"updated_timestamp" timestamp NOT NULL,
-	"job_requested_timestamp" timestamp
+	"job_requested_timestamp" timestamp,
+	"user_id" bigint
 );
 --> statement-breakpoint
 CREATE TABLE "core"."sessions" (
@@ -261,13 +263,20 @@ CREATE TABLE "core"."test_statuses" (
 --> statement-breakpoint
 CREATE TABLE "core"."users" (
 	"id" bigserial PRIMARY KEY NOT NULL,
-	"email" varchar(256) NOT NULL,
+	"type" "core"."user_types" DEFAULT 'user' NOT NULL,
+	"email" varchar(256),
 	"password_hash" varchar(256),
 	"name" varchar(256),
+	"plugin_id" varchar(48),
 	"is_active" boolean NOT NULL,
 	"is_email_verified" boolean NOT NULL,
 	"created_timestamp" timestamp NOT NULL,
-	"updated_timestamp" timestamp
+	"updated_timestamp" timestamp,
+	CONSTRAINT "users_type_fields_chk" CHECK ((
+        ("core"."users"."type" = 'user' AND "core"."users"."email" IS NOT NULL AND "core"."users"."plugin_id" IS NULL)
+        OR ("core"."users"."type" = 'plugin' AND "core"."users"."email" IS NULL AND "core"."users"."plugin_id" IS NOT NULL)
+        OR ("core"."users"."type" = 'service_account' AND "core"."users"."email" IS NULL AND "core"."users"."plugin_id" IS NULL)
+      ))
 );
 --> statement-breakpoint
 ALTER TABLE "core"."attachment_storages" ADD CONSTRAINT "attachment_storages_type_id_attachment_storage_types_id_fk" FOREIGN KEY ("type_id") REFERENCES "core"."attachment_storage_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
@@ -278,6 +287,7 @@ ALTER TABLE "core"."dashboard_widgets" ADD CONSTRAINT "dashboard_widgets_type_id
 ALTER TABLE "core"."launch_attributes" ADD CONSTRAINT "launch_attributes_launch_id_launches_id_fk" FOREIGN KEY ("launch_id") REFERENCES "core"."launches"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."launch_attributes" ADD CONSTRAINT "launch_attributes_attribute_id_attributes_id_fk" FOREIGN KEY ("attribute_id") REFERENCES "core"."attributes"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."plugin_archives" ADD CONSTRAINT "plugin_archives_plugin_id_plugins_id_fk" FOREIGN KEY ("plugin_id") REFERENCES "core"."plugins"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."plugins" ADD CONSTRAINT "plugins_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "core"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "core"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_artifact_attributes" ADD CONSTRAINT "test_artifact_attributes_artifact_id_test_artifacts_id_fk" FOREIGN KEY ("artifact_id") REFERENCES "core"."test_artifacts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_artifact_attributes" ADD CONSTRAINT "test_artifact_attributes_attribute_id_attributes_id_fk" FOREIGN KEY ("attribute_id") REFERENCES "core"."attributes"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -321,6 +331,8 @@ CREATE INDEX "test_errors_step_id_created_timestamp_idx" ON "core"."test_errors"
 CREATE UNIQUE INDEX "test_issues_test_id_issue_id_idx" ON "core"."test_issues" USING btree ("test_id","issue_id");--> statement-breakpoint
 CREATE INDEX "test_issues_issue_id_status_idx" ON "core"."test_issues" USING btree ("issue_id","status");--> statement-breakpoint
 CREATE INDEX "test_issues_test_id_idx" ON "core"."test_issues" USING btree ("test_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "users_email_idx" ON "core"."users" USING btree ("email");--> statement-breakpoint
+CREATE UNIQUE INDEX "users_plugin_id_idx" ON "core"."users" USING btree ("plugin_id");--> statement-breakpoint
 CREATE VIEW "report"."artifact_types" AS (select "id", "title", "schema", "created_timestamp" from "core"."artifact_types");--> statement-breakpoint
 CREATE VIEW "report"."attachment_storage_types" AS (select "id", "title", "settings_schema", "created_timestamp" from "core"."attachment_storage_types");--> statement-breakpoint
 CREATE VIEW "report"."attachment_storages" AS (select "id", "type_id", "max_upload_bytes", "enabled", "priority", "skip_on_error", "updated_timestamp" from "core"."attachment_storages");--> statement-breakpoint
@@ -332,7 +344,7 @@ CREATE VIEW "report"."dashboards" AS (select "id", "title", "variables", "create
 CREATE VIEW "report"."issues" AS (select "id", "name", "url", "description", "severity"::text as "severity", "closed_timestamp", "updated_timestamp", "created_timestamp" from "core"."issues");--> statement-breakpoint
 CREATE VIEW "report"."launch_attributes" AS (select "id", "launch_id", "attribute_id" from "core"."launch_attributes");--> statement-breakpoint
 CREATE VIEW "report"."launches" AS (select "id", "name", "arguments", "started_timestamp", "finished_timestamp" from "core"."launches");--> statement-breakpoint
-CREATE VIEW "report"."plugins" AS (select "id", "name", "version", "api_version", "description", "source"::text as "source", "state"::text as "state", "error", "target_version", "has_ui", "installed_timestamp", "updated_timestamp", "job_requested_timestamp" from "core"."plugins");--> statement-breakpoint
+CREATE VIEW "report"."plugins" AS (select "id", "name", "version", "api_version", "description", "source"::text as "source", "state"::text as "state", "error", "target_version", "has_ui", "installed_timestamp", "updated_timestamp", "job_requested_timestamp", "user_id" from "core"."plugins");--> statement-breakpoint
 CREATE VIEW "report"."test_artifact_attributes" AS (select "id", "artifact_id", "attribute_id" from "core"."test_artifact_attributes");--> statement-breakpoint
 CREATE VIEW "report"."test_artifacts" AS (select "id", "test_id", "type_id", "name", "payload", "created_timestamp" from "core"."test_artifacts");--> statement-breakpoint
 CREATE VIEW "report"."test_attachments" AS (select "id", "test_id", "name", "content_type", "size_bytes", "storage_id", "created_timestamp" from "core"."test_attachments");--> statement-breakpoint
@@ -343,4 +355,4 @@ CREATE VIEW "report"."test_errors" AS (select "id", "test_id", "step_id", "name"
 CREATE VIEW "report"."test_issues" AS (select "id", "issue_id", "test_id", "status"::text as "status" from "core"."test_issues");--> statement-breakpoint
 CREATE VIEW "report"."test_status_groups" AS (select "id", "title", "created_timestamp", "color" from "core"."test_status_groups");--> statement-breakpoint
 CREATE VIEW "report"."test_statuses" AS (select "id", "title", "created_timestamp", "group_id", "color" from "core"."test_statuses");--> statement-breakpoint
-CREATE VIEW "report"."users" AS (select "id", "email", "name", "is_active", "is_email_verified", "created_timestamp", "updated_timestamp" from "core"."users");
+CREATE VIEW "report"."users" AS (select "id", "email", "name", "plugin_id", "is_active", "is_email_verified", "created_timestamp", "updated_timestamp", "type"::text as "type" from "core"."users");

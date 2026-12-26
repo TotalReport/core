@@ -16,3 +16,6 @@
 - [`features/08-artifacts.md`](./features/08-artifacts.md)
 - [`features/09-attachments.md`](./features/09-attachments.md)
 - [`features/10-dashboards.md`](./features/10-dashboards.md)
+- [`features/11-issues.md`](./features/11-issues.md)
+- [`features/12-errors.md`](./features/12-errors.md)
+- [`features/13-users.md`](./features/13-users.md)

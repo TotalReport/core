@@ -24,6 +24,7 @@ describe("create user", () => {
       headers: expect.anything(),
       body: {
         id: expect.a(Number),
+        type: "user",
         email,
         isActive: true,
         isEmailVerified: false,
@@ -47,6 +48,7 @@ describe("create user", () => {
       headers: expect.anything(),
       body: {
         id: expect.a(Number),
+        type: "user",
         email,
         name: request.name,
         isActive: true,

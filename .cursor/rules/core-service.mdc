@@ -48,4 +48,4 @@ export const createTestRoute: RouteHandler = async ({ body }) => {
 
 - `src/middleware/auth.ts` — JWT Bearer verification
 - `src/utils/auth-utils.ts` — token/password hashing
-- `src/utils/user-access.ts` — `canUseSystem(user)`
+- `src/utils/user-access.ts` — `canUseSystem(user)`, `canSignIn(user)`, `canCallApi(user, method)`

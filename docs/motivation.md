@@ -66,7 +66,7 @@ Total Report is self-hosted test reporting. One installation is one project's re
 
 **Need:** A heavy or misbehaving widget calculation must not slow down or disrupt publishing launches, browsing the report, or calculating other widgets.
 
-**Solution:** Widgets are calculated in a separate worker service rather than in the API server; the API only enqueues the calculation. Inside the worker, each widget plugin runs in its own worker thread with resource and time limits, so a hung calculation is terminated without affecting the API or other plugins. Database roles restrict the worker and plugins to read-only reporting views and their own plugin data, with no access to authentication or session tables.
+**Solution:** Widgets are calculated in a separate worker service rather than in the API server; the API only enqueues the calculation. Inside the worker, each widget plugin runs in its own worker thread with resource and time limits, so a hung calculation is terminated without affecting the API or other plugins. Database roles restrict the worker and plugins to read-only reporting views and their own plugin data, with no access to authentication or session tables. Each plugin also has its own API user; the worker mints a short-lived token so plugin code can call the HTTP API as that user.
 
 ## Custom widget types
 
@@ -84,4 +84,4 @@ Total Report is self-hosted test reporting. One installation is one project's re
 
 **Need:** Test results and failure details must stay private on the team's own infrastructure and restricted to authorized members.
 
-**Solution:** People register and sign in on the team's self-hosted installation, and access to the report requires an active user with a verified email address.
+**Solution:** People register and sign in on the team's self-hosted installation, and access to the report requires an active user with a verified email address. Installed plugins call the API as a plugin user. CI and other automation are meant to use a service account rather than a person's login. User rows stay after a plugin is uninstalled so later creator fields can still resolve who acted.

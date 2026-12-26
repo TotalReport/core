@@ -27,6 +27,10 @@ services:
     depends_on:
       total-report-db-dev:
         condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: no
     environment:
       DB_URL: postgres://widget_worker:${WIDGET_WORKER_DB_PASSWORD:-widget_worker}@total-report-db-dev:${DB_PORT}/${DB_NAME}
+      CORE_SERVICE_BASE_URL: http://host.docker.internal:${CORE_SERVICE_PORT}
+      AUTH_SECRET: ${AUTH_SECRET:-dev-secret}

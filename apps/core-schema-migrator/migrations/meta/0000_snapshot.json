@@ -1,5 +1,5 @@
 {
-  "id": "5045d0b1-06f9-41b7-a754-0d5a802632f4",
+  "id": "72401ba4-8537-48d2-97b2-afe72d603584",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1117,10 +1117,31 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "plugins_user_id_users_id_fk": {
+          "name": "plugins_user_id_users_id_fk",
+          "tableFrom": "plugins",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -2260,11 +2281,19 @@
           "primaryKey": true,
           "notNull": true
         },
+        "type": {
+          "name": "type",
+          "type": "user_types",
+          "typeSchema": "core",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'user'"
+        },
         "email": {
           "name": "email",
           "type": "varchar(256)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "password_hash": {
           "name": "password_hash",
@@ -2275,6 +2304,12 @@
         "name": {
           "name": "name",
           "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plugin_id": {
+          "name": "plugin_id",
+          "type": "varchar(48)",
           "primaryKey": false,
           "notNull": false
         },
@@ -2303,12 +2338,48 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "users_email_idx": {
+          "name": "users_email_idx",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_plugin_id_idx": {
+          "name": "users_plugin_id_idx",
+          "columns": [
+            {
+              "expression": "plugin_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "users_type_fields_chk": {
+          "name": "users_type_fields_chk",
+          "value": "(\n        (\"core\".\"users\".\"type\" = 'user' AND \"core\".\"users\".\"email\" IS NOT NULL AND \"core\".\"users\".\"plugin_id\" IS NULL)\n        OR (\"core\".\"users\".\"type\" = 'plugin' AND \"core\".\"users\".\"email\" IS NULL AND \"core\".\"users\".\"plugin_id\" IS NOT NULL)\n        OR (\"core\".\"users\".\"type\" = 'service_account' AND \"core\".\"users\".\"email\" IS NULL AND \"core\".\"users\".\"plugin_id\" IS NULL)\n      )"
+        }
+      },
       "isRLSEnabled": false
     }
   },
@@ -2371,6 +2442,15 @@
         "beforeTest",
         "test",
         "afterTest"
+      ]
+    },
+    "core.user_types": {
+      "name": "user_types",
+      "schema": "core",
+      "values": [
+        "user",
+        "plugin",
+        "service_account"
       ]
     }
   },
@@ -3021,9 +3101,15 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "definition": "select \"id\", \"name\", \"version\", \"api_version\", \"description\", \"source\"::text as \"source\", \"state\"::text as \"state\", \"error\", \"target_version\", \"has_ui\", \"installed_timestamp\", \"updated_timestamp\", \"job_requested_timestamp\" from \"core\".\"plugins\"",
+      "definition": "select \"id\", \"name\", \"version\", \"api_version\", \"description\", \"source\"::text as \"source\", \"state\"::text as \"state\", \"error\", \"target_version\", \"has_ui\", \"installed_timestamp\", \"updated_timestamp\", \"job_requested_timestamp\", \"user_id\" from \"core\".\"plugins\"",
       "name": "plugins",
       "schema": "report",
       "isExisting": false,
@@ -3502,11 +3588,17 @@
           "name": "email",
           "type": "varchar(256)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "name": {
           "name": "name",
           "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plugin_id": {
+          "name": "plugin_id",
+          "type": "varchar(48)",
           "primaryKey": false,
           "notNull": false
         },
@@ -3535,7 +3627,7 @@
           "notNull": false
         }
       },
-      "definition": "select \"id\", \"email\", \"name\", \"is_active\", \"is_email_verified\", \"created_timestamp\", \"updated_timestamp\" from \"core\".\"users\"",
+      "definition": "select \"id\", \"email\", \"name\", \"plugin_id\", \"is_active\", \"is_email_verified\", \"created_timestamp\", \"updated_timestamp\", \"type\"::text as \"type\" from \"core\".\"users\"",
       "name": "users",
       "schema": "report",
       "isExisting": false,

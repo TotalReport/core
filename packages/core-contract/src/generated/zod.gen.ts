@@ -3,6 +3,27 @@
 import { z } from 'zod';
 
 /**
+ * Person who signs in, plugin-owned API identity, or CI service account.
+ */
+export const zUserType = z.enum([
+    'user',
+    'plugin',
+    'serviceAccount'
+]);
+
+export const zUser = z.object({
+    id: z.number().int(),
+    type: zUserType,
+    email: z.string().email().nullish(),
+    pluginId: z.string().nullish(),
+    name: z.string().min(1).max(256).optional(),
+    isActive: z.boolean(),
+    isEmailVerified: z.boolean(),
+    createdTimestamp: z.string().datetime(),
+    updatedTimestamp: z.string().datetime().optional()
+});
+
+/**
  * Distinct attribute keys or values, sorted alphabetically.
  */
 export const zAttributeSuggestions = z.object({
@@ -1479,15 +1500,7 @@ export const zRegisterBody = z.object({
 /**
  * 201
  */
-export const zRegisterResponse = z.object({
-    id: z.number().int(),
-    email: z.string().email(),
-    name: z.string().min(1).max(256).optional(),
-    isActive: z.boolean(),
-    isEmailVerified: z.boolean(),
-    createdTimestamp: z.string().datetime(),
-    updatedTimestamp: z.string().datetime().optional()
-});
+export const zRegisterResponse = zUser;
 
 /**
  * Body
@@ -1501,15 +1514,7 @@ export const zLoginBody = z.object({
  * 200
  */
 export const zLoginResponse = z.object({
-    user: z.object({
-        id: z.number().int(),
-        email: z.string().email(),
-        name: z.string().min(1).max(256).optional(),
-        isActive: z.boolean(),
-        isEmailVerified: z.boolean(),
-        createdTimestamp: z.string().datetime(),
-        updatedTimestamp: z.string().datetime().optional()
-    }),
+    user: zUser,
     tokens: z.object({
         accessToken: z.string(),
         refreshToken: z.string(),
@@ -1543,15 +1548,7 @@ export const zLogoutBody = z.object({
 /**
  * 200
  */
-export const zMeResponse = z.object({
-    id: z.number().int(),
-    email: z.string().email(),
-    name: z.string().min(1).max(256).optional(),
-    isActive: z.boolean(),
-    isEmailVerified: z.boolean(),
-    createdTimestamp: z.string().datetime(),
-    updatedTimestamp: z.string().datetime().optional()
-});
+export const zMeResponse = zUser;
 
 export const zOauthCallbackQuery = z.object({
     provider: z.string(),
@@ -1563,15 +1560,7 @@ export const zOauthCallbackQuery = z.object({
  * 200
  */
 export const zOauthCallbackResponse = z.object({
-    user: z.object({
-        id: z.number().int(),
-        email: z.string().email(),
-        name: z.string().min(1).max(256).optional(),
-        isActive: z.boolean(),
-        isEmailVerified: z.boolean(),
-        createdTimestamp: z.string().datetime(),
-        updatedTimestamp: z.string().datetime().optional()
-    }),
+    user: zUser,
     tokens: z.object({
         accessToken: z.string(),
         refreshToken: z.string(),

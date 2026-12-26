@@ -63,6 +63,15 @@ export class UsersGenerator {
     return user;
   }
 
+  async findByPluginId(pluginId: string) {
+    const found = await db
+      .select()
+      .from(users)
+      .where(eq(users.pluginId, pluginId))
+      .limit(1);
+    return found[0];
+  }
+
   async updateFlags(
     email: string,
     flags: { isActive?: boolean; isEmailVerified?: boolean },

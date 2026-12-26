@@ -85,11 +85,31 @@ export interface PluginDatabase {
   transaction<T>(fn: (db: PluginDatabase) => Promise<T>): Promise<T>;
 }
 
+export interface PluginApiRequest {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string>;
+}
+
+export interface PluginApiResponse {
+  status: number;
+  body: unknown;
+}
+
+/**
+ * HTTP access to the Total Report API as this plugin's user.
+ * `path` must be a same-origin `/v1/...` path. The host attaches the credential.
+ */
+export interface PluginApi {
+  request(path: string, init?: PluginApiRequest): Promise<PluginApiResponse>;
+}
+
 /** Passed to lifecycle hooks. Hooks must be safe to run again after a failure. */
 export interface HookContext {
   pluginId: string;
   version: string;
   database: PluginDatabase;
+  api: PluginApi;
   logger: PluginLogger;
   signal: AbortSignal;
 }

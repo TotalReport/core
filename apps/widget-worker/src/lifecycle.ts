@@ -30,6 +30,10 @@ import {
   schemaExists,
 } from "./plugin-roles.js";
 import {
+  deactivatePluginUser,
+  ensurePluginUser,
+} from "./plugin-users.js";
+import {
   clearActivePluginSpec,
   evictPluginThread,
   hasActivePluginSpec,
@@ -212,10 +216,13 @@ const deleteWidgetsBatchByTypeIds = async (
 
 const runInstall = async (row: PluginRow): Promise<void> => {
   const version = row.targetVersion ?? row.version;
-  const { schema, connectionString, schemaExisted } =
-    await ensurePluginRoleAndSchema(row.id);
+  let schemaExisted = true;
 
   try {
+    await ensurePluginUser(row.id);
+    const ensured = await ensurePluginRoleAndSchema(row.id);
+    schemaExisted = ensured.schemaExisted;
+    const { schema, connectionString } = ensured;
     const { pkg, dir } = await openPackageFromDb(row.id, version);
     await applyPluginMigrations(connectionString, schema, pkg.migrations);
     const inspected = await inspectPluginInThread(
@@ -270,6 +277,9 @@ const runInstall = async (row: PluginRow): Promise<void> => {
         updatedTimestamp: new Date(),
       })
       .where(eq(plugins.id, row.id));
+    await deactivatePluginUser(row.id).catch((deactivateError) =>
+      logError(row.id, "deactivating plugin user failed", deactivateError),
+    );
   }
 };
 
@@ -284,6 +294,7 @@ const runUpgrade = async (row: PluginRow): Promise<void> => {
     return;
   }
 
+  await ensurePluginUser(row.id);
   await evictPluginThread(row.id);
   const { schema, connectionString } = await ensurePluginRoleAndSchema(row.id);
   const previousTypes = await db
@@ -390,6 +401,7 @@ const runUpgrade = async (row: PluginRow): Promise<void> => {
 
 const runUninstall = async (row: PluginRow): Promise<void> => {
   try {
+    await ensurePluginUser(row.id);
     await clearActivePluginSpec(row.id);
 
     const types = await db
@@ -413,6 +425,7 @@ const runUninstall = async (row: PluginRow): Promise<void> => {
     await runUninstallHookBestEffort(row);
     await dropPluginRoleAndSchema(row.id);
     await removePluginCache(row.id);
+    await deactivatePluginUser(row.id);
 
     if (row.source === "default") {
       // Keep the bundled archive in plugin_archives so core-service can reinstall without filesystem access.
@@ -546,6 +559,7 @@ export const initializeInstalledPlugins = async (): Promise<void> => {
 
   for (const row of activeRows) {
     try {
+      await ensurePluginUser(row.id);
       const { connectionString } = await ensurePluginRoleAndSchema(row.id);
       const { pkg, dir } = await openPackageFromDb(row.id, row.version);
       const inspected = await inspectPluginInThread(

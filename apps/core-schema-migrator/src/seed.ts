@@ -255,6 +255,14 @@ const seed = async (url: string) => {
   await configurePluginRoles(client, database!.name);
   console.log("Configuring report_reader and widget_worker roles is finished.");
 
+  console.log("Ensuring plugin users.");
+  await client.query(`
+    SELECT core.ensure_plugin_user(id)
+    FROM core.plugins
+    WHERE state IN ('installing', 'installed', 'upgrading', 'uninstalling')
+  `);
+  console.log("Ensuring plugin users is finished.");
+
   await client.end();
 };
 
@@ -310,6 +318,78 @@ const configurePluginRoles = async (client: pg.Client, database: string) => {
       calculation_error
     ) ON TABLE core.dashboard_widgets TO widget_worker;
     GRANT SELECT, UPDATE (updated_timestamp) ON TABLE core.dashboards TO widget_worker;
+
+    CREATE OR REPLACE FUNCTION core.ensure_plugin_user(p_plugin_id varchar)
+    RETURNS bigint
+    LANGUAGE plpgsql
+    SECURITY DEFINER
+    SET search_path = core, pg_temp
+    AS $fn$
+    DECLARE
+      v_name varchar;
+      v_user_id bigint;
+    BEGIN
+      SELECT name INTO v_name FROM plugins WHERE id = p_plugin_id;
+
+      SELECT id INTO v_user_id
+      FROM users
+      WHERE type = 'plugin' AND plugin_id = p_plugin_id;
+
+      IF v_user_id IS NULL THEN
+        INSERT INTO users (
+          type, email, password_hash, name, plugin_id,
+          is_active, is_email_verified, created_timestamp
+        ) VALUES (
+          'plugin', NULL, NULL, COALESCE(v_name, p_plugin_id), p_plugin_id,
+          true, true, NOW()
+        )
+        RETURNING id INTO v_user_id;
+      ELSE
+        UPDATE users
+        SET
+          is_active = true,
+          name = COALESCE(v_name, name),
+          updated_timestamp = NOW()
+        WHERE id = v_user_id;
+      END IF;
+
+      IF v_name IS NOT NULL THEN
+        UPDATE plugins SET user_id = v_user_id WHERE id = p_plugin_id;
+      END IF;
+
+      RETURN v_user_id;
+    END;
+    $fn$;
+
+    CREATE OR REPLACE FUNCTION core.deactivate_plugin_user(p_plugin_id varchar)
+    RETURNS void
+    LANGUAGE plpgsql
+    SECURITY DEFINER
+    SET search_path = core, pg_temp
+    AS $fn$
+    DECLARE
+      v_user_id bigint;
+    BEGIN
+      SELECT id INTO v_user_id
+      FROM users
+      WHERE type = 'plugin' AND plugin_id = p_plugin_id;
+
+      IF v_user_id IS NULL THEN
+        RETURN;
+      END IF;
+
+      DELETE FROM sessions WHERE user_id = v_user_id;
+      UPDATE users
+      SET is_active = false, updated_timestamp = NOW()
+      WHERE id = v_user_id;
+      UPDATE plugins SET user_id = NULL WHERE id = p_plugin_id;
+    END;
+    $fn$;
+
+    REVOKE ALL ON FUNCTION core.ensure_plugin_user(varchar) FROM PUBLIC;
+    REVOKE ALL ON FUNCTION core.deactivate_plugin_user(varchar) FROM PUBLIC;
+    GRANT EXECUTE ON FUNCTION core.ensure_plugin_user(varchar) TO widget_worker;
+    GRANT EXECUTE ON FUNCTION core.deactivate_plugin_user(varchar) TO widget_worker;
   `);
 };
 

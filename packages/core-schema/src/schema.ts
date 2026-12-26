@@ -4,6 +4,7 @@ import {
   bigint,
   bigserial,
   boolean,
+  check,
   customType,
   index,
   integer,
@@ -517,6 +518,12 @@ export const plugins = core.table("plugins", {
     withTimezone: false,
     mode: "date",
   }),
+  /**
+   * Live pointer to the plugin user. `widget-worker` reads this to mint API
+   * tokens without selecting `core.users`. The durable identity key is
+   * `users.plugin_id`, which remains after an uploaded plugin row is deleted.
+   */
+  userId: bigint("user_id", { mode: "number" }).references(() => users.id),
 });
 
 /**
@@ -637,22 +644,53 @@ export const dashboardWidgets = core.table(
   ],
 );
 
-export const users = core.table("users", {
-  id: bigserial("id", { mode: "number" }).primaryKey(),
-  email: varchar("email", { length: 256 }).notNull(),
-  passwordHash: varchar("password_hash", { length: 256 }),
-  name: varchar("name", { length: 256 }),
-  isActive: boolean("is_active").notNull(),
-  isEmailVerified: boolean("is_email_verified").notNull(),
-  createdTimestamp: timestamp("created_timestamp", {
-    withTimezone: false,
-    mode: "date",
-  }).notNull(),
-  updatedTimestamp: timestamp("updated_timestamp", {
-    withTimezone: false,
-    mode: "date",
-  }),
-});
+export const userTypes = core.enum("user_types", [
+  "user",
+  "plugin",
+  "service_account",
+]);
+
+/**
+ * Durable identity for people, plugin-owned API callers, and service accounts.
+ * Rows are never hard-deleted so later `createdByUserId` columns can keep resolving.
+ */
+export const users = core.table(
+  "users",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    type: userTypes("type").notNull().default("user"),
+    email: varchar("email", { length: 256 }),
+    passwordHash: varchar("password_hash", { length: 256 }),
+    name: varchar("name", { length: 256 }),
+    /**
+     * Plugin slug for `type = plugin`. Not a FK: uploaded uninstall deletes the
+     * plugin row, and this user must remain for attribution.
+     */
+    pluginId: varchar("plugin_id", { length: 48 }),
+    isActive: boolean("is_active").notNull(),
+    isEmailVerified: boolean("is_email_verified").notNull(),
+    createdTimestamp: timestamp("created_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    }),
+  },
+  (table) => [
+    uniqueIndex("users_email_idx").on(table.email),
+    uniqueIndex("users_plugin_id_idx").on(table.pluginId),
+    check(
+      "users_type_fields_chk",
+      sql`(
+        (${table.type} = 'user' AND ${table.email} IS NOT NULL AND ${table.pluginId} IS NULL)
+        OR (${table.type} = 'plugin' AND ${table.email} IS NULL AND ${table.pluginId} IS NOT NULL)
+        OR (${table.type} = 'service_account' AND ${table.email} IS NULL AND ${table.pluginId} IS NULL)
+      )`,
+    ),
+  ],
+);
 
 export const authProviders = core.table("auth_providers", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -843,6 +881,12 @@ export const reportDashboardWidgets = report
   );
 
 export const reportUsers = report.view("users").as((qb) => {
-  const { passwordHash: _passwordHash, ...columns } = getTableColumns(users);
-  return qb.select(columns).from(users);
+  const { passwordHash: _passwordHash, type, ...columns } =
+    getTableColumns(users);
+  return qb
+    .select({
+      ...columns,
+      type: asText(type, "type"),
+    })
+    .from(users);
 });

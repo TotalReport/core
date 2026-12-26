@@ -15,7 +15,7 @@ import {
   createAccessToken,
   verifyAccessToken,
 } from "../utils/auth-utils.js";
-import { canUseSystem } from "../utils/user-access.js";
+import { canSignIn, canUseSystem } from "../utils/user-access.js";
 import type { RouteHandler } from "../utils/route-handler.js";
 import { v4 as uuidv4 } from "uuid";
 
@@ -31,7 +31,9 @@ const usersDao = new UsersDAO();
 
 const toUserResponse = (user: any) => ({
   id: user.id,
-  email: user.email,
+  type: user.type,
+  email: user.email ?? undefined,
+  pluginId: user.pluginId ?? undefined,
   name: user.name ?? undefined,
   isActive: user.isActive,
   isEmailVerified: user.isEmailVerified,
@@ -62,7 +64,7 @@ export const registerRoute: RegisterRoute = async ({ body }) => {
 export const loginRoute: LoginRoute = async ({ body }) => {
   const user = await usersDao.findByEmail(body.email);
 
-  if (!user || !user.passwordHash) {
+  if (!user || user.type !== "user" || !user.passwordHash) {
     return { status: 401, body: {} };
   }
 
@@ -70,7 +72,7 @@ export const loginRoute: LoginRoute = async ({ body }) => {
     return { status: 401, body: {} };
   }
 
-  if (!canUseSystem(user)) {
+  if (!canSignIn(user)) {
     return { status: 403, body: {} };
   }
 
@@ -121,7 +123,7 @@ export const refreshTokenRoute: RefreshTokenRoute = async (request) => {
   const user = await usersDao.findById(session.userId);
   if (!user) return { status: 401, body: {} };
 
-  if (!canUseSystem(user)) {
+  if (!canSignIn(user)) {
     return { status: 403, body: {} };
   }
 
@@ -173,6 +175,7 @@ export const meRoute: MeRoute = async (request) => {
   const user = await usersDao.findById(userId);
 
   if (!user) return { status: 401, body: {} };
+  if (!canUseSystem(user)) return { status: 403, body: {} };
 
   return { status: 200, body: toUserResponse(user) };
 };
@@ -230,7 +233,7 @@ export const oauthCallbackRoute: OAuthCallbackRoute = async (request) => {
     const email = profile.email as string | undefined;
     if (email) {
       const existing = await usersDao.findByEmail(email);
-      if (existing) {
+      if (existing?.type === "user") {
         user = existing;
       }
     }
@@ -253,7 +256,7 @@ export const oauthCallbackRoute: OAuthCallbackRoute = async (request) => {
     });
   }
 
-  if (!canUseSystem(user)) {
+  if (!canSignIn(user)) {
     return { status: 403, body: {} };
   }
 

@@ -39,7 +39,13 @@
       "cache": false,
       "dependsOn": ["//#dev:setup", "@total-report/core-schema-migrator#dev"],
       "passThroughEnv": ["ProgramW6432"], // on Windows docker build doesn't work without this
-      "env": ["DB_PORT", "DB_NAME", "WIDGET_WORKER_DB_PASSWORD"]
+      "env": [
+        "DB_PORT",
+        "DB_NAME",
+        "WIDGET_WORKER_DB_PASSWORD",
+        "CORE_SERVICE_PORT",
+        "AUTH_SECRET"
+      ]
     },
     "dev": {
       "persistent": true,

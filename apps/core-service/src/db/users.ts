@@ -28,9 +28,11 @@ export class UsersDAO {
     const found = await this.db
       .insert(users)
       .values({
+        type: "user",
         email: args.email,
         passwordHash: args.passwordHash ?? null,
         name: args.name ?? null,
+        pluginId: null,
         isActive: args.isActive,
         isEmailVerified: args.isEmailVerified,
         createdTimestamp,
@@ -151,10 +153,17 @@ export class UsersDAO {
 
 type UserRow = typeof users.$inferSelect;
 
+const toApiUserType = (
+  type: UserRow["type"],
+): "user" | "plugin" | "serviceAccount" =>
+  type === "service_account" ? "serviceAccount" : type;
+
 const rowToEntity = (row: UserRow) => {
   return {
     id: row.id,
-    email: row.email,
+    type: toApiUserType(row.type),
+    email: row.email ?? null,
+    pluginId: row.pluginId ?? null,
     passwordHash: row.passwordHash ?? null,
     name: row.name ?? null,
     isActive: row.isActive,

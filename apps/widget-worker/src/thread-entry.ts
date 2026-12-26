@@ -13,6 +13,7 @@ import {
 } from "@total-report/widget-plugin-api";
 import { Ajv } from "ajv";
 import pg from "pg";
+import { bindPluginApi } from "./plugin-api.js";
 
 const { Pool } = pg;
 
@@ -46,12 +47,16 @@ export type WorkerRequest =
       kind: "hook";
       hook: "onInstall" | "onUpgrade" | "onUninstall";
       upgradeInfo?: UpgradeInfo;
+      apiAccessToken: string;
+      coreServiceBaseUrl: string;
     }
   | {
       id: number;
       kind: "compute";
       typeId: string;
       config: JsonObject;
+      apiAccessToken: string;
+      coreServiceBaseUrl: string;
     }
   | { id: number; kind: "shutdown" };
 
@@ -195,14 +200,6 @@ const handleRequest = async (req: WorkerRequest): Promise<unknown> => {
   }
 
   const plugin = await loadPluginModule();
-  const controller = new AbortController();
-  const baseCtx: HookContext = {
-    pluginId: data.pluginId,
-    version: data.version,
-    database,
-    logger,
-    signal: controller.signal,
-  };
 
   if (req.kind === "inspect") {
     const result: InspectResult = {
@@ -220,6 +217,16 @@ const handleRequest = async (req: WorkerRequest): Promise<unknown> => {
     };
     return result;
   }
+
+  const controller = new AbortController();
+  const baseCtx: HookContext = {
+    pluginId: data.pluginId,
+    version: data.version,
+    database,
+    api: bindPluginApi(req.coreServiceBaseUrl, req.apiAccessToken),
+    logger,
+    signal: controller.signal,
+  };
 
   if (req.kind === "hook") {
     if (req.hook === "onInstall" && plugin.onInstall !== undefined) {

@@ -20,7 +20,7 @@ pnpm + Turbo monorepo. Workspace: `apps/*`, `packages/*`, `plugins/*`, `test`, `
 - `widget-plugin-build` — `total-report-widget-plugin build`: bundles `src/server.ts` and the `src/ui.tsx` Module Federation remote into `release/<id>-<version>.zip`.
 - `plugins/*` — default widget plugins (`text`, `unique-test-status-counts`, `status-dynamics`, `status-transitions`), bootstrapped by `widget-worker` on startup.
 
-Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`, never `core-service` internals or Drizzle tables. Plugins import only `@total-report/widget-plugin-api`, query reporting data via `report.*` SQL views, and store custom state only in their own `plugin_<id>` schema. Inside `core-service`, keep HTTP mapping in `src/routes/` and persistence in `src/db/` (see `core-service.mdc`).
+Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`, never `core-service` internals or Drizzle tables. Plugins import only `@total-report/widget-plugin-api`, query reporting data via `report.*` SQL views, call the HTTP API through `ctx.api` as the plugin user, and store custom state only in their own `plugin_<id>` schema. Inside `core-service`, keep HTTP mapping in `src/routes/` and persistence in `src/db/` (see `core-service.mdc`).
 
 ## Adding an API endpoint (order matters)
 
@@ -34,7 +34,7 @@ Do not mix those boundaries: UI and `test/` talk to the API via `core-contract`,
 
 ## Auth
 
-Middleware (`auth.ts`) whitelists `/openapi`, `/healthcheck`, `/v1/auth/*`, and static plugin UI assets `/v1/plugins/{id}/{version}/ui/*`. All other routes need a verified active user (`canUseSystem`).
+Middleware (`auth.ts`) whitelists `/openapi`, `/healthcheck`, `/v1/auth/*`, and static plugin UI assets `/v1/plugins/{id}/{version}/ui/*`. All other routes need an active identity (`canCallApi`): people must be email-verified, plugin users may `GET` only. `/v1/auth/me` applies the same active-identity check.
 
 ## Schema change
 

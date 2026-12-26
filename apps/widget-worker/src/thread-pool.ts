@@ -1,6 +1,7 @@
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import type { JsonObject, UpgradeInfo } from "@total-report/widget-plugin-api";
+import { mintPluginApiAuth } from "./plugin-api-auth.js";
 import type {
   InspectResult,
   ThreadWorkerData,
@@ -276,7 +277,7 @@ export const inspectPluginInThread = (
     "Plugin load",
   );
 
-export const runPluginHookInThread = (
+export const runPluginHookInThread = async (
   spec: {
     pluginId: string;
     version: string;
@@ -286,24 +287,27 @@ export const runPluginHookInThread = (
   hook: "onInstall" | "onUpgrade" | "onUninstall",
   timeoutMs: number,
   upgradeInfo?: UpgradeInfo,
-): Promise<void> =>
-  runInDedicatedThread<void>(
+): Promise<void> => {
+  const apiAuth = await mintPluginApiAuth(spec.pluginId, timeoutMs);
+  await runInDedicatedThread<void>(
     spec,
-    { kind: "hook", hook, upgradeInfo },
+    { kind: "hook", hook, upgradeInfo, ...apiAuth },
     timeoutMs,
     hook,
   );
+};
 
-export const runWidgetComputeInThread = (
+export const runWidgetComputeInThread = async (
   pluginId: string,
   typeId: string,
   config: JsonObject,
   timeoutMs: number,
 ): Promise<JsonObject | unknown[]> => {
+  const apiAuth = await mintPluginApiAuth(pluginId, timeoutMs);
   const thread = getOrCreateThread(pluginId);
   return callThread<JsonObject | unknown[]>(
     thread,
-    { kind: "compute", typeId, config },
+    { kind: "compute", typeId, config, ...apiAuth },
     timeoutMs,
     "Widget calculation",
   );

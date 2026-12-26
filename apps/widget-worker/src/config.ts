@@ -72,3 +72,11 @@ export const pluginsCacheDir = (): string =>
 export const defaultPluginsDir = (): string =>
   process.env["PLUGINS_DEFAULT_DIR"] ||
   fileURLToPath(new URL("../../../plugins", import.meta.url));
+
+export const coreServiceBaseUrl = (): string => {
+  const raw = process.env["CORE_SERVICE_BASE_URL"]?.trim();
+  if (!raw) {
+    throw new Error("CORE_SERVICE_BASE_URL environment variable is required.");
+  }
+  return raw.replace(/\/+$/, "");
+};

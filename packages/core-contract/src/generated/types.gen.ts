@@ -5,6 +5,23 @@ export type ClientOptions = {
 };
 
 /**
+ * Person who signs in, plugin-owned API identity, or CI service account.
+ */
+export type UserType = 'user' | 'plugin' | 'serviceAccount';
+
+export type User = {
+    id: number;
+    type: UserType;
+    email?: string | null;
+    pluginId?: string | null;
+    name?: string;
+    isActive: boolean;
+    isEmailVerified: boolean;
+    createdTimestamp: string;
+    updatedTimestamp?: string;
+};
+
+/**
  * Distinct attribute keys or values, sorted alphabetically.
  */
 export type AttributeSuggestions = {
@@ -2698,15 +2715,7 @@ export type RegisterResponses = {
     /**
      * 201
      */
-    201: {
-        id: number;
-        email: string;
-        name?: string;
-        isActive: boolean;
-        isEmailVerified: boolean;
-        createdTimestamp: string;
-        updatedTimestamp?: string;
-    };
+    201: User;
 };
 
 export type RegisterResponse = RegisterResponses[keyof RegisterResponses];
@@ -2746,15 +2755,7 @@ export type LoginResponses = {
      * 200
      */
     200: {
-        user: {
-            id: number;
-            email: string;
-            name?: string;
-            isActive: boolean;
-            isEmailVerified: boolean;
-            createdTimestamp: string;
-            updatedTimestamp?: string;
-        };
+        user: User;
         tokens: {
             accessToken: string;
             refreshToken: string;
@@ -2851,6 +2852,12 @@ export type MeErrors = {
     401: {
         [key: string]: unknown;
     };
+    /**
+     * 403
+     */
+    403: {
+        [key: string]: unknown;
+    };
 };
 
 export type MeError = MeErrors[keyof MeErrors];
@@ -2859,15 +2866,7 @@ export type MeResponses = {
     /**
      * 200
      */
-    200: {
-        id: number;
-        email: string;
-        name?: string;
-        isActive: boolean;
-        isEmailVerified: boolean;
-        createdTimestamp: string;
-        updatedTimestamp?: string;
-    };
+    200: User;
 };
 
 export type MeResponse = MeResponses[keyof MeResponses];
@@ -2905,15 +2904,7 @@ export type OauthCallbackResponses = {
      * 200
      */
     200: {
-        user: {
-            id: number;
-            email: string;
-            name?: string;
-            isActive: boolean;
-            isEmailVerified: boolean;
-            createdTimestamp: string;
-            updatedTimestamp?: string;
-        };
+        user: User;
         tokens: {
             accessToken: string;
             refreshToken: string;
