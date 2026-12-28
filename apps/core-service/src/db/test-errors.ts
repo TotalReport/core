@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import {
   testEntities,
   testEntitySteps,
@@ -14,7 +15,7 @@ import {
 import { assertUuidV7 } from "../utils/uuid-v7.js";
 import { db as defaultDB } from "./setup.js";
 
-export type TestErrorEntity = {
+export type TestErrorEntity = AuditFields & {
   id: string;
   testId: string;
   stepId: string | null;
@@ -32,7 +33,7 @@ export class TestErrorsDAO {
     this.db = db;
   }
 
-  async create(args: CreateTestError): Promise<TestErrorEntity> {
+  async create(args: CreateTestError, userId: number): Promise<TestErrorEntity> {
     assertUuidV7(args.id);
 
     return await this.db.transaction(async (tx) => {
@@ -75,6 +76,7 @@ export class TestErrorsDAO {
             stepId: args.stepId,
             name: args.name,
             message: args.message,
+            ...creationAudit(userId),
             createdTimestamp: args.createdTimestamp,
           })
           .returning();

@@ -84,4 +84,4 @@ Total Report is self-hosted test reporting. One installation is one project's re
 
 **Need:** Test results and failure details must stay private on the team's own infrastructure and restricted to authorized members.
 
-**Solution:** People register and sign in on the team's self-hosted installation, and access to the report requires an active user with a verified email address. Installed plugins call the API as a plugin user. CI and other automation are meant to use a service account rather than a person's login. User rows stay after a plugin is uninstalled so later creator fields can still resolve who acted.
+**Solution:** People register and sign in on the team's self-hosted installation, and access to the report requires an active user with a verified email address. Installed plugins call the API as a plugin user. CI and other automation are meant to use a service account rather than a person's login. Every record created through the API stores the time and user of its creation and last update, and the UI shows these details. User rows stay after a plugin is uninstalled so these records can still resolve who acted.

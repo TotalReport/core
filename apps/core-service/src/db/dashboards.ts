@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { dashboards } from "@total-report/core-schema/schema";
 import { and, count, desc, eq, ilike } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
@@ -5,7 +6,8 @@ import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated } from "../db-common/types.js";
 import { db as defaultDB } from "./setup.js";
 
-export type DashboardEntity = {
+export type DashboardEntity = Omit<AuditFields, "updatedByUserId"> & {
+  updatedByUserId: number | null;
   id: string;
   title: string;
   variables: Record<string, unknown>;
@@ -26,7 +28,7 @@ export class DashboardsDAO {
     id: string;
     title: string;
     variables?: Record<string, unknown>;
-  }): Promise<DashboardEntity> {
+  }, userId: number): Promise<DashboardEntity> {
     const now = new Date();
     const rows = await this.db
       .insert(dashboards)
@@ -34,8 +36,7 @@ export class DashboardsDAO {
         id: args.id,
         title: args.title,
         variables: args.variables ?? {},
-        createdTimestamp: now,
-        updatedTimestamp: now,
+        ...creationAudit(userId, now),
       })
       .returning();
     return toEntity(rows[0]!);
@@ -96,12 +97,17 @@ export class DashboardsDAO {
   async update(
     id: string,
     patch: { title?: string; variables?: Record<string, unknown> },
+    userId: number,
   ): Promise<DashboardEntity | undefined> {
+    if (patch.title === undefined && patch.variables === undefined) {
+      return this.findById(id);
+    }
     const updates: {
       title?: string;
       variables?: Record<string, unknown>;
       updatedTimestamp: Date;
-    } = { updatedTimestamp: new Date() };
+      updatedByUserId: number;
+    } = updateAudit(userId);
     if (patch.title !== undefined) {
       updates.title = patch.title;
     }
@@ -118,10 +124,10 @@ export class DashboardsDAO {
     return row === undefined ? undefined : toEntity(row);
   }
 
-  async touchUpdatedTimestamp(id: string): Promise<void> {
+  async touchUpdatedTimestamp(id: string, userId: number): Promise<void> {
     await this.db
       .update(dashboards)
-      .set({ updatedTimestamp: new Date() })
+      .set(updateAudit(userId))
       .where(eq(dashboards.id, id));
   }
 
@@ -140,10 +146,14 @@ const toEntity = (row: {
   variables: Record<string, unknown>;
   createdTimestamp: Date;
   updatedTimestamp: Date;
+  createdByUserId: number;
+  updatedByUserId: number | null;
 }): DashboardEntity => ({
   id: row.id,
   title: row.title,
   variables: row.variables,
   createdTimestamp: row.createdTimestamp,
+  createdByUserId: row.createdByUserId,
   updatedTimestamp: row.updatedTimestamp,
+  updatedByUserId: row.updatedByUserId,
 });

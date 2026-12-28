@@ -9,9 +9,10 @@ import "../../tools/earl-extensions.js";
 describe("launches", () => {
   let client: VerifiedTestUserSession["client"];
   let generator: CoreEntititesGenerator;
+  let userId: number;
 
   before(async () => {
-    ({ client, generator } = await loginVerifiedTestUser());
+    ({ client, generator, userId } = await loginVerifiedTestUser());
   });
 
   test("read launch by id", async () => {
@@ -42,6 +43,10 @@ describe("launches", () => {
         startedTimestamp: request.startedTimestamp.toISOString(),
         finishedTimestamp: request.finishedTimestamp.toISOString(),
         attributes: [],
+        createdTimestamp: expect.isCloseToNow(60_000),
+        createdByUserId: userId,
+        updatedTimestamp: expect.isCloseToNow(60_000),
+        updatedByUserId: userId,
       },
     });
   });
@@ -73,6 +78,10 @@ describe("launches", () => {
         startedTimestamp: patchRequest.startedTimestamp.toISOString(),
         finishedTimestamp: patchRequest.finishedTimestamp.toISOString(),
         attributes: [],
+        createdTimestamp: expect.isCloseToNow(60_000),
+        createdByUserId: userId,
+        updatedTimestamp: expect.isCloseToNow(60_000),
+        updatedByUserId: userId,
       },
     });
   });

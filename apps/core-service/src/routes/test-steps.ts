@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CreateTestStepData,
   DeleteTestStepData,
@@ -14,7 +16,7 @@ import {
 import { toDate, toOptionalDate } from "../utils/dates.js";
 import { RouteHandler, RouteRequest } from "../utils/route-handler.js";
 
-export const createTestStepRoute: CreateTestStepRoute = async ({ body }) => {
+export const createTestStepRoute: CreateTestStepRoute = async ({ body, userId }) => {
   const createdStep = await new TestStepsDAO().create({
     id: body.id,
     testId: body.testId,
@@ -24,7 +26,7 @@ export const createTestStepRoute: CreateTestStepRoute = async ({ body }) => {
     isSuccessful: body.isSuccessful,
     process: body.process,
     thread: body.thread,
-  });
+  }, requireUserId(userId));
   
   return {
     status: 201,
@@ -63,7 +65,7 @@ export const patchTestStepRoute: PatchTestStepRoute = async (request) => {
   return {
     status: 200,
     body: convertToResponseBody(
-      await new TestStepsDAO().patch(patchRequestToPatchArgs(request)),
+      await new TestStepsDAO().patch(patchRequestToPatchArgs(request), requireUserId(request.userId)),
     ),
   };
 };
@@ -101,6 +103,7 @@ export const convertToResponseBody = (
     isSuccessful: testStep.isSuccessful,
     process: testStep.process,
     thread: testStep.thread,
+    ...auditResponse(testStep),
   };
 };
 

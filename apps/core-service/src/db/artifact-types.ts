@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { artifactTypes, testArtifacts } from "@total-report/core-schema/schema";
 import { count, eq } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
@@ -5,7 +6,7 @@ import { PgDatabase } from "drizzle-orm/pg-core";
 import { validateArtifactTypeSchema } from "../validations/artifact-schema.js";
 import { db as defaultDB } from "./setup.js";
 
-export type ArtifactTypeRecord = {
+export type ArtifactTypeRecord = AuditFields & {
   id: string;
   title: string;
   schema: Record<string, unknown>;
@@ -44,7 +45,7 @@ export class ArtifactTypesDAO {
     id: string;
     title: string;
     schema: Record<string, unknown>;
-  }): Promise<ArtifactTypeRecord> {
+  }, userId: number): Promise<ArtifactTypeRecord> {
     validateArtifactTypeSchema(args.schema);
     const createdTimestamp = new Date();
     const rows = await this.db
@@ -53,7 +54,7 @@ export class ArtifactTypesDAO {
         id: args.id,
         title: args.title,
         schema: args.schema,
-        createdTimestamp,
+        ...creationAudit(userId, createdTimestamp),
       })
       .returning();
     return toRecord(rows[0]!);
@@ -62,10 +63,11 @@ export class ArtifactTypesDAO {
   async updateTitle(
     id: string,
     title: string,
+    userId: number,
   ): Promise<ArtifactTypeRecord | undefined> {
     const rows = await this.db
       .update(artifactTypes)
-      .set({ title })
+      .set({ title, ...updateAudit(userId) })
       .where(eq(artifactTypes.id, id))
       .returning();
     const row = rows[0];
@@ -89,5 +91,5 @@ const toRecord = (row: ArtifactTypeRow): ArtifactTypeRecord => ({
   id: row.id,
   title: row.title,
   schema: row.schema,
-  createdTimestamp: row.createdTimestamp,
+  ...auditFields(row),
 });

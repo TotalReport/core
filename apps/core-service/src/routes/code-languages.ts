@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CreateCodeLanguageData,
   DeleteCodeLanguageData,
@@ -37,20 +39,20 @@ export const readCodeLanguageRoute: RouteHandler<
 
 export const createCodeLanguageRoute: RouteHandler<
   CreateCodeLanguageData
-> = async ({ body }) => {
+> = async ({ body, userId }) => {
   const dao = new CodeLanguagesDAO();
   if ((await dao.findById(body.id)) !== undefined) {
     throw new InvalidCodeRefError(
       `Code language "${body.id}" already exists.`,
     );
   }
-  const created = await dao.create(notationFromBody(body));
+  const created = await dao.create(notationFromBody(body), requireUserId(userId));
   return { status: 201, body: toResponse(created) };
 };
 
 export const patchCodeLanguageRoute: RouteHandler<
   PatchCodeLanguageData
-> = async ({ params, body }) => {
+> = async ({ params, body, userId }) => {
   const updated = await new CodeLanguagesDAO().update(params.id, {
     label: body.label,
     separators: body.separators,
@@ -68,7 +70,7 @@ export const patchCodeLanguageRoute: RouteHandler<
     nullLiteral: body.nullLiteral,
     trueLiteral: body.trueLiteral,
     falseLiteral: body.falseLiteral,
-  });
+  }, requireUserId(userId));
   if (updated === undefined) {
     return { status: 404, body: {} };
   }
@@ -136,5 +138,5 @@ const toResponse = (language: CodeLanguageRecord) => ({
   trueLiteral: language.trueLiteral,
   falseLiteral: language.falseLiteral,
   builtin: language.builtin,
-  createdTimestamp: language.createdTimestamp.toISOString(),
+  ...auditResponse(language),
 });

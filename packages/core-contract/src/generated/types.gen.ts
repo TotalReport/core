@@ -85,6 +85,18 @@ export type Plugin = {
     uiManifestUrl?: string;
     installedTimestamp: string;
     updatedTimestamp: string;
+    /**
+     * When this record was created.
+     */
+    readonly createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number | null;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number | null;
 };
 
 export type PluginUninstallImpact = {
@@ -139,6 +151,14 @@ export type Dashboard = {
     };
     createdTimestamp: string;
     updatedTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number | null;
 };
 
 export type DashboardWrite = {
@@ -168,6 +188,14 @@ export type DashboardDetail = {
     createdTimestamp: string;
     updatedTimestamp: string;
     widgets: Array<DashboardWidget>;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number | null;
 };
 
 export type DashboardWidget = {
@@ -213,6 +241,18 @@ export type DashboardWidget = {
         [key: string]: unknown;
     } | null;
     calculationError: string | null;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * When this record was last updated. Set to the creation time when first created.
+     */
+    readonly updatedTimestamp: string;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number;
 };
 
 export type DashboardWidgetWrite = {
@@ -273,6 +313,18 @@ export type ArtifactType = {
         [key: string]: unknown;
     };
     createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * When this record was last updated. Set to the creation time when first created.
+     */
+    readonly updatedTimestamp: string;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number;
 };
 
 export type ArtifactTypeWrite = {
@@ -300,6 +352,18 @@ export type TestArtifact = {
     };
     attributes: Array<Attribute>;
     createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * When this record was last updated. Set to the creation time when first created.
+     */
+    readonly updatedTimestamp: string;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number;
 };
 
 export type TestArtifactWrite = {
@@ -342,6 +406,18 @@ export type AttachmentStorage = {
     priority: number;
     skipOnError: boolean;
     updatedTimestamp: string;
+    /**
+     * When this record was created.
+     */
+    readonly createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number | null;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number | null;
 };
 
 export type AttachmentStorageWrite = {
@@ -378,6 +454,18 @@ export type TestAttachment = {
     storageId: string;
     storageKey: string;
     createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * When this record was last updated. Set to the creation time when first created.
+     */
+    readonly updatedTimestamp: string;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number;
 };
 
 export type CodeLanguage = {
@@ -400,6 +488,18 @@ export type CodeLanguage = {
     falseLiteral: string;
     builtin: boolean;
     createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number | null;
+    /**
+     * When this record was last updated. Set to the creation time when first created.
+     */
+    readonly updatedTimestamp: string;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number | null;
 };
 
 export type CodeLanguageWrite = {
@@ -463,6 +563,14 @@ export type Issue = IssueCounts & {
      * When the issue was first stored. Later reports do not move it.
      */
     createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number;
 };
 
 export type IssueDetail = Issue & {
@@ -526,6 +634,18 @@ export type TestIssue = {
     testCaseId: string;
     testName: string;
     testStartedTimestamp: string;
+    /**
+     * When this test was linked to the issue.
+     */
+    readonly createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number;
 };
 
 export type TestIssueList = {
@@ -554,6 +674,264 @@ export type TestErrorWrite = {
 };
 
 export type TestError = {
+    id: string;
+    testId: string;
+    stepId: string | null;
+    name: string;
+    message: string;
+    createdTimestamp: string;
+    /**
+     * User who created this record.
+     */
+    readonly createdByUserId: number;
+    /**
+     * When this record was last updated. Set to the creation time when first created.
+     */
+    readonly updatedTimestamp: string;
+    /**
+     * User who last updated this record.
+     */
+    readonly updatedByUserId: number;
+};
+
+export type PluginWritable = {
+    id: string;
+    name: string;
+    /**
+     * Active version (major.minor.patch).
+     */
+    version: string;
+    /**
+     * Plugin API version the plugin was built against.
+     */
+    apiVersion: number;
+    description?: string;
+    /**
+     * default plugins ship with the service and are installed on first start.
+     */
+    source: 'default' | 'uploaded';
+    state: PluginState;
+    /**
+     * Last job failure. Set with state failed, or after a failed upgrade that kept the old version.
+     */
+    error?: string;
+    /**
+     * Version a running install or upgrade job moves to.
+     */
+    targetVersion?: string;
+    /**
+     * Widget types registered by the loaded plugin.
+     */
+    widgetTypeIds: Array<string>;
+    /**
+     * Module Federation manifest (mf-manifest.json) of the plugin UI, relative to the API base URL. Absent when the plugin has no UI or is not loaded. Served without authentication.
+     */
+    uiManifestUrl?: string;
+    installedTimestamp: string;
+    updatedTimestamp: string;
+};
+
+export type DashboardWritable = {
+    id: string;
+    title: string;
+    /**
+     * Shared variables referenced by widget configs via ${name}.
+     */
+    variables: {
+        [key: string]: unknown;
+    };
+    createdTimestamp: string;
+    updatedTimestamp: string;
+};
+
+export type DashboardDetailWritable = {
+    id: string;
+    title: string;
+    variables: {
+        [key: string]: unknown;
+    };
+    createdTimestamp: string;
+    updatedTimestamp: string;
+    widgets: Array<DashboardWidgetWritable>;
+};
+
+export type DashboardWidgetWritable = {
+    id: string;
+    dashboardId: string;
+    typeId: string;
+    /**
+     * Display title; empty string hides the title in the tile header.
+     */
+    title: string;
+    /**
+     * Unresolved widget config (may contain ${var} references).
+     */
+    config: {
+        [key: string]: unknown;
+    };
+    /**
+     * Gap-based order rank; lower values appear higher on the page.
+     */
+    priority: number;
+    /**
+     * Width in 12-column desktop units.
+     */
+    layoutW: number;
+    /**
+     * Height in grid row units (min height).
+     */
+    layoutH: number;
+    disabled: boolean;
+    calculationStatus: DashboardWidgetCalculationStatus;
+    /**
+     * True when calculationStatus is pending or running.
+     */
+    isCalculating: boolean;
+    createdTimestamp: string;
+    calculationRequestedTimestamp: string | null;
+    calculationStartedTimestamp: string | null;
+    calculatedTimestamp: string | null;
+    /**
+     * Persisted calculation result (object or array). Null until first successful calc.
+     */
+    data: {
+        [key: string]: unknown;
+    } | null;
+    calculationError: string | null;
+};
+
+export type ArtifactTypeWritable = {
+    /**
+     * Stable slug used as typeId when creating and searching artifacts.
+     */
+    id: string;
+    title: string;
+    /**
+     * JSON Schema that validates artifact payloads. Root type must be object.
+     */
+    schema: {
+        [key: string]: unknown;
+    };
+    createdTimestamp: string;
+};
+
+export type TestArtifactWritable = {
+    id: string;
+    testId: string;
+    launchId: string;
+    testCaseId: string;
+    testStartedTimestamp: string;
+    typeId: string;
+    name: string;
+    payload: {
+        [key: string]: unknown;
+    };
+    attributes: Array<Attribute>;
+    createdTimestamp: string;
+};
+
+export type AttachmentStorageWritable = {
+    id: string;
+    typeId: string;
+    settings: {
+        [key: string]: unknown;
+    };
+    maxUploadBytes: number;
+    enabled: boolean;
+    priority: number;
+    skipOnError: boolean;
+    updatedTimestamp: string;
+};
+
+export type TestAttachmentWritable = {
+    id: string;
+    testId: string;
+    launchId: string;
+    testCaseId: string;
+    testStartedTimestamp: string;
+    name: string;
+    contentType: string;
+    sizeBytes: number;
+    storageId: string;
+    storageKey: string;
+    createdTimestamp: string;
+};
+
+export type CodeLanguageWritable = {
+    id: string;
+    label: string;
+    separators: Array<string>;
+    fallbackSeparators: Array<string>;
+    titleSeparator: string | null;
+    headSeparator: string;
+    pathSeparator: string;
+    afterFileSeparator: string | null;
+    fileExtensions: Array<string>;
+    methodRule: 'last' | 'go-test';
+    stripCalls: boolean;
+    stripIndexes: boolean;
+    parameterStyle: 'declaration' | 'named' | 'call' | 'pytest';
+    pytestMarkers: Array<string>;
+    nullLiteral: string;
+    trueLiteral: string;
+    falseLiteral: string;
+    builtin: boolean;
+    createdTimestamp: string;
+};
+
+export type IssueWritable = IssueCounts & {
+    id: string;
+    name: string;
+    url: string;
+    severity: 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial' | null;
+    closedTimestamp: string | null;
+    updatedTimestamp: string;
+    /**
+     * When the issue was first stored. Later reports do not move it.
+     */
+    createdTimestamp: string;
+};
+
+export type IssueDetailWritable = IssueWritable & {
+    description: string | null;
+};
+
+export type IssueListWritable = {
+    pagination: {
+        total: number;
+        limit: number;
+        offset: number;
+    };
+    items: Array<IssueWritable>;
+};
+
+export type TestIssueWritable = {
+    id: string;
+    issueId: string;
+    name: string;
+    url: string;
+    description: string | null;
+    severity: 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial' | null;
+    closedTimestamp: string | null;
+    updatedTimestamp: string;
+    status: IssueReportStatus;
+    testId: string;
+    launchId: string;
+    testCaseId: string;
+    testName: string;
+    testStartedTimestamp: string;
+};
+
+export type TestIssueListWritable = {
+    pagination: {
+        total: number;
+        limit: number;
+        offset: number;
+    };
+    items: Array<TestIssueWritable>;
+};
+
+export type TestErrorWritable = {
     id: string;
     testId: string;
     stepId: string | null;
@@ -651,6 +1029,22 @@ export type FindLaunchesResponses = {
                  */
                 value: string;
             }>;
+            /**
+             * When this record was created.
+             */
+            readonly createdTimestamp: string;
+            /**
+             * User who created this record.
+             */
+            readonly createdByUserId: number;
+            /**
+             * When this record was last updated. Set to the creation time when first created.
+             */
+            readonly updatedTimestamp: string;
+            /**
+             * User who last updated this record.
+             */
+            readonly updatedByUserId: number;
         }>;
     };
 };
@@ -712,6 +1106,22 @@ export type CreateLaunchResponses = {
              */
             value: string;
         }>;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -850,6 +1260,22 @@ export type ReadLaunchResponses = {
              */
             value: string;
         }>;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -915,6 +1341,22 @@ export type PatchLaunchResponses = {
              */
             value: string;
         }>;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -1027,6 +1469,22 @@ export type FindTestsResponses = {
              * Original codeRef in that language's notation. Empty when there is no code location.
              */
             codeRef: string;
+            /**
+             * When this record was created.
+             */
+            readonly createdTimestamp: string;
+            /**
+             * User who created this record.
+             */
+            readonly createdByUserId: number;
+            /**
+             * When this record was last updated. Set to the creation time when first created.
+             */
+            readonly updatedTimestamp: string;
+            /**
+             * User who last updated this record.
+             */
+            readonly updatedByUserId: number;
         }>;
     };
 };
@@ -1148,6 +1606,22 @@ export type CreateTestResponses = {
          * Original codeRef in that language's notation. Empty when there is no code location.
          */
         codeRef: string;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -1551,6 +2025,22 @@ export type ReadTestResponses = {
          * Original codeRef in that language's notation. Empty when there is no code location.
          */
         codeRef: string;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -1656,6 +2146,22 @@ export type PatchTestResponses = {
          * Original codeRef in that language's notation. Empty when there is no code location.
          */
         codeRef: string;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -1686,6 +2192,22 @@ export type FindTestStepsResponses = {
         isSuccessful?: boolean;
         thread?: string;
         process?: string;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     }>;
 };
 
@@ -1726,6 +2248,22 @@ export type CreateTestStepResponses = {
         isSuccessful?: boolean;
         thread?: string;
         process?: string;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -1780,6 +2318,22 @@ export type ReadTestStepResponses = {
         isSuccessful?: boolean;
         thread?: string;
         process?: string;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -1828,6 +2382,22 @@ export type PatchTestStepResponses = {
         isSuccessful?: boolean;
         thread?: string;
         process?: string;
+        /**
+         * When this record was created.
+         */
+        readonly createdTimestamp: string;
+        /**
+         * User who created this record.
+         */
+        readonly createdByUserId: number;
+        /**
+         * When this record was last updated. Set to the creation time when first created.
+         */
+        readonly updatedTimestamp: string;
+        /**
+         * User who last updated this record.
+         */
+        readonly updatedByUserId: number;
     };
 };
 
@@ -2933,6 +3503,65 @@ export type GetProvidersResponses = {
 };
 
 export type GetProvidersResponse = GetProvidersResponses[keyof GetProvidersResponses];
+
+export type FindUsersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * User id. Repeat to find several users.
+         */
+        id?: number | Array<number>;
+        limit?: number;
+        offset?: number;
+    };
+    url: '/v1/users';
+};
+
+export type FindUsersResponses = {
+    /**
+     * 200
+     */
+    200: {
+        pagination: {
+            total: number;
+            limit: number;
+            offset: number;
+        };
+        items: Array<User>;
+    };
+};
+
+export type FindUsersResponse = FindUsersResponses[keyof FindUsersResponses];
+
+export type ReadUserData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/v1/users/{id}';
+};
+
+export type ReadUserErrors = {
+    /**
+     * 404
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type ReadUserError = ReadUserErrors[keyof ReadUserErrors];
+
+export type ReadUserResponses = {
+    /**
+     * 200
+     */
+    200: User;
+};
+
+export type ReadUserResponse = ReadUserResponses[keyof ReadUserResponses];
 
 export type FindPluginsData = {
     body?: never;

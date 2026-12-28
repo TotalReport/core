@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import {
   testEntitySteps,
 } from "@total-report/core-schema/schema";
@@ -26,11 +27,11 @@ export class TestStepsDAO {
    * @param args The fields of the test step to create.
    * @returns The created test step.
    */
-  async create(args: CreateTestStep): Promise<TestStepEntity> {
+  async create(args: CreateTestStep, userId: number): Promise<TestStepEntity> {
     validate(args);
 
     const testStepsRow = (
-      await this.db.insert(testEntitySteps).values(args).returning()
+      await this.db.insert(testEntitySteps).values({ ...args, ...creationAudit(userId) }).returning()
     ).at(0)!;
 
     return {
@@ -84,7 +85,7 @@ export class TestStepsDAO {
    * @param args The fields to update.
    * @returns The updated test step.
    */
-  async patch(args: PatchTestStep): Promise<TestStepEntity> {
+  async patch(args: PatchTestStep, userId: number): Promise<TestStepEntity> {
     return await this.db.transaction(async (tx) => {
       const row = await tx
         .select()
@@ -100,10 +101,12 @@ export class TestStepsDAO {
 
       validate(applyPatch({ row, patch }));
 
-      await tx
-        .update(testEntitySteps)
-        .set(patch)
-        .where(eq(testEntitySteps.id, args.id));
+      if (Object.values(patch).some((value) => value !== undefined)) {
+        await tx
+          .update(testEntitySteps)
+          .set({ ...patch, ...updateAudit(userId) })
+          .where(eq(testEntitySteps.id, args.id));
+      }
 
       return (await new TestStepsDAO(tx).findById(args.id))!;
     });
@@ -177,6 +180,7 @@ const applyPatch = (args: {
   patch: UpdateableFields;
 }): TestStepsRow => {
   return {
+    ...auditFields(args.row),
     id: args.row.id,
     testId: args.row.testId,
     name: firstNotUndefined(args.patch.name, args.row.name),
@@ -222,6 +226,7 @@ const convertRowToEntity = (row: TestStepsRow): TestStepEntity => {
     isSuccessful: nullToUndefined(row.isSuccessful),
     thread: nullToUndefined(row.thread),
     process: nullToUndefined(row.process),
+    ...auditFields(row),
   };
 };
 

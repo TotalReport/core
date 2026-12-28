@@ -10,6 +10,9 @@ A test and each of its steps can record several errors. Parallel assertions prod
 | `name` | Short label. |
 | `message` | Plain text, max 64 KiB. Empty is allowed. Not Markdown. |
 | `createdTimestamp` | Client time. Lists sort by this, then id. |
+| `createdByUserId` | User who recorded the error. |
+| `updatedTimestamp` | Server time when the error was stored. |
+| `updatedByUserId` | User who recorded the error. |
 
 Errors are not linked to issues. On the test page, test-level errors sit with the issue descriptions. Step errors sit on the step.
 

@@ -30,6 +30,14 @@ export type RouteRequest<TData extends OperationData = OperationData> = {
   query: NonNullable<TData["query"]>;
   headers: IncomingHttpHeaders;
   file?: UploadedFile;
+  userId?: number;
+};
+
+export const requireUserId = (userId: number | undefined): number => {
+  if (userId === undefined) {
+    throw new Error("Authenticated user is required.");
+  }
+  return userId;
 };
 
 export type RouteResponse = {
@@ -125,6 +133,7 @@ export const wrapRoute =
         query: req.query,
         headers: req.headers,
         file,
+        userId: (req as Request & { user?: { sub?: number } }).user?.sub,
       } as RouteRequest<TData>);
 
       if (headers !== undefined) {

@@ -232,6 +232,7 @@ const seed = async (url: string) => {
       enabled: true,
       priority: 100,
       skipOnError: false,
+      createdTimestamp: new Date(),
       updatedTimestamp: new Date(),
     });
   }
@@ -317,7 +318,7 @@ const configurePluginRoles = async (client: pg.Client, database: string) => {
       data,
       calculation_error
     ) ON TABLE core.dashboard_widgets TO widget_worker;
-    GRANT SELECT, UPDATE (updated_timestamp) ON TABLE core.dashboards TO widget_worker;
+    GRANT SELECT, UPDATE (updated_timestamp, updated_by_user_id) ON TABLE core.dashboards TO widget_worker;
 
     CREATE OR REPLACE FUNCTION core.ensure_plugin_user(p_plugin_id varchar)
     RETURNS bigint

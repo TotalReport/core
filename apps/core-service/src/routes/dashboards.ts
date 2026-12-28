@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CreateDashboardData,
   CreateDashboardWidgetData,
@@ -76,12 +78,13 @@ export const findDashboardsRoute: RouteHandler<FindDashboardsData> = async ({
 
 export const createDashboardRoute: RouteHandler<CreateDashboardData> = async ({
   body,
+  userId,
 }) => {
   const created = await new DashboardsDAO().create({
     id: body.id,
     title: body.title,
     variables: (body.variables as Record<string, unknown> | undefined) ?? {},
-  });
+  }, requireUserId(userId));
   return { status: 201, body: toDashboardResponse(created) };
 };
 
@@ -98,6 +101,7 @@ export const readDashboardRoute: RouteHandler<ReadDashboardData> = async ({
 export const patchDashboardRoute: RouteHandler<PatchDashboardData> = async ({
   params,
   body,
+  userId,
 }) => {
   const existing = await new DashboardsDAO().findById(params.id);
   if (existing === undefined) {
@@ -115,7 +119,7 @@ export const patchDashboardRoute: RouteHandler<PatchDashboardData> = async ({
   const updated = await new DashboardsDAO().update(params.id, {
     title: body.title,
     variables: nextVariables,
-  });
+  }, requireUserId(userId));
   if (updated === undefined) {
     return { status: 404, body: {} };
   }
@@ -139,7 +143,7 @@ export const deleteDashboardRoute: RouteHandler<DeleteDashboardData> = async ({
 
 export const updateDashboardLayoutRoute: RouteHandler<
   UpdateDashboardLayoutData
-> = async ({ params, body }) => {
+> = async ({ params, body, userId }) => {
   const dashboard = await new DashboardsDAO().findById(params.id);
   if (dashboard === undefined) {
     return { status: 404, body: {} };
@@ -164,8 +168,8 @@ export const updateDashboardLayoutRoute: RouteHandler<
       layoutW: item.layoutW,
       layoutH: item.layoutH,
     })),
+    requireUserId(userId),
   );
-  await new DashboardsDAO().touchUpdatedTimestamp(params.id);
 
   const detail = await loadDashboardDetail(params.id);
   return { status: 200, body: detail! };
@@ -185,7 +189,7 @@ export const recalculateDashboardRoute: RouteHandler<
 
 export const createDashboardWidgetRoute: RouteHandler<
   CreateDashboardWidgetData
-> = async ({ params, body }) => {
+> = async ({ params, body, userId }) => {
   const dashboard = await new DashboardsDAO().findById(params.dashboardId);
   if (dashboard === undefined) {
     return { status: 404, body: {} };
@@ -217,8 +221,7 @@ export const createDashboardWidgetRoute: RouteHandler<
     layoutW: body.layoutW ?? 6,
     layoutH: body.layoutH ?? 2,
     disabled,
-  });
-  await new DashboardsDAO().touchUpdatedTimestamp(params.dashboardId);
+  }, requireUserId(userId));
 
   if (!disabled) {
     await enqueueSingleWidgetRecalculation(created.id);
@@ -247,7 +250,7 @@ export const readDashboardWidgetRoute: RouteHandler<
 
 export const patchDashboardWidgetRoute: RouteHandler<
   PatchDashboardWidgetData
-> = async ({ params, body }) => {
+> = async ({ params, body, userId }) => {
   const existing = await new DashboardWidgetsDAO().findById(
     params.dashboardId,
     params.widgetId,
@@ -283,11 +286,11 @@ export const patchDashboardWidgetRoute: RouteHandler<
       layoutH: body.layoutH,
       disabled: body.disabled,
     },
+    requireUserId(userId),
   );
   if (updated === undefined) {
     return { status: 404, body: {} };
   }
-  await new DashboardsDAO().touchUpdatedTimestamp(params.dashboardId);
 
   if (configChanged && !updated.disabled) {
     await enqueueSingleWidgetRecalculation(params.widgetId);
@@ -303,21 +306,21 @@ export const patchDashboardWidgetRoute: RouteHandler<
 
 export const deleteDashboardWidgetRoute: RouteHandler<
   DeleteDashboardWidgetData
-> = async ({ params }) => {
+> = async ({ params, userId }) => {
   const deleted = await new DashboardWidgetsDAO().deleteById(
     params.dashboardId,
     params.widgetId,
+    requireUserId(userId),
   );
   if (!deleted) {
     return { status: 404, body: {} };
   }
-  await new DashboardsDAO().touchUpdatedTimestamp(params.dashboardId);
   return { status: 204, body: undefined };
 };
 
 export const moveDashboardWidgetRoute: RouteHandler<
   MoveDashboardWidgetData
-> = async ({ params, body }) => {
+> = async ({ params, body, userId }) => {
   const widgetsDao = new DashboardWidgetsDAO();
   const existing = await widgetsDao.findByDashboardId(params.dashboardId);
   const moving = existing.find((widget) => widget.id === params.widgetId);
@@ -349,14 +352,16 @@ export const moveDashboardWidgetRoute: RouteHandler<
     await widgetsDao.setPriorities(
       params.dashboardId,
       rebalancePriorities(result.orderedIds),
+      requireUserId(userId),
     );
   } else if ("priority" in result) {
-    await widgetsDao.update(params.dashboardId, params.widgetId, {
-      priority: result.priority,
-    });
+    await widgetsDao.update(
+      params.dashboardId,
+      params.widgetId,
+      { priority: result.priority },
+      requireUserId(userId),
+    );
   }
-
-  await new DashboardsDAO().touchUpdatedTimestamp(params.dashboardId);
   const detail = await loadDashboardDetail(params.dashboardId);
   return { status: 200, body: detail! };
 };
@@ -396,8 +401,7 @@ const toDashboardResponse = (dashboard: DashboardEntity) => ({
   id: dashboard.id,
   title: dashboard.title,
   variables: dashboard.variables,
-  createdTimestamp: dashboard.createdTimestamp.toISOString(),
-  updatedTimestamp: dashboard.updatedTimestamp.toISOString(),
+  ...auditResponse(dashboard),
 });
 
 export const toWidgetResponse = (widget: DashboardWidgetEntity) => ({
@@ -414,7 +418,7 @@ export const toWidgetResponse = (widget: DashboardWidgetEntity) => ({
   isCalculating:
     widget.calculationStatus === "pending" ||
     widget.calculationStatus === "running",
-  createdTimestamp: widget.createdTimestamp.toISOString(),
+  ...auditResponse(widget),
   calculationRequestedTimestamp:
     widget.calculationRequestedTimestamp?.toISOString() ?? null,
   calculationStartedTimestamp:

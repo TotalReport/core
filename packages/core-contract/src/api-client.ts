@@ -190,6 +190,8 @@ export const createApiClient = (
     refreshToken: bind(client, sdk.refreshToken as SdkFn),
     logout: bind(client, sdk.logout as SdkFn),
     me: bind(client, sdk.me as SdkFn),
+    findUsers: bind(client, sdk.findUsers as SdkFn),
+    readUser: bind(client, sdk.readUser as SdkFn),
     oauthCallback: bind(client, sdk.oauthCallback as SdkFn),
     getProviders: bind(client, sdk.getProviders as SdkFn),
   };
@@ -294,6 +296,8 @@ export type ApiClient = {
   refreshToken: (options?: CallOptions) => Promise<ApiResult>;
   logout: (options?: CallOptions) => Promise<ApiResult>;
   me: (options?: CallOptions) => Promise<ApiResult>;
+  findUsers: (options?: CallOptions) => Promise<ApiResult>;
+  readUser: (options?: CallOptions) => Promise<ApiResult>;
   oauthCallback: (options?: CallOptions) => Promise<ApiResult>;
   getProviders: (options?: CallOptions) => Promise<ApiResult>;
 };

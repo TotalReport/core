@@ -514,6 +514,10 @@ const beforeTestToEntity = (entity: BeforeTest): TestEntity => {
     behavior: entity.behavior,
     language: entity.language,
     codeRef: entity.codeRef,
+    createdTimestamp: entity.createdTimestamp,
+    createdByUserId: entity.createdByUserId,
+    updatedTimestamp: entity.updatedTimestamp,
+    updatedByUserId: entity.updatedByUserId,
   };
 };
 
@@ -535,6 +539,10 @@ const testToEntity = (entity: Test): TestEntity => {
     behavior: entity.behavior,
     language: entity.language,
     codeRef: entity.codeRef,
+    createdTimestamp: entity.createdTimestamp,
+    createdByUserId: entity.createdByUserId,
+    updatedTimestamp: entity.updatedTimestamp,
+    updatedByUserId: entity.updatedByUserId,
   };
 };
 
@@ -556,6 +564,10 @@ const afterTestToEntity = (entity: AfterTest): TestEntity => {
     behavior: entity.behavior,
     language: entity.language,
     codeRef: entity.codeRef,
+    createdTimestamp: entity.createdTimestamp,
+    createdByUserId: entity.createdByUserId,
+    updatedTimestamp: entity.updatedTimestamp,
+    updatedByUserId: entity.updatedByUserId,
   };
 };
 

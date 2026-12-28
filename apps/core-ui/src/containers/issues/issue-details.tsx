@@ -1,21 +1,25 @@
 import { Link } from '@modern-js/runtime/router';
+import type { IssuePatch } from '@total-report/core-contract/client';
 import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
-import type { IssuePatch } from '@total-report/core-contract/client';
 import { Button } from '@/components/ui/button.jsx';
 import { Input } from '@/components/ui/input.jsx';
 import { Label } from '@/components/ui/label.jsx';
 import { DetailPageLayout } from '@/containers/detail/detail-page-layout.js';
+import { EntityAuditFields } from '@/containers/detail/entity-audit.js';
 import { MetaField, MetaGrid } from '@/containers/detail/meta-grid.js';
 import { IssueMarkdown } from '@/containers/issues/issue-markdown.js';
-import { IssueOpenPill, IssueSeverityPill } from '@/containers/issues/issue-pills.js';
+import {
+  IssueOpenPill,
+  IssueSeverityPill,
+} from '@/containers/issues/issue-pills.js';
 import { usePatchIssue } from '@/hooks/api/issues/use-mutation-issues.js';
 import { useReadIssue } from '@/hooks/api/issues/use-read-issue.js';
 import {
-  ISSUE_SEVERITIES,
   asIssueSeverity,
-  issueSeverityLabel,
+  ISSUE_SEVERITIES,
   type IssueSeverity,
+  issueSeverityLabel,
 } from '@/lib/issues.js';
 
 const NAME_MAX = 256;
@@ -66,6 +70,7 @@ export function IssueDetails({ issueId }: { issueId: string }) {
   const [draft, setDraft] = useState<IssueDraft | null>(null);
   const issue = issueQuery.data?.body;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset the editor when navigating to another issue
   useEffect(() => {
     setEditing(false);
     setDraft(null);
@@ -256,7 +261,11 @@ export function IssueDetails({ issueId }: { issueId: string }) {
             </MetaField>
             <MetaField label="Status">
               <div className="flex flex-wrap items-center gap-2">
-                <IssueOpenPill closedTimestamp={closed ? (issue.closedTimestamp ?? '') : null} />
+                <IssueOpenPill
+                  closedTimestamp={
+                    closed ? (issue.closedTimestamp ?? '') : null
+                  }
+                />
                 {editing && draft ? (
                   draft.closed ? (
                     <Button
@@ -280,12 +289,7 @@ export function IssueDetails({ issueId }: { issueId: string }) {
                 ) : null}
               </div>
             </MetaField>
-            <MetaField label="Created">
-              {format(new Date(issue.createdTimestamp), 'PPpp')}
-            </MetaField>
-            <MetaField label="Updated">
-              {format(new Date(issue.updatedTimestamp), 'PPpp')}
-            </MetaField>
+            <EntityAuditFields entity={issue} />
             {closed && issue.closedTimestamp ? (
               <MetaField label="Closed">
                 {format(new Date(issue.closedTimestamp), 'PPpp')}

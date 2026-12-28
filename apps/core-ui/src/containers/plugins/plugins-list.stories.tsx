@@ -5,6 +5,7 @@ import { apiMock } from '@/storybook/mocks/api-mock.js';
 import { PluginsList } from './plugins-list.jsx';
 
 const timestamps = {
+  createdTimestamp: '2026-12-01T10:00:00.000Z',
   installedTimestamp: '2026-12-01T10:00:00.000Z',
   updatedTimestamp: '2026-12-01T10:00:00.000Z',
 };
@@ -18,6 +19,8 @@ const sample: FindPluginsResponse = {
       apiVersion: 1,
       description: 'Markdown text dashboard widget.',
       source: 'default',
+      createdByUserId: null,
+      updatedByUserId: null,
       state: 'installed',
       widgetTypeIds: ['text'],
       ...timestamps,
@@ -28,6 +31,8 @@ const sample: FindPluginsResponse = {
       version: '1.0.0',
       apiVersion: 1,
       source: 'default',
+      createdByUserId: null,
+      updatedByUserId: null,
       state: 'uninstalled',
       widgetTypeIds: [],
       ...timestamps,
@@ -38,6 +43,8 @@ const sample: FindPluginsResponse = {
       version: '1.2.0',
       apiVersion: 1,
       source: 'uploaded',
+      createdByUserId: 1,
+      updatedByUserId: 1,
       state: 'upgrading',
       targetVersion: '1.3.0',
       widgetTypeIds: ['flaky-tests'],
@@ -49,6 +56,8 @@ const sample: FindPluginsResponse = {
       version: '0.1.0',
       apiVersion: 1,
       source: 'uploaded',
+      createdByUserId: 1,
+      updatedByUserId: 1,
       state: 'failed',
       error: 'Migration 0002_gates.sql failed: relation "gate" does not exist',
       targetVersion: '0.1.0',

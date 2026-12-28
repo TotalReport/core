@@ -13,7 +13,10 @@ CREATE TABLE "core"."artifact_types" (
 	"id" varchar(32) PRIMARY KEY NOT NULL,
 	"title" varchar(256) NOT NULL,
 	"schema" jsonb NOT NULL,
-	"created_timestamp" timestamp NOT NULL
+	"created_timestamp" timestamp NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."attachment_storage_types" (
@@ -31,7 +34,10 @@ CREATE TABLE "core"."attachment_storages" (
 	"enabled" boolean NOT NULL,
 	"priority" integer NOT NULL,
 	"skip_on_error" boolean NOT NULL,
-	"updated_timestamp" timestamp NOT NULL
+	"updated_timestamp" timestamp NOT NULL,
+	"created_timestamp" timestamp DEFAULT now() NOT NULL,
+	"created_by_user_id" bigint,
+	"updated_by_user_id" bigint
 );
 --> statement-breakpoint
 CREATE TABLE "core"."attributes" (
@@ -69,7 +75,10 @@ CREATE TABLE "core"."code_languages" (
 	"true_literal" varchar(16) NOT NULL,
 	"false_literal" varchar(16) NOT NULL,
 	"builtin" boolean DEFAULT false NOT NULL,
-	"created_timestamp" timestamp NOT NULL
+	"created_timestamp" timestamp NOT NULL,
+	"created_by_user_id" bigint,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint
 );
 --> statement-breakpoint
 CREATE TABLE "core"."dashboard_widget_types" (
@@ -97,7 +106,10 @@ CREATE TABLE "core"."dashboard_widgets" (
 	"calculation_started_timestamp" timestamp,
 	"calculated_timestamp" timestamp,
 	"data" jsonb,
-	"calculation_error" text
+	"calculation_error" text,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."dashboards" (
@@ -105,7 +117,9 @@ CREATE TABLE "core"."dashboards" (
 	"title" varchar(256) NOT NULL,
 	"variables" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"created_timestamp" timestamp NOT NULL,
-	"updated_timestamp" timestamp NOT NULL
+	"updated_timestamp" timestamp NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_by_user_id" bigint
 );
 --> statement-breakpoint
 CREATE TABLE "core"."issues" (
@@ -116,7 +130,9 @@ CREATE TABLE "core"."issues" (
 	"severity" "core"."issue_severities",
 	"closed_timestamp" timestamp,
 	"updated_timestamp" timestamp NOT NULL,
-	"created_timestamp" timestamp NOT NULL
+	"created_timestamp" timestamp NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."launch_attributes" (
@@ -130,7 +146,11 @@ CREATE TABLE "core"."launches" (
 	"name" varchar(256) NOT NULL,
 	"arguments" text,
 	"started_timestamp" timestamp NOT NULL,
-	"finished_timestamp" timestamp
+	"finished_timestamp" timestamp,
+	"created_timestamp" timestamp DEFAULT now() NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."plugin_archives" (
@@ -155,7 +175,10 @@ CREATE TABLE "core"."plugins" (
 	"installed_timestamp" timestamp NOT NULL,
 	"updated_timestamp" timestamp NOT NULL,
 	"job_requested_timestamp" timestamp,
-	"user_id" bigint
+	"user_id" bigint,
+	"created_timestamp" timestamp DEFAULT now() NOT NULL,
+	"created_by_user_id" bigint,
+	"updated_by_user_id" bigint
 );
 --> statement-breakpoint
 CREATE TABLE "core"."sessions" (
@@ -179,7 +202,10 @@ CREATE TABLE "core"."test_artifacts" (
 	"type_id" varchar(32) NOT NULL,
 	"name" varchar(256) NOT NULL,
 	"payload" jsonb NOT NULL,
-	"created_timestamp" timestamp NOT NULL
+	"created_timestamp" timestamp NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."test_attachments" (
@@ -190,7 +216,10 @@ CREATE TABLE "core"."test_attachments" (
 	"size_bytes" bigint NOT NULL,
 	"storage_id" varchar(64) NOT NULL,
 	"storage_key" varchar(512) NOT NULL,
-	"created_timestamp" timestamp NOT NULL
+	"created_timestamp" timestamp NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."test_entities" (
@@ -210,7 +239,11 @@ CREATE TABLE "core"."test_entities" (
 	"language" varchar(32) DEFAULT '' NOT NULL,
 	"code_ref" varchar(2048) DEFAULT '' NOT NULL,
 	"code_ref_parent" varchar(2048) DEFAULT '' NOT NULL,
-	"test_method" varchar(1024) DEFAULT '' NOT NULL
+	"test_method" varchar(1024) DEFAULT '' NOT NULL,
+	"created_timestamp" timestamp DEFAULT now() NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."test_entity_attributes" (
@@ -227,7 +260,11 @@ CREATE TABLE "core"."test_entity_steps" (
 	"finished_timestamp" timestamp,
 	"is_successful" boolean,
 	"thread" varchar(256),
-	"process" varchar(256)
+	"process" varchar(256),
+	"created_timestamp" timestamp DEFAULT now() NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."test_errors" (
@@ -236,14 +273,21 @@ CREATE TABLE "core"."test_errors" (
 	"step_id" uuid,
 	"name" varchar(256) NOT NULL,
 	"message" text NOT NULL,
-	"created_timestamp" timestamp NOT NULL
+	"created_timestamp" timestamp NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."test_issues" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"issue_id" varchar(256) NOT NULL,
 	"test_id" uuid NOT NULL,
-	"status" "core"."issue_report_statuses" NOT NULL
+	"status" "core"."issue_report_statuses" NOT NULL,
+	"created_timestamp" timestamp DEFAULT now() NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."test_status_groups" (
@@ -279,31 +323,59 @@ CREATE TABLE "core"."users" (
       ))
 );
 --> statement-breakpoint
+ALTER TABLE "core"."artifact_types" ADD CONSTRAINT "artifact_types_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."artifact_types" ADD CONSTRAINT "artifact_types_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."attachment_storages" ADD CONSTRAINT "attachment_storages_type_id_attachment_storage_types_id_fk" FOREIGN KEY ("type_id") REFERENCES "core"."attachment_storage_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."attachment_storages" ADD CONSTRAINT "attachment_storages_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."attachment_storages" ADD CONSTRAINT "attachment_storages_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."auth_providers" ADD CONSTRAINT "auth_providers_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "core"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."code_languages" ADD CONSTRAINT "code_languages_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."code_languages" ADD CONSTRAINT "code_languages_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."dashboard_widget_types" ADD CONSTRAINT "dashboard_widget_types_plugin_id_plugins_id_fk" FOREIGN KEY ("plugin_id") REFERENCES "core"."plugins"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."dashboard_widgets" ADD CONSTRAINT "dashboard_widgets_dashboard_id_dashboards_id_fk" FOREIGN KEY ("dashboard_id") REFERENCES "core"."dashboards"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."dashboard_widgets" ADD CONSTRAINT "dashboard_widgets_type_id_dashboard_widget_types_id_fk" FOREIGN KEY ("type_id") REFERENCES "core"."dashboard_widget_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."dashboard_widgets" ADD CONSTRAINT "dashboard_widgets_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."dashboard_widgets" ADD CONSTRAINT "dashboard_widgets_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."dashboards" ADD CONSTRAINT "dashboards_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."dashboards" ADD CONSTRAINT "dashboards_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."issues" ADD CONSTRAINT "issues_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."issues" ADD CONSTRAINT "issues_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."launch_attributes" ADD CONSTRAINT "launch_attributes_launch_id_launches_id_fk" FOREIGN KEY ("launch_id") REFERENCES "core"."launches"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."launch_attributes" ADD CONSTRAINT "launch_attributes_attribute_id_attributes_id_fk" FOREIGN KEY ("attribute_id") REFERENCES "core"."attributes"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."launches" ADD CONSTRAINT "launches_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."launches" ADD CONSTRAINT "launches_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."plugin_archives" ADD CONSTRAINT "plugin_archives_plugin_id_plugins_id_fk" FOREIGN KEY ("plugin_id") REFERENCES "core"."plugins"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."plugins" ADD CONSTRAINT "plugins_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "core"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."plugins" ADD CONSTRAINT "plugins_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."plugins" ADD CONSTRAINT "plugins_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "core"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_artifact_attributes" ADD CONSTRAINT "test_artifact_attributes_artifact_id_test_artifacts_id_fk" FOREIGN KEY ("artifact_id") REFERENCES "core"."test_artifacts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_artifact_attributes" ADD CONSTRAINT "test_artifact_attributes_attribute_id_attributes_id_fk" FOREIGN KEY ("attribute_id") REFERENCES "core"."attributes"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_artifacts" ADD CONSTRAINT "test_artifacts_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "core"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_artifacts" ADD CONSTRAINT "test_artifacts_type_id_artifact_types_id_fk" FOREIGN KEY ("type_id") REFERENCES "core"."artifact_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_artifacts" ADD CONSTRAINT "test_artifacts_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_artifacts" ADD CONSTRAINT "test_artifacts_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_attachments" ADD CONSTRAINT "test_attachments_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "core"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_attachments" ADD CONSTRAINT "test_attachments_storage_id_attachment_storages_id_fk" FOREIGN KEY ("storage_id") REFERENCES "core"."attachment_storages"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_attachments" ADD CONSTRAINT "test_attachments_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_attachments" ADD CONSTRAINT "test_attachments_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_entities" ADD CONSTRAINT "test_entities_launch_id_launches_id_fk" FOREIGN KEY ("launch_id") REFERENCES "core"."launches"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_entities" ADD CONSTRAINT "test_entities_status_id_test_statuses_id_fk" FOREIGN KEY ("status_id") REFERENCES "core"."test_statuses"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_entities" ADD CONSTRAINT "test_entities_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_entities" ADD CONSTRAINT "test_entities_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_entity_attributes" ADD CONSTRAINT "test_entity_attributes_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "core"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_entity_attributes" ADD CONSTRAINT "test_entity_attributes_attribute_id_attributes_id_fk" FOREIGN KEY ("attribute_id") REFERENCES "core"."attributes"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_entity_steps" ADD CONSTRAINT "test_entity_steps_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "core"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_entity_steps" ADD CONSTRAINT "test_entity_steps_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_entity_steps" ADD CONSTRAINT "test_entity_steps_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_errors" ADD CONSTRAINT "test_errors_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "core"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_errors" ADD CONSTRAINT "test_errors_step_id_test_entity_steps_id_fk" FOREIGN KEY ("step_id") REFERENCES "core"."test_entity_steps"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_errors" ADD CONSTRAINT "test_errors_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_errors" ADD CONSTRAINT "test_errors_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_issues" ADD CONSTRAINT "test_issues_issue_id_issues_id_fk" FOREIGN KEY ("issue_id") REFERENCES "core"."issues"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_issues" ADD CONSTRAINT "test_issues_test_id_test_entities_id_fk" FOREIGN KEY ("test_id") REFERENCES "core"."test_entities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_issues" ADD CONSTRAINT "test_issues_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."test_issues" ADD CONSTRAINT "test_issues_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_statuses" ADD CONSTRAINT "test_statuses_group_id_test_status_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "core"."test_status_groups"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "attachment_storages_enabled_priority_idx" ON "core"."attachment_storages" USING btree ("enabled","priority","id");--> statement-breakpoint
 CREATE UNIQUE INDEX "attributes_key_value_idx" ON "core"."attributes" USING btree ("key","value");--> statement-breakpoint
@@ -333,26 +405,26 @@ CREATE INDEX "test_issues_issue_id_status_idx" ON "core"."test_issues" USING btr
 CREATE INDEX "test_issues_test_id_idx" ON "core"."test_issues" USING btree ("test_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "users_email_idx" ON "core"."users" USING btree ("email");--> statement-breakpoint
 CREATE UNIQUE INDEX "users_plugin_id_idx" ON "core"."users" USING btree ("plugin_id");--> statement-breakpoint
-CREATE VIEW "report"."artifact_types" AS (select "id", "title", "schema", "created_timestamp" from "core"."artifact_types");--> statement-breakpoint
+CREATE VIEW "report"."artifact_types" AS (select "id", "title", "schema", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."artifact_types");--> statement-breakpoint
 CREATE VIEW "report"."attachment_storage_types" AS (select "id", "title", "settings_schema", "created_timestamp" from "core"."attachment_storage_types");--> statement-breakpoint
-CREATE VIEW "report"."attachment_storages" AS (select "id", "type_id", "max_upload_bytes", "enabled", "priority", "skip_on_error", "updated_timestamp" from "core"."attachment_storages");--> statement-breakpoint
+CREATE VIEW "report"."attachment_storages" AS (select "id", "type_id", "max_upload_bytes", "enabled", "priority", "skip_on_error", "updated_timestamp", "created_timestamp", "created_by_user_id", "updated_by_user_id" from "core"."attachment_storages");--> statement-breakpoint
 CREATE VIEW "report"."attributes" AS (select "id", "key", "value" from "core"."attributes");--> statement-breakpoint
-CREATE VIEW "report"."code_languages" AS (select "id", "label", "separators", "fallback_separators", "title_separator", "head_separator", "path_separator", "after_file_separator", "file_extensions", "method_rule", "strip_calls", "strip_indexes", "parameter_style", "pytest_markers", "null_literal", "true_literal", "false_literal", "builtin", "created_timestamp" from "core"."code_languages");--> statement-breakpoint
+CREATE VIEW "report"."code_languages" AS (select "id", "label", "separators", "fallback_separators", "title_separator", "head_separator", "path_separator", "after_file_separator", "file_extensions", "method_rule", "strip_calls", "strip_indexes", "parameter_style", "pytest_markers", "null_literal", "true_literal", "false_literal", "builtin", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."code_languages");--> statement-breakpoint
 CREATE VIEW "report"."dashboard_widget_types" AS (select "id", "plugin_id", "title", "config_schema", "data_schema", "created_timestamp" from "core"."dashboard_widget_types");--> statement-breakpoint
-CREATE VIEW "report"."dashboard_widgets" AS (select "id", "dashboard_id", "type_id", "title", "config", "priority", "layout_w", "layout_h", "disabled", "calculation_status"::text as "calculation_status", "created_timestamp", "calculation_requested_timestamp", "calculation_started_timestamp", "calculated_timestamp", "data", "calculation_error" from "core"."dashboard_widgets");--> statement-breakpoint
-CREATE VIEW "report"."dashboards" AS (select "id", "title", "variables", "created_timestamp", "updated_timestamp" from "core"."dashboards");--> statement-breakpoint
-CREATE VIEW "report"."issues" AS (select "id", "name", "url", "description", "severity"::text as "severity", "closed_timestamp", "updated_timestamp", "created_timestamp" from "core"."issues");--> statement-breakpoint
+CREATE VIEW "report"."dashboard_widgets" AS (select "id", "dashboard_id", "type_id", "title", "config", "priority", "layout_w", "layout_h", "disabled", "calculation_status"::text as "calculation_status", "created_timestamp", "calculation_requested_timestamp", "calculation_started_timestamp", "calculated_timestamp", "data", "calculation_error", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."dashboard_widgets");--> statement-breakpoint
+CREATE VIEW "report"."dashboards" AS (select "id", "title", "variables", "created_timestamp", "updated_timestamp", "created_by_user_id", "updated_by_user_id" from "core"."dashboards");--> statement-breakpoint
+CREATE VIEW "report"."issues" AS (select "id", "name", "url", "description", "severity"::text as "severity", "closed_timestamp", "updated_timestamp", "created_timestamp", "created_by_user_id", "updated_by_user_id" from "core"."issues");--> statement-breakpoint
 CREATE VIEW "report"."launch_attributes" AS (select "id", "launch_id", "attribute_id" from "core"."launch_attributes");--> statement-breakpoint
-CREATE VIEW "report"."launches" AS (select "id", "name", "arguments", "started_timestamp", "finished_timestamp" from "core"."launches");--> statement-breakpoint
-CREATE VIEW "report"."plugins" AS (select "id", "name", "version", "api_version", "description", "source"::text as "source", "state"::text as "state", "error", "target_version", "has_ui", "installed_timestamp", "updated_timestamp", "job_requested_timestamp", "user_id" from "core"."plugins");--> statement-breakpoint
+CREATE VIEW "report"."launches" AS (select "id", "name", "arguments", "started_timestamp", "finished_timestamp", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."launches");--> statement-breakpoint
+CREATE VIEW "report"."plugins" AS (select "id", "name", "version", "api_version", "description", "source"::text as "source", "state"::text as "state", "error", "target_version", "has_ui", "installed_timestamp", "updated_timestamp", "job_requested_timestamp", "user_id", "created_timestamp", "created_by_user_id", "updated_by_user_id" from "core"."plugins");--> statement-breakpoint
 CREATE VIEW "report"."test_artifact_attributes" AS (select "id", "artifact_id", "attribute_id" from "core"."test_artifact_attributes");--> statement-breakpoint
-CREATE VIEW "report"."test_artifacts" AS (select "id", "test_id", "type_id", "name", "payload", "created_timestamp" from "core"."test_artifacts");--> statement-breakpoint
-CREATE VIEW "report"."test_attachments" AS (select "id", "test_id", "name", "content_type", "size_bytes", "storage_id", "created_timestamp" from "core"."test_attachments");--> statement-breakpoint
-CREATE VIEW "report"."test_entities" AS (select "launch_id", "id", "entity_type"::text as "entity_type", "name", "parameters", "external_parameters", "started_timestamp", "finished_timestamp", "status_id", "test_case_id", "parameters_hash", "external_parameters_hash", "behavior", "language", "code_ref", "code_ref_parent", "test_method" from "core"."test_entities");--> statement-breakpoint
+CREATE VIEW "report"."test_artifacts" AS (select "id", "test_id", "type_id", "name", "payload", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."test_artifacts");--> statement-breakpoint
+CREATE VIEW "report"."test_attachments" AS (select "id", "test_id", "name", "content_type", "size_bytes", "storage_id", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."test_attachments");--> statement-breakpoint
+CREATE VIEW "report"."test_entities" AS (select "launch_id", "id", "entity_type"::text as "entity_type", "name", "parameters", "external_parameters", "started_timestamp", "finished_timestamp", "status_id", "test_case_id", "parameters_hash", "external_parameters_hash", "behavior", "language", "code_ref", "code_ref_parent", "test_method", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."test_entities");--> statement-breakpoint
 CREATE VIEW "report"."test_entity_attributes" AS (select "id", "test_id", "attribute_id" from "core"."test_entity_attributes");--> statement-breakpoint
-CREATE VIEW "report"."test_entity_steps" AS (select "test_id", "id", "name", "started_timestamp", "finished_timestamp", "is_successful", "thread", "process" from "core"."test_entity_steps");--> statement-breakpoint
-CREATE VIEW "report"."test_errors" AS (select "id", "test_id", "step_id", "name", "message", "created_timestamp" from "core"."test_errors");--> statement-breakpoint
-CREATE VIEW "report"."test_issues" AS (select "id", "issue_id", "test_id", "status"::text as "status" from "core"."test_issues");--> statement-breakpoint
+CREATE VIEW "report"."test_entity_steps" AS (select "test_id", "id", "name", "started_timestamp", "finished_timestamp", "is_successful", "thread", "process", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."test_entity_steps");--> statement-breakpoint
+CREATE VIEW "report"."test_errors" AS (select "id", "test_id", "step_id", "name", "message", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."test_errors");--> statement-breakpoint
+CREATE VIEW "report"."test_issues" AS (select "id", "issue_id", "test_id", "status"::text as "status", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."test_issues");--> statement-breakpoint
 CREATE VIEW "report"."test_status_groups" AS (select "id", "title", "created_timestamp", "color" from "core"."test_status_groups");--> statement-breakpoint
 CREATE VIEW "report"."test_statuses" AS (select "id", "title", "created_timestamp", "group_id", "color" from "core"."test_statuses");--> statement-breakpoint
 CREATE VIEW "report"."users" AS (select "id", "email", "name", "plugin_id", "is_active", "is_email_verified", "created_timestamp", "updated_timestamp", "type"::text as "type" from "core"."users");

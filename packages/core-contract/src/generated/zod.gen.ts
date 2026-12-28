@@ -72,7 +72,10 @@ export const zPlugin = z.object({
     widgetTypeIds: z.array(z.string()),
     uiManifestUrl: z.string().optional(),
     installedTimestamp: z.string().datetime(),
-    updatedTimestamp: z.string().datetime()
+    updatedTimestamp: z.string().datetime(),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly().nullable(),
+    updatedByUserId: z.number().int().readonly().nullable()
 });
 
 export const zPluginUninstallImpact = z.object({
@@ -102,7 +105,9 @@ export const zDashboard = z.object({
     title: z.string().min(1).max(256),
     variables: z.record(z.unknown()),
     createdTimestamp: z.string().datetime(),
-    updatedTimestamp: z.string().datetime()
+    updatedTimestamp: z.string().datetime(),
+    createdByUserId: z.number().int().readonly(),
+    updatedByUserId: z.number().int().readonly().nullable()
 });
 
 export const zDashboardWrite = z.object({
@@ -133,7 +138,10 @@ export const zDashboardWidget = z.object({
     calculationStartedTimestamp: z.string().datetime().nullable(),
     calculatedTimestamp: z.string().datetime().nullable(),
     data: z.record(z.unknown()).nullable(),
-    calculationError: z.string().nullable()
+    calculationError: z.string().nullable(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zDashboardDetail = z.object({
@@ -142,7 +150,9 @@ export const zDashboardDetail = z.object({
     variables: z.record(z.unknown()),
     createdTimestamp: z.string().datetime(),
     updatedTimestamp: z.string().datetime(),
-    widgets: z.array(zDashboardWidget)
+    widgets: z.array(zDashboardWidget),
+    createdByUserId: z.number().int().readonly(),
+    updatedByUserId: z.number().int().readonly().nullable()
 });
 
 export const zDashboardWidgetWrite = z.object({
@@ -184,7 +194,10 @@ export const zArtifactType = z.object({
     id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
     title: z.string().min(1).max(256),
     schema: z.record(z.unknown()),
-    createdTimestamp: z.string().datetime()
+    createdTimestamp: z.string().datetime(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zArtifactTypeWrite = z.object({
@@ -207,7 +220,10 @@ export const zTestArtifact = z.object({
     name: z.string().min(1).max(256),
     payload: z.record(z.unknown()),
     attributes: z.array(zAttribute),
-    createdTimestamp: z.string().datetime()
+    createdTimestamp: z.string().datetime(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zTestArtifactWrite = z.object({
@@ -234,7 +250,10 @@ export const zAttachmentStorage = z.object({
     enabled: z.boolean(),
     priority: z.number().int(),
     skipOnError: z.boolean(),
-    updatedTimestamp: z.string().datetime()
+    updatedTimestamp: z.string().datetime(),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly().nullable(),
+    updatedByUserId: z.number().int().readonly().nullable()
 });
 
 export const zAttachmentStorageWrite = z.object({
@@ -266,7 +285,10 @@ export const zTestAttachment = z.object({
     sizeBytes: z.number().int().gte(0),
     storageId: z.string().max(64),
     storageKey: z.string().max(512),
-    createdTimestamp: z.string().datetime()
+    createdTimestamp: z.string().datetime(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zCodeLanguage = z.object({
@@ -293,7 +315,10 @@ export const zCodeLanguage = z.object({
     trueLiteral: z.string().min(1).max(16),
     falseLiteral: z.string().min(1).max(16),
     builtin: z.boolean(),
-    createdTimestamp: z.string().datetime()
+    createdTimestamp: z.string().datetime(),
+    createdByUserId: z.number().int().readonly().nullable(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly().nullable()
 });
 
 export const zCodeLanguageWrite = z.object({
@@ -379,7 +404,9 @@ export const zIssue = zIssueCounts.and(z.object({
     ]).nullable(),
     closedTimestamp: z.string().datetime().nullable(),
     updatedTimestamp: z.string().datetime(),
-    createdTimestamp: z.string().datetime()
+    createdTimestamp: z.string().datetime(),
+    createdByUserId: z.number().int().readonly(),
+    updatedByUserId: z.number().int().readonly()
 }));
 
 export const zIssueDetail = zIssue.and(z.object({
@@ -466,7 +493,10 @@ export const zTestIssue = z.object({
     launchId: z.string().uuid(),
     testCaseId: z.string().uuid(),
     testName: z.string(),
-    testStartedTimestamp: z.string().datetime()
+    testStartedTimestamp: z.string().datetime(),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zTestIssueList = z.object({
@@ -492,6 +522,204 @@ export const zTestErrorWrite = z.object({
 });
 
 export const zTestError = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    stepId: z.string().uuid().nullable(),
+    name: z.string(),
+    message: z.string(),
+    createdTimestamp: z.string().datetime(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
+});
+
+export const zPluginWritable = z.object({
+    id: z.string().max(48).regex(/^[a-z][a-z0-9-]{0,47}$/),
+    name: z.string(),
+    version: z.string(),
+    apiVersion: z.number().int(),
+    description: z.string().optional(),
+    source: z.enum(['default', 'uploaded']),
+    state: zPluginState,
+    error: z.string().optional(),
+    targetVersion: z.string().optional(),
+    widgetTypeIds: z.array(z.string()),
+    uiManifestUrl: z.string().optional(),
+    installedTimestamp: z.string().datetime(),
+    updatedTimestamp: z.string().datetime()
+});
+
+export const zDashboardWritable = z.object({
+    id: z.string().uuid(),
+    title: z.string().min(1).max(256),
+    variables: z.record(z.unknown()),
+    createdTimestamp: z.string().datetime(),
+    updatedTimestamp: z.string().datetime()
+});
+
+export const zDashboardWidgetWritable = z.object({
+    id: z.string().uuid(),
+    dashboardId: z.string().uuid(),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    title: z.string().min(0).max(256),
+    config: z.record(z.unknown()),
+    priority: z.number().int(),
+    layoutW: z.number().int().gte(1).lte(12),
+    layoutH: z.number().int().gte(1).lte(24),
+    disabled: z.boolean(),
+    calculationStatus: zDashboardWidgetCalculationStatus,
+    isCalculating: z.boolean(),
+    createdTimestamp: z.string().datetime(),
+    calculationRequestedTimestamp: z.string().datetime().nullable(),
+    calculationStartedTimestamp: z.string().datetime().nullable(),
+    calculatedTimestamp: z.string().datetime().nullable(),
+    data: z.record(z.unknown()).nullable(),
+    calculationError: z.string().nullable()
+});
+
+export const zDashboardDetailWritable = z.object({
+    id: z.string().uuid(),
+    title: z.string().min(1).max(256),
+    variables: z.record(z.unknown()),
+    createdTimestamp: z.string().datetime(),
+    updatedTimestamp: z.string().datetime(),
+    widgets: z.array(zDashboardWidgetWritable)
+});
+
+export const zArtifactTypeWritable = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    title: z.string().min(1).max(256),
+    schema: z.record(z.unknown()),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zTestArtifactWritable = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    launchId: z.string().uuid(),
+    testCaseId: z.string().uuid(),
+    testStartedTimestamp: z.string().datetime(),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    name: z.string().min(1).max(256),
+    payload: z.record(z.unknown()),
+    attributes: z.array(zAttribute),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zAttachmentStorageWritable = z.object({
+    id: z.string().max(64).regex(/^[a-z][a-z0-9-]{0,63}$/),
+    typeId: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    settings: z.record(z.unknown()),
+    maxUploadBytes: z.number().int().gte(1),
+    enabled: z.boolean(),
+    priority: z.number().int(),
+    skipOnError: z.boolean(),
+    updatedTimestamp: z.string().datetime()
+});
+
+export const zTestAttachmentWritable = z.object({
+    id: z.string().uuid(),
+    testId: z.string().uuid(),
+    launchId: z.string().uuid(),
+    testCaseId: z.string().uuid(),
+    testStartedTimestamp: z.string().datetime(),
+    name: z.string().min(1).max(256),
+    contentType: z.string().min(1).max(256),
+    sizeBytes: z.number().int().gte(0),
+    storageId: z.string().max(64),
+    storageKey: z.string().max(512),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zCodeLanguageWritable = z.object({
+    id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
+    label: z.string().min(1).max(64),
+    separators: z.array(z.string().min(1).max(16)).min(1).max(8),
+    fallbackSeparators: z.array(z.string().min(1).max(16)).max(8),
+    titleSeparator: z.string().max(16).nullable(),
+    headSeparator: z.string().min(1).max(16),
+    pathSeparator: z.string().min(1).max(16),
+    afterFileSeparator: z.string().max(16).nullable(),
+    fileExtensions: z.array(z.string().min(2).max(16)).max(16),
+    methodRule: z.enum(['last', 'go-test']),
+    stripCalls: z.boolean(),
+    stripIndexes: z.boolean(),
+    parameterStyle: z.enum([
+        'declaration',
+        'named',
+        'call',
+        'pytest'
+    ]),
+    pytestMarkers: z.array(z.string().min(1).max(16)).max(8),
+    nullLiteral: z.string().min(1).max(16),
+    trueLiteral: z.string().min(1).max(16),
+    falseLiteral: z.string().min(1).max(16),
+    builtin: z.boolean(),
+    createdTimestamp: z.string().datetime()
+});
+
+export const zIssueWritable = zIssueCounts.and(z.object({
+    id: z.string().min(1).max(256),
+    name: z.string().min(1).max(256),
+    url: z.string().min(1).max(2048).regex(/^https?:\/\/\S+$/),
+    severity: z.enum([
+        'blocker',
+        'critical',
+        'normal',
+        'minor',
+        'trivial'
+    ]).nullable(),
+    closedTimestamp: z.string().datetime().nullable(),
+    updatedTimestamp: z.string().datetime(),
+    createdTimestamp: z.string().datetime()
+}));
+
+export const zIssueDetailWritable = zIssueWritable.and(z.object({
+    description: z.string().max(32768).nullable()
+}));
+
+export const zIssueListWritable = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zIssueWritable)
+});
+
+export const zTestIssueWritable = z.object({
+    id: z.string().uuid(),
+    issueId: z.string(),
+    name: z.string(),
+    url: z.string(),
+    description: z.string().nullable(),
+    severity: z.enum([
+        'blocker',
+        'critical',
+        'normal',
+        'minor',
+        'trivial'
+    ]).nullable(),
+    closedTimestamp: z.string().datetime().nullable(),
+    updatedTimestamp: z.string().datetime(),
+    status: zIssueReportStatus,
+    testId: z.string().uuid(),
+    launchId: z.string().uuid(),
+    testCaseId: z.string().uuid(),
+    testName: z.string(),
+    testStartedTimestamp: z.string().datetime()
+});
+
+export const zTestIssueListWritable = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zTestIssueWritable)
+});
+
+export const zTestErrorWritable = z.object({
     id: z.string().uuid(),
     testId: z.string().uuid(),
     stepId: z.string().uuid().nullable(),
@@ -550,7 +778,11 @@ export const zFindLaunchesResponse = z.object({
         attributes: z.array(z.object({
             key: z.string().min(1).max(256).optional(),
             value: z.string().min(1).max(256)
-        }))
+        })),
+        createdTimestamp: z.string().datetime().readonly(),
+        createdByUserId: z.number().int().readonly(),
+        updatedTimestamp: z.string().datetime().readonly(),
+        updatedByUserId: z.number().int().readonly()
     }))
 });
 
@@ -581,7 +813,11 @@ export const zCreateLaunchResponse = z.object({
     attributes: z.array(z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
-    }))
+    })),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 /**
@@ -632,7 +868,11 @@ export const zReadLaunchResponse = z.object({
     attributes: z.array(z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
-    }))
+    })),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 /**
@@ -664,7 +904,11 @@ export const zPatchLaunchResponse = z.object({
     attributes: z.array(z.object({
         key: z.string().min(1).max(256).optional(),
         value: z.string().min(1).max(256)
-    }))
+    })),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zFindTestsQuery = z.object({
@@ -737,7 +981,11 @@ export const zFindTestsResponse = z.object({
         })),
         behavior: z.string().max(1024),
         language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-        codeRef: z.string().max(2048)
+        codeRef: z.string().max(2048),
+        createdTimestamp: z.string().datetime().readonly(),
+        createdByUserId: z.number().int().readonly(),
+        updatedTimestamp: z.string().datetime().readonly(),
+        updatedByUserId: z.number().int().readonly()
     }))
 });
 
@@ -812,7 +1060,11 @@ export const zCreateTestResponse = z.object({
     })),
     behavior: z.string().max(1024),
     language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-    codeRef: z.string().max(2048)
+    codeRef: z.string().max(2048),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zFindBehaviorsQuery = z.object({
@@ -1029,7 +1281,11 @@ export const zReadTestResponse = z.object({
     })),
     behavior: z.string().max(1024),
     language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-    codeRef: z.string().max(2048)
+    codeRef: z.string().max(2048),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 /**
@@ -1087,7 +1343,11 @@ export const zPatchTestResponse = z.object({
     })),
     behavior: z.string().max(1024),
     language: z.string().max(32).regex(/^$|^[a-z][a-z0-9-]{0,31}$/),
-    codeRef: z.string().max(2048)
+    codeRef: z.string().max(2048),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zFindTestStepsQuery = z.object({
@@ -1105,7 +1365,11 @@ export const zFindTestStepsResponse = z.array(z.object({
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
     thread: z.string().max(256).optional(),
-    process: z.string().max(256).optional()
+    process: z.string().max(256).optional(),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 }));
 
 /**
@@ -1133,7 +1397,11 @@ export const zCreateTestStepResponse = z.object({
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
     thread: z.string().max(256).optional(),
-    process: z.string().max(256).optional()
+    process: z.string().max(256).optional(),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 export const zDeleteTestStepPath = z.object({
@@ -1155,7 +1423,11 @@ export const zReadTestStepResponse = z.object({
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
     thread: z.string().max(256).optional(),
-    process: z.string().max(256).optional()
+    process: z.string().max(256).optional(),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 /**
@@ -1185,7 +1457,11 @@ export const zPatchTestStepResponse = z.object({
     finishedTimestamp: z.string().datetime().optional(),
     isSuccessful: z.boolean().optional(),
     thread: z.string().max(256).optional(),
-    process: z.string().max(256).optional()
+    process: z.string().max(256).optional(),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
 });
 
 /**
@@ -1575,6 +1851,36 @@ export const zGetProvidersResponse = z.array(z.object({
     provider: z.string(),
     authorizationUrl: z.string().url()
 }));
+
+export const zFindUsersQuery = z.object({
+    id: z.union([
+        z.number().int(),
+        z.array(z.number().int())
+    ]).optional(),
+    limit: z.number().int().gte(1).lte(100).optional().default(10),
+    offset: z.number().int().gte(0).optional().default(0)
+});
+
+/**
+ * 200
+ */
+export const zFindUsersResponse = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zUser)
+});
+
+export const zReadUserPath = z.object({
+    id: z.number().int()
+});
+
+/**
+ * 200
+ */
+export const zReadUserResponse = zUser;
 
 /**
  * 200

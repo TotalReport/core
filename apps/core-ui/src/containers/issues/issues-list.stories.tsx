@@ -14,6 +14,8 @@ const sample = {
       closedTimestamp: '2024-03-01T00:00:00.000Z',
       updatedTimestamp: '2024-06-02T00:00:00.000Z',
       createdTimestamp: '2024-03-01T00:00:00.000Z',
+      createdByUserId: 1,
+      updatedByUserId: 1,
       reproducedCount: 2,
       reproducedWhileClosedCount: 1,
       notReproducedCount: 0,
@@ -61,7 +63,9 @@ export const Loading: Story = {
 export const ErrorState: Story = {
   parameters: {
     msw: {
-      handlers: [apiMock.findIssuesCustom(500, { error: 'Internal server error' })],
+      handlers: [
+        apiMock.findIssuesCustom(500, { error: 'Internal server error' }),
+      ],
     },
   },
 };

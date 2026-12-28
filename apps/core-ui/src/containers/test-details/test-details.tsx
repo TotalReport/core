@@ -1,34 +1,35 @@
-import { Link } from "@modern-js/runtime/router";
-import { format } from "date-fns";
-import { ChevronDown } from "lucide-react";
-import { AttributeBadges } from "@/components/ui/attribute-badges.js";
-import { Button } from "@/components/ui/button.jsx";
+import { Link } from '@modern-js/runtime/router';
+import type { ReadTestResponse } from '@total-report/core-contract/client';
+import {
+  builtinCodeLanguageCatalog,
+  type CodeLanguageNotation,
+  codeLanguageCatalog,
+  formatCodeRefWithParameters,
+} from '@total-report/core-contract/code-path';
+import { format } from 'date-fns';
+import { ChevronDown } from 'lucide-react';
+import { AttributeBadges } from '@/components/ui/attribute-badges.js';
+import { Button } from '@/components/ui/button.jsx';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible.jsx";
-import { Separator } from "@/components/ui/separator.js";
-import { DetailPageLayout } from "@/containers/detail/detail-page-layout.js";
-import { MetaField, MetaGrid } from "@/containers/detail/meta-grid.js";
-import type { ReadTestResponse } from "@total-report/core-contract/client";
-import {
-  builtinCodeLanguageCatalog,
-  codeLanguageCatalog,
-  formatCodeRefWithParameters,
-  type CodeLanguageNotation,
-} from "@total-report/core-contract/code-path";
-import { useFindCodeLanguages } from "@/hooks/api/code-languages/use-find-code-languages.js";
-import { useReadTest } from "@/hooks/api/tests/use-read-test.js";
-import { buildTestsIdentityFilterPath } from "@/lib/test-statistics-utils.js";
-import { TestDetailsArtifacts } from "./test-details-artifacts.jsx";
-import { TestDetailsIssues } from "./test-details-issues.jsx";
-import { TestDetailsAttachments } from "./test-details-attachments.jsx";
-import { TestDetailsStatus } from "./test-details-status.jsx";
-import { TestDetailsSteps } from "./test-details-steps.jsx";
+} from '@/components/ui/collapsible.jsx';
+import { Separator } from '@/components/ui/separator.js';
+import { DetailPageLayout } from '@/containers/detail/detail-page-layout.js';
+import { EntityAuditFields } from '@/containers/detail/entity-audit.js';
+import { MetaField, MetaGrid } from '@/containers/detail/meta-grid.js';
+import { useFindCodeLanguages } from '@/hooks/api/code-languages/use-find-code-languages.js';
+import { useReadTest } from '@/hooks/api/tests/use-read-test.js';
+import { buildTestsIdentityFilterPath } from '@/lib/test-statistics-utils.js';
+import { TestDetailsArtifacts } from './test-details-artifacts.jsx';
+import { TestDetailsAttachments } from './test-details-attachments.jsx';
+import { TestDetailsIssues } from './test-details-issues.jsx';
+import { TestDetailsStatus } from './test-details-status.jsx';
+import { TestDetailsSteps } from './test-details-steps.jsx';
 
 const metaLinkClassName =
-  "font-medium break-all underline-offset-4 hover:underline";
+  'font-medium break-all underline-offset-4 hover:underline';
 
 const codeLanguageLabel = (
   language: string,
@@ -41,7 +42,7 @@ const codeLanguageLabel = (
   return (
     <span className="text-muted-foreground">
       {label}
-      {" · "}
+      {' · '}
     </span>
   );
 };
@@ -72,7 +73,7 @@ export const TestDetails = ({ entityId }: TestDetailsProps) => {
 function TestDetailsContent({
   test,
 }: {
-  test: NonNullable<ReturnType<typeof useReadTest>["data"]>;
+  test: NonNullable<ReturnType<typeof useReadTest>['data']>;
 }) {
   const languagesQuery = useFindCodeLanguages();
   const notations = languagesQuery.data
@@ -107,7 +108,7 @@ function TestDetailsContent({
           History
           {uniqueParamsHref ? (
             <>
-              {" · "}
+              {' · '}
               <Link
                 to={uniqueParamsHref}
                 title="Same correlation ID and parameters hash"
@@ -119,7 +120,7 @@ function TestDetailsContent({
           ) : null}
           {uniqueOverallHref ? (
             <>
-              {" · "}
+              {' · '}
               <Link
                 to={uniqueOverallHref}
                 title="Same correlation ID, parameters hash, and external parameters hash"
@@ -151,13 +152,14 @@ function TestDetailsContent({
           <MetaField label="Behaviors">{test.body.behavior}</MetaField>
         ) : null}
         <MetaField label="Started">
-          {format(new Date(test.body.startedTimestamp), "PPpp")}
+          {format(new Date(test.body.startedTimestamp), 'PPpp')}
         </MetaField>
         {test.body.finishedTimestamp && (
           <MetaField label="Finished">
-            {format(new Date(test.body.finishedTimestamp), "PPpp")}
+            {format(new Date(test.body.finishedTimestamp), 'PPpp')}
           </MetaField>
         )}
+        <EntityAuditFields entity={test.body} />
         {testCaseId && correlationHref ? (
           <MetaField label="Test case ID">
             <Link
@@ -215,8 +217,11 @@ function TestDetailsContent({
           </div>
         </div>
       ) : null}
-      {renderArguments("Parameters", test.body.parameters ?? [])}
-      {renderArguments("External parameters", test.body.externalParameters ?? [])}
+      {renderArguments('Parameters', test.body.parameters ?? [])}
+      {renderArguments(
+        'External parameters',
+        test.body.externalParameters ?? [],
+      )}
       {test.body.attributes.length > 0 && (
         <div>
           <p className="pb-2 text-muted-foreground">Attributes</p>
@@ -231,14 +236,14 @@ function TestDetailsContent({
   );
 }
 
-const entityTypeToText = (entityType: "beforeTest" | "test" | "afterTest") => {
+const entityTypeToText = (entityType: 'beforeTest' | 'test' | 'afterTest') => {
   switch (entityType) {
-    case "beforeTest":
-      return "Before Test";
-    case "test":
-      return "Test";
-    case "afterTest":
-      return "After Test";
+    case 'beforeTest':
+      return 'Before Test';
+    case 'test':
+      return 'Test';
+    case 'afterTest':
+      return 'After Test';
   }
 };
 
@@ -264,12 +269,12 @@ const renderArguments = (label: string, testArguments: TestArgument[]) => {
           <p className="mt-1 text-xs text-muted-foreground">None</p>
         ) : (
           <div className="mt-1 overflow-auto rounded bg-muted p-2 font-mono text-xs">
-            {testArguments.map((argument) => (
+            {testArguments.map(argument => (
               <div key={argument.name} className="mb-2 last:mb-0">
                 <p>
                   <span className="text-muted-foreground">Argument </span>
-                  <span className="text-foreground">{argument.name}</span>{" "}
-                  <span className="text-muted-foreground">of type</span>{" "}
+                  <span className="text-foreground">{argument.name}</span>{' '}
+                  <span className="text-muted-foreground">of type</span>{' '}
                   <span className="text-foreground">{argument.type}</span>
                   <span className="text-muted-foreground"> has value </span>
                   <span className="text-foreground">{argument.value}</span>
@@ -284,8 +289,8 @@ const renderArguments = (label: string, testArguments: TestArgument[]) => {
 };
 
 const renderArgumentsCount = (count: number) => {
-  if (count === 0) return "none";
+  if (count === 0) return 'none';
   return `${count}`;
 };
 
-type TestArgument = NonNullable<ReadTestResponse["parameters"]>[0];
+type TestArgument = NonNullable<ReadTestResponse['parameters']>[0];

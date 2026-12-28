@@ -31,6 +31,8 @@ Each artifact row:
 | `attributes` | Labels on this artifact only (same shape as launch/test attributes; separate set). |
 | `createdTimestamp` | Server time; list order is newest first. |
 
+Artifacts and artifact types record their creation time, creator, last update time, and last updater. See [Users](./13-users.md#creation-and-update-metadata).
+
 Repeats are allowed: the same test may store many rows with the same `typeId` and `name`. The API stores every one. A plugin that wants a single point averages them.
 
 ## API

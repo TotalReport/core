@@ -15,6 +15,8 @@ The product intent for dashboards and plugins is in [`../motivation.md`](../moti
 | `variables`                             | Free-form JSON shared by all widgets (e.g. `{ "launchIds": ["…"] }`) |
 | `createdTimestamp` / `updatedTimestamp` | Audit                                                                |
 
+Dashboards and widgets record their creation time, creator, and last updater. Creating, editing, moving, resizing, or deleting a widget records an update on the dashboard. Uninstalling a plugin attributes the removal of its widgets to the user who requested the uninstall, or to the system for an automatic removal. Recalculation preserves the last editor and update time. See [Users](./13-users.md#creation-and-update-metadata).
+
 Changing **variables** (not title-only rename) triggers a full dashboard recalc. Widgets may reference variables with `${name}` in their config; the worker resolves those only when calculating.
 
 ### Dashboard widget type (catalog)
@@ -43,7 +45,7 @@ Registered by installed widget plugins:
 | `disabled`            | Skipped by recalculate-all; still shown greyed                                                                                                 |
 | `calculationStatus`   | `idle` \| `pending` \| `running` \| `ready` \| `failed`                                                                                        |
 | `isCalculating`       | Derived: pending or running                                                                                                                    |
-| Timestamps            | `created`, `calculationRequested`, `calculationStarted`, `calculated`                                                                          |
+| Timestamps            | `created`, `updated`, `calculationRequested`, `calculationStarted`, `calculated`                                                               |
 | `data`                | Persisted result (null until first successful calc)                                                                                            |
 | `calculationError`    | Set on failure                                                                                                                                 |
 
@@ -121,6 +123,8 @@ Compares unique tests between two named **test filters**. The first filter is **
 ## Widget plugins {#plugins}
 
 Every widget type comes from a **widget plugin** package (`.zip` containing `manifest.json`, `server.js`, optional `migrations/*.sql`, and optional `ui/` Module Federation remote built by `@total-report/widget-plugin-build` against `@total-report/widget-plugin-api`).
+
+Plugins record when they were first stored. An uploaded plugin records the user who first uploaded it as its creator. Upgrades, reinstalls, install requests, and uninstall requests record the requesting user. Default plugins installed automatically have no creator.
 
 ### Execution boundary (`apps/widget-worker`)
 

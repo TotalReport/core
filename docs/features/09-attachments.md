@@ -41,6 +41,8 @@ Each attachment row:
 | `storageKey` | Key within that storage |
 | `createdTimestamp` | Server time |
 
+Attachments and attachment storages record their creation time, creator, last update time, and last updater. The seeded `default` storage has no creator. See [Users](./13-users.md#creation-and-update-metadata).
+
 ### Filesystem keys (Git-style fan-out)
 
 `storageKey` = `{shard}/{uuidWithoutHyphens}` where `shard` is the first two hex characters of SHA-256(attachment id). Files land under `{settings.path}/{storageKey}` so directories stay sparse.

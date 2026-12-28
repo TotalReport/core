@@ -9,9 +9,10 @@ import "../../tools/earl-extensions.js";
 describe("launch attributes", () => {
   let client: VerifiedTestUserSession["client"];
   let generator: CoreEntititesGenerator;
+  let userId: number;
 
   before(async () => {
-    ({ client, generator } = await loginVerifiedTestUser());
+    ({ client, generator, userId } = await loginVerifiedTestUser());
   });
 
   beforeEach(async () => {
@@ -42,6 +43,10 @@ describe("launch attributes", () => {
           { key: "env", value: "prod" },
           { value: "nightly" },
         ],
+        createdTimestamp: expect.isCloseToNow(60_000),
+        createdByUserId: userId,
+        updatedTimestamp: expect.isCloseToNow(60_000),
+        updatedByUserId: userId,
       },
     });
   });
@@ -114,6 +119,8 @@ describe("launch attributes", () => {
       body: {
         ...launch,
         attributes: [{ key: "browser", value: "chrome" }],
+        updatedTimestamp: expect.isCloseToNow(60_000),
+        updatedByUserId: userId,
       },
     });
   });

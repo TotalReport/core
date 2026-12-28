@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { testArtifacts, testEntities } from "@total-report/core-schema/schema";
 import { and, count, desc, eq } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
@@ -15,7 +16,7 @@ import { Attribute } from "./attributes.js";
 import { db as defaultDB } from "./setup.js";
 import { TestArtifactAttributesDAO } from "./test-artifact-attributes.js";
 
-export type TestArtifactEntity = {
+export type TestArtifactEntity = AuditFields & {
   id: string;
   testId: string;
   launchId: string;
@@ -37,7 +38,7 @@ export class TestArtifactsDAO {
     this.db = db;
   }
 
-  async create(args: CreateTestArtifact): Promise<TestArtifactEntity> {
+  async create(args: CreateTestArtifact, userId: number): Promise<TestArtifactEntity> {
     assertUuidV7(args.id);
 
     const artifactType = await new ArtifactTypesDAO(this.db).findById(
@@ -69,6 +70,7 @@ export class TestArtifactsDAO {
 
       let inserted;
       try {
+        const now = new Date();
         inserted = await tx
           .insert(testArtifacts)
           .values({
@@ -77,7 +79,7 @@ export class TestArtifactsDAO {
             typeId: args.typeId,
             name: args.name,
             payload: args.payload,
-            createdTimestamp: new Date(),
+            ...creationAudit(userId, now),
           })
           .returning();
       } catch (error) {
@@ -105,7 +107,7 @@ export class TestArtifactsDAO {
         name: row.name,
         payload: row.payload,
         attributes,
-        createdTimestamp: row.createdTimestamp,
+        ...auditFields(row),
       };
     });
   }
@@ -119,6 +121,9 @@ export class TestArtifactsDAO {
         name: testArtifacts.name,
         payload: testArtifacts.payload,
         createdTimestamp: testArtifacts.createdTimestamp,
+        createdByUserId: testArtifacts.createdByUserId,
+        updatedTimestamp: testArtifacts.updatedTimestamp,
+        updatedByUserId: testArtifacts.updatedByUserId,
         launchId: testEntities.launchId,
         testCaseId: testEntities.testCaseId,
         testStartedTimestamp: testEntities.startedTimestamp,
@@ -146,7 +151,7 @@ export class TestArtifactsDAO {
       name: row.name,
       payload: row.payload,
       attributes: attributesByArtifact.get(id) ?? [],
-      createdTimestamp: row.createdTimestamp,
+      ...auditFields(row),
     };
   }
 
@@ -172,6 +177,9 @@ export class TestArtifactsDAO {
           name: testArtifacts.name,
           payload: testArtifacts.payload,
           createdTimestamp: testArtifacts.createdTimestamp,
+          createdByUserId: testArtifacts.createdByUserId,
+          updatedTimestamp: testArtifacts.updatedTimestamp,
+          updatedByUserId: testArtifacts.updatedByUserId,
           launchId: testEntities.launchId,
           testCaseId: testEntities.testCaseId,
           testStartedTimestamp: testEntities.startedTimestamp,
@@ -207,7 +215,7 @@ export class TestArtifactsDAO {
           name: item.name,
           payload: item.payload,
           attributes: attributesByArtifact.get(item.id) ?? [],
-          createdTimestamp: item.createdTimestamp,
+          ...auditFields(item),
         })),
         pagination: {
           total,

@@ -29,7 +29,7 @@ const REFRESH_TOKEN_EXPIRES_SECONDS = Number(
 
 const usersDao = new UsersDAO();
 
-const toUserResponse = (user: any) => ({
+export const toUserResponse = (user: any) => ({
   id: user.id,
   type: user.type,
   email: user.email ?? undefined,

@@ -7,9 +7,10 @@ import type { VerifiedTestUserSession } from "../../tools/auth.js";
 import "../../tools/earl-extensions.js";
 
 let client: VerifiedTestUserSession["client"];
+let userId: number;
 
 before(async () => {
-  ({ client } = await loginVerifiedTestUser());
+  ({ client, userId } = await loginVerifiedTestUser());
 });
 
 const types: ("beforeTest" | "test" | "afterTest")[] = [
@@ -50,6 +51,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           isSuccessful: false,
           process: "Process 1",
           thread: "Thread 1",
+          createdTimestamp: expect.isCloseToNow(60_000),
+          createdByUserId: userId,
+          updatedTimestamp: expect.isCloseToNow(60_000),
+          updatedByUserId: userId,
         },
       });
     });
@@ -76,6 +81,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           id: stepId,
           name: "Step 1",
           startedTimestamp: new Date("2024-07-21T06:52:35Z").toISOString(),
+          createdTimestamp: expect.isCloseToNow(60_000),
+          createdByUserId: userId,
+          updatedTimestamp: expect.isCloseToNow(60_000),
+          updatedByUserId: userId,
         },
       });
     });

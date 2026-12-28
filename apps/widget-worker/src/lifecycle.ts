@@ -183,6 +183,7 @@ const countWidgetsByTypeIds = async (typeIds: string[]): Promise<number> => {
 const deleteWidgetsBatchByTypeIds = async (
   typeIds: string[],
   limit: number,
+  updatedByUserId: number | null,
 ): Promise<number> => {
   if (typeIds.length === 0) {
     return 0;
@@ -208,7 +209,7 @@ const deleteWidgetsBatchByTypeIds = async (
     const dashboardIds = [...new Set(batch.map((row) => row.dashboardId))];
     await tx
       .update(dashboards)
-      .set({ updatedTimestamp: new Date() })
+      .set({ updatedTimestamp: new Date(), updatedByUserId })
       .where(inArray(dashboards.id, dashboardIds));
     return batch.length;
   });
@@ -411,7 +412,11 @@ const runUninstall = async (row: PluginRow): Promise<void> => {
     const typeIds = types.map((item) => item.id);
 
     while (
-      (await deleteWidgetsBatchByTypeIds(typeIds, WIDGET_DELETE_BATCH)) ===
+      (await deleteWidgetsBatchByTypeIds(
+        typeIds,
+        WIDGET_DELETE_BATCH,
+        row.updatedByUserId,
+      )) ===
       WIDGET_DELETE_BATCH
     ) {
       // Keep write locks short.
@@ -575,7 +580,11 @@ export const initializeInstalledPlugins = async (): Promise<void> => {
       if (row.hasUi !== pkg.hasUi) {
         await db
           .update(plugins)
-          .set({ hasUi: pkg.hasUi, updatedTimestamp: new Date() })
+          .set({
+            hasUi: pkg.hasUi,
+            updatedTimestamp: new Date(),
+            updatedByUserId: null,
+          })
           .where(eq(plugins.id, row.id));
       }
     } catch (error) {
@@ -588,6 +597,7 @@ export const initializeInstalledPlugins = async (): Promise<void> => {
           error: `Loading ${row.version} failed: ${errorMessage(error)}`,
           targetVersion: row.version,
           updatedTimestamp: new Date(),
+          updatedByUserId: null,
         })
         .where(eq(plugins.id, row.id));
     }
@@ -632,6 +642,7 @@ export const bootstrapDefaultPlugins = async (): Promise<void> => {
         state: "installing",
         targetVersion: manifest.version,
         installedTimestamp: now,
+        createdTimestamp: now,
         updatedTimestamp: now,
         jobRequestedTimestamp: now,
       });
@@ -650,6 +661,7 @@ export const bootstrapDefaultPlugins = async (): Promise<void> => {
             error: null,
             jobRequestedTimestamp: now,
             updatedTimestamp: now,
+            updatedByUserId: null,
           })
           .where(and(eq(plugins.id, id), eq(plugins.state, "installed")));
       } else {
@@ -670,6 +682,7 @@ export const bootstrapDefaultPlugins = async (): Promise<void> => {
           .set({
             ...manifestColumns(manifest),
             updatedTimestamp: now,
+            updatedByUserId: null,
           })
           .where(and(eq(plugins.id, id), eq(plugins.state, "uninstalled")));
         await deleteArchivesExcept(id, manifest.version);

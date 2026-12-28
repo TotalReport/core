@@ -1,6 +1,7 @@
 import { AttributeBadges } from '@/components/ui/attribute-badges.js';
 import ErrorRetry from '@/components/ui/error-retry.js';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import { useFindTestArtifacts } from '@/hooks/api/test-artifacts/use-find-test-artifacts.js';
 import { cn } from '@/lib/utils.js';
 
@@ -62,6 +63,7 @@ export const TestDetailsArtifacts = ({
                 <span className="font-medium">{artifact.name}</span>
                 <span className="text-muted-foreground">{artifact.typeId}</span>
               </div>
+              <EntityAuditInline entity={artifact} />
               {artifact.attributes.length > 0 ? (
                 <div className="mt-2">
                   <AttributeBadges attributes={artifact.attributes} />

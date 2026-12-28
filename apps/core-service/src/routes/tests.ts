@@ -13,10 +13,11 @@ import { TestEntity, TestsDAO } from "../db/tests.js";
 import { parseAttrParams } from "../utils/attr.js";
 import { normalizeBehavior } from "../utils/behavior.js";
 import { toDate, toOptionalDate } from "../utils/dates.js";
-import { RouteHandler } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
+import { requireUserId, RouteHandler } from "../utils/route-handler.js";
 import { MD5 } from "object-hash";
 
-export const createTestRoute: CreateTestRoute = async ({ body }) => {
+export const createTestRoute: CreateTestRoute = async ({ body, userId }) => {
   const request = {
     ...body,
     startedTimestamp: toDate(body.startedTimestamp),
@@ -30,7 +31,7 @@ export const createTestRoute: CreateTestRoute = async ({ body }) => {
 
   console.log("Create test request", request);
 
-  const createdTest = await new TestsDAO().create(request);
+  const createdTest = await new TestsDAO().create(request, requireUserId(userId));
 
   console.log("Created test", createdTest);
 
@@ -100,13 +101,13 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
   };
 };
 
-export const patchTestRoute: PatchTestRoute = async ({ params, body }) => {
+export const patchTestRoute: PatchTestRoute = async ({ params, body, userId }) => {
   let updatedTest = await new TestsDAO().patch({
     ...body,
     id: params.id,
     startedTimestamp: toOptionalDate(body.startedTimestamp ?? undefined),
     finishedTimestamp: toOptionalDate(body.finishedTimestamp),
-  });
+  }, requireUserId(userId));
 
   return {
     status: 200,
@@ -216,6 +217,7 @@ const convertToResponseBody = (response: TestEntity) => {
     behavior: response.behavior,
     language: response.language,
     codeRef: response.codeRef,
+    ...auditResponse(response),
   };
 };
 

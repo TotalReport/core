@@ -20,6 +20,8 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet.js';
 import { DetailPageLayout } from '@/containers/detail/detail-page-layout.jsx';
+import { EntityAuditFields } from '@/containers/detail/entity-audit.js';
+import { MetaGrid } from '@/containers/detail/meta-grid.js';
 import { useFindDashboardWidgetTypes } from '@/hooks/api/dashboards/use-find-dashboard-widget-types.js';
 import {
   useCreateDashboardWidget,
@@ -68,6 +70,7 @@ export function DashboardDetail({ dashboardId }: { dashboardId: string }) {
   }, [dashboard?.widgets]);
   const widgetTypes = widgetTypesQuery.data?.body.items ?? [];
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset the form only when switching dashboards or saving changes, preserving edits during polling
   useEffect(() => {
     if (dashboard !== undefined) {
       setTitleText(dashboard.title);
@@ -212,6 +215,9 @@ export function DashboardDetail({ dashboardId }: { dashboardId: string }) {
                 </Button>
               </div>
             </div>
+            <MetaGrid className="mt-3">
+              <EntityAuditFields entity={dashboard} />
+            </MetaGrid>
             {addWidgetError && (
               <p className="mt-2 text-sm text-destructive" role="alert">
                 {addWidgetError}

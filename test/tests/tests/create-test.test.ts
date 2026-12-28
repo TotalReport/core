@@ -11,9 +11,10 @@ import { expect_toBe } from "../../tools/utils.js";
 import { RemoveNullishProps } from "../../tools/utils.js";
 let client: VerifiedTestUserSession["client"];
 let generator: CoreEntititesGenerator;
+let userId: number;
 
 before(async () => {
-  ({ client, generator } = await loginVerifiedTestUser());
+  ({ client, generator, userId } = await loginVerifiedTestUser());
 });
 
 const types: ("beforeTest" | "test" | "afterTest")[] = [
@@ -52,6 +53,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           behavior: "",
           language: "",
           codeRef: "",
+          createdTimestamp: expect.isCloseToNow(60_000),
+          createdByUserId: userId,
+          updatedTimestamp: expect.isCloseToNow(60_000),
+          updatedByUserId: userId,
         },
       });
     });
@@ -122,6 +127,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           behavior: "Checkout/Cart",
           language: "",
           codeRef: "",
+          createdTimestamp: expect.isCloseToNow(60_000),
+          createdByUserId: userId,
+          updatedTimestamp: expect.isCloseToNow(60_000),
+          updatedByUserId: userId,
         },
       });
     });
@@ -208,6 +217,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           behavior: "",
           language: "",
           codeRef: "",
+          createdTimestamp: expect.isCloseToNow(60_000),
+          createdByUserId: userId,
+          updatedTimestamp: expect.isCloseToNow(60_000),
+          updatedByUserId: userId,
         },
       });
     });

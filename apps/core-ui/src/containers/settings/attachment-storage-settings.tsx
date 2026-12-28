@@ -8,10 +8,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card.js';
+import ErrorRetry from '@/components/ui/error-retry.js';
 import { Input } from '@/components/ui/input.js';
 import { Label } from '@/components/ui/label.js';
-import ErrorRetry from '@/components/ui/error-retry.js';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import { useFindAttachmentStorages } from '@/hooks/api/attachment-storages/use-find-attachment-storages.js';
 import {
   useCreateAttachmentStorage,
@@ -226,6 +227,7 @@ const StorageEditor = ({
         <div>
           <p className="font-medium">{storage.id}</p>
           <p className="text-sm text-muted-foreground">{storage.typeId}</p>
+          <EntityAuditInline entity={storage} />
         </div>
         <Button
           type="button"

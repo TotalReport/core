@@ -1,5 +1,6 @@
 import { Link } from '@modern-js/runtime/router';
 import type { Issue } from '@total-report/core-contract/client';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import {
   IssueOpenPill,
   IssueSeverityPill,
@@ -112,6 +113,9 @@ export function IssuesList({
               </span>
             </div>
             <div className="mt-1 text-sm">{issue.name}</div>
+            <div className="mt-1">
+              <EntityAuditInline entity={issue} />
+            </div>
           </Link>
         ))}
       </EntityListShell>

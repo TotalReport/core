@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import type {
   CodeLanguageCatalog,
   CodeLanguageNotation,
@@ -12,7 +13,7 @@ import { PgDatabase } from "drizzle-orm/pg-core";
 import { db as defaultDB } from "./setup.js";
 import { validateCodeLanguage } from "../utils/code-path.js";
 
-export type CodeLanguageRecord = CodeLanguageNotation & {
+export type CodeLanguageRecord = CodeLanguageNotation & AuditFields<number | null> & {
   builtin: boolean;
   createdTimestamp: Date;
 };
@@ -50,7 +51,7 @@ export class CodeLanguagesDAO {
     return row === undefined ? undefined : toRecord(row);
   }
 
-  async create(language: CodeLanguageNotation): Promise<CodeLanguageRecord> {
+  async create(language: CodeLanguageNotation, userId: number): Promise<CodeLanguageRecord> {
     validateCodeLanguage(language);
     const createdTimestamp = new Date();
     const rows = await this.db
@@ -58,7 +59,7 @@ export class CodeLanguagesDAO {
       .values({
         ...toRow(language),
         builtin: false,
-        createdTimestamp,
+        ...creationAudit(userId, createdTimestamp),
       })
       .returning();
     return toRecord(rows[0]!);
@@ -67,10 +68,14 @@ export class CodeLanguagesDAO {
   async update(
     id: string,
     patch: Partial<CodeLanguageNotation>,
+    userId: number,
   ): Promise<CodeLanguageRecord | undefined> {
     const existing = await this.findById(id);
     if (existing === undefined) {
       return undefined;
+    }
+    if (Object.keys(definedPatch(patch)).length === 0) {
+      return existing;
     }
     const next: CodeLanguageNotation = {
       ...existing,
@@ -83,6 +88,7 @@ export class CodeLanguagesDAO {
       .set({
         ...toRow(next),
         builtin: existing.builtin,
+        ...updateAudit(userId),
       })
       .where(eq(codeLanguages.id, id))
       .returning();
@@ -153,6 +159,6 @@ const toRecord = (row: CodeLanguageRow): CodeLanguageRecord => {
   return {
     ...language,
     builtin: row.builtin,
-    createdTimestamp: row.createdTimestamp,
+    ...auditFields<number | null>(row),
   };
 };

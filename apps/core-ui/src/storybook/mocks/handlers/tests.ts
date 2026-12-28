@@ -1,6 +1,6 @@
-import { BUILTIN_CODE_LANGUAGES } from "@total-report/core-contract/code-path";
-import { FIXTURE_IDS } from "@/storybook/fixtures/ids.js";
-import { statusHandlers } from "@/storybook/fixtures/statuses.js";
+import { BUILTIN_CODE_LANGUAGES } from '@total-report/core-contract/code-path';
+import { FIXTURE_IDS } from '@/storybook/fixtures/ids.js';
+import { statusHandlers } from '@/storybook/fixtures/statuses.js';
 import {
   emptyTestArtifacts,
   emptyTests,
@@ -8,13 +8,14 @@ import {
   sampleTestDetail,
   sampleTestSteps,
   sampleTests,
-} from "@/storybook/fixtures/tests.js";
-import { apiMock } from "@/storybook/mocks/api-mock.js";
+} from '@/storybook/fixtures/tests.js';
+import { sampleAudit } from '@/storybook/fixtures/users.js';
+import { apiMock } from '@/storybook/mocks/api-mock.js';
 
 export function testsListSuccessHandlers() {
   return [
     apiMock.findTestEntities(
-      { limit: 10, offset: 0, "name~cnt": undefined },
+      { limit: 10, offset: 0, 'name~cnt': undefined },
       sampleTests,
     ),
   ];
@@ -23,7 +24,7 @@ export function testsListSuccessHandlers() {
 export function testsListEmptyHandlers() {
   return [
     apiMock.findTestEntities(
-      { limit: 10, offset: 0, "name~cnt": undefined },
+      { limit: 10, offset: 0, 'name~cnt': undefined },
       emptyTests,
     ),
   ];
@@ -34,7 +35,7 @@ export function testsListLoadingHandlers() {
     apiMock.findTestEntitiesInfinite({
       limit: 10,
       offset: 0,
-      "name~cnt": undefined,
+      'name~cnt': undefined,
     }),
   ];
 }
@@ -42,21 +43,24 @@ export function testsListLoadingHandlers() {
 export function testsListErrorHandlers() {
   return [
     apiMock.findTestEntitiesCustom(
-      { limit: 10, offset: 0, "name~cnt": undefined },
+      { limit: 10, offset: 0, 'name~cnt': undefined },
       500,
-      { error: "Internal server error" },
+      { error: 'Internal server error' },
     ),
   ];
 }
 
 export function testDetailSuccessHandlers() {
   return [
-    ...statusHandlers("PASSED"),
+    ...statusHandlers('PASSED'),
     apiMock.findCodeLanguages({
-      items: BUILTIN_CODE_LANGUAGES.map((language) => ({
+      items: BUILTIN_CODE_LANGUAGES.map(language => ({
         ...language,
         builtin: true,
-        createdTimestamp: "2026-01-01T00:00:00.000Z",
+        createdTimestamp: '2026-01-01T00:00:00.000Z',
+        createdByUserId: null,
+        updatedTimestamp: '2026-01-01T00:00:00.000Z',
+        updatedByUserId: null,
       })),
     }),
     apiMock.readTest(FIXTURE_IDS.testDetail, sampleTestDetail),
@@ -77,7 +81,7 @@ export function testDetailLoadingHandlers() {
 export function testDetailErrorHandlers() {
   return [
     apiMock.readTestCustom(FIXTURE_IDS.testDetail, 500, {
-      error: "Internal server error",
+      error: 'Internal server error',
     }),
   ];
 }
@@ -92,7 +96,7 @@ export function testStepsSuccessHandlers() {
         stepId: FIXTURE_IDS.step2,
         name: 'Assertion',
         message: 'Something went wrong',
-        createdTimestamp: new Date().toISOString(),
+        ...sampleAudit,
       },
     ]),
   ];
@@ -108,7 +112,7 @@ export function testStepsLoadingHandlers() {
 export function testStepsErrorHandlers() {
   return [
     apiMock.findTestStepsCustom(FIXTURE_IDS.testDetail, 500, {
-      error: "Internal server error",
+      error: 'Internal server error',
     }),
     apiMock.findTestErrors(FIXTURE_IDS.testDetail, []),
   ];

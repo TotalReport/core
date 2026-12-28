@@ -1,3 +1,4 @@
+import type { TestError } from '@total-report/core-contract/client';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import {
@@ -6,9 +7,9 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible.jsx';
 import ErrorRetry from '@/components/ui/error-retry.js';
-import { useFindTestSteps } from '@/hooks/api/test-steps/use-find-test-steps.js';
-import type { TestError } from '@total-report/core-contract/client';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import { useFindTestErrors } from '@/hooks/api/test-errors/use-find-test-errors.js';
+import { useFindTestSteps } from '@/hooks/api/test-steps/use-find-test-steps.js';
 import { cn } from '@/lib/utils.js';
 import { Skeleton } from '../../components/ui/skeleton.jsx';
 
@@ -144,8 +145,11 @@ export const TestDetailsSteps = ({
                                 ? new Date(s.finishedTimestamp).toLocaleString()
                                 : '-'}
                             </div>
+                            <EntityAuditInline entity={s} />
                             {(errors as TestError[])
-                              .filter((error: TestError) => error.stepId === s.id)
+                              .filter(
+                                (error: TestError) => error.stepId === s.id,
+                              )
                               .map((error: TestError) => (
                                 <div key={error.id} className="mt-1">
                                   <div className="text-xs font-medium text-destructive">
@@ -154,6 +158,7 @@ export const TestDetailsSteps = ({
                                   <pre className="whitespace-pre-wrap text-xs">
                                     {error.message}
                                   </pre>
+                                  <EntityAuditInline entity={error} />
                                 </div>
                               ))}
                           </div>

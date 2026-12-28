@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CountIssuesBySeverityData,
   FindIssuesData,
@@ -21,6 +23,7 @@ import type { RouteHandler } from "../utils/route-handler.js";
 
 export const reportTestIssueRoute: RouteHandler<ReportTestIssueData> = async ({
   body,
+  userId,
 }) => {
   const result = await new IssuesDAO().report({
     testId: body.testId,
@@ -32,7 +35,7 @@ export const reportTestIssueRoute: RouteHandler<ReportTestIssueData> = async ({
     closedTimestamp: toOptionalDate(body.closedTimestamp),
     description: body.description,
     severity: toSeverity(body.severity),
-  });
+  }, requireUserId(userId));
   return {
     status: result.created ? 201 : 200,
     body: toTestIssue(result.row),
@@ -80,6 +83,7 @@ export const readIssueRoute: RouteHandler<ReadIssueData> = async ({
 export const patchIssueRoute: RouteHandler<PatchIssueData> = async ({
   params,
   body,
+  userId,
 }) => {
   const issue = await new IssuesDAO().patchIssue({
     id: params.id,
@@ -92,7 +96,7 @@ export const patchIssueRoute: RouteHandler<PatchIssueData> = async ({
         : toOptionalDate(body.closedTimestamp),
     severity:
       body.severity === undefined ? undefined : toSeverity(body.severity),
-  });
+  }, requireUserId(userId));
   if (issue === undefined) {
     return { status: 404, body: {} };
   }
@@ -121,8 +125,9 @@ export const findTestIssuesRoute: RouteHandler<FindTestIssuesData> = async ({
 export const patchTestIssueRoute: RouteHandler<PatchTestIssueData> = async ({
   params,
   body,
+  userId,
 }) => {
-  const row = await new IssuesDAO().patchTestIssue(params.id, body.status);
+  const row = await new IssuesDAO().patchTestIssue(params.id, body.status, requireUserId(userId));
   if (row === undefined) {
     return { status: 404, body: {} };
   }
@@ -135,8 +140,7 @@ const toIssue = (issue: IssueEntity) => ({
   url: issue.url,
   severity: issue.severity,
   closedTimestamp: issue.closedTimestamp?.toISOString() ?? null,
-  updatedTimestamp: issue.updatedTimestamp.toISOString(),
-  createdTimestamp: issue.createdTimestamp.toISOString(),
+  ...auditResponse(issue),
   reproducedCount: issue.reproducedCount,
   reproducedWhileClosedCount: issue.reproducedWhileClosedCount,
   notReproducedCount: issue.notReproducedCount,
@@ -169,7 +173,7 @@ const toTestIssue = (row: TestIssueEntity) => ({
   description: row.description,
   severity: row.severity,
   closedTimestamp: row.closedTimestamp?.toISOString() ?? null,
-  updatedTimestamp: row.updatedTimestamp.toISOString(),
+  ...auditResponse(row),
   status: row.status,
   testId: row.testId,
   launchId: row.launchId,

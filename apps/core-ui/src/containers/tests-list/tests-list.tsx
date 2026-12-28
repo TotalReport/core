@@ -2,6 +2,7 @@ import { FileText } from 'lucide-react';
 import { AttributeBadges } from '@/components/ui/attribute-badges.js';
 import ErrorRetry from '@/components/ui/error-retry.js';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import { EntityListShell } from '@/containers/list/entity-list-shell.jsx';
 import { SelectableListRow } from '@/containers/list/selectable-list-row.jsx';
 import { StatusPill } from '@/containers/test-status/test-status-pill.jsx';
@@ -130,6 +131,9 @@ export const TestsListItem = ({
           )}
           <span>•</span>
           <span>{test.entityType}</span>
+          <div className="w-full">
+            <EntityAuditInline entity={test} />
+          </div>
         </div>
       }
       footer={

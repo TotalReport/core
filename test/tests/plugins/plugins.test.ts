@@ -159,6 +159,9 @@ describe("plugins", function () {
       const plugin = plugins.find((item) => item.id === id);
       expect(plugin?.source).toEqual("default");
       expect(plugin?.state).toEqual("installed");
+      expect(plugin?.createdByUserId).toEqual(null);
+      expect(plugin?.createdTimestamp).toBeTruthy();
+      expect(plugin?.updatedByUserId).toEqual(null);
       expect(plugin?.widgetTypeIds).toEqual([id]);
       expect(plugin?.uiManifestUrl).toEqual(
         `/v1/plugins/${id}/${plugin!.version}/ui/mf-manifest.json`,
@@ -499,6 +502,54 @@ export default {
     });
     expect(removed.status).toEqual(404);
     expect((await widgetTypeIds()).includes(widgetTypeId)).toEqual(false);
+  });
+
+  test("records the uploader and the user requesting later plugin changes", async () => {
+    const id = randomPluginId();
+    const widgetTypeId = `${id}-audit`;
+    const zip = (version: string) =>
+      pluginZip({
+        id,
+        version,
+        server: eventsServer(widgetTypeId),
+        migrations: { "0001_events.sql": EVENTS_MIGRATION },
+      });
+    await uploadPlugin(zip("1.0.0"));
+    const installed = await waitUntilSettled(id);
+    expect(installed?.state).toEqual("installed");
+    expect(installed?.createdByUserId).toEqual(Number(userId));
+    expect(installed?.createdTimestamp).toBeTruthy();
+    expect(installed?.updatedByUserId).toEqual(Number(userId));
+
+    const { dashboard } = await computeWidget(widgetTypeId);
+    const editor = await loginVerifiedTestUser();
+    const upgrade = await editor.client.createPlugin({
+      body: {
+        file: new File([new Uint8Array(zip("1.0.1"))], "plugin.zip", {
+          type: "application/zip",
+        }),
+      },
+    });
+    expect(upgrade.status).toEqual(202);
+    const upgraded = await waitUntilSettled(id);
+    expect(upgraded?.state).toEqual("installed");
+    expect(upgraded?.createdByUserId).toEqual(Number(userId));
+    expect(upgraded?.createdTimestamp).toEqual(installed?.createdTimestamp);
+    expect(upgraded?.updatedByUserId).toEqual(editor.userId);
+
+    const pluginUser = await findPluginUser(id);
+    const lookup = await client.readUser({
+      params: { id: Number(pluginUser!.id) },
+    });
+    expect(lookup.status).toEqual(200);
+
+    const uninstall = await editor.client.uninstallPlugin({ params: { id } });
+    expect(uninstall.status).toEqual(202);
+    expect(await waitUntilSettled(id)).toEqual(undefined);
+    const changed = await generator.dashboards.read(dashboard.id);
+    expect(changed.createdByUserId).toEqual(Number(userId));
+    expect(changed.updatedByUserId).toEqual(editor.userId);
+    expect(changed.widgets.length).toEqual(0);
   });
 
   test("an uninstalled default plugin stays listed and can be reinstalled", async () => {

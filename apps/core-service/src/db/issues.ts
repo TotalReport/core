@@ -1,3 +1,4 @@
+import { creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { randomUUID } from "node:crypto";
 import {
   issues,
@@ -49,9 +50,9 @@ export type IssueCounts = {
   unknownCount: number;
 };
 
-export type IssueEntity = IssueSnapshot & IssueCounts;
+export type IssueEntity = IssueSnapshot & IssueCounts & AuditFields;
 
-export type TestIssueEntity = IssueSnapshot & {
+export type TestIssueEntity = IssueSnapshot & AuditFields & {
   id: string;
   issueId: string;
   status: IssueReportStatus;
@@ -76,7 +77,7 @@ export class IssuesDAO {
     this.db = db;
   }
 
-  async report(args: ReportTestIssue): Promise<{
+  async report(args: ReportTestIssue, userId: number): Promise<{
     created: boolean;
     row: TestIssueEntity;
   }> {
@@ -119,16 +120,18 @@ export class IssuesDAO {
           id: args.issueId,
           ...snapshot,
           createdTimestamp: new Date(),
+          createdByUserId: userId,
+          updatedByUserId: userId,
         });
       } else if (args.updatedTimestamp > current.updatedTimestamp) {
         await tx
           .update(issues)
-          .set(snapshot)
+          .set({ ...snapshot, updatedByUserId: userId })
           .where(eq(issues.id, args.issueId));
       }
 
       const existing = await tx
-        .select({ id: testIssues.id })
+        .select({ id: testIssues.id, status: testIssues.status })
         .from(testIssues)
         .where(
           and(
@@ -148,13 +151,16 @@ export class IssuesDAO {
           issueId: args.issueId,
           testId: args.testId,
           status: args.status,
+          ...creationAudit(userId),
         });
       } else {
         rowId = existing.id;
-        await tx
-          .update(testIssues)
-          .set({ status: args.status })
-          .where(eq(testIssues.id, rowId));
+        if (existing.status !== args.status) {
+          await tx
+            .update(testIssues)
+            .set({ status: args.status, ...updateAudit(userId) })
+            .where(eq(testIssues.id, rowId));
+        }
       }
 
       const row = await new IssuesDAO(tx).findTestIssueById(rowId);
@@ -162,7 +168,7 @@ export class IssuesDAO {
     });
   }
 
-  async patchIssue(args: PatchIssue): Promise<IssueEntity | undefined> {
+  async patchIssue(args: PatchIssue, userId: number): Promise<IssueEntity | undefined> {
     const current = await this.db
       .select({ id: issues.id })
       .from(issues)
@@ -170,6 +176,16 @@ export class IssuesDAO {
       .then((rows) => rows[0]);
     if (current === undefined) {
       return undefined;
+    }
+
+    if (
+      args.name === undefined &&
+      args.url === undefined &&
+      args.description === undefined &&
+      args.closedTimestamp === undefined &&
+      args.severity === undefined
+    ) {
+      return this.findIssueById(args.id);
     }
 
     const description =
@@ -189,7 +205,7 @@ export class IssuesDAO {
           ? { closedTimestamp: args.closedTimestamp }
           : {}),
         ...(args.severity !== undefined ? { severity: args.severity } : {}),
-        updatedTimestamp: new Date(),
+        ...updateAudit(userId),
       })
       .where(eq(issues.id, args.id));
 
@@ -199,10 +215,18 @@ export class IssuesDAO {
   async patchTestIssue(
     id: string,
     status: IssueReportStatus,
+    userId: number,
   ): Promise<TestIssueEntity | undefined> {
+    const current = await this.findTestIssueById(id);
+    if (current === undefined) {
+      return undefined;
+    }
+    if (current.status === status) {
+      return current;
+    }
     const updated = await this.db
       .update(testIssues)
-      .set({ status })
+      .set({ status, ...updateAudit(userId) })
       .where(eq(testIssues.id, id))
       .returning({ id: testIssues.id });
     if (updated.length === 0) {
@@ -241,6 +265,8 @@ export class IssuesDAO {
         closedTimestamp: issues.closedTimestamp,
         updatedTimestamp: issues.updatedTimestamp,
         createdTimestamp: issues.createdTimestamp,
+        createdByUserId: issues.createdByUserId,
+        updatedByUserId: issues.updatedByUserId,
         reproducedCount: statusCount("reproduced"),
         notReproducedCount: statusCount("notReproduced"),
         unknownCount: statusCount("unknown"),
@@ -267,6 +293,8 @@ export class IssuesDAO {
         closedTimestamp: row.closedTimestamp,
         updatedTimestamp: row.updatedTimestamp,
         createdTimestamp: row.createdTimestamp,
+        createdByUserId: row.createdByUserId,
+        updatedByUserId: row.updatedByUserId,
         reproducedCount: row.reproducedCount,
         reproducedWhileClosedCount: row.reproducedWhileClosedCount,
         notReproducedCount: row.notReproducedCount,
@@ -424,8 +452,10 @@ const testIssueSelection = () => ({
   description: issues.description,
   severity: issues.severity,
   closedTimestamp: issues.closedTimestamp,
-  updatedTimestamp: issues.updatedTimestamp,
-  createdTimestamp: issues.createdTimestamp,
+  updatedTimestamp: testIssues.updatedTimestamp,
+  createdTimestamp: testIssues.createdTimestamp,
+  createdByUserId: testIssues.createdByUserId,
+  updatedByUserId: testIssues.updatedByUserId,
   launchId: testEntities.launchId,
   testCaseId: testEntities.testCaseId,
   testName: testEntities.name,

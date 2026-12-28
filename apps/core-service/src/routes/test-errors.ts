@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CreateTestErrorData,
   DeleteTestErrorData,
@@ -9,7 +11,7 @@ import type { RouteHandler } from "../utils/route-handler.js";
 
 export const createTestErrorRoute: RouteHandler<
   CreateTestErrorData
-> = async ({ body }) => {
+> = async ({ body, userId }) => {
   const created = await new TestErrorsDAO().create({
     id: body.id,
     testId: body.testId,
@@ -17,7 +19,7 @@ export const createTestErrorRoute: RouteHandler<
     name: body.name,
     message: body.message,
     createdTimestamp: new Date(body.createdTimestamp),
-  });
+  }, requireUserId(userId));
   return { status: 201, body: toResponse(created) };
 };
 
@@ -57,5 +59,5 @@ const toResponse = (error: TestErrorEntity) => ({
   stepId: error.stepId,
   name: error.name,
   message: error.message,
-  createdTimestamp: error.createdTimestamp.toISOString(),
+  ...auditResponse(error),
 });

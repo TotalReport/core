@@ -4,12 +4,13 @@ import { DashboardSlot } from '@/components/host/dashboard-slot.js';
 import { AttributeBadges } from '@/components/ui/attribute-badges.js';
 import { Button } from '@/components/ui/button.jsx';
 import { DetailPageLayout } from '@/containers/detail/detail-page-layout.js';
+import { EntityAuditFields } from '@/containers/detail/entity-audit.js';
 import { MetaField, MetaGrid } from '@/containers/detail/meta-grid.js';
 import { useFindLaunch } from '@/hooks/api/launches/use-find-launch.js';
 import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
-import { LaunchIssueSeverity } from './launch-issue-severity.jsx';
 import { TestsFilterLinkButton } from '../test-statistics/tests-filter-link-button.jsx';
 import { TestsStatistics } from '../test-statistics/tests-statistics.jsx';
+import { LaunchIssueSeverity } from './launch-issue-severity.jsx';
 
 interface LaunchDetailsProps {
   launchId: string;
@@ -68,6 +69,7 @@ function LaunchDetailsContent({
               {format(new Date(launch.body.finishedTimestamp), 'PPpp')}
             </MetaField>
           )}
+          <EntityAuditFields entity={launch.body} />
           {launch.body.arguments && (
             <MetaField label="Arguments" className="col-span-2">
               <pre className="mt-1 overflow-auto rounded-md bg-muted p-2 text-xs font-normal">

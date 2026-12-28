@@ -39,23 +39,9 @@ Stage only the intended files. Do not commit `plugins/*/release`, `dist`, or `.e
 
 ## Pre-commit hook
 
-The hook is `npx lint-staged`. Config and Biome live in `apps/core-ui`. From the git root, Biome fails with `nested root configuration`. `lint-staged` is not on PATH until `apps/core-ui/node_modules/.bin` is prepended.
+The hook runs the local `lint-staged` from `apps/core-ui`. `apps/core-ui/lint-staged.config.mjs` runs Biome in `apps/core-ui`, regardless of the directory Git starts the hook in.
 
-If `git commit` fails with that Biome error or `'lint-staged' is not recognized`:
-
-1. Do not skip hooks (`--no-verify`).
-2. Do not debug Biome, hooksPath, or shim `npx`.
-3. Re-run the same commit with:
-
-```powershell
-$env:PATH = "$(Resolve-Path apps\core-ui\node_modules\.bin);$env:PATH"
-npx lint-staged --cwd apps/core-ui
-git commit -m @'
-Same message as before.
-'@
-```
-
-`lint-staged --cwd apps/core-ui` is the check that must pass. If it fails, fix the reported files and commit again.
+Do not skip hooks (`--no-verify`). If the hook fails, fix the reported files and commit again.
 
 ## Push
 

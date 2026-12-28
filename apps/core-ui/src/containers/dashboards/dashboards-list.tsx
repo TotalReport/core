@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.js';
 import { Input } from '@/components/ui/input.js';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import { EntityListShell } from '@/containers/list/entity-list-shell.jsx';
 import { SelectableListRow } from '@/containers/list/selectable-list-row.jsx';
 import { listFilterItems } from '@/containers/list-filters/filter-items.jsx';
@@ -145,6 +146,7 @@ export function DashboardsList({
               <SelectableListRow
                 title={item.title}
                 timestamp={item.updatedTimestamp}
+                meta={<EntityAuditInline entity={item} />}
                 selected={false}
                 onClick={() => navigate(`/dashboards/${item.id}`)}
                 className="pr-10"

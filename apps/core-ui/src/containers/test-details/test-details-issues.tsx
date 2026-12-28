@@ -1,7 +1,8 @@
 import { Link } from '@modern-js/runtime/router';
-import { useState } from 'react';
 import type { TestError, TestIssue } from '@total-report/core-contract/client';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button.jsx';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import { IssueMarkdown } from '@/containers/issues/issue-markdown.js';
 import { useFindTestIssues } from '@/hooks/api/issues/use-find-test-issues.js';
 import { usePatchTestIssue } from '@/hooks/api/issues/use-mutation-issues.js';
@@ -51,7 +52,10 @@ export function TestDetailsIssues({ testId }: { testId: string }) {
           {testErrors.map(error => (
             <li key={error.id} className="rounded-md border p-3">
               <div className="text-sm font-medium">{error.name}</div>
-              <pre className="mt-1 whitespace-pre-wrap text-xs">{error.message}</pre>
+              <pre className="mt-1 whitespace-pre-wrap text-xs">
+                {error.message}
+              </pre>
+              <EntityAuditInline entity={error} />
             </li>
           ))}
         </ul>
@@ -90,6 +94,7 @@ function TestIssueReport({ issue }: { issue: TestIssue }) {
         </span>
       </div>
       <div className="text-sm">{issue.name}</div>
+      <EntityAuditInline entity={issue} />
       {issue.description ? (
         <div className="mt-2">
           <IssueMarkdown content={issue.description} />

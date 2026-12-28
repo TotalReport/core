@@ -6,6 +6,7 @@ import type {
 } from '@total-report/core-contract/client';
 import { DEFAULT_TEST_STATUSES } from '@total-report/core-schema/constants';
 import { FIXTURE_IDS } from './ids.js';
+import { sampleAudit } from './users.js';
 
 const now = () => new Date().toISOString();
 
@@ -29,6 +30,7 @@ export const sampleTests: FindTestsResponse = {
       behavior: '',
       language: '',
       codeRef: '',
+      ...sampleAudit,
     },
     {
       launchId: FIXTURE_IDS.launchA,
@@ -41,6 +43,7 @@ export const sampleTests: FindTestsResponse = {
       behavior: '',
       language: '',
       codeRef: '',
+      ...sampleAudit,
     },
     {
       launchId: FIXTURE_IDS.launchA,
@@ -53,6 +56,7 @@ export const sampleTests: FindTestsResponse = {
       behavior: '',
       language: '',
       codeRef: '',
+      ...sampleAudit,
     },
   ],
 };
@@ -81,6 +85,7 @@ export const sampleTestDetail: ReadTestResponse = {
   behavior: 'Checkout/Cart',
   language: 'java',
   codeRef: 'com.example.checkout.CartTest.addsItem',
+  ...sampleAudit,
 };
 
 export const sampleTestArtifacts: FindTestArtifactsResponse = {
@@ -96,7 +101,7 @@ export const sampleTestArtifacts: FindTestArtifactsResponse = {
       name: 'Parse',
       payload: { hz: 1000, mean: 0.001, rme: 1.2 },
       attributes: [{ key: 'bench', value: 'parse' }],
-      createdTimestamp: now(),
+      ...sampleAudit,
     },
     {
       id: FIXTURE_IDS.artifact2,
@@ -108,7 +113,7 @@ export const sampleTestArtifacts: FindTestArtifactsResponse = {
       name: 'Startup',
       payload: { hz: 50, mean: 0.02, rme: 3.4 },
       attributes: [{ key: 'bench', value: 'startup' }],
-      createdTimestamp: now(),
+      ...sampleAudit,
     },
   ],
 };
@@ -128,6 +133,7 @@ export const sampleTestSteps: FindTestStepsResponse = [
     process: '1',
     startedTimestamp: now(),
     finishedTimestamp: now(),
+    ...sampleAudit,
   },
   {
     id: FIXTURE_IDS.step2,
@@ -138,5 +144,6 @@ export const sampleTestSteps: FindTestStepsResponse = [
     process: '2',
     startedTimestamp: now(),
     finishedTimestamp: now(),
+    ...sampleAudit,
   },
 ];

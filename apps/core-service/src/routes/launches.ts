@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CreateLaunchData,
   DeleteLaunchData,
@@ -12,18 +14,19 @@ import { parseAttrParams } from "../utils/attr.js";
 import { toDate, toOptionalDate } from "../utils/dates.js";
 import { RouteHandler } from "../utils/route-handler.js";
 
-export const createLaunchRoute: CreateLaunchRoute = async ({ body }) => {
+export const createLaunchRoute: CreateLaunchRoute = async ({ body, userId }) => {
   const launch = await new LaunchesDAO().create({
     ...body,
     startedTimestamp: toDate(body.startedTimestamp),
     finishedTimestamp: toOptionalDate(body.finishedTimestamp ?? undefined),
-  });
+  }, requireUserId(userId));
   return {
     status: 201,
     body: {
       ...launch,
       startedTimestamp: launch.startedTimestamp.toISOString(),
       finishedTimestamp: launch.finishedTimestamp?.toISOString(),
+      ...auditResponse(launch),
     },
   };
 };
@@ -42,6 +45,7 @@ export const readLaunchRoute: ReadLaunchRoute = async ({ params }) => {
       ...launch,
       startedTimestamp: launch.startedTimestamp.toISOString(),
       finishedTimestamp: launch.finishedTimestamp?.toISOString(),
+      ...auditResponse(launch),
     },
   };
 };
@@ -61,6 +65,7 @@ export const findLaunchesRoute: FindLaunchRoute = async ({ query }) => {
         ...item,
         startedTimestamp: item.startedTimestamp.toISOString(),
         finishedTimestamp: item.finishedTimestamp?.toISOString(),
+        ...auditResponse(item),
       })),
       pagination: {
         total: data.pagination.total,
@@ -82,13 +87,13 @@ export const findLaunchesCountRoute: FindLaunchesCountRoute = async ({
   };
 };
 
-export const patchLaunchRoute: PatchLaunchRoute = async ({ params, body }) => {
+export const patchLaunchRoute: PatchLaunchRoute = async ({ params, body, userId }) => {
   let result = await new LaunchesDAO().patch({
     ...body,
     id: params.id,
     startedTimestamp: toOptionalDate(body.startedTimestamp ?? undefined),
     finishedTimestamp: toOptionalDate(body.finishedTimestamp),
-  });
+  }, requireUserId(userId));
 
   if (result === undefined) {
     return {
@@ -103,6 +108,7 @@ export const patchLaunchRoute: PatchLaunchRoute = async ({ params, body }) => {
       ...result,
       startedTimestamp: result.startedTimestamp.toISOString(),
       finishedTimestamp: result.finishedTimestamp?.toISOString(),
+      ...auditResponse(result),
     },
   };
 };

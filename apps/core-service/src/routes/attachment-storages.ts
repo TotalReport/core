@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CreateAttachmentStorageData,
   DeleteAttachmentStorageData,
@@ -30,7 +32,7 @@ export const readAttachmentStorageRoute: RouteHandler<
 
 export const createAttachmentStorageRoute: RouteHandler<
   CreateAttachmentStorageData
-> = async ({ body }) => {
+> = async ({ body, userId }) => {
   const created = await new AttachmentStoragesDAO().create({
     id: body.id,
     typeId: body.typeId,
@@ -39,13 +41,13 @@ export const createAttachmentStorageRoute: RouteHandler<
     enabled: body.enabled,
     priority: body.priority,
     skipOnError: body.skipOnError,
-  });
+  }, requireUserId(userId));
   return { status: 201, body: toResponse(created) };
 };
 
 export const patchAttachmentStorageRoute: RouteHandler<
   PatchAttachmentStorageData
-> = async ({ params, body }) => {
+> = async ({ params, body, userId }) => {
   const updated = await new AttachmentStoragesDAO().update(params.id, {
     settings:
       body.settings === undefined
@@ -55,7 +57,7 @@ export const patchAttachmentStorageRoute: RouteHandler<
     enabled: body.enabled,
     priority: body.priority,
     skipOnError: body.skipOnError,
-  });
+  }, requireUserId(userId));
   if (updated === undefined) {
     return { status: 404, body: {} };
   }
@@ -80,5 +82,5 @@ const toResponse = (item: AttachmentStorageEntity) => ({
   enabled: item.enabled,
   priority: item.priority,
   skipOnError: item.skipOnError,
-  updatedTimestamp: item.updatedTimestamp.toISOString(),
+  ...auditResponse(item),
 });

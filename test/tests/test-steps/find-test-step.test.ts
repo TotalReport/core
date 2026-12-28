@@ -46,6 +46,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           startedTimestamp: testStep.startedTimestamp,
           finishedTimestamp: testStep.finishedTimestamp,
           isSuccessful: testStep.isSuccessful,
+          createdTimestamp: testStep.createdTimestamp,
+          createdByUserId: testStep.createdByUserId,
+          updatedTimestamp: testStep.updatedTimestamp,
+          updatedByUserId: testStep.updatedByUserId,
         },
       });
     });

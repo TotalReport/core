@@ -43,6 +43,7 @@ const assertNoJob = (row: PluginEntity) => {
  */
 export const submitPluginPackage = async (
   zip: Buffer,
+  userId: number,
 ): Promise<PluginEntity> => {
   const pkg = readPluginPackage(new Uint8Array(zip));
   const { manifest } = pkg;
@@ -57,6 +58,9 @@ export const submitPluginPackage = async (
       hasUi: false,
       source: "uploaded",
       state: "installing",
+      createdTimestamp: now,
+      createdByUserId: userId,
+      updatedByUserId: userId,
       targetVersion: manifest.version,
       installedTimestamp: now,
       updatedTimestamp: now,
@@ -78,6 +82,7 @@ export const submitPluginPackage = async (
     await dao.saveArchive(manifest.id, manifest.version, zip);
     const updated = await dao.transition(row.id, ["installed"], "upgrading", {
       targetVersion: manifest.version,
+      updatedByUserId: userId,
       error: null,
       jobRequestedTimestamp: now,
     });
@@ -98,6 +103,7 @@ export const submitPluginPackage = async (
     {
       ...manifestColumns(manifest),
       hasUi: false,
+      updatedByUserId: userId,
       targetVersion: manifest.version,
       error: null,
       jobRequestedTimestamp: now,
@@ -113,6 +119,7 @@ export const submitPluginPackage = async (
 /** Retries a failed install, or reinstalls an uninstalled default plugin. */
 export const requestPluginInstall = async (
   pluginId: string,
+  userId: number,
 ): Promise<PluginEntity> => {
   const dao = pluginsDao();
   const row = await dao.findById(pluginId);
@@ -137,6 +144,7 @@ export const requestPluginInstall = async (
     "installing",
     {
       targetVersion: version,
+      updatedByUserId: userId,
       error: null,
       jobRequestedTimestamp: new Date(),
     },
@@ -154,6 +162,7 @@ export const requestPluginInstall = async (
  */
 export const requestPluginUninstall = async (
   pluginId: string,
+  userId: number,
 ): Promise<PluginEntity> => {
   const dao = pluginsDao();
   const row = await dao.findById(pluginId);
@@ -171,6 +180,7 @@ export const requestPluginUninstall = async (
     "uninstalling",
     {
       hasUi: false,
+      updatedByUserId: userId,
       jobRequestedTimestamp: new Date(),
     },
   );

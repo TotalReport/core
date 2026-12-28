@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { dashboards, dashboardWidgets } from "@total-report/core-schema/schema";
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
@@ -11,7 +12,7 @@ export type DashboardWidgetCalculationStatus =
   | "ready"
   | "failed";
 
-export type DashboardWidgetEntity = {
+export type DashboardWidgetEntity = AuditFields & {
   id: string;
   dashboardId: string;
   typeId: string;
@@ -49,25 +50,32 @@ export class DashboardWidgetsDAO {
     layoutW: number;
     layoutH: number;
     disabled: boolean;
-  }): Promise<DashboardWidgetEntity> {
-    const rows = await this.db
-      .insert(dashboardWidgets)
-      .values({
-        id: args.id,
-        dashboardId: args.dashboardId,
-        typeId: args.typeId,
-        title: args.title,
-        config: args.config,
-        priority: args.priority,
-        layoutW: args.layoutW,
-        layoutH: args.layoutH,
-        disabled: args.disabled,
-        calculationStatus: "idle",
-        createdTimestamp: new Date(),
-        data: null,
-      })
-      .returning();
-    return toEntity(rows[0]!);
+  }, userId: number): Promise<DashboardWidgetEntity> {
+    return await this.db.transaction(async (tx) => {
+      const now = new Date();
+      const rows = await tx
+        .insert(dashboardWidgets)
+        .values({
+          id: args.id,
+          dashboardId: args.dashboardId,
+          typeId: args.typeId,
+          title: args.title,
+          config: args.config,
+          priority: args.priority,
+          layoutW: args.layoutW,
+          layoutH: args.layoutH,
+          disabled: args.disabled,
+          calculationStatus: "idle",
+          data: null,
+          ...creationAudit(userId, now),
+        })
+        .returning();
+      await tx
+        .update(dashboards)
+        .set(updateAudit(userId))
+        .where(eq(dashboards.id, args.dashboardId));
+      return toEntity(rows[0]!);
+    });
   }
 
   async findByDashboardId(
@@ -110,6 +118,7 @@ export class DashboardWidgetsDAO {
       layoutH?: number;
       disabled?: boolean;
     },
+    userId: number,
   ): Promise<DashboardWidgetEntity | undefined> {
     const updates: Partial<{
       title: string;
@@ -130,18 +139,26 @@ export class DashboardWidgetsDAO {
       return this.findById(dashboardId, widgetId);
     }
 
-    const rows = await this.db
-      .update(dashboardWidgets)
-      .set(updates)
-      .where(
-        and(
-          eq(dashboardWidgets.dashboardId, dashboardId),
-          eq(dashboardWidgets.id, widgetId),
-        ),
-      )
-      .returning();
-    const row = rows[0];
-    return row === undefined ? undefined : toEntity(row);
+    return await this.db.transaction(async (tx) => {
+      const audit = updateAudit(userId);
+      const rows = await tx
+        .update(dashboardWidgets)
+        .set({ ...updates, ...audit })
+        .where(
+          and(
+            eq(dashboardWidgets.dashboardId, dashboardId),
+            eq(dashboardWidgets.id, widgetId),
+          ),
+        )
+        .returning();
+      const row = rows[0];
+      if (row === undefined) return undefined;
+      await tx
+        .update(dashboards)
+        .set(audit)
+        .where(eq(dashboards.id, dashboardId));
+      return toEntity(row);
+    });
   }
 
   async updateLayout(
@@ -151,14 +168,17 @@ export class DashboardWidgetsDAO {
       layoutW: number;
       layoutH: number;
     }>,
+    userId: number,
   ): Promise<DashboardWidgetEntity[]> {
     return await this.db.transaction(async (tx) => {
+      const audit = updateAudit(userId);
       for (const item of items) {
         await tx
           .update(dashboardWidgets)
           .set({
             layoutW: item.layoutW,
             layoutH: item.layoutH,
+            ...audit,
           })
           .where(
             and(
@@ -172,6 +192,12 @@ export class DashboardWidgetsDAO {
         .from(dashboardWidgets)
         .where(eq(dashboardWidgets.dashboardId, dashboardId))
         .orderBy(asc(dashboardWidgets.priority), asc(dashboardWidgets.id));
+      if (items.length > 0) {
+        await tx
+          .update(dashboards)
+          .set(audit)
+          .where(eq(dashboards.id, dashboardId));
+      }
       return rows.map(toEntity);
     });
   }
@@ -179,18 +205,26 @@ export class DashboardWidgetsDAO {
   async setPriorities(
     dashboardId: string,
     items: Array<{ id: string; priority: number }>,
+    userId: number,
   ): Promise<void> {
     await this.db.transaction(async (tx) => {
+      const audit = updateAudit(userId);
       for (const item of items) {
         await tx
           .update(dashboardWidgets)
-          .set({ priority: item.priority })
+          .set({ priority: item.priority, ...audit })
           .where(
             and(
               eq(dashboardWidgets.dashboardId, dashboardId),
               eq(dashboardWidgets.id, item.id),
             ),
           );
+      }
+      if (items.length > 0) {
+        await tx
+          .update(dashboards)
+          .set(audit)
+          .where(eq(dashboards.id, dashboardId));
       }
     });
   }
@@ -256,17 +290,28 @@ export class DashboardWidgetsDAO {
     return row === undefined ? undefined : toEntity(row);
   }
 
-  async deleteById(dashboardId: string, widgetId: string): Promise<boolean> {
-    const rows = await this.db
-      .delete(dashboardWidgets)
-      .where(
-        and(
-          eq(dashboardWidgets.dashboardId, dashboardId),
-          eq(dashboardWidgets.id, widgetId),
-        ),
-      )
-      .returning({ id: dashboardWidgets.id });
-    return rows.length > 0;
+  async deleteById(
+    dashboardId: string,
+    widgetId: string,
+    userId: number,
+  ): Promise<boolean> {
+    return await this.db.transaction(async (tx) => {
+      const rows = await tx
+        .delete(dashboardWidgets)
+        .where(
+          and(
+            eq(dashboardWidgets.dashboardId, dashboardId),
+            eq(dashboardWidgets.id, widgetId),
+          ),
+        )
+        .returning({ id: dashboardWidgets.id });
+      if (rows.length === 0) return false;
+      await tx
+        .update(dashboards)
+        .set(updateAudit(userId))
+        .where(eq(dashboards.id, dashboardId));
+      return true;
+    });
   }
 
   /** Widgets of the given types, grouped by dashboard. */
@@ -331,6 +376,9 @@ const toEntity = (row: {
   calculatedTimestamp: Date | null;
   data: unknown;
   calculationError: string | null;
+  createdByUserId: number;
+  updatedTimestamp: Date;
+  updatedByUserId: number;
 }): DashboardWidgetEntity => ({
   id: row.id,
   dashboardId: row.dashboardId,
@@ -342,11 +390,11 @@ const toEntity = (row: {
   layoutH: row.layoutH,
   disabled: row.disabled,
   calculationStatus: row.calculationStatus,
-  createdTimestamp: row.createdTimestamp,
   calculationRequestedTimestamp:
     row.calculationRequestedTimestamp ?? undefined,
   calculationStartedTimestamp: row.calculationStartedTimestamp ?? undefined,
   calculatedTimestamp: row.calculatedTimestamp ?? undefined,
   data: (row.data as Record<string, unknown> | unknown[] | null) ?? null,
   calculationError: row.calculationError ?? undefined,
+  ...auditFields(row),
 });

@@ -41,7 +41,10 @@ describe("issues", () => {
     expect(created.body.status).toEqual("reproduced");
     expect(created.body.description).toEqual("Steps to see the failure");
     expect(created.body.severity).toEqual("blocker");
-    expect(created.body.updatedTimestamp).toEqual(
+    expect(created.body.updatedTimestamp).toEqual(expect.isCloseToNow(60_000));
+    const initialIssue = await client.readIssue({ params: { id: issueId } });
+    expect(initialIssue.status).toEqual(200);
+    expect((initialIssue.body as { updatedTimestamp: string }).updatedTimestamp).toEqual(
       "2024-06-02T00:00:00.000Z",
     );
     expect(created.body.createdTimestamp).toBeTruthy();
@@ -68,7 +71,12 @@ describe("issues", () => {
     expect(stale.body.description).toEqual("Steps to see the failure");
     expect(stale.body.severity).toEqual("blocker");
     expect(stale.body.closedTimestamp).toEqual(null);
-    expect(stale.body.updatedTimestamp).toEqual("2024-06-02T00:00:00.000Z");
+    expect(stale.body.updatedTimestamp).toEqual(expect.isCloseToNow(60_000));
+    const unchangedIssue = await client.readIssue({ params: { id: issueId } });
+    expect(unchangedIssue.status).toEqual(200);
+    expect(
+      (unchangedIssue.body as { updatedTimestamp: string }).updatedTimestamp,
+    ).toEqual("2024-06-02T00:00:00.000Z");
     expect(stale.body.createdTimestamp).toEqual(created.body.createdTimestamp);
     expect(stale.body.status).toEqual("notReproduced");
   });

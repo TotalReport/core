@@ -1,6 +1,6 @@
 # Feature: Users
 
-A user is a durable identity. Rows are kept after a plugin is uninstalled so a later creator field on UI entities can still resolve who acted.
+A user is a durable identity. Rows are kept after a plugin is uninstalled so records can still resolve who acted.
 
 ## Types
 
@@ -21,6 +21,14 @@ A user is a durable identity. Rows are kept after a plugin is uninstalled so a l
 5. Reinstall of the same plugin id reactivates that same user id.
 
 `GET /v1/auth/me` returns `type`. Plugin and service account identities cannot register, log in, refresh, or use OAuth.
+
+## Creation and update metadata
+
+Records created through the API store `createdTimestamp`, `createdByUserId`, `updatedTimestamp`, and `updatedByUserId`. The server takes the user from the authenticated caller. The creation time is the server time, except for test errors, whose creation time is provided by the caller. On creation, the updater is the creator and the update time is the server time, except for reported issue snapshots, which use the reported snapshot time. Updates preserve the original creation time and creator. Empty patches leave these fields unchanged.
+
+Default plugins, built-in code languages, and the default attachment storage have no creator. Automatic changes by the system have a null updater.
+
+`GET /v1/users/{id}` returns a user. `GET /v1/users` lists users and accepts repeated `id` parameters, `limit` (up to 100), and `offset`. Both require authentication, include inactive users, and omit password hashes.
 
 ## Access
 

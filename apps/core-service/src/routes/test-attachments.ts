@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import { unlink } from "node:fs/promises";
 import type {
   CreateTestAttachmentData,
@@ -18,7 +20,7 @@ import type { RouteHandler } from "../utils/route-handler.js";
 
 export const createTestAttachmentRoute: RouteHandler<
   CreateTestAttachmentData
-> = async ({ body, file }) => {
+> = async ({ body, file, userId }) => {
   if (file === undefined) {
     throw new ValidationError("Attachment file is required.");
   }
@@ -31,7 +33,7 @@ export const createTestAttachmentRoute: RouteHandler<
       contentType: file.mimetype || "application/octet-stream",
       sizeBytes: file.size,
       tempFilePath: file.path,
-    });
+    }, requireUserId(userId));
     return { status: 201, body: toResponse(created) };
   } finally {
     await unlink(file.path).catch(() => undefined);
@@ -125,5 +127,5 @@ const toResponse = (attachment: TestAttachmentEntity) => ({
   sizeBytes: attachment.sizeBytes,
   storageId: attachment.storageId,
   storageKey: attachment.storageKey,
-  createdTimestamp: attachment.createdTimestamp.toISOString(),
+  ...auditResponse(attachment),
 });

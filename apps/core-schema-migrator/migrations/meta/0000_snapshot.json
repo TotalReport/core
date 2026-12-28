@@ -1,5 +1,5 @@
 {
-  "id": "72401ba4-8537-48d2-97b2-afe72d603584",
+  "id": "75a07c9f-764d-4e8e-b59b-4a3c5d3c694e",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -31,10 +31,58 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "artifact_types_created_by_user_id_users_id_fk": {
+          "name": "artifact_types_created_by_user_id_users_id_fk",
+          "tableFrom": "artifact_types",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "artifact_types_updated_by_user_id_users_id_fk": {
+          "name": "artifact_types_updated_by_user_id_users_id_fk",
+          "tableFrom": "artifact_types",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -129,6 +177,25 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -173,6 +240,34 @@
             "id"
           ],
           "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "attachment_storages_created_by_user_id_users_id_fk": {
+          "name": "attachment_storages_created_by_user_id_users_id_fk",
+          "tableFrom": "attachment_storages",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "attachment_storages_updated_by_user_id_users_id_fk": {
+          "name": "attachment_storages_updated_by_user_id_users_id_fk",
+          "tableFrom": "attachment_storages",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -460,10 +555,58 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "code_languages_created_by_user_id_users_id_fk": {
+          "name": "code_languages_created_by_user_id_users_id_fk",
+          "tableFrom": "code_languages",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "code_languages_updated_by_user_id_users_id_fk": {
+          "name": "code_languages_updated_by_user_id_users_id_fk",
+          "tableFrom": "code_languages",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -636,6 +779,25 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
@@ -719,6 +881,34 @@
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
+        },
+        "dashboard_widgets_created_by_user_id_users_id_fk": {
+          "name": "dashboard_widgets_created_by_user_id_users_id_fk",
+          "tableFrom": "dashboard_widgets",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "dashboard_widgets_updated_by_user_id_users_id_fk": {
+          "name": "dashboard_widgets_updated_by_user_id_users_id_fk",
+          "tableFrom": "dashboard_widgets",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -761,10 +951,51 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "dashboards_created_by_user_id_users_id_fk": {
+          "name": "dashboards_created_by_user_id_users_id_fk",
+          "tableFrom": "dashboards",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "dashboards_updated_by_user_id_users_id_fk": {
+          "name": "dashboards_updated_by_user_id_users_id_fk",
+          "tableFrom": "dashboards",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -823,10 +1054,51 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "issues_created_by_user_id_users_id_fk": {
+          "name": "issues_created_by_user_id_users_id_fk",
+          "tableFrom": "issues",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "issues_updated_by_user_id_users_id_fk": {
+          "name": "issues_updated_by_user_id_users_id_fk",
+          "tableFrom": "issues",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -963,10 +1235,65 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "launches_created_by_user_id_users_id_fk": {
+          "name": "launches_created_by_user_id_users_id_fk",
+          "tableFrom": "launches",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "launches_updated_by_user_id_users_id_fk": {
+          "name": "launches_updated_by_user_id_users_id_fk",
+          "tableFrom": "launches",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -1123,6 +1450,25 @@
           "type": "bigint",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -1139,6 +1485,34 @@
             "id"
           ],
           "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "plugins_created_by_user_id_users_id_fk": {
+          "name": "plugins_created_by_user_id_users_id_fk",
+          "tableFrom": "plugins",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "plugins_updated_by_user_id_users_id_fk": {
+          "name": "plugins_updated_by_user_id_users_id_fk",
+          "tableFrom": "plugins",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1348,6 +1722,25 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
@@ -1416,6 +1809,34 @@
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
+        },
+        "test_artifacts_created_by_user_id_users_id_fk": {
+          "name": "test_artifacts_created_by_user_id_users_id_fk",
+          "tableFrom": "test_artifacts",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "test_artifacts_updated_by_user_id_users_id_fk": {
+          "name": "test_artifacts_updated_by_user_id_users_id_fk",
+          "tableFrom": "test_artifacts",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1473,6 +1894,25 @@
         "created_timestamp": {
           "name": "created_timestamp",
           "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
@@ -1536,6 +1976,34 @@
             "id"
           ],
           "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "test_attachments_created_by_user_id_users_id_fk": {
+          "name": "test_attachments_created_by_user_id_users_id_fk",
+          "tableFrom": "test_attachments",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "test_attachments_updated_by_user_id_users_id_fk": {
+          "name": "test_attachments_updated_by_user_id_users_id_fk",
+          "tableFrom": "test_attachments",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1656,6 +2124,32 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
@@ -1732,6 +2226,34 @@
             "id"
           ],
           "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "test_entities_created_by_user_id_users_id_fk": {
+          "name": "test_entities_created_by_user_id_users_id_fk",
+          "tableFrom": "test_entities",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "test_entities_updated_by_user_id_users_id_fk": {
+          "name": "test_entities_updated_by_user_id_users_id_fk",
+          "tableFrom": "test_entities",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1889,6 +2411,32 @@
           "type": "varchar(256)",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
@@ -1921,6 +2469,34 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "test_entity_steps_created_by_user_id_users_id_fk": {
+          "name": "test_entity_steps_created_by_user_id_users_id_fk",
+          "tableFrom": "test_entity_steps",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "test_entity_steps_updated_by_user_id_users_id_fk": {
+          "name": "test_entity_steps_updated_by_user_id_users_id_fk",
+          "tableFrom": "test_entity_steps",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1967,6 +2543,25 @@
         "created_timestamp": {
           "name": "created_timestamp",
           "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
@@ -2043,6 +2638,34 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "test_errors_created_by_user_id_users_id_fk": {
+          "name": "test_errors_created_by_user_id_users_id_fk",
+          "tableFrom": "test_errors",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "test_errors_updated_by_user_id_users_id_fk": {
+          "name": "test_errors_updated_by_user_id_users_id_fk",
+          "tableFrom": "test_errors",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2077,6 +2700,32 @@
           "name": "status",
           "type": "issue_report_statuses",
           "typeSchema": "core",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true
         }
@@ -2167,6 +2816,34 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "test_issues_created_by_user_id_users_id_fk": {
+          "name": "test_issues_created_by_user_id_users_id_fk",
+          "tableFrom": "test_issues",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "test_issues_updated_by_user_id_users_id_fk": {
+          "name": "test_issues_updated_by_user_id_users_id_fk",
+          "tableFrom": "test_issues",
+          "tableTo": "users",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "updated_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -2487,9 +3164,28 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"id\", \"title\", \"schema\", \"created_timestamp\" from \"core\".\"artifact_types\"",
+      "definition": "select \"id\", \"title\", \"schema\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"artifact_types\"",
       "name": "artifact_types",
       "schema": "report",
       "isExisting": false,
@@ -2571,9 +3267,28 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "definition": "select \"id\", \"type_id\", \"max_upload_bytes\", \"enabled\", \"priority\", \"skip_on_error\", \"updated_timestamp\" from \"core\".\"attachment_storages\"",
+      "definition": "select \"id\", \"type_id\", \"max_upload_bytes\", \"enabled\", \"priority\", \"skip_on_error\", \"updated_timestamp\", \"created_timestamp\", \"created_by_user_id\", \"updated_by_user_id\" from \"core\".\"attachment_storages\"",
       "name": "attachment_storages",
       "schema": "report",
       "isExisting": false,
@@ -2723,9 +3438,28 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "definition": "select \"id\", \"label\", \"separators\", \"fallback_separators\", \"title_separator\", \"head_separator\", \"path_separator\", \"after_file_separator\", \"file_extensions\", \"method_rule\", \"strip_calls\", \"strip_indexes\", \"parameter_style\", \"pytest_markers\", \"null_literal\", \"true_literal\", \"false_literal\", \"builtin\", \"created_timestamp\" from \"core\".\"code_languages\"",
+      "definition": "select \"id\", \"label\", \"separators\", \"fallback_separators\", \"title_separator\", \"head_separator\", \"path_separator\", \"after_file_separator\", \"file_extensions\", \"method_rule\", \"strip_calls\", \"strip_indexes\", \"parameter_style\", \"pytest_markers\", \"null_literal\", \"true_literal\", \"false_literal\", \"builtin\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"code_languages\"",
       "name": "code_languages",
       "schema": "report",
       "isExisting": false,
@@ -2868,9 +3602,28 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"id\", \"dashboard_id\", \"type_id\", \"title\", \"config\", \"priority\", \"layout_w\", \"layout_h\", \"disabled\", \"calculation_status\"::text as \"calculation_status\", \"created_timestamp\", \"calculation_requested_timestamp\", \"calculation_started_timestamp\", \"calculated_timestamp\", \"data\", \"calculation_error\" from \"core\".\"dashboard_widgets\"",
+      "definition": "select \"id\", \"dashboard_id\", \"type_id\", \"title\", \"config\", \"priority\", \"layout_w\", \"layout_h\", \"disabled\", \"calculation_status\"::text as \"calculation_status\", \"created_timestamp\", \"calculation_requested_timestamp\", \"calculation_started_timestamp\", \"calculated_timestamp\", \"data\", \"calculation_error\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"dashboard_widgets\"",
       "name": "dashboard_widgets",
       "schema": "report",
       "isExisting": false,
@@ -2908,9 +3661,21 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "definition": "select \"id\", \"title\", \"variables\", \"created_timestamp\", \"updated_timestamp\" from \"core\".\"dashboards\"",
+      "definition": "select \"id\", \"title\", \"variables\", \"created_timestamp\", \"updated_timestamp\", \"created_by_user_id\", \"updated_by_user_id\" from \"core\".\"dashboards\"",
       "name": "dashboards",
       "schema": "report",
       "isExisting": false,
@@ -2959,9 +3724,21 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"id\", \"name\", \"url\", \"description\", \"severity\"::text as \"severity\", \"closed_timestamp\", \"updated_timestamp\", \"created_timestamp\" from \"core\".\"issues\"",
+      "definition": "select \"id\", \"name\", \"url\", \"description\", \"severity\"::text as \"severity\", \"closed_timestamp\", \"updated_timestamp\", \"created_timestamp\", \"created_by_user_id\", \"updated_by_user_id\" from \"core\".\"issues\"",
       "name": "issues",
       "schema": "report",
       "isExisting": false,
@@ -3025,9 +3802,35 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"id\", \"name\", \"arguments\", \"started_timestamp\", \"finished_timestamp\" from \"core\".\"launches\"",
+      "definition": "select \"id\", \"name\", \"arguments\", \"started_timestamp\", \"finished_timestamp\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"launches\"",
       "name": "launches",
       "schema": "report",
       "isExisting": false,
@@ -3107,9 +3910,28 @@
           "type": "bigint",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "definition": "select \"id\", \"name\", \"version\", \"api_version\", \"description\", \"source\"::text as \"source\", \"state\"::text as \"state\", \"error\", \"target_version\", \"has_ui\", \"installed_timestamp\", \"updated_timestamp\", \"job_requested_timestamp\", \"user_id\" from \"core\".\"plugins\"",
+      "definition": "select \"id\", \"name\", \"version\", \"api_version\", \"description\", \"source\"::text as \"source\", \"state\"::text as \"state\", \"error\", \"target_version\", \"has_ui\", \"installed_timestamp\", \"updated_timestamp\", \"job_requested_timestamp\", \"user_id\", \"created_timestamp\", \"created_by_user_id\", \"updated_by_user_id\" from \"core\".\"plugins\"",
       "name": "plugins",
       "schema": "report",
       "isExisting": false,
@@ -3179,9 +4001,28 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"id\", \"test_id\", \"type_id\", \"name\", \"payload\", \"created_timestamp\" from \"core\".\"test_artifacts\"",
+      "definition": "select \"id\", \"test_id\", \"type_id\", \"name\", \"payload\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"test_artifacts\"",
       "name": "test_artifacts",
       "schema": "report",
       "isExisting": false,
@@ -3230,9 +4071,28 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"id\", \"test_id\", \"name\", \"content_type\", \"size_bytes\", \"storage_id\", \"created_timestamp\" from \"core\".\"test_attachments\"",
+      "definition": "select \"id\", \"test_id\", \"name\", \"content_type\", \"size_bytes\", \"storage_id\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"test_attachments\"",
       "name": "test_attachments",
       "schema": "report",
       "isExisting": false,
@@ -3340,9 +4200,35 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"launch_id\", \"id\", \"entity_type\"::text as \"entity_type\", \"name\", \"parameters\", \"external_parameters\", \"started_timestamp\", \"finished_timestamp\", \"status_id\", \"test_case_id\", \"parameters_hash\", \"external_parameters_hash\", \"behavior\", \"language\", \"code_ref\", \"code_ref_parent\", \"test_method\" from \"core\".\"test_entities\"",
+      "definition": "select \"launch_id\", \"id\", \"entity_type\"::text as \"entity_type\", \"name\", \"parameters\", \"external_parameters\", \"started_timestamp\", \"finished_timestamp\", \"status_id\", \"test_case_id\", \"parameters_hash\", \"external_parameters_hash\", \"behavior\", \"language\", \"code_ref\", \"code_ref_parent\", \"test_method\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"test_entities\"",
       "name": "test_entities",
       "schema": "report",
       "isExisting": false,
@@ -3424,9 +4310,35 @@
           "type": "varchar(256)",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"test_id\", \"id\", \"name\", \"started_timestamp\", \"finished_timestamp\", \"is_successful\", \"thread\", \"process\" from \"core\".\"test_entity_steps\"",
+      "definition": "select \"test_id\", \"id\", \"name\", \"started_timestamp\", \"finished_timestamp\", \"is_successful\", \"thread\", \"process\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"test_entity_steps\"",
       "name": "test_entity_steps",
       "schema": "report",
       "isExisting": false,
@@ -3469,9 +4381,28 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"id\", \"test_id\", \"step_id\", \"name\", \"message\", \"created_timestamp\" from \"core\".\"test_errors\"",
+      "definition": "select \"id\", \"test_id\", \"step_id\", \"name\", \"message\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"test_errors\"",
       "name": "test_errors",
       "schema": "report",
       "isExisting": false,
@@ -3496,9 +4427,35 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_timestamp": {
+          "name": "created_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_timestamp": {
+          "name": "updated_timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "definition": "select \"id\", \"issue_id\", \"test_id\", \"status\"::text as \"status\" from \"core\".\"test_issues\"",
+      "definition": "select \"id\", \"issue_id\", \"test_id\", \"status\"::text as \"status\", \"created_timestamp\", \"created_by_user_id\", \"updated_timestamp\", \"updated_by_user_id\" from \"core\".\"test_issues\"",
       "name": "test_issues",
       "schema": "report",
       "isExisting": false,

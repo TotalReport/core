@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import {
   testAttachments,
   testEntities,
@@ -17,7 +18,7 @@ import { assertUuidV7 } from "../utils/uuid-v7.js";
 import { AttachmentStoragesDAO } from "./attachment-storages.js";
 import { db as defaultDB } from "./setup.js";
 
-export type TestAttachmentEntity = {
+export type TestAttachmentEntity = AuditFields & {
   id: string;
   testId: string;
   launchId: string;
@@ -29,6 +30,9 @@ export type TestAttachmentEntity = {
   storageId: string;
   storageKey: string;
   createdTimestamp: Date;
+  createdByUserId: number;
+  updatedTimestamp: Date;
+  updatedByUserId: number;
 };
 
 export type AttachmentBlobRef = {
@@ -47,7 +51,7 @@ export class TestAttachmentsDAO {
     this.db = db;
   }
 
-  async create(args: CreateTestAttachment): Promise<TestAttachmentEntity> {
+  async create(args: CreateTestAttachment, userId: number): Promise<TestAttachmentEntity> {
     assertUuidV7(args.id);
 
     if (args.sizeBytes <= 0) {
@@ -92,6 +96,7 @@ export class TestAttachmentsDAO {
     });
 
     try {
+      const now = new Date();
       const inserted = await this.db
         .insert(testAttachments)
         .values({
@@ -102,7 +107,7 @@ export class TestAttachmentsDAO {
           sizeBytes: args.sizeBytes,
           storageId: written.storageId,
           storageKey: written.storageKey,
-          createdTimestamp: new Date(),
+          ...creationAudit(userId, now),
         })
         .returning();
 
@@ -118,7 +123,7 @@ export class TestAttachmentsDAO {
         sizeBytes: row.sizeBytes,
         storageId: row.storageId,
         storageKey: row.storageKey,
-        createdTimestamp: row.createdTimestamp,
+        ...auditFields(row),
       };
     } catch (error) {
       await bestEffortDeleteBlob(written.storageId, written.storageKey);
@@ -142,6 +147,9 @@ export class TestAttachmentsDAO {
         storageId: testAttachments.storageId,
         storageKey: testAttachments.storageKey,
         createdTimestamp: testAttachments.createdTimestamp,
+        createdByUserId: testAttachments.createdByUserId,
+        updatedTimestamp: testAttachments.updatedTimestamp,
+        updatedByUserId: testAttachments.updatedByUserId,
         launchId: testEntities.launchId,
         testCaseId: testEntities.testCaseId,
         testStartedTimestamp: testEntities.startedTimestamp,
@@ -181,6 +189,9 @@ export class TestAttachmentsDAO {
         storageId: testAttachments.storageId,
         storageKey: testAttachments.storageKey,
         createdTimestamp: testAttachments.createdTimestamp,
+        createdByUserId: testAttachments.createdByUserId,
+        updatedTimestamp: testAttachments.updatedTimestamp,
+        updatedByUserId: testAttachments.updatedByUserId,
         launchId: testEntities.launchId,
         testCaseId: testEntities.testCaseId,
         testStartedTimestamp: testEntities.startedTimestamp,
@@ -313,6 +324,9 @@ const toEntity = (row: {
   storageId: string;
   storageKey: string;
   createdTimestamp: Date;
+  createdByUserId: number;
+  updatedTimestamp: Date;
+  updatedByUserId: number;
 }): TestAttachmentEntity => ({
   id: row.id,
   testId: row.testId,
@@ -324,7 +338,7 @@ const toEntity = (row: {
   sizeBytes: row.sizeBytes,
   storageId: row.storageId,
   storageKey: row.storageKey,
-  createdTimestamp: row.createdTimestamp,
+  ...auditFields(row),
 });
 
 const isUniqueViolation = (error: unknown): boolean =>

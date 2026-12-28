@@ -19,7 +19,7 @@ import {
   resolvePluginUiDir,
   submitPluginPackage,
 } from "../plugins/service.js";
-import type { RouteHandler } from "../utils/route-handler.js";
+import { requireUserId, type RouteHandler } from "../utils/route-handler.js";
 
 const ALLOWED_UI_EXTENSIONS = new Set([
   ".js",
@@ -72,6 +72,7 @@ export const readPluginRoute: RouteHandler<ReadPluginData> = async ({
 
 export const createPluginRoute: RouteHandler<CreatePluginData> = async ({
   file,
+  userId,
 }) => {
   if (file === undefined) {
     throw new ValidationError('Attach the plugin zip as the "file" part.');
@@ -84,7 +85,7 @@ export const createPluginRoute: RouteHandler<CreatePluginData> = async ({
       await rm(file.path, { force: true });
     }
   }
-  const row = await submitPluginPackage(zip);
+  const row = await submitPluginPackage(zip, requireUserId(userId));
   const typesByPlugin = await new DashboardWidgetTypesDAO().findIdsByPluginIds([
     row.id,
   ]);
@@ -96,15 +97,17 @@ export const createPluginRoute: RouteHandler<CreatePluginData> = async ({
 
 export const installPluginRoute: RouteHandler<InstallPluginData> = async ({
   params,
+  userId,
 }) => {
-  const row = await requestPluginInstall(params.id);
+  const row = await requestPluginInstall(params.id, requireUserId(userId));
   return { status: 202, body: toPluginResponse(row, []) };
 };
 
 export const uninstallPluginRoute: RouteHandler<UninstallPluginData> = async ({
   params,
+  userId,
 }) => {
-  const row = await requestPluginUninstall(params.id);
+  const row = await requestPluginUninstall(params.id, requireUserId(userId));
   return { status: 202, body: toPluginResponse(row, []) };
 };
 
@@ -177,6 +180,9 @@ export const toPluginResponse = (
         ? `/v1/plugins/${row.id}/${row.version}/ui/mf-manifest.json`
         : undefined,
     installedTimestamp: row.installedTimestamp.toISOString(),
+    createdTimestamp: row.createdTimestamp.toISOString(),
     updatedTimestamp: row.updatedTimestamp.toISOString(),
+    createdByUserId: row.createdByUserId,
+    updatedByUserId: row.updatedByUserId,
   };
 };

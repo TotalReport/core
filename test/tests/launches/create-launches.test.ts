@@ -7,9 +7,10 @@ import "../../tools/earl-extensions.js";
 
 describe("create launches", () => {
   let client: VerifiedTestUserSession["client"];
+  let userId: number;
 
   before(async () => {
-    ({ client } = await loginVerifiedTestUser());
+    ({ client, userId } = await loginVerifiedTestUser());
   });
 
   test("with minimum fields", async () => {
@@ -29,6 +30,10 @@ describe("create launches", () => {
         name: request.name,
         startedTimestamp: request.startedTimestamp.toISOString(),
         attributes: [],
+        createdTimestamp: expect.isCloseToNow(60_000),
+        createdByUserId: userId,
+        updatedTimestamp: expect.isCloseToNow(60_000),
+        updatedByUserId: userId,
       },
     });
   });
@@ -55,6 +60,10 @@ describe("create launches", () => {
         startedTimestamp: request.startedTimestamp.toISOString(),
         finishedTimestamp: request.finishedTimestamp.toISOString(),
         attributes: [],
+        createdTimestamp: expect.isCloseToNow(60_000),
+        createdByUserId: userId,
+        updatedTimestamp: expect.isCloseToNow(60_000),
+        updatedByUserId: userId,
       },
     });
   });

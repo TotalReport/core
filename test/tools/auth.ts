@@ -4,6 +4,7 @@ import type { ApiClient } from "@total-report/core-contract/api-client";
 import { authenticatedClient, publicClient } from "./client.js";
 
 export type VerifiedTestUserSession = {
+  userId: number;
   client: ApiClient;
   generator: CoreEntititesGenerator;
   email: string;
@@ -47,6 +48,7 @@ export async function loginVerifiedTestUser(): Promise<VerifiedTestUserSession> 
   const client = authenticatedClient(tokens.accessToken);
 
   return {
+    userId: (loginResponse.body as { user: { id: number } }).user.id,
     client,
     generator: new CoreEntititesGenerator(client),
     email,

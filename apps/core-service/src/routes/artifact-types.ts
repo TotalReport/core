@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CreateArtifactTypeData,
   DeleteArtifactTypeData,
@@ -34,7 +36,7 @@ export const readArtifactTypeRoute: RouteHandler<
 
 export const createArtifactTypeRoute: RouteHandler<
   CreateArtifactTypeData
-> = async ({ body }) => {
+> = async ({ body, userId }) => {
   const dao = new ArtifactTypesDAO();
   if ((await dao.findById(body.id)) !== undefined) {
     throw new ValidationError(`Artifact type "${body.id}" already exists.`);
@@ -43,16 +45,17 @@ export const createArtifactTypeRoute: RouteHandler<
     id: body.id,
     title: body.title,
     schema: body.schema as Record<string, unknown>,
-  });
+  }, requireUserId(userId));
   return { status: 201, body: toResponse(created) };
 };
 
 export const patchArtifactTypeRoute: RouteHandler<
   PatchArtifactTypeData
-> = async ({ params, body }) => {
+> = async ({ params, body, userId }) => {
   const updated = await new ArtifactTypesDAO().updateTitle(
     params.id,
     body.title,
+    requireUserId(userId),
   );
   if (updated === undefined) {
     return { status: 404, body: {} };
@@ -79,5 +82,5 @@ const toResponse = (artifactType: ArtifactTypeRecord) => ({
   id: artifactType.id,
   title: artifactType.title,
   schema: artifactType.schema,
-  createdTimestamp: artifactType.createdTimestamp.toISOString(),
+  ...auditResponse(artifactType),
 });

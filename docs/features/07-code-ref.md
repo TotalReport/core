@@ -50,6 +50,8 @@ Java `/` is a separator for the type path (`com/example/CartTest`), not a source
 
 Python uses `::` and `/` when they are present, and `.` otherwise. C++ uses `::`, `/`, and `:` when they are present, and `.` for a GoogleTest name (`CartSuite.AddsItem`). The original string is still what gets stored.
 
+Code languages record their creation time, creator, last update time, and last updater. Built-in languages have no creator. See [Users](./13-users.md#creation-and-update-metadata).
+
 ## Parameters
 
 The packages tree does not branch on parameter values. Detail view appends the test's `parameters` to the original code ref, using the same notation table:

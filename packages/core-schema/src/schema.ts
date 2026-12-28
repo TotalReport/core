@@ -25,6 +25,26 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "bytea",
 });
 
+const createdTimestamp = () =>
+  timestamp("created_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  })
+    .notNull()
+    .defaultNow();
+
+const createdByUserId = () =>
+  bigint("created_by_user_id", { mode: "number" }).references(
+    (): AnyPgColumn => users.id,
+    { onDelete: "restrict" },
+  );
+
+const updatedByUserId = () =>
+  bigint("updated_by_user_id", { mode: "number" }).references(
+    (): AnyPgColumn => users.id,
+    { onDelete: "restrict" },
+  );
+
 export const testStatusGroups = core.table("test_status_groups", {
   id: varchar("id", { length: 4 }).primaryKey(),
   title: varchar("title", { length: 256 }).notNull(),
@@ -76,6 +96,14 @@ export const codeLanguages = core.table("code_languages", {
     withTimezone: false,
     mode: "date",
   }).notNull(),
+  createdByUserId: createdByUserId(),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  })
+    .notNull()
+    .defaultNow(),
+  updatedByUserId: updatedByUserId(),
 });
 
 export const launches = core.table("launches", {
@@ -90,6 +118,15 @@ export const launches = core.table("launches", {
     withTimezone: false,
     mode: "date",
   }),
+  createdTimestamp: createdTimestamp(),
+  createdByUserId: createdByUserId().notNull(),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  })
+    .notNull()
+    .defaultNow(),
+  updatedByUserId: updatedByUserId().notNull(),
 });
 
 /**
@@ -154,10 +191,9 @@ export const testEntities = core.table(
       json("parameters").$type<
         { name: string; type: string; value: string | null }[]
       >(),
-    externalParameters:
-      json("external_parameters").$type<
-        { name: string; type: string; value: string | null }[]
-      >(),
+    externalParameters: json("external_parameters").$type<
+      { name: string; type: string; value: string | null }[]
+    >(),
     startedTimestamp: timestamp("started_timestamp", {
       withTimezone: false,
       mode: "date",
@@ -184,6 +220,15 @@ export const testEntities = core.table(
       .default(""),
     /** Leaf label in the packages tree. Usual name for the test method. */
     testMethod: varchar("test_method", { length: 1024 }).notNull().default(""),
+    createdTimestamp: createdTimestamp(),
+    createdByUserId: createdByUserId().notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    })
+      .notNull()
+      .defaultNow(),
+    updatedByUserId: updatedByUserId().notNull(),
   },
   (table) => [
     index("test_entities_launch_id_idx").on(table.launchId),
@@ -232,6 +277,15 @@ export const testEntitySteps = core.table(
     isSuccessful: boolean("is_successful"),
     thread: varchar("thread", { length: 256 }),
     process: varchar("process", { length: 256 }),
+    createdTimestamp: createdTimestamp(),
+    createdByUserId: createdByUserId().notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    })
+      .notNull()
+      .defaultNow(),
+    updatedByUserId: updatedByUserId().notNull(),
   },
   (table) => [index("test_entity_steps_test_id_idx").on(table.testId)],
 );
@@ -271,6 +325,8 @@ export const issues = core.table("issues", {
     withTimezone: false,
     mode: "date",
   }).notNull(),
+  createdByUserId: createdByUserId().notNull(),
+  updatedByUserId: updatedByUserId().notNull(),
 });
 
 /**
@@ -287,6 +343,15 @@ export const testIssues = core.table(
       .references(() => testEntities.id, { onDelete: "cascade" })
       .notNull(),
     status: issueReportStatuses("status").notNull(),
+    createdTimestamp: createdTimestamp(),
+    createdByUserId: createdByUserId().notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    })
+      .notNull()
+      .defaultNow(),
+    updatedByUserId: updatedByUserId().notNull(),
   },
   (table) => [
     uniqueIndex("test_issues_test_id_issue_id_idx").on(
@@ -317,6 +382,14 @@ export const testErrors = core.table(
       withTimezone: false,
       mode: "date",
     }).notNull(),
+    createdByUserId: createdByUserId().notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    })
+      .notNull()
+      .defaultNow(),
+    updatedByUserId: updatedByUserId().notNull(),
   },
   (table) => [
     index("test_errors_test_id_created_timestamp_idx").on(
@@ -342,6 +415,14 @@ export const artifactTypes = core.table("artifact_types", {
     withTimezone: false,
     mode: "date",
   }).notNull(),
+  createdByUserId: createdByUserId().notNull(),
+  updatedTimestamp: timestamp("updated_timestamp", {
+    withTimezone: false,
+    mode: "date",
+  })
+    .notNull()
+    .defaultNow(),
+  updatedByUserId: updatedByUserId().notNull(),
 });
 
 /**
@@ -364,6 +445,14 @@ export const testArtifacts = core.table(
       withTimezone: false,
       mode: "date",
     }).notNull(),
+    createdByUserId: createdByUserId().notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    })
+      .notNull()
+      .defaultNow(),
+    updatedByUserId: updatedByUserId().notNull(),
   },
   (table) => [
     index("test_artifacts_test_id_idx").on(table.testId),
@@ -429,6 +518,9 @@ export const attachmentStorages = core.table(
       withTimezone: false,
       mode: "date",
     }).notNull(),
+    createdTimestamp: createdTimestamp(),
+    createdByUserId: createdByUserId(),
+    updatedByUserId: updatedByUserId(),
   },
   (table) => [
     index("attachment_storages_enabled_priority_idx").on(
@@ -460,6 +552,14 @@ export const testAttachments = core.table(
       withTimezone: false,
       mode: "date",
     }).notNull(),
+    createdByUserId: createdByUserId().notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    })
+      .notNull()
+      .defaultNow(),
+    updatedByUserId: updatedByUserId().notNull(),
   },
   (table) => [
     index("test_attachments_test_id_idx").on(table.testId),
@@ -524,6 +624,9 @@ export const plugins = core.table("plugins", {
    * `users.plugin_id`, which remains after an uploaded plugin row is deleted.
    */
   userId: bigint("user_id", { mode: "number" }).references(() => users.id),
+  createdTimestamp: createdTimestamp(),
+  createdByUserId: createdByUserId(),
+  updatedByUserId: updatedByUserId(),
 });
 
 /**
@@ -558,9 +661,7 @@ export const dashboardWidgetTypes = core.table("dashboard_widget_types", {
   configSchema: jsonb("config_schema")
     .$type<Record<string, unknown>>()
     .notNull(),
-  dataSchema: jsonb("data_schema")
-    .$type<Record<string, unknown>>()
-    .notNull(),
+  dataSchema: jsonb("data_schema").$type<Record<string, unknown>>().notNull(),
   createdTimestamp: timestamp("created_timestamp", {
     withTimezone: false,
     mode: "date",
@@ -585,6 +686,8 @@ export const dashboards = core.table("dashboards", {
     withTimezone: false,
     mode: "date",
   }).notNull(),
+  createdByUserId: createdByUserId().notNull(),
+  updatedByUserId: updatedByUserId(),
 });
 
 /**
@@ -607,9 +710,7 @@ export const dashboardWidgets = core.table(
     layoutW: integer("layout_w").notNull(),
     layoutH: integer("layout_h").notNull(),
     disabled: boolean("disabled").notNull().default(false),
-    calculationStatus: dashboardWidgetCalculationStatuses(
-      "calculation_status",
-    )
+    calculationStatus: dashboardWidgetCalculationStatuses("calculation_status")
       .notNull()
       .default("idle"),
     createdTimestamp: timestamp("created_timestamp", {
@@ -633,6 +734,14 @@ export const dashboardWidgets = core.table(
     }),
     data: jsonb("data").$type<Record<string, unknown> | unknown[] | null>(),
     calculationError: text("calculation_error"),
+    createdByUserId: createdByUserId().notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    })
+      .notNull()
+      .defaultNow(),
+    updatedByUserId: updatedByUserId().notNull(),
   },
   (table) => [
     index("dashboard_widgets_dashboard_id_idx").on(table.dashboardId),
@@ -652,7 +761,7 @@ export const userTypes = core.enum("user_types", [
 
 /**
  * Durable identity for people, plugin-owned API callers, and service accounts.
- * Rows are never hard-deleted so later `createdByUserId` columns can keep resolving.
+ * Rows are never hard-deleted so `createdByUserId` and `updatedByUserId` columns can keep resolving.
  */
 export const users = core.table(
   "users",
@@ -743,7 +852,9 @@ const asText = (column: AnyPgColumn, name: string) =>
 
 export const reportTestStatusGroups = report
   .view("test_status_groups")
-  .as((qb) => qb.select(getTableColumns(testStatusGroups)).from(testStatusGroups));
+  .as((qb) =>
+    qb.select(getTableColumns(testStatusGroups)).from(testStatusGroups),
+  );
 
 export const reportTestStatuses = report
   .view("test_statuses")
@@ -763,7 +874,9 @@ export const reportAttributes = report
 
 export const reportLaunchAttributes = report
   .view("launch_attributes")
-  .as((qb) => qb.select(getTableColumns(launchAttributes)).from(launchAttributes));
+  .as((qb) =>
+    qb.select(getTableColumns(launchAttributes)).from(launchAttributes),
+  );
 
 export const reportTestEntities = report.view("test_entities").as((qb) =>
   qb
@@ -782,7 +895,9 @@ export const reportTestEntityAttributes = report
 
 export const reportTestEntitySteps = report
   .view("test_entity_steps")
-  .as((qb) => qb.select(getTableColumns(testEntitySteps)).from(testEntitySteps));
+  .as((qb) =>
+    qb.select(getTableColumns(testEntitySteps)).from(testEntitySteps),
+  );
 
 export const reportIssues = report.view("issues").as((qb) =>
   qb
@@ -881,8 +996,11 @@ export const reportDashboardWidgets = report
   );
 
 export const reportUsers = report.view("users").as((qb) => {
-  const { passwordHash: _passwordHash, type, ...columns } =
-    getTableColumns(users);
+  const {
+    passwordHash: _passwordHash,
+    type,
+    ...columns
+  } = getTableColumns(users);
   return qb
     .select({
       ...columns,

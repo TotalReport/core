@@ -121,6 +121,7 @@ describe("test attributes", () => {
       body: {
         ...created,
         attributes: [{ value: "quarantine" }],
+        updatedTimestamp: expect.isCloseToNow(60_000),
       },
     });
   });

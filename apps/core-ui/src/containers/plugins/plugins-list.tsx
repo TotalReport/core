@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog.js';
 import { ErrorRetry } from '@/components/ui/error-retry.js';
 import { Skeleton } from '@/components/ui/skeleton.js';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import {
   isPluginBusy,
   type Plugin,
@@ -153,6 +154,7 @@ function PluginRow({
           <p className="text-sm text-muted-foreground">{plugin.description}</p>
         )}
         <p className="text-xs text-muted-foreground">{plugin.id}</p>
+        <EntityAuditInline entity={plugin} />
         <PluginStateDetails plugin={plugin} />
         {uiError && (
           <p className="text-sm text-destructive">

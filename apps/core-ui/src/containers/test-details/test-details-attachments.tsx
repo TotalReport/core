@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ErrorRetry from '@/components/ui/error-retry.js';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import { useFindTestAttachments } from '@/hooks/api/test-attachments/use-find-test-attachments.js';
 import { CORE_SERVICE_BASE_URL } from '@/lib/api-client.js';
 import { getAccessToken } from '@/lib/auth-storage.js';
@@ -68,13 +69,16 @@ export const TestDetailsAttachments = ({
                   {attachment.sizeBytes} B
                 </span>
               </div>
+              <EntityAuditInline entity={attachment} />
               {attachment.contentType.startsWith('image/') ? (
                 <AttachmentImagePreview attachmentId={attachment.id} />
               ) : null}
               <button
                 type="button"
                 className="mt-2 text-sm text-primary underline-offset-4 hover:underline"
-                onClick={() => void downloadAttachment(attachment.id, attachment.name)}
+                onClick={() =>
+                  void downloadAttachment(attachment.id, attachment.name)
+                }
               >
                 Download
               </button>
@@ -86,11 +90,7 @@ export const TestDetailsAttachments = ({
   );
 };
 
-const AttachmentImagePreview = ({
-  attachmentId,
-}: {
-  attachmentId: string;
-}) => {
+const AttachmentImagePreview = ({ attachmentId }: { attachmentId: string }) => {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {

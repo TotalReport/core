@@ -23,6 +23,7 @@ import {
   findTestAttributeValuesRoute,
 } from "./routes/attribute-suggestions.js";
 import { authMiddleware } from "./middleware/auth.js";
+import { findUsersRoute, readUserRoute } from "./routes/users.js";
 import {
   createArtifactTypeRoute,
   deleteArtifactTypeRoute,
@@ -280,6 +281,9 @@ app.get(
   "/v1/dashboard-widget-types/:id",
   wrapRoute(readDashboardWidgetTypeRoute),
 );
+
+app.get("/v1/users", wrapRoute(findUsersRoute));
+app.get("/v1/users/:id", wrapRoute(readUserRoute));
 
 app.get("/v1/plugins", wrapRoute(findPluginsRoute));
 app.post("/v1/plugins", wrapRoute(createPluginRoute));

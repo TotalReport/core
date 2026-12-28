@@ -4,6 +4,7 @@ import { AttributeBadges } from '@/components/ui/attribute-badges.js';
 import { Button } from '@/components/ui/button.jsx';
 import ErrorRetry from '@/components/ui/error-retry.js';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
+import { EntityAuditInline } from '@/containers/detail/entity-audit.js';
 import StatusSummary from '@/containers/launches-list/status-summary.jsx';
 import { EntityListShell } from '@/containers/list/entity-list-shell.jsx';
 import { SelectableListRow } from '@/containers/list/selectable-list-row.jsx';
@@ -109,6 +110,7 @@ function LaunchesListItem({
       }
       timestamp={launch.startedTimestamp}
       selected={selected}
+      meta={<EntityAuditInline entity={launch} />}
       onClick={onClick}
       body={<LaunchStatusesSummary launchId={launch.id} />}
       footer={

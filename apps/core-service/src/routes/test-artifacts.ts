@@ -1,3 +1,5 @@
+import { requireUserId } from "../utils/route-handler.js";
+import { auditResponse } from "../utils/audit.js";
 import type {
   CreateTestArtifactData,
   DeleteTestArtifactData,
@@ -14,7 +16,7 @@ import type { RouteHandler } from "../utils/route-handler.js";
 
 export const createTestArtifactRoute: RouteHandler<
   CreateTestArtifactData
-> = async ({ body }) => {
+> = async ({ body, userId }) => {
   const created = await new TestArtifactsDAO().create({
     id: body.id,
     testId: body.testId,
@@ -22,7 +24,7 @@ export const createTestArtifactRoute: RouteHandler<
     name: body.name,
     payload: body.payload as Record<string, unknown>,
     attributes: body.attributes,
-  });
+  }, requireUserId(userId));
   return { status: 201, body: toResponse(created) };
 };
 
@@ -80,5 +82,5 @@ const toResponse = (artifact: TestArtifactEntity) => ({
   name: artifact.name,
   payload: artifact.payload,
   attributes: artifact.attributes,
-  createdTimestamp: artifact.createdTimestamp.toISOString(),
+  ...auditResponse(artifact),
 });

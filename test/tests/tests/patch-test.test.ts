@@ -75,6 +75,10 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
           behavior: test.behavior,
           language: test.language,
           codeRef: test.codeRef,
+          createdTimestamp: test.createdTimestamp,
+          createdByUserId: test.createdByUserId,
+          updatedTimestamp: expect.isCloseToNow(60_000),
+          updatedByUserId: test.createdByUserId,
         },
       });
     });

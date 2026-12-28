@@ -3,7 +3,7 @@ import {
   sessions,
   users,
 } from "@total-report/core-schema/schema";
-import { and, eq } from "drizzle-orm";
+import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { db as defaultDB } from "./setup.js";
@@ -59,6 +59,34 @@ export class UsersDAO {
     if (found.length === 0) return undefined;
 
     return rowToEntity(found[0]!);
+  }
+
+  async find(params: { ids?: number[]; limit: number; offset: number }) {
+    const where =
+      params.ids === undefined
+        ? undefined
+        : params.ids.length === 0
+          ? sql`false`
+          : inArray(users.id, params.ids);
+    const rows = await this.db
+      .select()
+      .from(users)
+      .where(where)
+      .orderBy(asc(users.id))
+      .limit(params.limit)
+      .offset(params.offset);
+    const total = await this.db
+      .select({ value: count() })
+      .from(users)
+      .where(where);
+    return {
+      items: rows.map(rowToEntity),
+      pagination: {
+        total: total[0]?.value ?? 0,
+        limit: params.limit,
+        offset: params.offset,
+      },
+    };
   }
 
   async createAuthProvider(args: {

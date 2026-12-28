@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { launches } from "@total-report/core-schema/schema";
 import { and, count, desc, eq, ilike } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
@@ -18,7 +19,7 @@ export class LaunchesDAO {
     this.db = db;
   }
 
-  async create(args: CreateLaunch): Promise<LaunchEntity> {
+  async create(args: CreateLaunch, userId: number): Promise<LaunchEntity> {
     validateLaunch(args);
 
     return await this.db.transaction(async (tx) => {
@@ -30,6 +31,7 @@ export class LaunchesDAO {
           arguments: args.arguments,
           startedTimestamp: args.startedTimestamp,
           finishedTimestamp: args.finishedTimestamp,
+          ...creationAudit(userId),
         })
         .returning();
 
@@ -131,7 +133,7 @@ export class LaunchesDAO {
     return result;
   }
 
-  async patch(args: PatchLaunch): Promise<LaunchEntity> {
+  async patch(args: PatchLaunch, userId: number): Promise<LaunchEntity> {
     const result = await this.db.transaction(async (tx) => {
       const launchFromDb = await new LaunchesDAO(tx).findById(args.id);
 
@@ -148,8 +150,11 @@ export class LaunchesDAO {
 
       validateLaunch(expectedRow);
 
-      if (Object.keys(update).length > 0) {
-        await tx.update(launches).set(update).where(eq(launches.id, args.id));
+      if (Object.keys(update).length > 0 || args.attributes !== undefined) {
+        await tx
+          .update(launches)
+          .set({ ...update, ...updateAudit(userId) })
+          .where(eq(launches.id, args.id));
       }
 
       if (args.attributes !== undefined) {
@@ -228,7 +233,7 @@ type SetColumnsValues = {
 
 type LaunchRow = typeof launches.$inferSelect;
 
-type LaunchEntity = {
+type LaunchEntity = AuditFields & {
   id: string;
   name: string;
   arguments?: string;
@@ -248,6 +253,7 @@ const rowToEntity = (
     startedTimestamp: row.startedTimestamp,
     finishedTimestamp: row.finishedTimestamp ?? undefined,
     attributes,
+    ...auditFields(row),
   };
 };
 

@@ -38,6 +38,7 @@ import {
   resolvePackagesTreePrefix,
   resolveStoredCodePath,
 } from "../utils/code-path.js";
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { CodeLanguagesDAO } from "./code-languages.js";
 import { descNullsLast, sqlColumns } from "./sql-helpers.js";
 import {
@@ -67,7 +68,7 @@ export class TestsDAO {
    * @param {CreateTestArguments} args Arguments for creating a new test entity.
    * @returns Created test entity.
    */
-  async create(args: CreateTestArguments): Promise<TestEntity> {
+  async create(args: CreateTestArguments, userId: number): Promise<TestEntity> {
     const result = await this.db.transaction(async (tx) => {
       validate(args);
 
@@ -100,6 +101,7 @@ export class TestsDAO {
             codeRef: codeLocation.codeRef,
             codeRefParent: codeLocation.head,
             testMethod: codeLocation.method,
+            ...creationAudit(userId),
           })
           .returning()
       ).at(0)!;
@@ -152,7 +154,7 @@ export class TestsDAO {
    * @param args Arguments for patching a test entity.
    * @returns Patched test entity.
    */
-  patch(args: PatchTest): Promise<TestEntity> {
+  patch(args: PatchTest, userId: number): Promise<TestEntity> {
     return this.db.transaction(async (tx) => {
       const testRow = await this.findRowById(tx, args.id);
 
@@ -180,11 +182,11 @@ export class TestsDAO {
         (value) => value !== undefined,
       );
 
-      const updatedTest = hasRowUpdates
+      const updatedTest = hasRowUpdates || args.attributes !== undefined
         ? (
             await tx
               .update(testEntities)
-              .set(rowPatch)
+              .set({ ...rowPatch, ...updateAudit(userId) })
               .where(eq(testEntities.id, args.id))
               .returning()
           ).at(0)!
@@ -320,6 +322,10 @@ export class TestsDAO {
           codeRef: testEntities.codeRef,
           codeRefParent: testEntities.codeRefParent,
           testMethod: testEntities.testMethod,
+          createdTimestamp: testEntities.createdTimestamp,
+          createdByUserId: testEntities.createdByUserId,
+          updatedTimestamp: testEntities.updatedTimestamp,
+          updatedByUserId: testEntities.updatedByUserId,
         })
         .from(testEntities)
         .where(and(...filters));
@@ -345,6 +351,10 @@ export class TestsDAO {
               codeRef: testEntities.codeRef,
               codeRefParent: testEntities.codeRefParent,
               testMethod: testEntities.testMethod,
+              createdTimestamp: testEntities.createdTimestamp,
+          createdByUserId: testEntities.createdByUserId,
+              updatedTimestamp: testEntities.updatedTimestamp,
+              updatedByUserId: testEntities.updatedByUserId,
               rank: sql`rank() over (partition by ${partitionBy} order by ${descNullsLast(testEntities.finishedTimestamp)}, ${desc(testEntities.startedTimestamp)}, ${desc(testEntities.id)})`.as(
                 "rank",
               ),
@@ -372,6 +382,10 @@ export class TestsDAO {
               codeRef: subquery.codeRef,
               codeRefParent: subquery.codeRefParent,
               testMethod: subquery.testMethod,
+              createdTimestamp: subquery.createdTimestamp,
+              createdByUserId: subquery.createdByUserId,
+              updatedTimestamp: subquery.updatedTimestamp,
+              updatedByUserId: subquery.updatedByUserId,
             })
             .from(subquery)
             .where(eq(subquery.rank, 1))
@@ -1053,6 +1067,7 @@ const convertToEntity = (
     codeRef: testRow.codeRef,
     codeRefParent: testRow.codeRefParent,
     testMethod: testRow.testMethod,
+    ...auditFields(testRow),
     attributes,
   };
 };
@@ -1087,6 +1102,7 @@ export const applyPatchToTestRow = (args: {
   patch: TestRowUpdateableFields;
 }): TestsRow => {
   return {
+    ...auditFields(args.row),
     launchId: args.row.launchId,
     id: args.row.id,
     entityType: args.row.entityType,
@@ -1224,7 +1240,7 @@ export type TestEntitySearch = {
   launchAttr?: Attribute[];
 };
 
-type TestEntityRow = {
+type TestEntityRow = AuditFields & {
   launchId: string;
   id: string;
   name: string;
@@ -1282,6 +1298,7 @@ const rowToEntitty = (row: TestEntityRow, attributes: Attribute[] = []) => {
     codeRef: row.codeRef,
     codeRefParent: row.codeRefParent,
     testMethod: row.testMethod,
+    ...auditFields(row),
     attributes,
   };
 };

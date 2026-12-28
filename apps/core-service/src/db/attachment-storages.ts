@@ -1,3 +1,4 @@
+import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import {
   attachmentStorages,
   testAttachments,
@@ -14,7 +15,7 @@ import { validateStorageSettings } from "../validations/storage-settings.js";
 import { AttachmentStorageTypesDAO } from "./attachment-storage-types.js";
 import { db as defaultDB } from "./setup.js";
 
-export type AttachmentStorageEntity = {
+export type AttachmentStorageEntity = AuditFields<number | null> & {
   id: string;
   typeId: string;
   settings: Record<string, unknown>;
@@ -61,7 +62,7 @@ export class AttachmentStoragesDAO {
     return rows.map(toEntity);
   }
 
-  async create(args: CreateAttachmentStorage): Promise<AttachmentStorageEntity> {
+  async create(args: CreateAttachmentStorage, userId: number): Promise<AttachmentStorageEntity> {
     await this.assertValidConfig(args.typeId, args.settings);
 
     try {
@@ -75,7 +76,7 @@ export class AttachmentStoragesDAO {
           enabled: args.enabled,
           priority: args.priority,
           skipOnError: args.skipOnError,
-          updatedTimestamp: new Date(),
+          ...creationAudit(userId),
         })
         .returning();
       return toEntity(inserted[0]!);
@@ -92,10 +93,15 @@ export class AttachmentStoragesDAO {
   async update(
     id: string,
     args: PatchAttachmentStorage,
+    userId: number,
   ): Promise<AttachmentStorageEntity | undefined> {
     const existing = await this.findById(id);
     if (existing === undefined) {
       return undefined;
+    }
+
+    if (Object.values(args).every((value) => value === undefined)) {
+      return existing;
     }
 
     const settings = args.settings ?? existing.settings;
@@ -112,7 +118,7 @@ export class AttachmentStoragesDAO {
         enabled: args.enabled ?? existing.enabled,
         priority: args.priority ?? existing.priority,
         skipOnError: args.skipOnError ?? existing.skipOnError,
-        updatedTimestamp: new Date(),
+        ...updateAudit(userId),
       })
       .where(eq(attachmentStorages.id, id))
       .returning();
@@ -171,7 +177,10 @@ const toEntity = (row: {
   enabled: boolean;
   priority: number;
   skipOnError: boolean;
+  createdTimestamp: Date;
   updatedTimestamp: Date;
+  createdByUserId: number | null;
+  updatedByUserId: number | null;
 }): AttachmentStorageEntity => ({
   id: row.id,
   typeId: row.typeId,
@@ -180,7 +189,7 @@ const toEntity = (row: {
   enabled: row.enabled,
   priority: row.priority,
   skipOnError: row.skipOnError,
-  updatedTimestamp: row.updatedTimestamp,
+  ...auditFields<number | null>(row),
 });
 
 const isUniqueViolation = (error: unknown): boolean =>

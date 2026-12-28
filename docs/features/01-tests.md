@@ -33,3 +33,5 @@ The test entities have the next characteristics:
 17. Errors — one or more name-and-message failures on the test or a step (see [`12-errors.md`](./12-errors.md))
 
 Every parameter or external parameter has a name, a type, and a value.
+
+Tests and test steps record their creation time, creator, last update time, and last updater. Changes to a test's attributes also record an update. See [Users](./13-users.md#creation-and-update-metadata).
