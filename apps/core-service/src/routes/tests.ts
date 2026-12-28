@@ -54,6 +54,7 @@ export const readTestRoute: ReadTestRoute = async ({ params }) => {
 
 export const findTestsRoute: FindTestsRoute = async ({ query }) => {
   const {
+    savedFilterId,
     offset,
     limit,
     uniqueness,
@@ -70,6 +71,7 @@ export const findTestsRoute: FindTestsRoute = async ({ query }) => {
   } = query;
   const { items, pagination } = await new TestsDAO().find(
     {
+      savedFilterId,
       uniqueness,
       titleContains,
       launchId,

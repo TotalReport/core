@@ -17,6 +17,7 @@ export type TransitionCount = {
   fromStatusId: string | null;
   toStatusId: string | null;
   count: number;
+  savedFilterId?: string;
 };
 
 const ENTITY_TYPES = new Set<EntityType>(["beforeTest", "test", "afterTest"]);
@@ -83,6 +84,9 @@ export const transitionsOf = (value: unknown): TransitionCount[] => {
       fromStatusId: item["fromStatusId"],
       toStatusId: item["toStatusId"],
       count: item["count"],
+      ...(typeof item["savedFilterId"] === "string" && {
+        savedFilterId: item["savedFilterId"],
+      }),
     });
   }
   return result;

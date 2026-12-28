@@ -6,6 +6,7 @@ export type TestsUrlParams = {
   launchAttr: string | undefined;
   launchId: string | undefined;
   issueId?: string;
+  savedFilterId?: string;
   testCaseId: string | undefined;
   parametersHash: string | undefined;
   externalParametersHash: string | undefined;

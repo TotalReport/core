@@ -34,7 +34,7 @@ interface LaunchesListContainerProps {
 export default function LaunchesListContainer({
   pagination: { page, pageSize, setPage, setPageSize },
   selection: { selectedId, onSelect },
-  filters: { 'name~cnt': titleContains, attr },
+  filters: { 'name~cnt': titleContains, attr, savedFilterId },
   onAttributeClick,
 }: LaunchesListContainerProps) {
   const launchesQuery = useFindLaunches({
@@ -45,6 +45,7 @@ export default function LaunchesListContainer({
     filters: {
       titleContains: titleContains,
       attr,
+      savedFilterId: savedFilterId || undefined,
     },
     enabled: true,
   });

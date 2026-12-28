@@ -33,7 +33,9 @@ export function FilterChip({
             type="button"
             className="inline-flex h-full max-w-72 items-center gap-1 rounded-l-full pl-3 pr-1 hover:bg-accent"
           >
-            <span className="text-muted-foreground">{label}:</span>
+            <span className="shrink-0 whitespace-nowrap text-muted-foreground">
+              {label}:
+            </span>
             <span className="truncate font-medium">
               {summary ?? <span className="text-muted-foreground">Any</span>}
             </span>

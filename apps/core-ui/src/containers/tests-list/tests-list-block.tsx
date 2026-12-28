@@ -14,12 +14,14 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
   pagination: { page, pageSize, setPage, setPageSize },
   selection: { selectedId: selectedTestId, onSelect: onTestClick },
   filters,
+  useSavedUniqueness,
   onFiltersChange,
 }) => {
   return (
     <TestEntityFiltersChrome
       title="Tests"
       includeIssue
+      includeSavedFilters
       filters={filters}
       onFiltersChange={next => onFiltersChange({ ...filters, ...next })}
       uniqueness={{
@@ -31,6 +33,7 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
       <TestsList
         pagination={{ page, pageSize, setPage, setPageSize }}
         filters={filters}
+        useSavedUniqueness={useSavedUniqueness}
         selection={{
           selectedId: selectedTestId ?? undefined,
           onSelect: onTestClick,
@@ -59,6 +62,7 @@ interface TestsListBlockProps {
     setPageSize: (pageSize: number) => void;
   };
   filters: TestsListFilters;
+  useSavedUniqueness?: boolean;
   onFiltersChange: (params: TestsListFilters) => void;
   selection: {
     selectedId: string | null;

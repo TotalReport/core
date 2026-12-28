@@ -9,8 +9,12 @@ export const useFindTestEntities = ({
   pagination,
   filters,
   enabled,
+  useSavedUniqueness,
 }: FindTestEntitiesParams) => {
-  const uniqueness = filters.uniqueness ?? 'none';
+  const uniqueness =
+    filters.savedFilterId && useSavedUniqueness
+      ? undefined
+      : (filters.uniqueness ?? 'none');
   const filterParts = testEntityFilterQueryParts(filters);
 
   return useApiQuery({
@@ -22,6 +26,7 @@ export const useFindTestEntities = ({
         uniqueness,
         ...filterParts.query,
         issueId: filters.issueId,
+        savedFilterId: filters.savedFilterId,
         parametersHash: filters.parametersHash,
         externalParametersHash: filters.externalParametersHash,
       },
@@ -38,6 +43,7 @@ export type FindTestEntitiesParams = {
     launchAttr?: string[];
     launchId?: string;
     issueId?: string;
+    savedFilterId?: string;
     testCaseId?: string;
     parametersHash?: string;
     externalParametersHash?: string;
@@ -49,6 +55,8 @@ export type FindTestEntitiesParams = {
     limit: number;
   };
   enabled?: boolean;
+  /** Let the saved filter determine uniqueness on the server. */
+  useSavedUniqueness?: boolean;
 };
 
 export type TestEntity = FindTestsResponse['items'][0];

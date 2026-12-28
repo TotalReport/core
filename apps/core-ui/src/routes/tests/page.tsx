@@ -1,6 +1,8 @@
-import { useNavigate } from '@modern-js/runtime/router';
+import { useNavigate, useSearchParams } from '@modern-js/runtime/router';
+import { SavedFilterAlert } from '@/containers/list-filters/saved-filter-control.jsx';
 import type { TestUniqueness } from '@/containers/list-filters/test-entity-filters.jsx';
 import { TestsListBlock } from '@/containers/tests-list/tests-list-block.jsx';
+import { useReadSavedFilter } from '@/hooks/api/saved-filters/use-saved-filters.js';
 import { useUrlParams } from '@/hooks/url/use-url-params.jsx';
 import { fromAttrQuery, toAttrQuery } from '@/lib/attr.js';
 import type TestsUrlParams from '@/types/tests-url-params.js';
@@ -20,6 +22,7 @@ function parseUniqueness(value: string | undefined): TestUniqueness {
 
 function TestsPageContent() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { useParams } = useUrlParams();
 
   const { urlParams, setUrlParams } = useParams<TestsPageUrlParams>({
@@ -31,6 +34,7 @@ function TestsPageContent() {
     launchAttr: { defaultValue: undefined },
     launchId: { defaultValue: undefined },
     issueId: { defaultValue: undefined },
+    savedFilterId: { defaultValue: undefined },
     testCaseId: { defaultValue: undefined },
     parametersHash: { defaultValue: undefined },
     externalParametersHash: { defaultValue: undefined },
@@ -42,7 +46,19 @@ function TestsPageContent() {
   });
 
   const { page, pageSize } = urlParams;
-  const uniqueness = parseUniqueness(urlParams.uniqueness);
+  const savedFilterId = urlParams.savedFilterId || undefined;
+  const savedFilter = useReadSavedFilter(savedFilterId);
+  const hasExplicitUniqueness =
+    searchParams.has('uniqueness') &&
+    ['none', 'params', 'overall'].includes(urlParams.uniqueness ?? '');
+  const useSavedUniqueness =
+    savedFilterId !== undefined && !hasExplicitUniqueness;
+  const saved = savedFilter.data?.body;
+  const uniqueness = useSavedUniqueness
+    ? saved?.type === 'tests'
+      ? (saved.filter.uniqueness ?? 'none')
+      : 'none'
+    : parseUniqueness(urlParams.uniqueness);
 
   const filters = {
     uniqueness,
@@ -51,6 +67,7 @@ function TestsPageContent() {
     launchAttr: toAttrQuery(urlParams.launchAttr),
     launchId: urlParams.launchId,
     issueId: urlParams.issueId,
+    savedFilterId,
     testCaseId: urlParams.testCaseId,
     parametersHash: urlParams.parametersHash,
     externalParametersHash: urlParams.externalParametersHash,
@@ -76,6 +93,7 @@ function TestsPageContent() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <SavedFilterAlert id={savedFilterId} type="tests" />
       <TestsListBlock
         pagination={{
           page,
@@ -84,13 +102,28 @@ function TestsPageContent() {
           setPageSize: s => setUrlParams({ pageSize: s, page: 1 }),
         }}
         filters={filters}
+        useSavedUniqueness={useSavedUniqueness}
         onFiltersChange={next => {
+          let nextUniqueness: string | undefined =
+            next.uniqueness === 'none' ? undefined : next.uniqueness;
+          if (next.savedFilterId) {
+            if (next.savedFilterId !== savedFilterId) {
+              nextUniqueness = undefined;
+            } else if (
+              next.uniqueness === uniqueness &&
+              !hasExplicitUniqueness
+            ) {
+              nextUniqueness = undefined;
+            } else {
+              nextUniqueness = next.uniqueness;
+            }
+          }
           setUrlParams({
-            uniqueness:
-              next.uniqueness === 'none' ? undefined : next.uniqueness,
+            uniqueness: nextUniqueness,
             'name~cnt': next['name~cnt'],
             launchId: next.launchId,
             issueId: next.issueId,
+            savedFilterId: next.savedFilterId || undefined,
             testCaseId: next.testCaseId,
             parametersHash: next.parametersHash,
             externalParametersHash: next.externalParametersHash,

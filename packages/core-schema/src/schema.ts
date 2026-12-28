@@ -734,6 +734,8 @@ export const dashboardWidgets = core.table(
     }),
     data: jsonb("data").$type<Record<string, unknown> | unknown[] | null>(),
     calculationError: text("calculation_error"),
+    /** Identifies the latest claimed calculation, so a superseded one cannot publish. */
+    calculationId: uuid("calculation_id"),
     createdByUserId: createdByUserId().notNull(),
     updatedTimestamp: timestamp("updated_timestamp", {
       withTimezone: false,
@@ -750,6 +752,87 @@ export const dashboardWidgets = core.table(
       table.calculationStatus,
       table.calculationRequestedTimestamp,
     ),
+  ],
+);
+
+export type SavedFilterCriteria = {
+  ids?: string[];
+  "name~cnt"?: string;
+  attributes?: { key?: string; value: string }[];
+  launchAttributes?: { key?: string; value: string }[];
+  entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+  launchId?: string;
+  issueId?: string;
+  statusIds?: string[];
+  testCaseId?: string;
+  parametersHash?: string;
+  externalParametersHash?: string;
+  uniqueness?: "none" | "params" | "overall";
+};
+
+export type SavedLaunchFilterCriteria = {
+  ids?: string[];
+  "name~cnt"?: string;
+  attributes?: { key?: string; value: string }[];
+};
+
+export type SavedIssueFilterCriteria = {
+  ids?: string[];
+  "name~cnt"?: string;
+  closed?: boolean;
+  severity?: (typeof issueSeverities.enumValues)[number];
+  launchId?: string;
+};
+
+export const savedFilterTypes = core.enum("saved_filter_types", [
+  "tests",
+  "launches",
+  "issues",
+]);
+
+export type SavedFilterType = (typeof savedFilterTypes.enumValues)[number];
+
+export type SavedFilterCriteriaByType = {
+  tests: SavedFilterCriteria;
+  launches: SavedLaunchFilterCriteria;
+  issues: SavedIssueFilterCriteria;
+};
+
+/**
+ * Named filter for tests, launches, or issues. Criteria are evaluated on every read.
+ * `ids` has no foreign key: deleted records simply no longer match.
+ */
+export const savedFilters = core.table(
+  "saved_filters",
+  {
+    id: uuid("id").primaryKey(),
+    name: varchar("name", { length: 256 }).notNull(),
+    type: savedFilterTypes("type").notNull().default("tests"),
+    filter: jsonb("filter")
+      .$type<
+        SavedFilterCriteria | SavedLaunchFilterCriteria | SavedIssueFilterCriteria
+      >()
+      .notNull(),
+    /** Widget whose calculation created this filter. Null for standalone filters. */
+    widgetId: uuid("widget_id").references(() => dashboardWidgets.id, {
+      onDelete: "cascade",
+    }),
+    calculationId: uuid("calculation_id"),
+    /** True once the widget calculation that created this filter has published its data. */
+    isPublished: boolean("is_published").notNull().default(false),
+    createdTimestamp: createdTimestamp(),
+    createdByUserId: createdByUserId().notNull(),
+    updatedTimestamp: timestamp("updated_timestamp", {
+      withTimezone: false,
+      mode: "date",
+    })
+      .notNull()
+      .defaultNow(),
+    updatedByUserId: updatedByUserId().notNull(),
+  },
+  (table) => [
+    index("saved_filters_widget_id_idx").on(table.widgetId),
+    index("saved_filters_created_by_user_id_idx").on(table.createdByUserId),
   ],
 );
 
@@ -993,6 +1076,17 @@ export const reportDashboardWidgets = report
         ),
       })
       .from(dashboardWidgets),
+  );
+
+export const reportSavedFilters = report
+  .view("saved_filters")
+  .as((qb) =>
+    qb
+      .select({
+        ...getTableColumns(savedFilters),
+        type: asText(savedFilters.type, "type"),
+      })
+      .from(savedFilters),
   );
 
 export const reportUsers = report.view("users").as((qb) => {

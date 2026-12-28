@@ -16,6 +16,7 @@ export const useFindLaunches = ({
         limit: pagination.limit,
         'name~cnt': filters.titleContains,
         attr: filters.attr,
+        savedFilterId: filters.savedFilterId,
       },
     }),
     enabled: enabled !== false,
@@ -26,6 +27,7 @@ export type FindLaunchesParams = {
   filters: {
     titleContains?: string;
     attr?: string[];
+    savedFilterId?: string;
   };
   pagination: {
     offset: number;

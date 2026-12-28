@@ -56,6 +56,7 @@ type TransitionRow = {
   fromStatusId: string | null;
   toStatusId: string | null;
   count: number;
+  ids: string[];
 };
 
 const FILTER_ITEM_SCHEMA = {
@@ -138,6 +139,7 @@ const rankedCte = (
   return `
     ${alias}_ranked AS (
       SELECT
+        te.id,
         te.entity_type,
         te.test_case_id,
         te.parameters_hash,
@@ -152,6 +154,7 @@ const rankedCte = (
     ),
     ${alias}_unique AS (
       SELECT
+        id,
         entity_type,
         test_case_id,
         parameters_hash,
@@ -186,6 +189,7 @@ const queryStatusTransitions = async (
     ${rankedCte("to", toFilter, uniqueness, params)},
     joined AS (
       SELECT
+        COALESCE(t.id, f.id) AS id,
         COALESCE(f.entity_type, t.entity_type) AS entity_type,
         f.status_id AS from_status_id,
         t.status_id AS to_status_id,
@@ -204,7 +208,8 @@ const queryStatusTransitions = async (
       kind,
       from_status_id AS "fromStatusId",
       to_status_id AS "toStatusId",
-      COUNT(*)::int AS "count"
+      COUNT(*)::int AS "count",
+      array_agg(id ORDER BY id) AS ids
     FROM joined
     GROUP BY entity_type, kind, from_status_id, to_status_id
     `,
@@ -337,12 +342,13 @@ export default defineWidgetPlugin({
                 fromStatusId: { type: "string", nullable: true },
                 toStatusId: { type: "string", nullable: true },
                 count: { type: "integer" },
+                savedFilterId: { type: "string" },
               },
             },
           },
         },
       },
-      async compute({ config, database }) {
+      async compute({ config, database, api, signal }) {
         const filters = normalizeFilters(config["filters"]);
         if (filters.length !== 2) {
           throw new Error("Status transitions requires exactly two filters.");
@@ -365,11 +371,58 @@ export default defineWidgetPlugin({
             fromFilter.uniqueness,
           ),
         ]);
+        const statusTitle = (id: string | null): string =>
+          id === null
+            ? "Not set"
+            : (statuses.find((status) => status.id === id)?.title ?? id);
+
+        const result = [];
+        for (const { ids, ...transition } of transitions) {
+          if (signal.aborted) {
+            throw new Error("Status transitions calculation was aborted.");
+          }
+          let label: string;
+          switch (transition.kind) {
+            case "changed":
+              label = `${statusTitle(transition.fromStatusId)} → ${statusTitle(transition.toStatusId)}`;
+              break;
+            case "unchanged":
+              label = `Unchanged: ${statusTitle(transition.toStatusId)}`;
+              break;
+            case "appeared":
+              label = `Appeared: ${statusTitle(transition.toStatusId)}`;
+              break;
+            case "disappeared":
+              label = `Disappeared: ${statusTitle(transition.fromStatusId)}`;
+              break;
+          }
+          const name = `${label} (${fromFilter.name} → ${toFilter.name})`.slice(
+            0,
+            256,
+          );
+          const response = await api.request("/v1/saved-filters", {
+            method: "POST",
+            body: { name, type: "tests", filter: { ids } },
+          });
+          const body = response.body as { id?: unknown } | undefined;
+          if (
+            response.status !== 201 ||
+            body === undefined ||
+            body === null ||
+            typeof body.id !== "string"
+          ) {
+            throw new Error(
+              `Failed to create saved filter (HTTP ${response.status}).`,
+            );
+          }
+          result.push({ ...transition, savedFilterId: body.id });
+        }
+
         return {
           filters: filters.map(serializeFilter),
           statuses,
           statusGroups,
-          transitions,
+          transitions: result,
         };
       },
     },

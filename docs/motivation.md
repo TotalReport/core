@@ -44,6 +44,12 @@ Total Report is self-hosted test reporting. One installation is one project's re
 
 **Solution:** Attributes (key-value pairs or keyless attributes such as `nightly` on launches, tests, or artifacts), behaviors (product area hierarchy), and the packages tree (`codeRef` location) select and group tests. Uniqueness modes either collapse a test case into one row or split it by its own parameters and external parameters.
 
+## Opening the tests behind a widget
+
+**Need:** A widget count can represent thousands of tests. Readers need to open exactly those tests, and teams need to reuse a selection of tests, without putting long lists of ids in a URL.
+
+**Solution:** A saved filter stores named criteria for tests, launches, or issues under an id. Criteria are evaluated live; storing ids keeps a fixed set. Plugins create saved filters during calculation as their own users, and a successful recalculation replaces the widget's previous saved filters.
+
 ## Attachments
 
 **Need:** Keep binary evidence such as screenshots, logs, and archives with the test, so investigation does not depend on files stored elsewhere.

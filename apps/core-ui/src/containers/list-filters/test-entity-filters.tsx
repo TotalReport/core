@@ -107,6 +107,19 @@ const TEST_ENTITY_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
 
 const WITHOUT_ISSUE = TEST_ENTITY_FILTERS.filter(item => item.id !== 'issueId');
 
+const SAVED_FILTER = items.savedFilter({
+  field: 'savedFilterId',
+  type: 'tests',
+});
+const TESTS_PAGE_FILTERS: ListFilterItem<TestsUrlFilters>[] = [
+  ...TEST_ENTITY_FILTERS,
+  SAVED_FILTER,
+];
+const TESTS_PAGE_FILTERS_WITHOUT_ISSUE: ListFilterItem<TestsUrlFilters>[] = [
+  ...WITHOUT_ISSUE,
+  SAVED_FILTER,
+];
+
 type UniquenessControl = {
   value: TestUniqueness;
   onChange: (value: TestUniqueness) => void;
@@ -120,6 +133,7 @@ type TestEntityFiltersChromeProps = {
   onFiltersChange: (params: TestsUrlFilters) => void;
   uniqueness?: UniquenessControl;
   includeIssue?: boolean;
+  includeSavedFilters?: boolean;
   children: ReactNode;
 };
 
@@ -129,13 +143,22 @@ export function TestEntityFiltersChrome({
   onFiltersChange,
   uniqueness,
   includeIssue = false,
+  includeSavedFilters = false,
   children,
 }: TestEntityFiltersChromeProps) {
   return (
     <ListFiltersChrome
       title={title}
       filters={filters}
-      filterItems={includeIssue ? TEST_ENTITY_FILTERS : WITHOUT_ISSUE}
+      filterItems={
+        includeSavedFilters
+          ? includeIssue
+            ? TESTS_PAGE_FILTERS
+            : TESTS_PAGE_FILTERS_WITHOUT_ISSUE
+          : includeIssue
+            ? TEST_ENTITY_FILTERS
+            : WITHOUT_ISSUE
+      }
       onFiltersChange={onFiltersChange}
       extras={
         uniqueness ? (

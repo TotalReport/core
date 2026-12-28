@@ -3,9 +3,11 @@ import {
   dashboardWidgets,
   dashboardWidgetTypes,
   plugins,
+  savedFilters,
 } from "@total-report/core-schema/schema";
 import type { JsonObject } from "@total-report/widget-plugin-api";
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 import { alias } from "drizzle-orm/pg-core";
 import { calculationTimeoutMs, workerConcurrency } from "./config.js";
 import { db } from "./db.js";
@@ -22,6 +24,7 @@ type ClaimedWidget = {
   pluginState: (typeof plugins.$inferSelect)["state"] | null;
   config: Record<string, unknown>;
   variables: Record<string, unknown>;
+  calculationId: string;
 };
 
 let inFlight = 0;
@@ -33,15 +36,25 @@ let stopped = false;
  * Resets widgets left in `running` from a crashed/restarted worker back to `pending`.
  */
 export const requeueStaleCalculations = async (): Promise<void> => {
-  await db
-    .update(dashboardWidgets)
-    .set({ calculationStatus: "pending", calculationStartedTimestamp: null })
-    .where(
-      and(
-        eq(dashboardWidgets.calculationStatus, "running"),
-        eq(dashboardWidgets.disabled, false),
-      ),
-    );
+  await db.transaction(async (tx) => {
+    await tx
+      .update(dashboardWidgets)
+      .set({ calculationStatus: "pending", calculationStartedTimestamp: null })
+      .where(
+        and(
+          eq(dashboardWidgets.calculationStatus, "running"),
+          eq(dashboardWidgets.disabled, false),
+        ),
+      );
+    await tx
+      .delete(savedFilters)
+      .where(
+        and(
+          isNotNull(savedFilters.widgetId),
+          eq(savedFilters.isPublished, false),
+        ),
+      );
+  });
 };
 
 /**
@@ -87,31 +100,80 @@ const claimNextWidget = async (): Promise<ClaimedWidget | undefined> =>
     if (job === undefined) {
       return undefined;
     }
+    const calculationId = randomUUID();
     await tx
       .update(dashboardWidgets)
       .set({
         calculationStatus: "running",
         calculationStartedTimestamp: new Date(),
         calculationError: null,
+        calculationId,
       })
       .where(eq(dashboardWidgets.id, job.widgetId));
-    return job;
+    return { ...job, calculationId };
   });
 
-/** Writes the outcome only if no newer recalculation reset the widget meanwhile. */
-const finishCalculation = (
-  widgetId: string,
+/**
+ * Writes the outcome only if no newer recalculation reset the widget meanwhile.
+ * A successful calculation replaces the widget's previous saved filters.
+ * A failed or superseded calculation removes only its own unpublished filters,
+ * leaving the previous widget data and its filters usable.
+ */
+const finishCalculation = async (
+  job: ClaimedWidget,
   outcome: Partial<typeof dashboardWidgets.$inferInsert>,
-) =>
-  db
-    .update(dashboardWidgets)
-    .set({ ...outcome, calculatedTimestamp: new Date() })
-    .where(
-      and(
-        eq(dashboardWidgets.id, widgetId),
-        eq(dashboardWidgets.calculationStatus, "running"),
-      ),
-    );
+): Promise<void> => {
+  await db.transaction(async (tx) => {
+    const updated = await tx
+      .update(dashboardWidgets)
+      .set({ ...outcome, calculatedTimestamp: new Date() })
+      .where(
+        and(
+          eq(dashboardWidgets.id, job.widgetId),
+          eq(dashboardWidgets.calculationStatus, "running"),
+          eq(dashboardWidgets.calculationId, job.calculationId),
+        ),
+      )
+      .returning({ id: dashboardWidgets.id });
+
+    if (updated.length > 0 && outcome.calculationStatus === "ready") {
+      await tx
+        .delete(savedFilters)
+        .where(
+          and(
+            eq(savedFilters.widgetId, job.widgetId),
+            sql`${savedFilters.calculationId} IS DISTINCT FROM ${job.calculationId}::uuid`,
+          ),
+        );
+      await tx
+        .update(savedFilters)
+        .set({ isPublished: true })
+        .where(
+          and(
+            eq(savedFilters.widgetId, job.widgetId),
+            eq(savedFilters.calculationId, job.calculationId),
+          ),
+        );
+      return;
+    }
+
+    // Lock the widget so an in-flight creation finishes before cleanup.
+    await tx
+      .select({ id: dashboardWidgets.id })
+      .from(dashboardWidgets)
+      .where(eq(dashboardWidgets.id, job.widgetId))
+      .for("update");
+    await tx
+      .delete(savedFilters)
+      .where(
+        and(
+          eq(savedFilters.widgetId, job.widgetId),
+          eq(savedFilters.calculationId, job.calculationId),
+          eq(savedFilters.isPublished, false),
+        ),
+      );
+  });
+};
 
 const executeClaimedWidget = async (job: ClaimedWidget): Promise<void> => {
   try {
@@ -135,9 +197,10 @@ const executeClaimedWidget = async (job: ClaimedWidget): Promise<void> => {
       job.typeId,
       resolved as JsonObject,
       calculationTimeoutMs(),
+      { widgetId: job.widgetId, calculationId: job.calculationId },
     );
 
-    await finishCalculation(job.widgetId, {
+    await finishCalculation(job, {
       calculationStatus: "ready",
       data: data as Record<string, unknown> | unknown[],
       calculationError: null,
@@ -147,7 +210,7 @@ const executeClaimedWidget = async (job: ClaimedWidget): Promise<void> => {
       error instanceof DashboardVarResolveError || error instanceof Error
         ? error.message
         : "Widget calculation failed.";
-    await finishCalculation(job.widgetId, {
+    await finishCalculation(job, {
       calculationStatus: "failed",
       calculationError: message,
     }).catch((dbErr) => {

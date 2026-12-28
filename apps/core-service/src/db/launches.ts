@@ -1,14 +1,15 @@
 import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { launches } from "@total-report/core-schema/schema";
-import { and, count, desc, eq, ilike } from "drizzle-orm";
+import { and, count, desc, eq, ilike, type SQL } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated } from "../db-common/types.js";
 import { validateTimestamps } from "../validations/validations.js";
 import { Attribute } from "./attributes.js";
 import { LaunchAttributesDAO } from "./launch-attributes.js";
+import { loadSavedFilterCriteria } from "./saved-filters.js";
 import { db as defaultDB } from "./setup.js";
-import { descNullsLast } from "./sql-helpers.js";
+import { descNullsLast, idsCondition } from "./sql-helpers.js";
 
 export class LaunchesDAO {
   db: PgDatabase<NodePgQueryResultHKT, Record<string, unknown>>;
@@ -60,18 +61,35 @@ export class LaunchesDAO {
 
   async find(params: FindLaunches): Promise<Paginated<LaunchEntity>> {
     const data = await this.db.transaction(async (tx) => {
-      const filters = [];
-      if (params.titleContains && params.titleContains.length > 0) {
-        filters.push(
-          ilike(
-            launches.name,
-            `%${params.titleContains.replace(/[%_]/g, "\\$&")}%`,
-          ),
-        );
-      }
+      const filters: SQL[] = [];
+      const addFilters = (
+        titleContains: string | undefined,
+        attributes: Attribute[] | undefined,
+      ) => {
+        if (titleContains && titleContains.length > 0) {
+          filters.push(
+            ilike(
+              launches.name,
+              `%${titleContains.replace(/[%_]/g, "\\$&")}%`,
+            ),
+          );
+        }
+        for (const attribute of attributes ?? []) {
+          filters.push(new LaunchAttributesDAO(tx).exists(attribute));
+        }
+      };
+      addFilters(params.titleContains, params.attr);
 
-      for (const attribute of params.attr ?? []) {
-        filters.push(new LaunchAttributesDAO(tx).exists(attribute));
+      if (params.savedFilterId !== undefined) {
+        const criteria = await loadSavedFilterCriteria(
+          tx,
+          params.savedFilterId,
+          "launches",
+        );
+        if (criteria.ids !== undefined) {
+          filters.push(idsCondition(launches.id, criteria.ids, "uuid"));
+        }
+        addFilters(criteria["name~cnt"], criteria.attributes);
       }
 
       const whereClause = filters.length > 0 ? and(...filters) : undefined;
@@ -204,6 +222,7 @@ type CreateLaunch = {
 };
 
 type FindLaunches = {
+  savedFilterId?: string;
   limit: number;
   offset: number;
   testCaseId?: string;

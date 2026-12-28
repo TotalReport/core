@@ -187,6 +187,12 @@ paths:
               - type: array
                 items:
                   type: string
+        - name: savedFilterId
+          in: query
+          description: Apply a saved filter for launches. Its criteria are combined with the other query filters.
+          schema:
+            type: string
+            format: uuid
       responses:
         "200":
           description: "200"
@@ -857,6 +863,12 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: savedFilterId
+          in: query
+          description: Apply a saved filter. Its criteria are combined with the other query filters. When uniqueness is omitted, the saved filter's uniqueness is used.
+          schema:
+            type: string
+            format: uuid
         - name: issueId
           in: query
           description: Tests that reported this issue. The issue id is the tracker key.
@@ -892,9 +904,9 @@ paths:
         - name: uniqueness
           in: query
           description: Deduping mode. none = every matching entity; params = testCaseId+parametersHash;
-            overall also includes externalParametersHash.
+            overall also includes externalParametersHash. When omitted, uses the saved filter's
+            uniqueness if savedFilterId is given, otherwise none.
           schema:
-            default: none
             type: string
             enum:
               - none
@@ -4303,6 +4315,12 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: savedFilterId
+          in: query
+          description: Apply a saved filter for issues. Its criteria are combined with the other query filters.
+          schema:
+            type: string
+            format: uuid
       responses:
         "200":
           description: "200"
@@ -4599,6 +4617,161 @@ paths:
                 type: object
                 properties: {}
       operationId: deleteTestError
+  /v1/saved-filters:
+    get:
+      summary: List saved filters.
+      tags: []
+      parameters:
+        - name: type
+          in: query
+          description: List only saved filters of this type.
+          schema:
+            $ref: "#/components/schemas/SavedFilterType"
+        - name: widgetId
+          in: query
+          description: Saved filters created by calculations of this widget.
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                      limit:
+                        type: integer
+                      offset:
+                        type: integer
+                    required:
+                      - total
+                      - limit
+                      - offset
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SavedFilterSummary"
+                required:
+                  - pagination
+                  - items
+      operationId: findSavedFilters
+    post:
+      summary: Create a saved filter for tests, launches, or issues.
+      description: Stores live criteria. Use filter.ids to keep a fixed set of records. Filters created by a plugin during a widget calculation are attached to that widget and deleted when a later calculation of the widget succeeds.
+      tags: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedFilterWrite"
+      responses:
+        "201":
+          description: "201"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedFilter"
+      operationId: createSavedFilter
+  /v1/saved-filters/{id}:
+    get:
+      summary: Read a saved filter.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedFilter"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: readSavedFilter
+    patch:
+      summary: Update a saved filter. The filter field replaces all stored criteria.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedFilterPatch"
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedFilter"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: patchSavedFilter
+    delete:
+      summary: Delete a saved filter.
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: "204"
+        "404":
+          description: "404"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+      operationId: deleteSavedFilter
 info:
   title: Total Report API
   version: 1.0.0
@@ -5186,6 +5359,232 @@ components:
               - layoutH
       required:
         - items
+    SavedFilterCriteria:
+      type: object
+      additionalProperties: false
+      description: Tests list criteria, evaluated on every read. All specified criteria are combined with AND.
+      properties:
+        ids:
+          type: array
+          maxItems: 100000
+          items:
+            type: string
+            format: uuid
+          description: Test ids. Ids of tests that no longer exist are ignored. An empty array matches no tests.
+        name~cnt:
+          type: string
+          description: The name of the test entity contains the string.
+        attributes:
+          type: array
+          description: Test attributes. All listed attributes must match.
+          items:
+            $ref: "#/components/schemas/Attribute"
+        launchAttributes:
+          type: array
+          description: Attributes of the launch the test belongs to. All listed attributes must match.
+          items:
+            $ref: "#/components/schemas/Attribute"
+        entityTypes:
+          type: array
+          items:
+            type: string
+            enum:
+              - beforeTest
+              - test
+              - afterTest
+        launchId:
+          type: string
+          format: uuid
+        issueId:
+          type: string
+          minLength: 1
+          maxLength: 256
+        statusIds:
+          type: array
+          items:
+            type: string
+        testCaseId:
+          type: string
+          format: uuid
+        parametersHash:
+          type: string
+          format: uuid
+        externalParametersHash:
+          type: string
+          format: uuid
+        uniqueness:
+          type: string
+          enum:
+            - none
+            - params
+            - overall
+    SavedFilterType:
+      type: string
+      enum:
+        - tests
+        - launches
+        - issues
+      description: The list to which the saved filter applies. Defaults to tests when creating a saved filter.
+    SavedLaunchFilterCriteria:
+      type: object
+      additionalProperties: false
+      description: Launches list criteria, evaluated on every read. All specified criteria are combined with AND.
+      properties:
+        ids:
+          type: array
+          maxItems: 100000
+          items:
+            type: string
+            format: uuid
+          description: Launch ids. Ids of launches that no longer exist are ignored. An empty array matches no launches.
+        name~cnt:
+          type: string
+          description: The name of the launch contains the string.
+        attributes:
+          type: array
+          description: Launch attributes. All listed attributes must match.
+          items:
+            $ref: "#/components/schemas/Attribute"
+    SavedIssueFilterCriteria:
+      type: object
+      additionalProperties: false
+      description: Issues list criteria, evaluated on every read. All specified criteria are combined with AND.
+      properties:
+        ids:
+          type: array
+          maxItems: 100000
+          items:
+            type: string
+            minLength: 1
+            maxLength: 256
+          description: Issue ids (tracker keys). Ids of issues that no longer exist are ignored. An empty array matches no issues.
+        name~cnt:
+          type: string
+          maxLength: 256
+          description: Case-insensitive name contains.
+        closed:
+          type: boolean
+          description: True when closedTimestamp is set. False when the issue is open.
+        severity:
+          $ref: "#/components/schemas/IssueSeverity"
+        launchId:
+          type: string
+          format: uuid
+          description: Issues with a reproduced status on a test in this launch.
+    SavedFilterSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/SavedFilterType"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        widgetId:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: Widget whose calculation created this saved filter. Null for standalone saved filters.
+        createdTimestamp:
+          type: string
+          format: date-time
+          readOnly: true
+        createdByUserId:
+          type: integer
+          readOnly: true
+        updatedTimestamp:
+          type: string
+          format: date-time
+          readOnly: true
+        updatedByUserId:
+          type: integer
+          readOnly: true
+      required:
+        - id
+        - type
+        - name
+        - widgetId
+        - createdTimestamp
+        - createdByUserId
+        - updatedTimestamp
+        - updatedByUserId
+    SavedFilter:
+      oneOf:
+        - allOf:
+            - $ref: "#/components/schemas/SavedFilterSummary"
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum: [tests]
+                filter:
+                  $ref: "#/components/schemas/SavedFilterCriteria"
+              required:
+                - type
+                - filter
+        - allOf:
+            - $ref: "#/components/schemas/SavedFilterSummary"
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum: [launches]
+                filter:
+                  $ref: "#/components/schemas/SavedLaunchFilterCriteria"
+              required:
+                - type
+                - filter
+        - allOf:
+            - $ref: "#/components/schemas/SavedFilterSummary"
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum: [issues]
+                filter:
+                  $ref: "#/components/schemas/SavedIssueFilterCriteria"
+              required:
+                - type
+                - filter
+    SavedFilterWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-provided UUID (prefer UUIDv7). Generated by the server when omitted.
+        type:
+          $ref: "#/components/schemas/SavedFilterType"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        filter:
+          anyOf:
+            - $ref: "#/components/schemas/SavedFilterCriteria"
+            - $ref: "#/components/schemas/SavedLaunchFilterCriteria"
+            - $ref: "#/components/schemas/SavedIssueFilterCriteria"
+      required:
+        - name
+        - filter
+    SavedFilterPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        filter:
+          anyOf:
+            - $ref: "#/components/schemas/SavedFilterCriteria"
+            - $ref: "#/components/schemas/SavedLaunchFilterCriteria"
+            - $ref: "#/components/schemas/SavedIssueFilterCriteria"
     ArtifactType:
       type: object
       properties:

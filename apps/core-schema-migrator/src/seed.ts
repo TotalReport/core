@@ -316,8 +316,11 @@ const configurePluginRoles = async (client: pg.Client, database: string) => {
       calculation_started_timestamp,
       calculated_timestamp,
       data,
-      calculation_error
+      calculation_error,
+      calculation_id
     ) ON TABLE core.dashboard_widgets TO widget_worker;
+    GRANT SELECT, DELETE ON TABLE core.saved_filters TO widget_worker;
+    GRANT UPDATE (is_published) ON TABLE core.saved_filters TO widget_worker;
     GRANT SELECT, UPDATE (updated_timestamp, updated_by_user_id) ON TABLE core.dashboards TO widget_worker;
 
     CREATE OR REPLACE FUNCTION core.ensure_plugin_user(p_plugin_id varchar)

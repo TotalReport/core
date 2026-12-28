@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { countIssuesBySeverity, createArtifactType, createAttachmentStorage, createCodeLanguage, createDashboard, createDashboardWidget, createLaunch, createPlugin, createTest, createTestArtifact, createTestAttachment, createTestError, createTestStep, deleteArtifactType, deleteAttachmentStorage, deleteCodeLanguage, deleteDashboard, deleteDashboardWidget, deleteLaunch, deleteTest, deleteTestArtifact, deleteTestAttachment, deleteTestError, deleteTestStep, findArtifactTypes, findAttachmentStorages, findAttachmentStorageTypes, findBehaviors, findCodeLanguages, findDashboards, findDashboardWidgetTypes, findIssues, findLaunchAttributeKeys, findLaunchAttributeValues, findLaunches, findLaunchesCount, findPackages, findPlugins, findTestArtifactAttributeKeys, findTestArtifactAttributeValues, findTestArtifacts, findTestAttachments, findTestAttributeKeys, findTestAttributeValues, findTestEntitiesCountsByStatuses, findTestErrors, findTestIssues, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, findUsers, getProviders, healthCheck, installPlugin, login, logout, me, moveDashboardWidget, oauthCallback, type Options, patchArtifactType, patchAttachmentStorage, patchCodeLanguage, patchDashboard, patchDashboardWidget, patchIssue, patchLaunch, patchTest, patchTestIssue, patchTestStep, readArtifactType, readAttachmentStorage, readAttachmentStorageType, readCodeLanguage, readDashboard, readDashboardWidget, readDashboardWidgetType, readIssue, readLaunch, readPlugin, readPluginUninstallImpact, readTest, readTestArtifact, readTestAttachment, readTestAttachmentContent, readTestError, readTestStatus, readTestStatusGroup, readTestStep, readUser, recalculateDashboard, recalculateDashboardWidget, refreshToken, register, reportTestIssue, uninstallPlugin, updateDashboardLayout } from '../sdk.gen.js';
-import type { CountIssuesBySeverityData, CountIssuesBySeverityResponse, CreateArtifactTypeData, CreateArtifactTypeResponse, CreateAttachmentStorageData, CreateAttachmentStorageError, CreateAttachmentStorageResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateDashboardData, CreateDashboardResponse, CreateDashboardWidgetData, CreateDashboardWidgetError, CreateDashboardWidgetResponse, CreateLaunchData, CreateLaunchResponse, CreatePluginData, CreatePluginError, CreatePluginResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestAttachmentData, CreateTestAttachmentError, CreateTestAttachmentResponse, CreateTestData, CreateTestErrorData, CreateTestErrorError, CreateTestErrorResponse, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteAttachmentStorageData, DeleteAttachmentStorageError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteDashboardData, DeleteDashboardError, DeleteDashboardWidgetData, DeleteDashboardWidgetError, DeleteLaunchData, DeleteLaunchError, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestAttachmentData, DeleteTestAttachmentError, DeleteTestData, DeleteTestError, DeleteTestErrorData, DeleteTestErrorError, DeleteTestErrorResponse, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindAttachmentStoragesData, FindAttachmentStoragesResponse, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponse, FindBehaviorsData, FindBehaviorsResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindDashboardsData, FindDashboardsResponse, FindDashboardWidgetTypesData, FindDashboardWidgetTypesResponse, FindIssuesData, FindIssuesResponse, FindLaunchAttributeKeysData, FindLaunchAttributeKeysResponse, FindLaunchAttributeValuesData, FindLaunchAttributeValuesResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindPackagesData, FindPackagesResponse, FindPluginsData, FindPluginsResponse, FindTestArtifactAttributeKeysData, FindTestArtifactAttributeKeysResponse, FindTestArtifactAttributeValuesData, FindTestArtifactAttributeValuesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestAttachmentsData, FindTestAttachmentsResponse, FindTestAttributeKeysData, FindTestAttributeKeysResponse, FindTestAttributeValuesData, FindTestAttributeValuesResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestErrorsData, FindTestErrorsResponse, FindTestIssuesData, FindTestIssuesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, FindUsersData, FindUsersResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, InstallPluginData, InstallPluginError, InstallPluginResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, MoveDashboardWidgetData, MoveDashboardWidgetError, MoveDashboardWidgetResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchAttachmentStorageData, PatchAttachmentStorageError, PatchAttachmentStorageResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchDashboardData, PatchDashboardError, PatchDashboardResponse, PatchDashboardWidgetData, PatchDashboardWidgetError, PatchDashboardWidgetResponse, PatchIssueData, PatchIssueError, PatchIssueResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchTestData, PatchTestError, PatchTestIssueData, PatchTestIssueError, PatchTestIssueResponse, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadAttachmentStorageData, ReadAttachmentStorageError, ReadAttachmentStorageResponse, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeError, ReadAttachmentStorageTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadDashboardData, ReadDashboardError, ReadDashboardResponse, ReadDashboardWidgetData, ReadDashboardWidgetError, ReadDashboardWidgetResponse, ReadDashboardWidgetTypeData, ReadDashboardWidgetTypeError, ReadDashboardWidgetTypeResponse, ReadIssueData, ReadIssueError, ReadIssueResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadPluginData, ReadPluginError, ReadPluginResponse, ReadPluginUninstallImpactData, ReadPluginUninstallImpactError, ReadPluginUninstallImpactResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestAttachmentContentData, ReadTestAttachmentContentError, ReadTestAttachmentContentResponse, ReadTestAttachmentData, ReadTestAttachmentError, ReadTestAttachmentResponse, ReadTestData, ReadTestError, ReadTestErrorData, ReadTestErrorError, ReadTestErrorResponse, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, ReadUserData, ReadUserError, ReadUserResponse, RecalculateDashboardData, RecalculateDashboardError, RecalculateDashboardResponse, RecalculateDashboardWidgetData, RecalculateDashboardWidgetError, RecalculateDashboardWidgetResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse, ReportTestIssueData, ReportTestIssueError, ReportTestIssueResponse, UninstallPluginData, UninstallPluginError, UninstallPluginResponse, UpdateDashboardLayoutData, UpdateDashboardLayoutError, UpdateDashboardLayoutResponse } from '../types.gen.js';
+import { countIssuesBySeverity, createArtifactType, createAttachmentStorage, createCodeLanguage, createDashboard, createDashboardWidget, createLaunch, createPlugin, createSavedFilter, createTest, createTestArtifact, createTestAttachment, createTestError, createTestStep, deleteArtifactType, deleteAttachmentStorage, deleteCodeLanguage, deleteDashboard, deleteDashboardWidget, deleteLaunch, deleteSavedFilter, deleteTest, deleteTestArtifact, deleteTestAttachment, deleteTestError, deleteTestStep, findArtifactTypes, findAttachmentStorages, findAttachmentStorageTypes, findBehaviors, findCodeLanguages, findDashboards, findDashboardWidgetTypes, findIssues, findLaunchAttributeKeys, findLaunchAttributeValues, findLaunches, findLaunchesCount, findPackages, findPlugins, findSavedFilters, findTestArtifactAttributeKeys, findTestArtifactAttributeValues, findTestArtifacts, findTestAttachments, findTestAttributeKeys, findTestAttributeValues, findTestEntitiesCountsByStatuses, findTestErrors, findTestIssues, findTests, findTestStatuses, findTestStatusGroups, findTestSteps, findUsers, getProviders, healthCheck, installPlugin, login, logout, me, moveDashboardWidget, oauthCallback, type Options, patchArtifactType, patchAttachmentStorage, patchCodeLanguage, patchDashboard, patchDashboardWidget, patchIssue, patchLaunch, patchSavedFilter, patchTest, patchTestIssue, patchTestStep, readArtifactType, readAttachmentStorage, readAttachmentStorageType, readCodeLanguage, readDashboard, readDashboardWidget, readDashboardWidgetType, readIssue, readLaunch, readPlugin, readPluginUninstallImpact, readSavedFilter, readTest, readTestArtifact, readTestAttachment, readTestAttachmentContent, readTestError, readTestStatus, readTestStatusGroup, readTestStep, readUser, recalculateDashboard, recalculateDashboardWidget, refreshToken, register, reportTestIssue, uninstallPlugin, updateDashboardLayout } from '../sdk.gen.js';
+import type { CountIssuesBySeverityData, CountIssuesBySeverityResponse, CreateArtifactTypeData, CreateArtifactTypeResponse, CreateAttachmentStorageData, CreateAttachmentStorageError, CreateAttachmentStorageResponse, CreateCodeLanguageData, CreateCodeLanguageResponse, CreateDashboardData, CreateDashboardResponse, CreateDashboardWidgetData, CreateDashboardWidgetError, CreateDashboardWidgetResponse, CreateLaunchData, CreateLaunchResponse, CreatePluginData, CreatePluginError, CreatePluginResponse, CreateSavedFilterData, CreateSavedFilterResponse, CreateTestArtifactData, CreateTestArtifactError, CreateTestArtifactResponse, CreateTestAttachmentData, CreateTestAttachmentError, CreateTestAttachmentResponse, CreateTestData, CreateTestErrorData, CreateTestErrorError, CreateTestErrorResponse, CreateTestResponse, CreateTestStepData, CreateTestStepResponse, DeleteArtifactTypeData, DeleteArtifactTypeError, DeleteAttachmentStorageData, DeleteAttachmentStorageError, DeleteCodeLanguageData, DeleteCodeLanguageError, DeleteDashboardData, DeleteDashboardError, DeleteDashboardWidgetData, DeleteDashboardWidgetError, DeleteLaunchData, DeleteLaunchError, DeleteSavedFilterData, DeleteSavedFilterError, DeleteSavedFilterResponse, DeleteTestArtifactData, DeleteTestArtifactError, DeleteTestAttachmentData, DeleteTestAttachmentError, DeleteTestData, DeleteTestError, DeleteTestErrorData, DeleteTestErrorError, DeleteTestErrorResponse, DeleteTestStepData, DeleteTestStepError, FindArtifactTypesData, FindArtifactTypesResponse, FindAttachmentStoragesData, FindAttachmentStoragesResponse, FindAttachmentStorageTypesData, FindAttachmentStorageTypesResponse, FindBehaviorsData, FindBehaviorsResponse, FindCodeLanguagesData, FindCodeLanguagesResponse, FindDashboardsData, FindDashboardsResponse, FindDashboardWidgetTypesData, FindDashboardWidgetTypesResponse, FindIssuesData, FindIssuesResponse, FindLaunchAttributeKeysData, FindLaunchAttributeKeysResponse, FindLaunchAttributeValuesData, FindLaunchAttributeValuesResponse, FindLaunchesCountData, FindLaunchesCountResponse, FindLaunchesData, FindLaunchesResponse, FindPackagesData, FindPackagesResponse, FindPluginsData, FindPluginsResponse, FindSavedFiltersData, FindSavedFiltersResponse, FindTestArtifactAttributeKeysData, FindTestArtifactAttributeKeysResponse, FindTestArtifactAttributeValuesData, FindTestArtifactAttributeValuesResponse, FindTestArtifactsData, FindTestArtifactsResponse, FindTestAttachmentsData, FindTestAttachmentsResponse, FindTestAttributeKeysData, FindTestAttributeKeysResponse, FindTestAttributeValuesData, FindTestAttributeValuesResponse, FindTestEntitiesCountsByStatusesData, FindTestEntitiesCountsByStatusesError, FindTestEntitiesCountsByStatusesResponse, FindTestErrorsData, FindTestErrorsResponse, FindTestIssuesData, FindTestIssuesResponse, FindTestsData, FindTestsResponse, FindTestStatusesData, FindTestStatusesResponse, FindTestStatusGroupsData, FindTestStatusGroupsResponse, FindTestStepsData, FindTestStepsResponse, FindUsersData, FindUsersResponse, GetProvidersData, GetProvidersResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, InstallPluginData, InstallPluginError, InstallPluginResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, MeData, MeError, MeResponse, MoveDashboardWidgetData, MoveDashboardWidgetError, MoveDashboardWidgetResponse, OauthCallbackData, OauthCallbackError, OauthCallbackResponse, PatchArtifactTypeData, PatchArtifactTypeError, PatchArtifactTypeResponse, PatchAttachmentStorageData, PatchAttachmentStorageError, PatchAttachmentStorageResponse, PatchCodeLanguageData, PatchCodeLanguageError, PatchCodeLanguageResponse, PatchDashboardData, PatchDashboardError, PatchDashboardResponse, PatchDashboardWidgetData, PatchDashboardWidgetError, PatchDashboardWidgetResponse, PatchIssueData, PatchIssueError, PatchIssueResponse, PatchLaunchData, PatchLaunchError, PatchLaunchResponse, PatchSavedFilterData, PatchSavedFilterError, PatchSavedFilterResponse, PatchTestData, PatchTestError, PatchTestIssueData, PatchTestIssueError, PatchTestIssueResponse, PatchTestResponse, PatchTestStepData, PatchTestStepError, PatchTestStepResponse, ReadArtifactTypeData, ReadArtifactTypeError, ReadArtifactTypeResponse, ReadAttachmentStorageData, ReadAttachmentStorageError, ReadAttachmentStorageResponse, ReadAttachmentStorageTypeData, ReadAttachmentStorageTypeError, ReadAttachmentStorageTypeResponse, ReadCodeLanguageData, ReadCodeLanguageError, ReadCodeLanguageResponse, ReadDashboardData, ReadDashboardError, ReadDashboardResponse, ReadDashboardWidgetData, ReadDashboardWidgetError, ReadDashboardWidgetResponse, ReadDashboardWidgetTypeData, ReadDashboardWidgetTypeError, ReadDashboardWidgetTypeResponse, ReadIssueData, ReadIssueError, ReadIssueResponse, ReadLaunchData, ReadLaunchError, ReadLaunchResponse, ReadPluginData, ReadPluginError, ReadPluginResponse, ReadPluginUninstallImpactData, ReadPluginUninstallImpactError, ReadPluginUninstallImpactResponse, ReadSavedFilterData, ReadSavedFilterError, ReadSavedFilterResponse, ReadTestArtifactData, ReadTestArtifactError, ReadTestArtifactResponse, ReadTestAttachmentContentData, ReadTestAttachmentContentError, ReadTestAttachmentContentResponse, ReadTestAttachmentData, ReadTestAttachmentError, ReadTestAttachmentResponse, ReadTestData, ReadTestError, ReadTestErrorData, ReadTestErrorError, ReadTestErrorResponse, ReadTestResponse, ReadTestStatusData, ReadTestStatusError, ReadTestStatusGroupData, ReadTestStatusGroupError, ReadTestStatusGroupResponse, ReadTestStatusResponse, ReadTestStepData, ReadTestStepResponse, ReadUserData, ReadUserError, ReadUserResponse, RecalculateDashboardData, RecalculateDashboardError, RecalculateDashboardResponse, RecalculateDashboardWidgetData, RecalculateDashboardWidgetError, RecalculateDashboardWidgetResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterResponse, ReportTestIssueData, ReportTestIssueError, ReportTestIssueResponse, UninstallPluginData, UninstallPluginError, UninstallPluginResponse, UpdateDashboardLayoutData, UpdateDashboardLayoutError, UpdateDashboardLayoutResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -2009,3 +2009,122 @@ export const readTestErrorOptions = (options: Options<ReadTestErrorData>) => que
     },
     queryKey: readTestErrorQueryKey(options)
 });
+
+export const findSavedFiltersQueryKey = (options?: Options<FindSavedFiltersData>) => createQueryKey('findSavedFilters', options);
+
+/**
+ * List saved filters.
+ */
+export const findSavedFiltersOptions = (options?: Options<FindSavedFiltersData>) => queryOptions<FindSavedFiltersResponse, DefaultError, FindSavedFiltersResponse, ReturnType<typeof findSavedFiltersQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await findSavedFilters({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: findSavedFiltersQueryKey(options)
+});
+
+export const findSavedFiltersInfiniteQueryKey = (options?: Options<FindSavedFiltersData>): QueryKey<Options<FindSavedFiltersData>> => createQueryKey('findSavedFilters', options, true);
+
+/**
+ * List saved filters.
+ */
+export const findSavedFiltersInfiniteOptions = (options?: Options<FindSavedFiltersData>) => {
+    const opts = infiniteQueryOptions<FindSavedFiltersResponse, DefaultError, InfiniteData<FindSavedFiltersResponse>, QueryKey<Options<FindSavedFiltersData>>, number | Pick<QueryKey<Options<FindSavedFiltersData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<FindSavedFiltersData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await findSavedFilters({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: findSavedFiltersInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create a saved filter for tests, launches, or issues.
+ *
+ * Stores live criteria. Use filter.ids to keep a fixed set of records. Filters created by a plugin during a widget calculation are attached to that widget and deleted when a later calculation of the widget succeeds.
+ */
+export const createSavedFilterMutation = (options?: Partial<Options<CreateSavedFilterData>>): UseMutationOptions<CreateSavedFilterResponse, DefaultError, Options<CreateSavedFilterData>> => {
+    const mutationOptions: UseMutationOptions<CreateSavedFilterResponse, DefaultError, Options<CreateSavedFilterData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createSavedFilter({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a saved filter.
+ */
+export const deleteSavedFilterMutation = (options?: Partial<Options<DeleteSavedFilterData>>): UseMutationOptions<DeleteSavedFilterResponse, DeleteSavedFilterError, Options<DeleteSavedFilterData>> => {
+    const mutationOptions: UseMutationOptions<DeleteSavedFilterResponse, DeleteSavedFilterError, Options<DeleteSavedFilterData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteSavedFilter({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const readSavedFilterQueryKey = (options: Options<ReadSavedFilterData>) => createQueryKey('readSavedFilter', options);
+
+/**
+ * Read a saved filter.
+ */
+export const readSavedFilterOptions = (options: Options<ReadSavedFilterData>) => queryOptions<ReadSavedFilterResponse, ReadSavedFilterError, ReadSavedFilterResponse, ReturnType<typeof readSavedFilterQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await readSavedFilter({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: readSavedFilterQueryKey(options)
+});
+
+/**
+ * Update a saved filter. The filter field replaces all stored criteria.
+ */
+export const patchSavedFilterMutation = (options?: Partial<Options<PatchSavedFilterData>>): UseMutationOptions<PatchSavedFilterResponse, PatchSavedFilterError, Options<PatchSavedFilterData>> => {
+    const mutationOptions: UseMutationOptions<PatchSavedFilterResponse, PatchSavedFilterError, Options<PatchSavedFilterData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await patchSavedFilter({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};

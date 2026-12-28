@@ -115,6 +115,8 @@ export interface HookContext {
 }
 
 export interface WidgetComputeContext extends HookContext {
+  /** Widget being calculated. Saved filters created through `api` belong to this calculation. */
+  widgetId: string;
   /** Widget config with dashboard variables already resolved. */
   config: JsonObject;
 }

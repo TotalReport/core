@@ -1,4 +1,5 @@
 import type { Request, RequestHandler } from "express";
+import type { UserType } from "./user-access.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import type { IncomingHttpHeaders } from "node:http";
 import os from "node:os";
@@ -31,6 +32,28 @@ export type RouteRequest<TData extends OperationData = OperationData> = {
   headers: IncomingHttpHeaders;
   file?: UploadedFile;
   userId?: number;
+  userType?: UserType;
+  /** Widget calculation that the worker issued this plugin token for. */
+  calculation?: { widgetId: string; calculationId: string };
+};
+
+type AuthenticatedRequest = Request & {
+  user?: { sub?: number; widgetId?: unknown; calculationId?: unknown };
+  userType?: UserType;
+};
+
+const calculationOf = (
+  req: AuthenticatedRequest,
+): { widgetId: string; calculationId: string } | undefined => {
+  const user = req.user;
+  if (
+    req.userType === "plugin" &&
+    typeof user?.widgetId === "string" &&
+    typeof user.calculationId === "string"
+  ) {
+    return { widgetId: user.widgetId, calculationId: user.calculationId };
+  }
+  return undefined;
 };
 
 export const requireUserId = (userId: number | undefined): number => {
@@ -133,7 +156,9 @@ export const wrapRoute =
         query: req.query,
         headers: req.headers,
         file,
-        userId: (req as Request & { user?: { sub?: number } }).user?.sub,
+        userId: (req as AuthenticatedRequest).user?.sub,
+        userType: (req as AuthenticatedRequest).userType,
+        calculation: calculationOf(req as AuthenticatedRequest),
       } as RouteRequest<TData>);
 
       if (headers !== undefined) {

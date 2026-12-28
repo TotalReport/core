@@ -46,6 +46,7 @@ export const findIssuesRoute: RouteHandler<FindIssuesData> = async ({
   query,
 }) => {
   const data = await new IssuesDAO().findIssues({
+    savedFilterId: query.savedFilterId,
     limit: query.limit ?? PAGINATION_DEFAULTS.limit,
     offset: query.offset ?? PAGINATION_DEFAULTS.offset,
     id: query.id,

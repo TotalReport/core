@@ -1,5 +1,6 @@
 import { useNavigate } from '@modern-js/runtime/router';
 import { LaunchesListBlock } from '@/containers/launches-list/launches-list-block.jsx';
+import { SavedFilterAlert } from '@/containers/list-filters/saved-filter-control.jsx';
 import { useUrlParams } from '@/hooks/url/use-url-params.jsx';
 import { fromAttrQuery, toAttrQuery } from '@/lib/attr.js';
 import type LaunchesUrlParams from '@/types/launches-url-params.js';
@@ -21,6 +22,7 @@ function LaunchesPageContent() {
     },
     'name~cnt': { defaultValue: undefined },
     attr: { defaultValue: undefined },
+    savedFilterId: { defaultValue: undefined },
     selectedLaunchId: { defaultValue: undefined },
   });
 
@@ -32,6 +34,7 @@ function LaunchesPageContent() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <SavedFilterAlert id={urlParams.savedFilterId} type="launches" />
       <LaunchesListBlock
         pagination={{
           page,
@@ -44,6 +47,10 @@ function LaunchesPageContent() {
         onFiltersChange={v =>
           setUrlParams({
             ...v,
+            ...((v.savedFilterId || undefined) !==
+            (urlParams.savedFilterId || undefined)
+              ? { page: 1 }
+              : {}),
             attr: fromAttrQuery(v.attr),
           })
         }

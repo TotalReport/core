@@ -40,7 +40,7 @@ import {
 } from "../utils/code-path.js";
 import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { CodeLanguagesDAO } from "./code-languages.js";
-import { descNullsLast, sqlColumns } from "./sql-helpers.js";
+import { descNullsLast, idsCondition, sqlColumns } from "./sql-helpers.js";
 import {
   validateTimestampsAndStatus,
   validateTitle,
@@ -48,6 +48,7 @@ import {
 import { Attribute } from "./attributes.js";
 import { db as defaultDB } from "./setup.js";
 import { LaunchAttributesDAO } from "./launch-attributes.js";
+import { loadSavedFilterCriteria } from "./saved-filters.js";
 import { TestAttributesDAO } from "./test-attributes.js";
 
 /**
@@ -258,8 +259,34 @@ export class TestsDAO {
   ): Promise<Paginated<TestEntity>> {
     return await this.db.transaction(async (tx) => {
       const filters = buildTestEntityFilters(tx, search);
+      let uniqueness: TestUniqueness = search.uniqueness ?? "none";
 
-      const uniqueness: TestUniqueness = search.uniqueness ?? "none";
+      if (search.savedFilterId !== undefined) {
+        const criteria = await loadSavedFilterCriteria(
+          tx,
+          search.savedFilterId,
+          "tests",
+        );
+        filters.push(
+          ...buildTestEntityFilters(tx, {
+            ids: criteria.ids,
+            titleContains: criteria["name~cnt"],
+            attr: criteria.attributes,
+            launchAttr: criteria.launchAttributes,
+            entityTypes: criteria.entityTypes,
+            launchId: criteria.launchId,
+            issueId: criteria.issueId,
+            statusIds: criteria.statusIds,
+            testCaseId: criteria.testCaseId,
+            parametersHash: criteria.parametersHash,
+            externalParametersHash: criteria.externalParametersHash,
+          }),
+        );
+        if (search.uniqueness === undefined) {
+          uniqueness = criteria.uniqueness ?? "none";
+        }
+      }
+
       const partitionBy =
         uniqueness === "overall"
           ? sqlColumns(
@@ -931,6 +958,10 @@ const buildTestEntityFilters = (
 ): SQLWrapper[] => {
   const filters: SQLWrapper[] = [];
 
+  if (search.ids !== undefined) {
+    filters.push(idsCondition(testEntities.id, search.ids, "uuid"));
+  }
+
   if (search.launchId !== undefined) {
     filters.push(eq(testEntities.launchId, search.launchId));
   }
@@ -1226,6 +1257,8 @@ export type Override<
  * Search parameters for finding test entities.
  */
 export type TestEntitySearch = {
+  savedFilterId?: string;
+  ids?: string[];
   entityTypes?: ("beforeTest" | "test" | "afterTest")[];
   launchId?: string;
   issueId?: string;

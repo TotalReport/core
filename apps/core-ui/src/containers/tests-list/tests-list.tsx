@@ -27,6 +27,7 @@ interface TestsListProps {
     onSelect: (launchId: SelectedTest) => void;
   };
   filters: TestsUrlFilters;
+  useSavedUniqueness?: boolean;
   onAttributeClick?: (attribute: { key?: string; value: string }) => void;
 }
 
@@ -34,6 +35,7 @@ export const TestsList = ({
   pagination: { page, pageSize, setPage, setPageSize },
   selection: { selectedId, onSelect },
   filters,
+  useSavedUniqueness,
   onAttributeClick,
 }: TestsListProps) => {
   const testEntitiesQuery = useFindTestEntities({
@@ -42,6 +44,7 @@ export const TestsList = ({
       limit: pageSize,
     },
     filters: filters,
+    useSavedUniqueness,
   });
 
   const items = testEntitiesQuery.data?.body.items ?? [];

@@ -190,6 +190,61 @@ export const zDashboardLayoutWrite = z.object({
     }))
 });
 
+/**
+ * Tests list criteria, evaluated on every read. All specified criteria are combined with AND.
+ */
+export const zSavedFilterCriteria = z.object({
+    ids: z.array(z.string().uuid()).max(100000).optional(),
+    'name~cnt': z.string().optional(),
+    attributes: z.array(zAttribute).optional(),
+    launchAttributes: z.array(zAttribute).optional(),
+    entityTypes: z.array(z.enum([
+        'beforeTest',
+        'test',
+        'afterTest'
+    ])).optional(),
+    launchId: z.string().uuid().optional(),
+    issueId: z.string().min(1).max(256).optional(),
+    statusIds: z.array(z.string()).optional(),
+    testCaseId: z.string().uuid().optional(),
+    parametersHash: z.string().uuid().optional(),
+    externalParametersHash: z.string().uuid().optional(),
+    uniqueness: z.enum([
+        'none',
+        'params',
+        'overall'
+    ]).optional()
+});
+
+/**
+ * The list to which the saved filter applies. Defaults to tests when creating a saved filter.
+ */
+export const zSavedFilterType = z.enum([
+    'tests',
+    'launches',
+    'issues'
+]);
+
+/**
+ * Launches list criteria, evaluated on every read. All specified criteria are combined with AND.
+ */
+export const zSavedLaunchFilterCriteria = z.object({
+    ids: z.array(z.string().uuid()).max(100000).optional(),
+    'name~cnt': z.string().optional(),
+    attributes: z.array(zAttribute).optional()
+});
+
+export const zSavedFilterSummary = z.object({
+    id: z.string().uuid(),
+    type: zSavedFilterType,
+    name: z.string().min(1).max(256),
+    widgetId: z.string().uuid().readonly().nullable(),
+    createdTimestamp: z.string().datetime().readonly(),
+    createdByUserId: z.number().int().readonly(),
+    updatedTimestamp: z.string().datetime().readonly(),
+    updatedByUserId: z.number().int().readonly()
+});
+
 export const zArtifactType = z.object({
     id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
     title: z.string().min(1).max(256),
@@ -383,6 +438,52 @@ export const zIssueSeverity = z.enum([
     'minor',
     'trivial'
 ]);
+
+/**
+ * Issues list criteria, evaluated on every read. All specified criteria are combined with AND.
+ */
+export const zSavedIssueFilterCriteria = z.object({
+    ids: z.array(z.string().min(1).max(256)).max(100000).optional(),
+    'name~cnt': z.string().max(256).optional(),
+    closed: z.boolean().optional(),
+    severity: zIssueSeverity.optional(),
+    launchId: z.string().uuid().optional()
+});
+
+export const zSavedFilter = z.union([
+    zSavedFilterSummary.and(z.object({
+        type: z.enum(['tests']),
+        filter: zSavedFilterCriteria
+    })),
+    zSavedFilterSummary.and(z.object({
+        type: z.enum(['launches']),
+        filter: zSavedLaunchFilterCriteria
+    })),
+    zSavedFilterSummary.and(z.object({
+        type: z.enum(['issues']),
+        filter: zSavedIssueFilterCriteria
+    }))
+]);
+
+export const zSavedFilterWrite = z.object({
+    id: z.string().uuid().optional(),
+    type: zSavedFilterType.optional(),
+    name: z.string().min(1).max(256),
+    filter: z.union([
+        zSavedFilterCriteria,
+        zSavedLaunchFilterCriteria,
+        zSavedIssueFilterCriteria
+    ])
+});
+
+export const zSavedFilterPatch = z.object({
+    name: z.string().min(1).max(256).optional(),
+    filter: z.union([
+        zSavedFilterCriteria,
+        zSavedLaunchFilterCriteria,
+        zSavedIssueFilterCriteria
+    ]).optional()
+});
 
 export const zIssueCounts = z.object({
     reproducedCount: z.number().int(),
@@ -586,6 +687,27 @@ export const zDashboardDetailWritable = z.object({
     widgets: z.array(zDashboardWidgetWritable)
 });
 
+export const zSavedFilterSummaryWritable = z.object({
+    id: z.string().uuid(),
+    type: zSavedFilterType,
+    name: z.string().min(1).max(256)
+});
+
+export const zSavedFilterWritable = z.union([
+    zSavedFilterSummaryWritable.and(z.object({
+        type: z.enum(['tests']),
+        filter: zSavedFilterCriteria
+    })),
+    zSavedFilterSummaryWritable.and(z.object({
+        type: z.enum(['launches']),
+        filter: zSavedLaunchFilterCriteria
+    })),
+    zSavedFilterSummaryWritable.and(z.object({
+        type: z.enum(['issues']),
+        filter: zSavedIssueFilterCriteria
+    }))
+]);
+
 export const zArtifactTypeWritable = z.object({
     id: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/),
     title: z.string().min(1).max(256),
@@ -757,7 +879,8 @@ export const zFindLaunchesQuery = z.object({
     attr: z.union([
         z.string(),
         z.array(z.string())
-    ]).optional()
+    ]).optional(),
+    savedFilterId: z.string().uuid().optional()
 });
 
 /**
@@ -927,6 +1050,7 @@ export const zFindTestsQuery = z.object({
         'afterTest'
     ])).optional(),
     launchId: z.string().uuid().optional(),
+    savedFilterId: z.string().uuid().optional(),
     issueId: z.string().min(1).max(256).optional(),
     statusIds: z.array(z.string().nullable()).optional(),
     testCaseId: z.string().uuid().optional(),
@@ -936,7 +1060,7 @@ export const zFindTestsQuery = z.object({
         'none',
         'params',
         'overall'
-    ]).optional().default('none'),
+    ]).optional(),
     limit: z.number().int().nullish().default(10),
     offset: z.number().int().nullish().default(0)
 });
@@ -2086,7 +2210,8 @@ export const zFindIssuesQuery = z.object({
     'name~cnt': z.string().max(256).optional(),
     closed: z.boolean().optional(),
     severity: zIssueSeverity.optional(),
-    launchId: z.string().uuid().optional()
+    launchId: z.string().uuid().optional(),
+    savedFilterId: z.string().uuid().optional()
 });
 
 /**
@@ -2188,3 +2313,58 @@ export const zReadTestErrorPath = z.object({
  * 200
  */
 export const zReadTestErrorResponse = zTestError;
+
+export const zFindSavedFiltersQuery = z.object({
+    type: zSavedFilterType.optional(),
+    widgetId: z.string().uuid().optional(),
+    limit: z.number().int().gte(1).lte(100).optional().default(20),
+    offset: z.number().int().gte(0).optional().default(0)
+});
+
+/**
+ * 200
+ */
+export const zFindSavedFiltersResponse = z.object({
+    pagination: z.object({
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int()
+    }),
+    items: z.array(zSavedFilterSummary)
+});
+
+export const zCreateSavedFilterBody = zSavedFilterWrite;
+
+/**
+ * 201
+ */
+export const zCreateSavedFilterResponse = zSavedFilter;
+
+export const zDeleteSavedFilterPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 204
+ */
+export const zDeleteSavedFilterResponse = z.void();
+
+export const zReadSavedFilterPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zReadSavedFilterResponse = zSavedFilter;
+
+export const zPatchSavedFilterBody = zSavedFilterPatch;
+
+export const zPatchSavedFilterPath = z.object({
+    id: z.string().uuid()
+});
+
+/**
+ * 200
+ */
+export const zPatchSavedFilterResponse = zSavedFilter;

@@ -1,7 +1,10 @@
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import type { JsonObject, UpgradeInfo } from "@total-report/widget-plugin-api";
-import { mintPluginApiAuth } from "./plugin-api-auth.js";
+import {
+  mintPluginApiAuth,
+  type PluginCalculation,
+} from "./plugin-api-auth.js";
 import type {
   InspectResult,
   ThreadWorkerData,
@@ -302,12 +305,19 @@ export const runWidgetComputeInThread = async (
   typeId: string,
   config: JsonObject,
   timeoutMs: number,
+  calculation: PluginCalculation,
 ): Promise<JsonObject | unknown[]> => {
-  const apiAuth = await mintPluginApiAuth(pluginId, timeoutMs);
+  const apiAuth = await mintPluginApiAuth(pluginId, timeoutMs, calculation);
   const thread = getOrCreateThread(pluginId);
   return callThread<JsonObject | unknown[]>(
     thread,
-    { kind: "compute", typeId, config, ...apiAuth },
+    {
+      kind: "compute",
+      typeId,
+      config,
+      widgetId: calculation.widgetId,
+      ...apiAuth,
+    },
     timeoutMs,
     "Widget calculation",
   );

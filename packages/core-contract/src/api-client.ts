@@ -92,6 +92,11 @@ export const createApiClient = (
     readTest: bind(client, sdk.readTest as SdkFn),
     patchTest: bind(client, sdk.patchTest as SdkFn),
     deleteTest: bind(client, sdk.deleteTest as SdkFn),
+    createSavedFilter: bind(client, sdk.createSavedFilter as SdkFn),
+    findSavedFilters: bind(client, sdk.findSavedFilters as SdkFn),
+    readSavedFilter: bind(client, sdk.readSavedFilter as SdkFn),
+    patchSavedFilter: bind(client, sdk.patchSavedFilter as SdkFn),
+    deleteSavedFilter: bind(client, sdk.deleteSavedFilter as SdkFn),
     createTestStep: bind(client, sdk.createTestStep as SdkFn),
     findTestSteps: bind(client, sdk.findTestSteps as SdkFn),
     readTestStep: bind(client, sdk.readTestStep as SdkFn),
@@ -220,6 +225,11 @@ export type ApiClient = {
   readTest: (options?: CallOptions) => Promise<ApiResult>;
   patchTest: (options?: CallOptions) => Promise<ApiResult>;
   deleteTest: (options?: CallOptions) => Promise<ApiResult>;
+  createSavedFilter: (options?: CallOptions) => Promise<ApiResult>;
+  findSavedFilters: (options?: CallOptions) => Promise<ApiResult>;
+  readSavedFilter: (options?: CallOptions) => Promise<ApiResult>;
+  patchSavedFilter: (options?: CallOptions) => Promise<ApiResult>;
+  deleteSavedFilter: (options?: CallOptions) => Promise<ApiResult>;
   createTestStep: (options?: CallOptions) => Promise<ApiResult>;
   findTestSteps: (options?: CallOptions) => Promise<ApiResult>;
   readTestStep: (options?: CallOptions) => Promise<ApiResult>;

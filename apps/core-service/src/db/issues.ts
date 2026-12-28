@@ -19,6 +19,8 @@ import {
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { NotFoundError } from "../errors/errors.js";
+import { loadSavedFilterCriteria } from "./saved-filters.js";
+import { idsCondition } from "./sql-helpers.js";
 import { db as defaultDB } from "./setup.js";
 
 export const ISSUE_SEVERITIES = [
@@ -248,7 +250,26 @@ export class IssuesDAO {
     items: IssueEntity[];
     pagination: { total: number; limit: number; offset: number };
   }> {
-    const where = issueFilters(params);
+    let where = issueFilters(params);
+    if (params.savedFilterId !== undefined) {
+      const criteria = await loadSavedFilterCriteria(
+        this.db,
+        params.savedFilterId,
+        "issues",
+      );
+      where = and(
+        where,
+        criteria.ids !== undefined
+          ? idsCondition(issues.id, criteria.ids, "text")
+          : undefined,
+        issueFilters({
+          nameContains: criteria["name~cnt"],
+          closed: criteria.closed,
+          severity: criteria.severity,
+          launchId: criteria.launchId,
+        }),
+      );
+    }
     const total = await this.db
       .select({ total: count() })
       .from(issues)
@@ -409,7 +430,7 @@ const statusCount = (status: IssueReportStatus) =>
     Number,
   );
 
-const issueFilters = (params: FindIssues) => {
+const issueFilters = (params: Omit<FindIssues, "limit" | "offset">) => {
   const filters = [];
   if (params.id !== undefined) {
     filters.push(eq(issues.id, params.id));
@@ -484,6 +505,7 @@ type PatchIssue = {
 };
 
 type FindIssues = {
+  savedFilterId?: string;
   limit: number;
   offset: number;
   id?: string;

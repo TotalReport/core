@@ -1,11 +1,19 @@
 import {
   defineUiPlugin,
   type EntityType,
+  type PluginHost,
   type TestFilterBarProps,
   type WidgetEditorProps,
   type WidgetRendererProps,
 } from "@total-report/widget-plugin-api";
-import { useMemo, useState, type ComponentType } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import {
   defaultNamedFilter,
   isRecord,
@@ -130,6 +138,47 @@ function StatusLabel({ status }: { status: { title: string; color: string } }) {
   );
 }
 
+const NavigateContext = createContext<PluginHost["navigate"] | undefined>(
+  undefined,
+);
+
+function TransitionContent({
+  row,
+  children,
+}: {
+  row: TransitionCount;
+  children: ReactNode;
+}) {
+  const navigate = useContext(NavigateContext);
+  const savedFilterId = row.savedFilterId;
+  if (navigate === undefined || savedFilterId === undefined) {
+    return <div className="tr-status-transitions-row">{children}</div>;
+  }
+  const href = `/tests?savedFilterId=${encodeURIComponent(savedFilterId)}`;
+  return (
+    <a
+      className="tr-status-transitions-row tr-status-transitions-link"
+      href={href}
+      title="View tests"
+      onClick={(event) => {
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        event.preventDefault();
+        navigate(href);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
 function TransitionRow({
   row,
   statuses,
@@ -141,14 +190,14 @@ function TransitionRow({
     const from = statusMeta(statuses, row.fromStatusId);
     const to = statusMeta(statuses, row.toStatusId);
     return (
-      <div className="tr-status-transitions-row">
+      <TransitionContent row={row}>
         <div className="tr-status-transitions-row-label">
           <StatusLabel status={from} />
           <span className="tr-status-transitions-arrow">→</span>
           <StatusLabel status={to} />
         </div>
         <span className="tr-status-transitions-row-count">{row.count}</span>
-      </div>
+      </TransitionContent>
     );
   }
 
@@ -158,12 +207,12 @@ function TransitionRow({
       : row.toStatusId;
   const status = statusMeta(statuses, statusId);
   return (
-    <div className="tr-status-transitions-row">
+    <TransitionContent row={row}>
       <div className="tr-status-transitions-row-label">
         <StatusLabel status={status} />
       </div>
       <span className="tr-status-transitions-row-count">{row.count}</span>
-    </div>
+    </TransitionContent>
   );
 }
 
@@ -389,7 +438,14 @@ const createEditor = (TestFilterBar: ComponentType<TestFilterBarProps>) =>
 export default defineUiPlugin({
   onload(ctx) {
     const typeId = "status-transitions";
-    ctx.registerWidgetRenderer(typeId, StatusTransitionsRenderer);
+    const navigate = ctx.host.navigate.bind(ctx.host);
+    ctx.registerWidgetRenderer(typeId, function StatusTransitions(props) {
+      return (
+        <NavigateContext.Provider value={navigate}>
+          <StatusTransitionsRenderer {...props} />
+        </NavigateContext.Provider>
+      );
+    });
     ctx.registerWidgetEditor(
       typeId,
       createEditor(ctx.host.components.TestFilterBar),

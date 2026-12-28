@@ -7,6 +7,7 @@ CREATE TYPE "core"."issue_report_statuses" AS ENUM('reproduced', 'notReproduced'
 CREATE TYPE "core"."issue_severities" AS ENUM('blocker', 'critical', 'normal', 'minor', 'trivial');--> statement-breakpoint
 CREATE TYPE "core"."plugin_sources" AS ENUM('default', 'uploaded');--> statement-breakpoint
 CREATE TYPE "core"."plugin_states" AS ENUM('installing', 'upgrading', 'installed', 'failed', 'uninstalling', 'uninstalled');--> statement-breakpoint
+CREATE TYPE "core"."saved_filter_types" AS ENUM('tests', 'launches', 'issues');--> statement-breakpoint
 CREATE TYPE "core"."test_entity_types" AS ENUM('beforeTest', 'test', 'afterTest');--> statement-breakpoint
 CREATE TYPE "core"."user_types" AS ENUM('user', 'plugin', 'service_account');--> statement-breakpoint
 CREATE TABLE "core"."artifact_types" (
@@ -107,6 +108,7 @@ CREATE TABLE "core"."dashboard_widgets" (
 	"calculated_timestamp" timestamp,
 	"data" jsonb,
 	"calculation_error" text,
+	"calculation_id" uuid,
 	"created_by_user_id" bigint NOT NULL,
 	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
 	"updated_by_user_id" bigint NOT NULL
@@ -179,6 +181,20 @@ CREATE TABLE "core"."plugins" (
 	"created_timestamp" timestamp DEFAULT now() NOT NULL,
 	"created_by_user_id" bigint,
 	"updated_by_user_id" bigint
+);
+--> statement-breakpoint
+CREATE TABLE "core"."saved_filters" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"name" varchar(256) NOT NULL,
+	"type" "core"."saved_filter_types" DEFAULT 'tests' NOT NULL,
+	"filter" jsonb NOT NULL,
+	"widget_id" uuid,
+	"calculation_id" uuid,
+	"is_published" boolean DEFAULT false NOT NULL,
+	"created_timestamp" timestamp DEFAULT now() NOT NULL,
+	"created_by_user_id" bigint NOT NULL,
+	"updated_timestamp" timestamp DEFAULT now() NOT NULL,
+	"updated_by_user_id" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "core"."sessions" (
@@ -348,6 +364,9 @@ ALTER TABLE "core"."plugin_archives" ADD CONSTRAINT "plugin_archives_plugin_id_p
 ALTER TABLE "core"."plugins" ADD CONSTRAINT "plugins_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "core"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."plugins" ADD CONSTRAINT "plugins_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."plugins" ADD CONSTRAINT "plugins_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."saved_filters" ADD CONSTRAINT "saved_filters_widget_id_dashboard_widgets_id_fk" FOREIGN KEY ("widget_id") REFERENCES "core"."dashboard_widgets"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."saved_filters" ADD CONSTRAINT "saved_filters_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "core"."saved_filters" ADD CONSTRAINT "saved_filters_updated_by_user_id_users_id_fk" FOREIGN KEY ("updated_by_user_id") REFERENCES "core"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "core"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_artifact_attributes" ADD CONSTRAINT "test_artifact_attributes_artifact_id_test_artifacts_id_fk" FOREIGN KEY ("artifact_id") REFERENCES "core"."test_artifacts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "core"."test_artifact_attributes" ADD CONSTRAINT "test_artifact_attributes_attribute_id_attributes_id_fk" FOREIGN KEY ("attribute_id") REFERENCES "core"."attributes"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -386,6 +405,8 @@ CREATE INDEX "dashboard_widgets_type_id_idx" ON "core"."dashboard_widgets" USING
 CREATE INDEX "dashboard_widgets_calculation_status_idx" ON "core"."dashboard_widgets" USING btree ("calculation_status","calculation_requested_timestamp");--> statement-breakpoint
 CREATE UNIQUE INDEX "launch_attributes_unique_idx" ON "core"."launch_attributes" USING btree ("launch_id","attribute_id");--> statement-breakpoint
 CREATE INDEX "launch_attributes_attribute_id_idx" ON "core"."launch_attributes" USING btree ("attribute_id");--> statement-breakpoint
+CREATE INDEX "saved_filters_widget_id_idx" ON "core"."saved_filters" USING btree ("widget_id");--> statement-breakpoint
+CREATE INDEX "saved_filters_created_by_user_id_idx" ON "core"."saved_filters" USING btree ("created_by_user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "test_artifact_attributes_unique_idx" ON "core"."test_artifact_attributes" USING btree ("artifact_id","attribute_id");--> statement-breakpoint
 CREATE INDEX "test_artifact_attributes_attribute_id_idx" ON "core"."test_artifact_attributes" USING btree ("attribute_id");--> statement-breakpoint
 CREATE INDEX "test_artifacts_test_id_idx" ON "core"."test_artifacts" USING btree ("test_id");--> statement-breakpoint
@@ -411,12 +432,13 @@ CREATE VIEW "report"."attachment_storages" AS (select "id", "type_id", "max_uplo
 CREATE VIEW "report"."attributes" AS (select "id", "key", "value" from "core"."attributes");--> statement-breakpoint
 CREATE VIEW "report"."code_languages" AS (select "id", "label", "separators", "fallback_separators", "title_separator", "head_separator", "path_separator", "after_file_separator", "file_extensions", "method_rule", "strip_calls", "strip_indexes", "parameter_style", "pytest_markers", "null_literal", "true_literal", "false_literal", "builtin", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."code_languages");--> statement-breakpoint
 CREATE VIEW "report"."dashboard_widget_types" AS (select "id", "plugin_id", "title", "config_schema", "data_schema", "created_timestamp" from "core"."dashboard_widget_types");--> statement-breakpoint
-CREATE VIEW "report"."dashboard_widgets" AS (select "id", "dashboard_id", "type_id", "title", "config", "priority", "layout_w", "layout_h", "disabled", "calculation_status"::text as "calculation_status", "created_timestamp", "calculation_requested_timestamp", "calculation_started_timestamp", "calculated_timestamp", "data", "calculation_error", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."dashboard_widgets");--> statement-breakpoint
+CREATE VIEW "report"."dashboard_widgets" AS (select "id", "dashboard_id", "type_id", "title", "config", "priority", "layout_w", "layout_h", "disabled", "calculation_status"::text as "calculation_status", "created_timestamp", "calculation_requested_timestamp", "calculation_started_timestamp", "calculated_timestamp", "data", "calculation_error", "calculation_id", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."dashboard_widgets");--> statement-breakpoint
 CREATE VIEW "report"."dashboards" AS (select "id", "title", "variables", "created_timestamp", "updated_timestamp", "created_by_user_id", "updated_by_user_id" from "core"."dashboards");--> statement-breakpoint
 CREATE VIEW "report"."issues" AS (select "id", "name", "url", "description", "severity"::text as "severity", "closed_timestamp", "updated_timestamp", "created_timestamp", "created_by_user_id", "updated_by_user_id" from "core"."issues");--> statement-breakpoint
 CREATE VIEW "report"."launch_attributes" AS (select "id", "launch_id", "attribute_id" from "core"."launch_attributes");--> statement-breakpoint
 CREATE VIEW "report"."launches" AS (select "id", "name", "arguments", "started_timestamp", "finished_timestamp", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."launches");--> statement-breakpoint
 CREATE VIEW "report"."plugins" AS (select "id", "name", "version", "api_version", "description", "source"::text as "source", "state"::text as "state", "error", "target_version", "has_ui", "installed_timestamp", "updated_timestamp", "job_requested_timestamp", "user_id", "created_timestamp", "created_by_user_id", "updated_by_user_id" from "core"."plugins");--> statement-breakpoint
+CREATE VIEW "report"."saved_filters" AS (select "id", "name", "type"::text as "type", "filter", "widget_id", "calculation_id", "is_published", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."saved_filters");--> statement-breakpoint
 CREATE VIEW "report"."test_artifact_attributes" AS (select "id", "artifact_id", "attribute_id" from "core"."test_artifact_attributes");--> statement-breakpoint
 CREATE VIEW "report"."test_artifacts" AS (select "id", "test_id", "type_id", "name", "payload", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."test_artifacts");--> statement-breakpoint
 CREATE VIEW "report"."test_attachments" AS (select "id", "test_id", "name", "content_type", "size_bytes", "storage_id", "created_timestamp", "created_by_user_id", "updated_timestamp", "updated_by_user_id" from "core"."test_attachments");--> statement-breakpoint

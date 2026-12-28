@@ -21,6 +21,7 @@ export type IssuesListFilters = {
   closed?: 'true' | 'false';
   severity?: IssueSeverity;
   launchId?: string;
+  savedFilterId?: string;
 };
 
 const items = listFilterItems<IssuesListFilters>({ group: 'Issue' });
@@ -44,6 +45,7 @@ const ISSUE_FILTERS: ListFilterItem<IssuesListFilters>[] = [
       label: issueSeverityLabel(severity),
     })),
   }),
+  items.savedFilter({ field: 'savedFilterId', type: 'issues' }),
 ];
 
 export function IssuesList({
@@ -67,6 +69,7 @@ export function IssuesList({
         filters.closed === undefined ? undefined : filters.closed === 'true',
       severity: filters.severity,
       launchId: filters.launchId,
+      savedFilterId: filters.savedFilterId || undefined,
     },
     pagination: {
       offset: (pagination.page - 1) * pagination.pageSize,

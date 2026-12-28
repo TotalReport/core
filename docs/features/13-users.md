@@ -7,7 +7,7 @@ A user is a durable identity. Rows are kept after a plugin is uninstalled so rec
 | `type` | Who | Sign-in | API |
 | --- | --- | --- | --- |
 | `user` | Person | Email and password, or Google | Full access for an active user with a verified email |
-| `plugin` | One installed widget plugin | None | `GET` only, as that plugin |
+| `plugin` | One installed widget plugin | None | `GET`, and creating and deleting its own saved filters |
 | `serviceAccount` | CI or another automation tool | None | Reserved; token issue comes later |
 
 `email` is required for `user` and empty for `plugin` and `serviceAccount`. A plugin user stores `pluginId` (the plugin slug). That slug is not a foreign key to `plugins`, because uninstalling an uploaded plugin deletes the plugin row and the user must remain.

@@ -137,6 +137,13 @@ import {
   readPluginUninstallImpactRoute,
   uninstallPluginRoute,
 } from "./routes/plugins.js";
+import {
+  createSavedFilterRoute,
+  deleteSavedFilterRoute,
+  findSavedFiltersRoute,
+  patchSavedFilterRoute,
+  readSavedFilterRoute,
+} from "./routes/saved-filters.js";
 import { wrapRoute } from "./utils/route-handler.js";
 
 const { urlencoded, json } = bodyParser;
@@ -145,12 +152,32 @@ const app = express();
 
 app.use(cors());
 app.use(urlencoded({ extended: false }));
-app.use(json());
+const defaultJson = json();
+const savedFilterJson = json({ limit: "10mb" });
+const isSavedFilterWrite = (req: express.Request): boolean =>
+  (req.method === "POST" || req.method === "PATCH") &&
+  /^\/v1\/saved-filters(\/[^/]+)?\/?$/.test(req.path);
+
+// Saved filters may contain many test ids. Parse those bodies after authentication.
+app.use((req, res, next) => {
+  if (isSavedFilterWrite(req)) {
+    next();
+    return;
+  }
+  defaultJson(req, res, next);
+});
 
 app.get("/openapi", openapiSchema);
 
 // Authenticate requests for protected endpoints (whitelist openapi, healthcheck, auth, and plugin UI static assets)
 app.use(authMiddleware);
+app.use((req, res, next) => {
+  if (isSavedFilterWrite(req)) {
+    savedFilterJson(req, res, next);
+    return;
+  }
+  next();
+});
 
 const attachmentUpload = multer({ storage: multer.memoryStorage() });
 const pluginUpload = multer({
@@ -212,6 +239,12 @@ app.get(
 app.get("/v1/tests/:id", wrapRoute(readTestRoute));
 app.patch("/v1/tests/:id", wrapRoute(patchTestRoute));
 app.delete("/v1/tests/:id", wrapRoute(deleteTestRoute));
+
+app.get("/v1/saved-filters", wrapRoute(findSavedFiltersRoute));
+app.post("/v1/saved-filters", wrapRoute(createSavedFilterRoute));
+app.get("/v1/saved-filters/:id", wrapRoute(readSavedFilterRoute));
+app.patch("/v1/saved-filters/:id", wrapRoute(patchSavedFilterRoute));
+app.delete("/v1/saved-filters/:id", wrapRoute(deleteSavedFilterRoute));
 
 app.post("/v1/test-steps", wrapRoute(createTestStepRoute));
 app.get("/v1/test-steps", wrapRoute(findTestStepsRoute));

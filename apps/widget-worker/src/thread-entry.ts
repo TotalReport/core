@@ -54,6 +54,7 @@ export type WorkerRequest =
       id: number;
       kind: "compute";
       typeId: string;
+      widgetId: string;
       config: JsonObject;
       apiAccessToken: string;
       coreServiceBaseUrl: string;
@@ -247,6 +248,7 @@ const handleRequest = async (req: WorkerRequest): Promise<unknown> => {
   }
   const output = await def.compute({
     ...baseCtx,
+    widgetId: req.widgetId,
     config: req.config,
   });
   if (output === null || typeof output !== "object") {

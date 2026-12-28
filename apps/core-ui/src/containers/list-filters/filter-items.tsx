@@ -1,3 +1,4 @@
+import type { SavedFilterType } from '@total-report/core-contract/client';
 import type { AttributeEntity } from '@/hooks/api/attributes/use-attribute-suggestions.js';
 import {
   AttributeTokensEditor,
@@ -10,6 +11,10 @@ import {
 } from './filter-editors.jsx';
 import { LaunchPicker, LaunchSummary } from './launch-filter-control.jsx';
 import type { ChipFilterItem, InlineFilterItem } from './list-filter-types.js';
+import {
+  SavedFilterPicker,
+  SavedFilterSummary,
+} from './saved-filter-control.jsx';
 import { SearchFilterInput } from './search-filter-input.jsx';
 
 /** Keys of `TFilters` whose values are assignable to `TValue`. */
@@ -195,6 +200,32 @@ export function listFilterItems<TFilters>({ group }: { group?: string } = {}) {
       editor: (filters, apply, close) => (
         <LaunchPicker
           launchId={filters[field] as string | undefined}
+          onSelect={value => {
+            apply(set(filters, field, value));
+            close();
+          }}
+        />
+      ),
+    }),
+
+    /** A saved filter of the given list type. */
+    savedFilter: ({
+      field,
+      type,
+      label = 'Saved filter',
+      group: savedFilterGroup,
+    }: Partial<ChipConfig> & {
+      field: FieldOf<TFilters, string>;
+      type: SavedFilterType;
+    }): ChipFilterItem<TFilters> => ({
+      ...chip(field, { label, group: savedFilterGroup }),
+      summary: filters => (
+        <SavedFilterSummary id={filters[field] as string} type={type} />
+      ),
+      editor: (filters, apply, close) => (
+        <SavedFilterPicker
+          id={filters[field] as string | undefined}
+          type={type}
           onSelect={value => {
             apply(set(filters, field, value));
             close();

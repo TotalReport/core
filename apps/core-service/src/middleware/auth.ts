@@ -46,11 +46,13 @@ export const authMiddleware = async (
 
   const userId = payload.sub as number;
   const user = await usersDao.findById(userId);
-  if (!user || !canCallApi(user, req.method)) {
+  if (!user || !canCallApi(user, req.method, path)) {
     res.status(403).send({ message: "Forbidden" });
     return;
   }
 
   (req as any).user = payload;
+  // The user type comes from the database, never from token claims.
+  (req as any).userType = user.type;
   next();
 };
