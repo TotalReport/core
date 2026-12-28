@@ -1,6 +1,6 @@
 # Feature: Test case identity
 
-To understand how test statuses change over time (for example, between releases), the same test case has to be recognized across launches.
+To understand how test statuses change over time (for example, between releases), the same test case has to be recognized across launches. See [Launches](../developers/launches.md).
 
 `testCaseId` is the usual name for that id. Common practice keeps parameter values out of it. The parts stay separate:
 

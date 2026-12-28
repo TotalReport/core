@@ -27,7 +27,7 @@ Open the UI, and the API on the port in `CORE_SERVICE_PORT`.
 
 1. Run the CI job so it produces a JUnit report.
 2. Publish that report to the API.
-3. Open **Launches** and confirm the launch is there.
+3. Open **Launches** and confirm the launch is there. See [Launches](./users/launches.md).
 
 ## History
 

@@ -34,7 +34,7 @@ Never implement API shapes only in `core-service` or tests — edit the OpenAPI 
 - **Status / status group** — predefined outcome taxonomy (seeded).
 - **User** — email/password auth; must be active **and** email-verified to call protected APIs.
 
-Business context: `docs/motivation.md`. Domain reference: `docs/features/`.
+Business context: `docs/motivation.md`. Launch requirements: `docs/developers/launches.md`. Other domain reference: `docs/features/`.
 
 ## Commands
 

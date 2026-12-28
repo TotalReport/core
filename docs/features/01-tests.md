@@ -21,7 +21,7 @@ The test entities have the next characteristics:
 5. Test case id — the usual name for the same test across launches
 6. Parameters hash
 7. External parameters hash
-8. Launch ID
+8. Launch ID — see [Launches](../developers/launches.md)
 9. Parameters
 10. External parameters
 11. Attributes — custom `key=value` labels (key optional; see [`05-attributes.md`](./05-attributes.md))
