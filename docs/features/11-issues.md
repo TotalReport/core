@@ -31,7 +31,7 @@ One row per test and issue:
 - `notReproduced`
 - `unknown` — the runner attached the issue and the reproduction verdict is missing
 
-`unknown` is not the test substatus To investigate. On the test page, **Decide** reveals `reproduced`, `notReproduced`, and `unknown`. A later runner post overwrites that status.
+`unknown` is not the test [substatus](../developers/statuses.md) To investigate. On the test page, **Decide** reveals `reproduced`, `notReproduced`, and `unknown`. A later runner post overwrites that status.
 
 A reproduction counts as closed-but-reproduced only when `closedTimestamp` is set and the test `startedTimestamp` is at or after that time. `unknown` and `notReproduced` do not count. On a test, that comparison highlights the report so a later close does not mark earlier tests. The issues catalog does not show verdict counts or that highlight. A stored verdict does not change when the ticket is later closed.
 

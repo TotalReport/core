@@ -63,7 +63,7 @@ The same test case can run many times, with different parameters and external pa
 
 Each record carries three identity values:
 
-- **Test case ID** recognizes the same before test, test, or after test across launches. Parameter values stay outside this ID. If the publisher sends a test case ID, Total Report stores that value. If the publisher omits it, Total Report derives the test case ID from the record name. Send the same test case ID after a rename so the old and new names stay one test case.
+- **Test case ID** recognizes the same before test, test, or after test across launches. Parameter values stay outside this ID. If the publisher sends a test case ID, Total Report stores that value. If the publisher omits it, Total Report derives the test case ID from the record name. Send the same test case ID after a rename so the old and new names stay one test case. The code ref is a separate value that shows where the test is in the source code. Thus, a move in the source code does not have to change the test case ID.
 - **Parameters hash** identifies the test's own parameters, such as `coupon=SAVE10` on a parameterized checkout test. If the publisher sends a parameters hash, Total Report stores that value. If the publisher omits it, Total Report derives the hash from those parameters. Two executions with the same parameters get the same parameters hash.
 - **External parameters hash** identifies the record's external parameters, described below. If the publisher sends an external parameters hash, Total Report stores that value. If the publisher omits it, Total Report derives the hash from those external parameters.
 

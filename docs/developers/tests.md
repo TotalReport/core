@@ -16,7 +16,7 @@ A failed `beforeTest` can explain why one or more tests did not start. Some test
 
 A failed `afterTest` can leave shared data. This data can cause subsequent test entities in the same launch to fail.
 
-Steps record the sequence of actions in one test entity. For the business value and use, refer to [Tests for users](../users/tests.md). For the launch boundary, refer to [Launches](./launches.md).
+Steps record the sequence of actions in one test entity. For the business value and use, refer to [Tests for users](../users/tests.md). For the launch boundary, refer to [Launches](./launches.md). For status groups and substatuses, refer to [Statuses](./statuses.md).
 
 ## Requirements
 
@@ -78,6 +78,8 @@ All subsequent changes must obey these requirements.
 The server stores duplicate attributes on one test entity only one time. One key can have more than one value.
 
 `parameters`, `externalParameters`, `testCaseId`, `parametersHash`, and `externalParametersHash` get their values at creation.
+
+We recommend that clients keep parameter values out of `testCaseId`. Thus, a change of parameters does not look like a new test case. `codeRef` is the source location and is separate from `testCaseId`. If a test moves in the source code, the client can keep the same `testCaseId`.
 
 ### Test step
 
@@ -168,7 +170,7 @@ The server sorts the test steps of one test entity by `startedTimestamp` and the
 
 - HTTP routes: `apps/core-service/src/routes/tests.ts` and `apps/core-service/src/routes/test-steps.ts`.
 - Database access: `TestsDAO` in `apps/core-service/src/db/tests.ts`, `TestAttributesDAO` in `apps/core-service/src/db/test-attributes.ts`, and `TestStepsDAO` in `apps/core-service/src/db/test-steps.ts`.
-- Default identity hashes: `createTestRoute` uses `MD5` from `object-hash` if the client does not send `testCaseId`, `parametersHash`, or `externalParametersHash`.
+- Default identity hashes: `createTestRoute` uses `MD5` from `object-hash` if the client does not send `testCaseId`, `parametersHash`, or `externalParametersHash`. The inputs are `name`, `parameters`, and `externalParameters`. If the client does not send an array of parameters, the input is `null`. An empty array gives a different hash. The sequence of parameters in the array also changes the hash.
 - Creation and update metadata: `creationAudit` and `updateAudit` in `apps/core-service/src/db/audit.ts`.
 - UI: `apps/core-ui/src/containers/tests-list/` and `apps/core-ui/src/containers/test-details/`. The shared test filters are in `apps/core-ui/src/containers/list-filters/test-entity-filters.tsx`.
 - Integration tests: `test/tests/tests/` and `test/tests/test-steps/`.
@@ -185,5 +187,6 @@ These items are planned work. They are not available now. Before you change test
   - `precondition`, `test`, and `postcondition`
 
   We recommend names that apply to preparation and cleanup, and also to checks before or after tests. New names change the API, the database enum, the `report.test_entities` view, saved filters, widget plugins, the UI, and the documentation. Make a migration plan for current clients and stored data. Until then, if possible, do not add new identifiers or UI labels that use `beforeTest` or `afterTest`.
+
 - **Add a uniqueness mode for `testCaseId` only.** This mode shows one row for each combination of type and `testCaseId`. It ignores `parametersHash` and `externalParametersHash`. Thus, the uniqueness modes agree with the four ways to track a test. Add the mode to the API, status counts, the behaviors and packages trees, saved filters, widgets, and the UI.
 - **Remove the creation and update metadata from the tests list.** Do not show when and by whom each test entity was created and updated in `apps/core-ui/src/containers/tests-list/tests-list.tsx`. Keep this metadata on the details page.
