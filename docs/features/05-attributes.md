@@ -1,6 +1,6 @@
 # Feature: Attributes
 
-Launches, tests, and artifacts can each carry **attributes**: custom `key=value` labels used to search and group those entities (environment, browser, suite, owner, and so on). See [Launches](../developers/launches.md).
+Launches, tests, and artifacts can each carry **attributes**: custom `key=value` labels used to search and group those entities (environment, browser, suite, owner, and so on). See [Launches](../developers/launches.md) and [Tests](../developers/tests.md).
 
 Each entity type has its **own** attribute set. They are not shared. A launch `attr` filter only matches launch attributes, a test filter only matches test attributes, and an artifact filter only matches artifact attributes (see [`08-artifacts.md`](./08-artifacts.md)). A label on a parent test does not make that test's artifacts match an artifact search, and the reverse is also true.
 

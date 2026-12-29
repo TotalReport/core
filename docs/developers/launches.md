@@ -6,7 +6,7 @@ audience: developers
 
 # Launches
 
-A launch groups the test entities started by a single command. Every run of a set of tests is expected to be a separate launch, including reruns of the same tests. Separate launches may run in the same environment. Tests within one launch may affect one another through shared state or resources, while tests in different launches are expected to be independent. This boundary helps engineers investigate the root cause of failures. Launches also let users select a subset of test runs before examining individual tests. See [Launches for users](../users/launches.md) for the business value and usage.
+A launch groups the test entities started by a single command. Every run of a set of tests is expected to be a separate launch, including reruns of the same tests. Separate launches may run in the same environment. Tests within one launch may affect one another through shared state or resources, while tests in different launches are expected to be independent. This boundary helps engineers investigate the root cause of failures. Launches also let users select a subset of test runs before examining individual tests. See [Launches for users](../users/launches.md) for the business value and usage, and [Tests](./tests.md) for test entities.
 
 ## Requirements
 

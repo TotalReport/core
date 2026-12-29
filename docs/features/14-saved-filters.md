@@ -1,6 +1,6 @@
 # Feature: Saved filters
 
-A saved filter is a named set of criteria for tests, launches, or issues, referenced by its id. Its `type` is `tests`, `launches`, or `issues`, and defaults to `tests`. See [Launches](../developers/launches.md). The type cannot be changed after creation. Links such as `/tests?savedFilterId=…`, `/launches?savedFilterId=…`, and `/issues?savedFilterId=…` stay short even when the filter contains thousands of ids. All users with access to the report can read saved filters.
+A saved filter is a named set of criteria for tests, launches, or issues, referenced by its id. Its `type` is `tests`, `launches`, or `issues`, and defaults to `tests`. See [Launches](../developers/launches.md) and [Tests](../developers/tests.md). The type cannot be changed after creation. Links such as `/tests?savedFilterId=…`, `/launches?savedFilterId=…`, and `/issues?savedFilterId=…` stay short even when the filter contains thousands of ids. All users with access to the report can read saved filters.
 
 ## Criteria
 

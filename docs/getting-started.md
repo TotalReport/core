@@ -31,7 +31,7 @@ Open the UI, and the API on the port in `CORE_SERVICE_PORT`.
 
 ## History
 
-1. Open a launch, then a test.
+1. Open a launch, then a test. See [Tests](./users/tests.md).
 2. Read the test case id on the test.
 3. Open **History** for that test case.
 

@@ -67,7 +67,7 @@ The packages tree does not branch on parameter values. Detail view appends the t
 | `cpp`        | `AddsItem("A1", nullptr)`                                         |
 | `dotnet`     | `AddsItem(sku: "A1", qty: 2)`                                     |
 
-External parameters stay in their own list. They are launch or environment data, not the test call. Large reporting tools often keep that data on the launch, or mix it into the same parameter list. It stays on the test here because `externalParametersHash` is part of identity.
+External parameters stay in their own list. They are a second set of parameters that users can use as they wish, intended for global parameters of a test run that several tests can share. Large reporting tools often keep that data on the launch, or mix it into the same parameter list. It stays on the test here because `externalParametersHash` is part of identity.
 
 ## vs other fields
 

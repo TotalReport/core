@@ -20,9 +20,9 @@ Canonical name, then words to map onto it. "Shipped" means the name is already i
 | --- | --- | --- |
 | history id, node id (as identity), unique id, case key, stable test id | **testCaseId** | ReportPortal test case id. Allure `historyId` is the same idea; do not use `historyId` here. Shipped. Parameter values stay out of it. |
 | args hash, param hash | **parametersHash** | Shipped. |
-| env hash, context hash, matrix hash | **externalParametersHash** | Shipped. Environment and launch inputs, not the test call. |
+| env hash, context hash, matrix hash | **externalParametersHash** | Shipped. Hash of the test's external parameters. |
 | argument, arg, input | **parameter** | Each has **name**, **type**, **value**. JUnit 6 `@ParameterizedTest` / `@ParameterizedClass`, pytest params. |
-| context param, env param on the test | **external parameter** | |
+| context param, env param on the test | **external parameter** | Second set of parameters on a test, free to use. Intended for global parameters of a test run shared by several tests. Sent with each test; never derived from the launch. |
 | node id, qualified name, full name, method signature (as where the code lives) | **codeRef** plus **language** | Allure package / class / method. Shipped. Not the test case id. Leaf in the packages tree is the test method. |
 | feature path, epic, feature, story, component, area, breadcrumb of the product | **behavior** | Allure Behaviors. Shipped. Slash-separated path. |
 | package tree, class tree | **packages** | Allure Packages. The page and the tree, not a new entity. |

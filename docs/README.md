@@ -7,14 +7,15 @@
 ## Users
 
 - [`users/launches.md`](./users/launches.md) — investigate failures and find tests by launch
+- [`users/tests.md`](./users/tests.md) — analyze before tests, tests, and after tests and track them over time
 
 ## Developers
 
 - [`developers/launches.md`](./developers/launches.md) — requirements, data model, API, and storage for launches
+- [`developers/tests.md`](./developers/tests.md) — requirements, data model, API, and storage for tests and test steps
 
 ## Features
 
-- [`features/01-tests.md`](./features/01-tests.md)
 - [`features/02-historical-correlations.md`](./features/02-historical-correlations.md)
 - [`features/03-statuses.md`](./features/03-statuses.md)
 - [`features/05-attributes.md`](./features/05-attributes.md)

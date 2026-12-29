@@ -18,7 +18,7 @@ Total Report is self-hosted test reporting. One installation is one project's re
 
 **Need:** A test must stay the same test when it is renamed, moved in source, or called with different arguments, so its history is preserved.
 
-**Solution:** Identity comes from the test case id (`testCaseId`), separate from the test name, parameters, or source location (`codeRef`). A test can also be correlated together with its own parameters or with external parameters from the launch or environment, so each argument set and each environment keeps a distinct history when needed.
+**Solution:** Identity comes from the test case id (`testCaseId`), separate from the test name, parameters, or source location (`codeRef`). A test can also be correlated together with its own parameters and, optionally, its external parameters. External parameters are a second set of parameters on the test, intended for global parameters of a test run that several tests can share, so each parameter set keeps a distinct history and differences in external parameters can be distinguished or ignored as needed.
 
 ## Seeing what changed between launches
 
