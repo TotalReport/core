@@ -6,7 +6,11 @@ audience: developers
 
 # UUIDv7
 
-Clients generate the IDs of several records. The API stores each of these IDs as a UUID. UUIDv7 values increase with time. PostgreSQL then adds new rows near the end of its indexes. This improves index locality and write performance.
+Clients generate the IDs of several records. The API stores each of these IDs as a UUID.
+
+The client generates each ID before it sends the create request. The client then has the ID for later requests. If Total Report is unavailable, the client can keep the requests in a local file or log. Tests can continue while the report server is down. When the connection operates again, the client sends the same requests.
+
+UUIDv7 values increase with time. The usual random UUID is UUIDv4. PostgreSQL stores primary keys in a B-tree index. UUIDv4 keys land across the whole index. UUIDv7 keys land near the end of the index. This improves index locality and write performance.
 
 Artifact IDs, attachment IDs, and error IDs must be UUIDv7. We recommend UUIDv7 for launch IDs, test IDs, test step IDs, dashboard IDs, widget IDs, and saved filter IDs. For these IDs, the server accepts any UUID.
 
