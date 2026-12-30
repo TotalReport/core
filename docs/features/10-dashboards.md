@@ -92,7 +92,7 @@ Counts unique tests matching a **test filter** (not launch-scoped), queried over
 
 - Config:
   - `entityTypes` — optional `setup` \| `test` \| `teardown`
-  - `attributes` — AND-ed filters: bare `"release"` (tag) or `{ "key"?, "value" }` (same as test list)
+  - `attributes` — AND-ed filters: bare `"release"` (tag) or `{ "key"?, "value" }` (same as test list). See [Attributes](../developers/attributes.md).
   - `uniqueness` — `params` (default) or `overall`
 - Data: `{ attributes, uniqueness, entityTypes, counts }` — filter fields are the **resolved** snapshot from calc time; `counts` is `{ entityType, statusGroupId, statusId, count }[]`
 - UI drill-down links prefer the resolved filters in `data` (so links match the numbers).

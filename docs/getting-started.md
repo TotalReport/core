@@ -27,7 +27,7 @@ Open the UI, and the API on the port in `CORE_SERVICE_PORT`.
 
 1. Run the CI job so it produces a JUnit report.
 2. Publish that report to the API.
-3. Open **Launches** and confirm the launch is there. See [Launches](./users/launches.md).
+3. Open **Launches** and confirm the launch is there. See [Launches](./users/launches.md) and [Attributes](./users/attributes.md).
 
 ## History
 
@@ -37,11 +37,11 @@ Open the UI, and the API on the port in `CORE_SERVICE_PORT`.
 
 ## Configuration
 
-| Variable | Purpose |
-|----------|---------|
-| `CORE_SERVICE_PORT` | API port |
-| `AUTH_SECRET` | Signing secret. Change it for a real deployment. |
-| `DB_URL` | PostgreSQL connection |
+| Variable            | Purpose                                          |
+| ------------------- | ------------------------------------------------ |
+| `CORE_SERVICE_PORT` | API port                                         |
+| `AUTH_SECRET`       | Signing secret. Change it for a real deployment. |
+| `DB_URL`            | PostgreSQL connection                            |
 
 ## Troubleshooting
 

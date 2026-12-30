@@ -9,16 +9,17 @@
 - [`users/launches.md`](./users/launches.md) — investigate failures and find tests by launch
 - [`users/tests.md`](./users/tests.md) — analyze setup, tests, and teardown and track them over time
 - [`users/statuses.md`](./users/statuses.md) — use status groups and substatuses to find warnings and classify failures
+- [`users/attributes.md`](./users/attributes.md) — filter launches, tests, and artifacts by labels
 
 ## Developers
 
 - [`developers/launches.md`](./developers/launches.md) — requirements, data model, API, and storage for launches
 - [`developers/tests.md`](./developers/tests.md) — requirements, data model, API, and storage for tests and test steps
 - [`developers/statuses.md`](./developers/statuses.md) — requirements, data model, API, and storage for status groups and substatuses
+- [`developers/attributes.md`](./developers/attributes.md) — requirements, data model, API, and storage for attributes
 
 ## Features
 
-- [`features/05-attributes.md`](./features/05-attributes.md)
 - [`features/06-behaviors.md`](./features/06-behaviors.md)
 - [`features/07-code-ref.md`](./features/07-code-ref.md)
 - [`features/08-artifacts.md`](./features/08-artifacts.md)

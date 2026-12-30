@@ -1,6 +1,6 @@
 # Feature: Saved filters
 
-A saved filter is a named set of criteria for tests, launches, or issues, referenced by its id. Its `type` is `tests`, `launches`, or `issues`, and defaults to `tests`. See [Launches](../developers/launches.md) and [Tests](../developers/tests.md). The type cannot be changed after creation. Links such as `/tests?savedFilterId=…`, `/launches?savedFilterId=…`, and `/issues?savedFilterId=…` stay short even when the filter contains thousands of ids. All users with access to the report can read saved filters.
+A saved filter is a named set of criteria for tests, launches, or issues, referenced by its id. Its `type` is `tests`, `launches`, or `issues`, and defaults to `tests`. See [Launches](../developers/launches.md), [Tests](../developers/tests.md), and [Attributes](../developers/attributes.md). The type cannot be changed after creation. Links such as `/tests?savedFilterId=…`, `/launches?savedFilterId=…`, and `/issues?savedFilterId=…` stay short even when the filter contains thousands of ids. All users with access to the report can read saved filters.
 
 ## Criteria
 
@@ -11,13 +11,13 @@ Criteria are evaluated against current data on every read. All specified criteri
 
 ### Tests
 
-- `attributes`, `launchAttributes` — test and launch attributes; all listed attributes must match.
+- `attributes`, `launchAttributes` — test and launch attributes; all listed attributes must match. See [Attributes](../developers/attributes.md).
 - `entityTypes`, `launchId`, `issueId`, `statusIds`, `testCaseId`, `parametersHash`, `externalParametersHash`.
 - `uniqueness` — `none`, `params`, or `overall`.
 
 ### Launches
 
-- `attributes` — launch attributes; all listed attributes must match.
+- `attributes` — launch attributes; all listed attributes must match. See [Attributes](../developers/attributes.md).
 
 ### Issues
 

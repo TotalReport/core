@@ -13,10 +13,10 @@ Example: `Checkout/Cart`.
 
 ## vs other fields
 
-| Field | Role |
-|-------|------|
-| `name` | Leaf label / display name |
-| `behavior` | Product taxonomy for the Behaviors page |
+| Field                           | Role                                                                |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `name`                          | Leaf label / display name                                           |
+| `behavior`                      | Product taxonomy for the Behaviors page                             |
 | `testCaseId` / parameter hashes | Same logical test across launches — **not** derived from `behavior` |
 
 Code location uses `language` and `codeRef` (see [`07-code-ref.md`](./07-code-ref.md)), not this field.
@@ -25,7 +25,7 @@ Code location uses `language` and `codeRef` (see [`07-code-ref.md`](./07-code-re
 
 `GET /v1/tests/behaviors` returns **one level** of children for a filtered test set:
 
-- Same filters as `GET /v1/tests` (attributes, `launchId`, statuses, …) except `distinct` — **no** pagination.
+- Same filters as `GET /v1/tests` ([attributes](../developers/attributes.md), `launchId`, statuses, …) except `distinct` — **no** pagination.
 - **Always unique**: `uniqueness` is required conceptually (`params` | `overall`, default **`params`**). There is no “show all duplicates” mode.
   - `params` — one row per `(testCaseId, parametersHash)` (+ entity type); latest finished wins.
   - `overall` — also includes `externalParametersHash` in the key.

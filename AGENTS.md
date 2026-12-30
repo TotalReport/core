@@ -28,13 +28,13 @@ Never implement API shapes only in `core-service` or tests — edit the OpenAPI 
 
 ## Domain model (short)
 
-- **Launch** — a test run session; contains test entities.
+- **Launch** — a test run session; contains test entities. Launches, tests, and artifacts can carry attributes.
 - **Test entity** — `setup` | `test` | `teardown`; has name, timestamps, status, test case id, and parameter hashes. `behavior` is the behaviors path (product area). `codeRef` is where the test lives in source.
 - **Test step** — sub-steps within a test entity.
 - **Status / status group** — predefined outcome taxonomy (seeded).
 - **User** — email/password auth; must be active **and** email-verified to call protected APIs.
 
-Business context: `docs/motivation.md`. Launch requirements: `docs/developers/launches.md`. Test requirements: `docs/developers/tests.md`. Status requirements: `docs/developers/statuses.md`. Other domain reference: `docs/features/`.
+Business context: `docs/motivation.md`. Launch requirements: `docs/developers/launches.md`. Test requirements: `docs/developers/tests.md`. Status requirements: `docs/developers/statuses.md`. Attribute requirements: `docs/developers/attributes.md`. Other domain reference: `docs/features/`.
 
 ## Commands
 

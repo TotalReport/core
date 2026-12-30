@@ -26,25 +26,25 @@ A tree prefix is head-only. `com.example.checkout.CartTest` is the class branch,
 
 ## Notations
 
-| Language     | Original path                                      | Head                               | Method               |
-| ------------ | -------------------------------------------------- | ---------------------------------- | -------------------- |
-| `java`       | `com.example.checkout.CartTest#addsItem`           | `com.example.checkout.CartTest`    | `addsItem`           |
-| `python`     | `tests/test_checkout.py::TestCart::test_adds_item` | `tests/test_checkout.py::TestCart` | `test_adds_item`     |
-| `javascript` | `src/checkout/cart.test.ts > Cart > adds item`     | `src/checkout/cart.test.ts > Cart` | `adds item`          |
-| `go`         | `github.com/org/repo/checkout.TestCart/adds_item`  | `github.com/org/repo/checkout`     | `TestCart/adds_item` |
-| `rust`       | `checkout::cart::tests::adds_item`                 | `checkout::cart::tests`            | `adds_item`          |
-| `c`          | `tests/test_cart.c:test_adds_item`                 | `tests/test_cart.c`                | `test_adds_item`     |
-| `cpp`        | `checkout::CartTest::AddsItem`                     | `checkout::CartTest`               | `AddsItem`           |
-| `dotnet`     | `Checkout.Tests.CartTests+Nested.AddsItem`         | `Checkout.Tests.CartTests.Nested`  | `AddsItem`           |
-| `kotlin`     | `com.example.checkout.CartTest.addsItem`           | `com.example.checkout.CartTest`    | `addsItem`           |
-| `php`        | `Tests\Checkout\CartTest::addsItem`                | `Tests\Checkout\CartTest`          | `addsItem`           |
-| `ruby`       | `spec/cart_spec.rb > Cart > adds an item`          | `spec/cart_spec.rb > Cart`         | `adds an item`       |
-| `swift`      | `CheckoutTests.CartTest/addsItem`                  | `CheckoutTests.CartTest`           | `addsItem`           |
-| `scala`      | `com.example.checkout.CartSpec.adds item`          | `com.example.checkout.CartSpec`    | `adds item`          |
-| `dart`       | `package:checkout/cart_test.dart > Cart > adds item` | `package:checkout/cart_test.dart > Cart` | `adds item`    |
-| `elixir`     | `Checkout.CartTest > adds item`                    | `Checkout.CartTest`                | `adds item`          |
+| Language     | Original path                                        | Head                                     | Method               |
+| ------------ | ---------------------------------------------------- | ---------------------------------------- | -------------------- |
+| `java`       | `com.example.checkout.CartTest#addsItem`             | `com.example.checkout.CartTest`          | `addsItem`           |
+| `python`     | `tests/test_checkout.py::TestCart::test_adds_item`   | `tests/test_checkout.py::TestCart`       | `test_adds_item`     |
+| `javascript` | `src/checkout/cart.test.ts > Cart > adds item`       | `src/checkout/cart.test.ts > Cart`       | `adds item`          |
+| `go`         | `github.com/org/repo/checkout.TestCart/adds_item`    | `github.com/org/repo/checkout`           | `TestCart/adds_item` |
+| `rust`       | `checkout::cart::tests::adds_item`                   | `checkout::cart::tests`                  | `adds_item`          |
+| `c`          | `tests/test_cart.c:test_adds_item`                   | `tests/test_cart.c`                      | `test_adds_item`     |
+| `cpp`        | `checkout::CartTest::AddsItem`                       | `checkout::CartTest`                     | `AddsItem`           |
+| `dotnet`     | `Checkout.Tests.CartTests+Nested.AddsItem`           | `Checkout.Tests.CartTests.Nested`        | `AddsItem`           |
+| `kotlin`     | `com.example.checkout.CartTest.addsItem`             | `com.example.checkout.CartTest`          | `addsItem`           |
+| `php`        | `Tests\Checkout\CartTest::addsItem`                  | `Tests\Checkout\CartTest`                | `addsItem`           |
+| `ruby`       | `spec/cart_spec.rb > Cart > adds an item`            | `spec/cart_spec.rb > Cart`               | `adds an item`       |
+| `swift`      | `CheckoutTests.CartTest/addsItem`                    | `CheckoutTests.CartTest`                 | `addsItem`           |
+| `scala`      | `com.example.checkout.CartSpec.adds item`            | `com.example.checkout.CartSpec`          | `adds item`          |
+| `dart`       | `package:checkout/cart_test.dart > Cart > adds item` | `package:checkout/cart_test.dart > Cart` | `adds item`          |
+| `elixir`     | `Checkout.CartTest > adds item`                      | `Checkout.CartTest`                      | `adds item`          |
 
-`javascript` covers JavaScript and TypeScript. A `/` inside a test title stays in the method (`adds/removes item`). `cpp` is C++. `dotnet` is C# and other .NET languages that use `Namespace.Type.Method`. `kotlin` uses the same separators as Java. `php` keeps `\` in a namespace head and `::` after a `.php` file. `ruby` and `dart` keep prose test names after ` > `; Ruby also accepts `spec/cart_spec.rb:adds an item`. `swift` is an XCTest identifier (`Module.Class/method`). `scala` uses `.` until a `/` or `::` appears, so a file stays `CartSpec.scala`. `elixir` uses `.` for the module and ` > ` before the test name.
+`javascript` covers JavaScript and TypeScript. A `/` inside a test title stays in the method (`adds/removes item`). `cpp` is C++. `dotnet` is C# and other .NET languages that use `Namespace.Type.Method`. `kotlin` uses the same separators as Java. `php` keeps `\` in a namespace head and `::` after a `.php` file. `ruby` and `dart` keep prose test names after `>`; Ruby also accepts `spec/cart_spec.rb:adds an item`. `swift` is an XCTest identifier (`Module.Class/method`). `scala` uses `.` until a `/` or `::` appears, so a file stays `CartSpec.scala`. `elixir` uses `.` for the module and `>` before the test name.
 
 Java `/` is a separator for the type path (`com/example/CartTest`), not a source root such as `src/test/java`. Go splits a path element on `.` only when the right side starts with `Test`, `Benchmark`, `Example`, or `Fuzz`, so `github.com` stays one segment.
 
@@ -71,19 +71,19 @@ External parameters stay in their own list. They are a second set of parameters 
 
 ## vs other fields
 
-| Field                       | Role                                                                |
-| --------------------------- | ------------------------------------------------------------------- |
-| `name`                      | Display name when the test has no code location                     |
-| `behavior`                  | Product taxonomy for the behaviors tree                             |
-| `language` + `codeRef`      | Original source location                                            |
-| `test_method`               | Leaf label in the packages tree (not returned by the API)          |
-| `testCaseId` / hashes       | Same logical test across launches — **not** derived from `codeRef` |
+| Field                  | Role                                                               |
+| ---------------------- | ------------------------------------------------------------------ |
+| `name`                 | Display name when the test has no code location                    |
+| `behavior`             | Product taxonomy for the behaviors tree                            |
+| `language` + `codeRef` | Original source location                                           |
+| `test_method`          | Leaf label in the packages tree (not returned by the API)          |
+| `testCaseId` / hashes  | Same logical test across launches — **not** derived from `codeRef` |
 
 ## Tree API
 
 `GET /v1/tests/packages` returns **one level** of children for a filtered test set:
 
-- Same filters as `GET /v1/tests` (attributes, `launchId`, statuses, …) except `distinct` — **no** pagination.
+- Same filters as `GET /v1/tests` ([attributes](../developers/attributes.md), `launchId`, statuses, …) except `distinct` — **no** pagination.
 - **Always unique**: `uniqueness` is `params` (default) or `overall`, same rules as the behaviors tree.
 - `language` and `codeRefPrefix` select the parent:
   - both omitted — root. Branches are languages. Tests with no code ref are leaves named by `name`.

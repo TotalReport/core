@@ -4,7 +4,7 @@ Tests can carry **artifacts**: typed JSON payloads that plugins search and compa
 
 ## Why not attributes or attachments
 
-- **Attributes** are short `key=value` labels for filtering launches and tests. They are not a place for benchmark numbers or structured documents.
+- **[Attributes](../developers/attributes.md)** are short `key=value` labels for filtering launches, tests, and artifacts. They are not a place for benchmark numbers or structured documents.
 - **Attachments** (future) are opaque files. Plugins cannot query or compare them as data.
 
 An artifact is a validated JSON object, stored in Postgres, with its own attributes so plugins can find it without walking through tests first.
@@ -21,15 +21,15 @@ A type is a declared contract: a slug `id`, a human `title`, and a JSON Schema. 
 
 Each artifact row:
 
-| Field | Role |
-|-------|------|
-| `id` | Client-provided UUIDv7. Same id again is 409. |
-| `testId` | Parent test (cascade delete). |
-| `typeId` | Declared type; plugin search key. |
-| `name` | Label on the test details page. Not a search filter. |
-| `payload` | JSON object validated against the type schema (max 64 KiB). |
-| `attributes` | Labels on this artifact only (same shape as launch/test attributes; separate set). |
-| `createdTimestamp` | Server time; list order is newest first. |
+| Field              | Role                                                                         |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `id`               | Client-provided UUIDv7. Same id again is 409.                                |
+| `testId`           | Parent test (cascade delete).                                                |
+| `typeId`           | Declared type; plugin search key.                                            |
+| `name`             | Label on the test details page. Not a search filter.                         |
+| `payload`          | JSON object validated against the type schema (max 64 KiB).                  |
+| `attributes`       | Labels on this artifact only. See [Attributes](../developers/attributes.md). |
+| `createdTimestamp` | Server time; list order is newest first.                                     |
 
 Artifacts and artifact types record their creation time, creator, last update time, and last updater. See [Users](./13-users.md#creation-and-update-metadata).
 
@@ -51,7 +51,7 @@ GET  /v1/test-artifacts/{id}
 DELETE /v1/test-artifacts/{id}
 ```
 
-Search filters (`typeId`, `testId`, repeated `attr`) are AND-ed. Artifact `attr` filters only match artifact attributes, not launch or test attributes.
+Search filters (`typeId`, `testId`, repeated `attr`) are AND-ed. Artifact `attr` filters only match artifact attributes, not launch or test attributes. See [Attributes](../developers/attributes.md).
 
 Each list/read item includes `launchId`, `testCaseId`, and `testStartedTimestamp` from the parent test so a plugin can place the row without a second request.
 
