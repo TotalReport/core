@@ -19,8 +19,7 @@ Each entity or topic gets two pages with the same file name: `docs/users/<topic>
 2. Read `docs/motivation.md`, the old feature page, and related pages.
 3. Verify the behavior in the code: `packages/core-contract/openapi/openapi.yaml`, `packages/core-schema/src/schema.ts`, the routes and DAOs in `apps/core-service/src/`, the UI in `apps/core-ui/src/`, and the tests in `test/tests/`.
 4. Write both pages and format them with `pnpm exec prettier --write <files>`.
-5. Leave the old feature page and its links in place until the user has reviewed the drafts.
-6. When the user approves, finish the migration (see below).
+5. In the same round, finish the migration: remove the old feature page and fix references (see below). Do not wait for a later review to delete the old page.
 
 ## Format
 
@@ -97,8 +96,10 @@ If the user's description or `docs/motivation.md` disagrees with the code, tell 
 
 ## Finish a migration
 
+Do this in the same round as writing the new pages.
+
 1. Search the repository, including hidden files, for the old file name: `rg -n --hidden -g '!.git' "<old-name>" .`
-2. Point developer-facing links to `docs/developers/` and user-facing links to `docs/users/`.
+2. Point developer-facing links to `docs/developers/` and user-facing links to `docs/users/`. Also point remaining `docs/features/` pages that mention the topic to the new developer page.
 3. Update `docs/README.md`, `AGENTS.md`, and `docs/getting-started.md` where relevant, and add cross-links from related developer pages.
 4. Delete the old feature page and search again for leftover references.
 5. When the last page in `docs/features/` is gone, remove the remaining mentions of that folder from `docs/README.md`, `AGENTS.md`, and `.cursor/skills/align-terminology/SKILL.md`.
