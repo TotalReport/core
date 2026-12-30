@@ -21,15 +21,15 @@ A type is a declared contract: a slug `id`, a human `title`, and a JSON Schema. 
 
 Each artifact row:
 
-| Field              | Role                                                                         |
-| ------------------ | ---------------------------------------------------------------------------- |
-| `id`               | Client-provided UUIDv7. Same id again is 409.                                |
-| `testId`           | Parent test (cascade delete).                                                |
-| `typeId`           | Declared type; plugin search key.                                            |
-| `name`             | Label on the test details page. Not a search filter.                         |
-| `payload`          | JSON object validated against the type schema (max 64 KiB).                  |
-| `attributes`       | Labels on this artifact only. See [Attributes](../developers/attributes.md). |
-| `createdTimestamp` | Server time; list order is newest first.                                     |
+| Field              | Role                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `id`               | Client-provided UUIDv7. Same id again is 409. See [UUIDv7](../developers/uuidv7.md). |
+| `testId`           | Parent test (cascade delete).                                                        |
+| `typeId`           | Declared type; plugin search key.                                                    |
+| `name`             | Label on the test details page. Not a search filter.                                 |
+| `payload`          | JSON object validated against the type schema (max 64 KiB).                          |
+| `attributes`       | Labels on this artifact only. See [Attributes](../developers/attributes.md).         |
+| `createdTimestamp` | Server time; list order is newest first.                                             |
 
 Artifacts and artifact types record their creation time, creator, last update time, and last updater. See [Users](./13-users.md#creation-and-update-metadata).
 

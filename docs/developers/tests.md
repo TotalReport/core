@@ -16,7 +16,7 @@ A failed `setup` can explain why one or more tests did not start. Some test runn
 
 A failed `teardown` can leave shared data. This data can cause subsequent test entities in the same launch to fail.
 
-Steps record the sequence of actions in one test entity. For the business value and use, refer to [Tests for users](../users/tests.md). For the launch boundary, refer to [Launches](./launches.md). For status groups and substatuses, refer to [Statuses](./statuses.md). For attributes, refer to [Attributes](./attributes.md).
+Steps record the sequence of actions in one test entity. For the business value and use, refer to [Tests for users](../users/tests.md). For the launch boundary, refer to [Launches](./launches.md). For status groups and substatuses, refer to [Statuses](./statuses.md). For attributes, refer to [Attributes](./attributes.md). For client-generated IDs, refer to [UUIDv7](./uuidv7.md).
 
 ## Requirements
 
@@ -25,7 +25,7 @@ All subsequent changes must obey these requirements.
 - **TEST-1:** Each test entity must belong to one launch only. Its type must be `setup`, `test`, or `teardown`. Users must be able to filter test entities by type. Thus, users can examine each type separately.
 - **TEST-2:** The client must generate a UUID as the ID of each test entity and each test step. Thus, the client has this ID before it connects to the server. The client can use the ID in subsequent requests. For example, it can add steps, errors, artifacts, or attachments, or set the end time and status. Different test entities can have the same name. If the ID is in use, the server must reject the request and keep the stored record. Thus, a repeated request cannot duplicate or overwrite stored data.
 - **TEST-3:** If the connection to Total Report fails, the test runner must be able to keep its requests. For example, it can keep them in a local file or log. When the connection operates again, the test runner must be able to send the same requests. The API must not make the test runner get a test ID or step ID from the server first.
-- **TEST-4:** We recommend that clients generate test IDs and step IDs as UUIDv7. UUIDv7 values increase with time. Thus, PostgreSQL adds new rows near the end of its indexes. This improves index locality and write performance.
+- **TEST-4:** Test IDs and step IDs must follow [UUIDv7](./uuidv7.md).
 - **TEST-5:** The client must be able to create a test entity while its execution is in progress. The client must be able to set `finishedTimestamp` and `statusId` later with a partial update. A test entity must have the two fields or neither field. Thus, each completed test entity has a status, and a test entity in progress has no status.
 - **TEST-6:** `finishedTimestamp` must not be before `startedTimestamp`. The server must apply this rule to each creation and update. The rule also applies when an update changes only one of the two fields.
 - **TEST-7:** The server must write a test entity in one atomic operation. If a creation or update fails, the server must not keep partial data.
@@ -53,7 +53,7 @@ All subsequent changes must obey these requirements.
 
 | API field                | Description                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                     | The UUID from the client. UUIDv7 is recommended. You cannot change it after creation.                                                                                                 |
+| `id`                     | The UUID from the client. For UUIDv7, refer to [UUIDv7](./uuidv7.md). You cannot change it after creation.                                                                            |
 | `launchId`               | The ID of the launch that contains the test entity. You cannot change it after creation.                                                                                              |
 | `entityType`             | `setup`, `test`, or `teardown`. You cannot change it after creation.                                                                                                                  |
 | `name`                   | The mandatory display name. Length: 1–256 characters.                                                                                                                                 |
@@ -82,20 +82,20 @@ We recommend that clients keep parameter values out of `testCaseId`. Thus, a cha
 
 ### Test step
 
-| API field           | Description                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `id`                | The UUID from the client. UUIDv7 is recommended. You cannot change it after creation.     |
-| `testId`            | The ID of the parent test entity. You cannot change it after creation.                    |
-| `name`              | The mandatory display name. Length: 1–256 characters.                                     |
-| `startedTimestamp`  | The mandatory date and time when the test step started.                                   |
-| `finishedTimestamp` | The optional date and time when the test step ended. Set it together with `isSuccessful`. |
-| `isSuccessful`      | An optional boolean. Set it together with `finishedTimestamp`.                            |
-| `thread`            | The optional thread name. Maximum length: 256 characters.                                 |
-| `process`           | The optional process name. Maximum length: 256 characters.                                |
-| `createdTimestamp`  | Read-only. The server time when the server stored the test step.                          |
-| `createdByUserId`   | Read-only. The ID of the user who created the test step.                                  |
-| `updatedTimestamp`  | Read-only. The server time of the last update.                                            |
-| `updatedByUserId`   | Read-only. The ID of the user who made the last update.                                   |
+| API field           | Description                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`                | The UUID from the client. For UUIDv7, refer to [UUIDv7](./uuidv7.md). You cannot change it after creation. |
+| `testId`            | The ID of the parent test entity. You cannot change it after creation.                                     |
+| `name`              | The mandatory display name. Length: 1–256 characters.                                                      |
+| `startedTimestamp`  | The mandatory date and time when the test step started.                                                    |
+| `finishedTimestamp` | The optional date and time when the test step ended. Set it together with `isSuccessful`.                  |
+| `isSuccessful`      | An optional boolean. Set it together with `finishedTimestamp`.                                             |
+| `thread`            | The optional thread name. Maximum length: 256 characters.                                                  |
+| `process`           | The optional process name. Maximum length: 256 characters.                                                 |
+| `createdTimestamp`  | Read-only. The server time when the server stored the test step.                                           |
+| `createdByUserId`   | Read-only. The ID of the user who created the test step.                                                   |
+| `updatedTimestamp`  | Read-only. The server time of the last update.                                                             |
+| `updatedByUserId`   | Read-only. The ID of the user who made the last update.                                                    |
 
 ## API
 

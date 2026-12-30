@@ -6,7 +6,7 @@ audience: developers
 
 # Launches
 
-A launch groups the test entities started by a single command. Every run of a set of tests is expected to be a separate launch, including reruns of the same tests. Separate launches may run in the same environment. Tests within one launch may affect one another through shared state or resources, while tests in different launches are expected to be independent. This boundary helps engineers investigate the root cause of failures. Launches also let users select a subset of test runs before examining individual tests. See [Launches for users](../users/launches.md) for the business value and usage, [Tests](./tests.md) for test entities, and [Attributes](./attributes.md) for launch attributes.
+A launch groups the test entities started by a single command. Every run of a set of tests is expected to be a separate launch, including reruns of the same tests. Separate launches may run in the same environment. Tests within one launch may affect one another through shared state or resources, while tests in different launches are expected to be independent. This boundary helps engineers investigate the root cause of failures. Launches also let users select a subset of test runs before examining individual tests. See [Launches for users](../users/launches.md) for the business value and usage, [Tests](./tests.md) for test entities, [Attributes](./attributes.md) for launch attributes, and [UUIDv7](./uuidv7.md) for client-generated IDs.
 
 ## Requirements
 
@@ -24,13 +24,13 @@ Future changes must preserve these requirements. Each requirement states the rea
 - **LAUNCH-10:** Every run of a set of tests, including every rerun, must be stored as a separate launch. Only a retry of publishing the same execution may reuse the existing launch ID. This preserves the results of each execution and allows reruns to be tracked.
 - **LAUNCH-11:** A release can span multiple launches, which may differ in environment, test scope, duration, and other conditions. Release analysis must be supported by dashboard widgets that aggregate multiple launches. A single launch represents one execution.
 - **LAUNCH-12:** A test runner that loses its connection to Total Report must be able to save the requests it intended to send, for example to a local file or log, and send them unchanged after the connection is restored. The API must not require the runner to receive a server-generated launch ID before preparing dependent requests.
-- **LAUNCH-13:** Clients should generate launch IDs as UUIDv7. UUIDv7 values are time-ordered, so new rows are inserted near the end of PostgreSQL indexes, which improves index locality and write performance.
+- **LAUNCH-13:** Launch IDs must follow [UUIDv7](./uuidv7.md).
 
 ## Data model
 
 | API field           | Description                                                                                         |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
-| `id`                | Client-provided UUID. UUIDv7 is preferred. Cannot be changed after creation.                        |
+| `id`                | Client-provided UUID. For UUIDv7, refer to [UUIDv7](./uuidv7.md). Cannot be changed after creation. |
 | `name`              | Required display name, 1–256 characters.                                                            |
 | `startedTimestamp`  | Required date-time when the test run started.                                                       |
 | `finishedTimestamp` | Optional date-time when the test run finished. Set to `null` in an update to clear it.              |

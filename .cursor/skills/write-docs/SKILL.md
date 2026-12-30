@@ -76,7 +76,7 @@ Sections in order: intro with links to the user page and related pages, `## Requ
 - Add a brief reason only when it helps. Make sure the reason does not read as a contradiction of the rule.
 - Include only requirements about this page's entity. Put requirements about another entity on that entity's page.
 - Describe rules that outlive implementation details. Keep sorting, limits, and endpoint specifics in the later sections.
-- Where they apply, cover the same concerns as `docs/developers/tests.md`: client-generated UUIDs, resending requests after a lost connection, UUIDv7, timestamps, atomic writes, attribute isolation, creation and update metadata, deletion, and access.
+- Where they apply, cover the same concerns as `docs/developers/tests.md`: client-generated UUIDs, resending requests after a lost connection, UUIDv7, timestamps, atomic writes, attribute isolation, creation and update metadata, deletion, and access. Keep the UUIDv7 rules in `docs/developers/uuidv7.md`. On an entity page, state that the client generates the ID and refer to that page.
 
 ### TODO
 

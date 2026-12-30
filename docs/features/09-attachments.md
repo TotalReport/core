@@ -14,15 +14,15 @@ v1 ships only `filesystem` with settings shape `{ "path": "/data/attachments" }`
 
 Many configured instances may exist:
 
-| Field | Role |
-|-------|------|
-| `id` | Stable slug |
-| `typeId` | Driver / type |
-| `settings` | Validated against the type schema |
-| `maxUploadBytes` | Max single-file size for this instance |
-| `enabled` | `true` = eligible for new writes; `false` = drained (read-only for existing blobs) |
-| `priority` | Failover order; **lower is tried first** |
-| `skipOnError` | On write failure, try the next candidate if `true` |
+| Field            | Role                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `id`             | Stable slug                                                                        |
+| `typeId`         | Driver / type                                                                      |
+| `settings`       | Validated against the type schema                                                  |
+| `maxUploadBytes` | Max single-file size for this instance                                             |
+| `enabled`        | `true` = eligible for new writes; `false` = drained (read-only for existing blobs) |
+| `priority`       | Failover order; **lower is tried first**                                           |
+| `skipOnError`    | On write failure, try the next candidate if `true`                                 |
 
 Writes use an **ordered failover** chain among enabled stores (single copy per attachment—not replication). Env (`STORAGE_PATH`, `STORAGE_MAX_UPLOAD_BYTES`) seeds a `default` filesystem storage only when that row is absent.
 
@@ -30,16 +30,16 @@ Writes use an **ordered failover** chain among enabled stores (single copy per a
 
 Each attachment row:
 
-| Field | Role |
-|-------|------|
-| `id` | Client UUIDv7 |
-| `testId` | Parent test (cascade delete) |
-| `name` | Display / filename |
-| `contentType` | MIME |
-| `sizeBytes` | Size |
-| `storageId` | Which storage instance holds the blob |
-| `storageKey` | Key within that storage |
-| `createdTimestamp` | Server time |
+| Field              | Role                                                  |
+| ------------------ | ----------------------------------------------------- |
+| `id`               | Client UUIDv7. See [UUIDv7](../developers/uuidv7.md). |
+| `testId`           | Parent test (cascade delete)                          |
+| `name`             | Display / filename                                    |
+| `contentType`      | MIME                                                  |
+| `sizeBytes`        | Size                                                  |
+| `storageId`        | Which storage instance holds the blob                 |
+| `storageKey`       | Key within that storage                               |
+| `createdTimestamp` | Server time                                           |
 
 Attachments and attachment storages record their creation time, creator, last update time, and last updater. The seeded `default` storage has no creator. See [Users](./13-users.md#creation-and-update-metadata).
 
