@@ -17,7 +17,7 @@ export type StatusCountProps = {
   count: number;
   launchId?: string;
   attr?: string[];
-  uniqueness?: 'params' | 'overall';
+  uniqueness?: 'testCaseId' | 'params' | 'overall';
   entityType?: TestEntityType;
 };
 

@@ -3,7 +3,7 @@ import type {
   EntityType,
 } from "@total-report/widget-plugin-api";
 
-export type CountsUniqueness = "params" | "overall";
+export type CountsUniqueness = "testCaseId" | "params" | "overall";
 
 export type NamedTestFilter = {
   name: string;
@@ -56,7 +56,7 @@ export const normalizeAttributes = (value: unknown): AttributeFilter[] => {
 };
 
 export const normalizeUniqueness = (value: unknown): CountsUniqueness =>
-  value === "overall" ? "overall" : "params";
+  value === "overall" || value === "testCaseId" ? value : "params";
 
 export const normalizeNamedFilter = (
   value: unknown,

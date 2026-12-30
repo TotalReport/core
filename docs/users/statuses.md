@@ -42,7 +42,7 @@ The history of a test keeps the substatus of each execution. Thus, you can see a
 
 To find all tests in a status group, select all substatuses of that group. The same **Status** filter is available on **Behaviors** and **Packages**.
 
-You can combine the **Status** filter with **Unique params** or **Unique overall**. Total Report first finds the executions with the selected substatuses. Then it keeps the latest of these executions for each test case and parameter set. Thus, the list can show an older failure of a test that passed later. For more information, refer to [Uniqueness](./tests.md#uniqueness).
+You can combine the **Status** filter with **Unique test case ID**, **Unique params**, or **Unique overall**. Total Report first finds the executions with the selected substatuses. Then it keeps the latest of these executions for each uniqueness group. Thus, the list can show an older failure of a test that passed later. For more information, refer to [Uniqueness](./tests.md#uniqueness).
 
 ## Status groups and substatuses
 

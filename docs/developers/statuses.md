@@ -111,13 +111,13 @@ GET /v1/tests?statusIds=PB&statusIds=SI
 
 - There is no filter by status group. To filter by a group, send the IDs of all its substatuses.
 - You cannot filter for test entities without a substatus.
-- The server applies `statusIds` before `uniqueness`. In `params` and `overall`, each result is the latest test entity that matches the filter. A later test entity with a different substatus does not remove it.
+- The server applies `statusIds` before `uniqueness`. In `testCaseId`, `params`, and `overall`, each result is the latest test entity that matches the filter. A later test entity with a different substatus does not remove it.
 
 ### Counts
 
 `GET /v1/tests/counts/statuses` returns an array of `{ entityType, statusGroupId, statusId, count }`. For test entities in progress, `statusGroupId` and `statusId` are `null`. To get the total of a status group, add the counts of its substatuses. For the parameters of this operation, refer to [Tests](./tests.md#listing-and-filtering).
 
-In `params` and `overall`, this operation ranks test entities by `finishedTimestamp` and then by `id`, in descending order. `GET /v1/tests` uses a different sequence. The count operation puts test entities in progress first and ignores `startedTimestamp`.
+In `testCaseId`, `params`, and `overall`, this operation ranks test entities by `finishedTimestamp` and then by `id`, in descending order. `GET /v1/tests` uses a different sequence. The count operation puts test entities in progress first and ignores `startedTimestamp`.
 
 Each branch in the behaviors and packages trees has `statusCounts`. This object maps each substatus ID to a count. The empty key `""` counts test entities in progress.
 

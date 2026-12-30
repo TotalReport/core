@@ -260,6 +260,23 @@ describe("business tree", () => {
       .map((n) => (n.type === "test" ? n.testId : ""))
       .sort();
     expect(overallLeaves).toEqual([older.id, newer.id].sort());
+
+    const byCase = await client.findBehaviors({
+      query: {
+        attr: ["uniq=params-case"],
+        uniqueness: "testCaseId",
+      },
+    });
+
+    expect(byCase.status).toEqual(200);
+    if (byCase.status !== 200) {
+      return;
+    }
+
+    const caseLeaves = byCase.body.nodes.filter((n) => n.type === "test");
+    expect(caseLeaves.map((n) => (n.type === "test" ? n.testId : ""))).toEqual([
+      newer.id,
+    ]);
   });
 
   test("PATCH behavior moves the leaf", async () => {

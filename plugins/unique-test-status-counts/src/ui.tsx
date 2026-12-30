@@ -69,7 +69,7 @@ const createEditor = (TestFilterBar: ComponentType<TestFilterBarProps>) =>
           attributes: normalizeAttributes(config["attributes"]),
           uniqueness: normalizeUniqueness(config["uniqueness"]),
         }}
-        uniquenessOptions={["params", "overall"]}
+        uniquenessOptions={["testCaseId", "params", "overall"]}
         onChange={(filter) =>
           onChange({
             // Omitted entity types mean all of them.

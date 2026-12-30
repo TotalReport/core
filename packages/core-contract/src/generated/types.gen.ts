@@ -332,7 +332,7 @@ export type SavedFilterCriteria = {
     testCaseId?: string;
     parametersHash?: string;
     externalParametersHash?: string;
-    uniqueness?: 'none' | 'params' | 'overall';
+    uniqueness?: 'none' | 'testCaseId' | 'params' | 'overall';
 };
 
 /**
@@ -1547,9 +1547,9 @@ export type FindTestsData = {
          */
         externalParametersHash?: string | null;
         /**
-         * Deduping mode. none = every matching entity; params = testCaseId+parametersHash; overall also includes externalParametersHash. When omitted, uses the saved filter's uniqueness if savedFilterId is given, otherwise none.
+         * Deduping mode. none = every matching entity; testCaseId = testCaseId only; params = testCaseId+parametersHash; overall also includes externalParametersHash. When omitted, uses the saved filter's uniqueness if savedFilterId is given, otherwise none.
          */
-        uniqueness?: 'none' | 'params' | 'overall';
+        uniqueness?: 'none' | 'testCaseId' | 'params' | 'overall';
         /**
          * The number of items to return.
          */
@@ -1808,9 +1808,9 @@ export type FindBehaviorsData = {
          */
         externalParametersHash?: string | null;
         /**
-         * Deduping mode for the unpaginated tree. params = testCaseId+parametersHash; overall also includes externalParametersHash.
+         * Deduping mode for the unpaginated tree. testCaseId = testCaseId only; params = testCaseId+parametersHash; overall also includes externalParametersHash.
          */
-        uniqueness?: 'params' | 'overall';
+        uniqueness?: 'testCaseId' | 'params' | 'overall';
         /**
          * Parent behaviors path to expand. Omit or empty for the root level.
          */
@@ -1908,9 +1908,9 @@ export type FindPackagesData = {
          */
         externalParametersHash?: string | null;
         /**
-         * Deduping mode for the unpaginated tree. params = testCaseId+parametersHash; overall also includes externalParametersHash.
+         * Deduping mode for the unpaginated tree. testCaseId = testCaseId only; params = testCaseId+parametersHash; overall also includes externalParametersHash.
          */
-        uniqueness?: 'params' | 'overall';
+        uniqueness?: 'testCaseId' | 'params' | 'overall';
         /**
          * Code language id from the code language catalog.
          */
@@ -1991,9 +1991,9 @@ export type FindTestEntitiesCountsByStatusesData = {
          */
         attr?: string | Array<string>;
         /**
-         * Deduping mode. none = every matching entity; params = testCaseId+parametersHash; overall also includes externalParametersHash. Takes precedence over `distinct`.
+         * Deduping mode. none = every matching entity; testCaseId = testCaseId only; params = testCaseId+parametersHash; overall also includes externalParametersHash. Takes precedence over `distinct`.
          */
-        uniqueness?: 'none' | 'params' | 'overall';
+        uniqueness?: 'none' | 'testCaseId' | 'params' | 'overall';
         /**
          * Same as `uniqueness=overall`. Use `uniqueness` instead.
          *

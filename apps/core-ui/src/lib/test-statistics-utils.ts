@@ -179,7 +179,7 @@ export type TestsFilterLinkParams = {
   statusIds?: (string | null)[];
   /** Attribute filter tokens (`value` or `key=value`), same as tests list `attr`. */
   attr?: string[];
-  uniqueness?: 'params' | 'overall';
+  uniqueness?: 'testCaseId' | 'params' | 'overall';
 };
 
 /** Build a /tests deep-link for launch and optional entity type / status IDs. */

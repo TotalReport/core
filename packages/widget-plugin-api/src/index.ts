@@ -41,10 +41,11 @@ export interface PluginManifest {
 export type EntityType = "setup" | "test" | "teardown";
 
 /**
- * Deduping mode. `none` counts every entity; `params` keeps the latest per
- * test case and parameters; `overall` also splits by external parameters.
+ * Deduping mode. `none` counts every entity; `testCaseId` keeps the latest per
+ * test case; `params` also splits by parameters; `overall` also splits by
+ * external parameters.
  */
-export type Uniqueness = "none" | "params" | "overall";
+export type Uniqueness = "none" | "testCaseId" | "params" | "overall";
 
 /** Attribute match. Omit `key` to match a tag (value-only attribute). */
 export interface AttributeFilter {
@@ -192,7 +193,7 @@ export interface StatusCountsSectionProps {
   filter?: {
     launchId?: string;
     attributes?: AttributeFilter[];
-    uniqueness?: "params" | "overall";
+    uniqueness?: "testCaseId" | "params" | "overall";
   };
 }
 

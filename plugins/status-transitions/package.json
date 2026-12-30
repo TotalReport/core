@@ -2,7 +2,7 @@
   "name": "@total-report/plugin-status-transitions",
   "private": true,
   "type": "module",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Default plugin: status transitions dashboard widget.",
   "engines": {
     "node": ">=26",

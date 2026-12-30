@@ -13,17 +13,26 @@ export const BehaviorSchema = z
     'Slash-separated business path (e.g. "Checkout/Cart"). Empty = none.',
   );
 
-export const TestUniquenessValues = ["none", "params", "overall"] as const;
+export const TestUniquenessValues = [
+  "none",
+  "testCaseId",
+  "params",
+  "overall",
+] as const;
 export type TestUniqueness = (typeof TestUniquenessValues)[number];
 
 export const TestUniquenessSchema = z
   .enum(TestUniquenessValues)
   .default("none")
   .describe(
-    "Deduping mode. none = every matching entity; params = testCaseId+parametersHash; overall also includes externalParametersHash.",
+    "Deduping mode. none = every matching entity; testCaseId = testCaseId only; params = testCaseId+parametersHash; overall also includes externalParametersHash.",
   );
 
-export const BehaviorsTreeUniquenessValues = ["params", "overall"] as const;
+export const BehaviorsTreeUniquenessValues = [
+  "testCaseId",
+  "params",
+  "overall",
+] as const;
 export type BehaviorsTreeUniqueness =
   (typeof BehaviorsTreeUniquenessValues)[number];
 
@@ -31,7 +40,7 @@ export const BehaviorsTreeUniquenessSchema = z
   .enum(BehaviorsTreeUniquenessValues)
   .default("params")
   .describe(
-    "Deduping mode for the unpaginated tree. params = testCaseId+parametersHash; overall also includes externalParametersHash.",
+    "Deduping mode for the unpaginated tree. testCaseId = testCaseId only; params = testCaseId+parametersHash; overall also includes externalParametersHash.",
   );
 
 export const BehaviorsTreeBranchNodeSchema = z.object({

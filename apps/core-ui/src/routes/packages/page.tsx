@@ -18,7 +18,10 @@ type CodeUrlParams = {
 };
 
 function parseUniqueness(value: string | undefined): BehaviorsTreeUniqueness {
-  return value === 'overall' ? 'overall' : 'params';
+  if (value === 'testCaseId' || value === 'overall') {
+    return value;
+  }
+  return 'params';
 }
 
 function CodePageContent() {

@@ -480,8 +480,17 @@ describe("find test entities counts by statuses", () => {
         externalParametersHash,
       });
     }
+    await generator.tests.createTest({
+      launchId: launch.id,
+      statusId: passedStatusId,
+      testCaseId: "0f9b8a52-7c3e-4b1d-9a6f-2e5d8c7b4a31",
+      parametersHash: "1a2b3c4d-5e6f-4789-a0b1-c2d3e4f50617",
+      externalParametersHash: chrome,
+    });
 
-    const total = async (uniqueness: "none" | "params" | "overall") => {
+    const total = async (
+      uniqueness: "none" | "testCaseId" | "params" | "overall",
+    ) => {
       const response = await client.findTestEntitiesCountsByStatuses({
         query: { uniqueness },
       });
@@ -492,9 +501,10 @@ describe("find test entities counts by statuses", () => {
       );
     };
 
-    expect(await total("none")).toEqual(3);
-    expect(await total("params")).toEqual(1);
-    expect(await total("overall")).toEqual(2);
+    expect(await total("none")).toEqual(4);
+    expect(await total("testCaseId")).toEqual(1);
+    expect(await total("params")).toEqual(2);
+    expect(await total("overall")).toEqual(3);
   });
 
   test("filters by entityTypes and attributes", async () => {

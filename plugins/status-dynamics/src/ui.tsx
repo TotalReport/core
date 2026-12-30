@@ -51,7 +51,7 @@ const testsHref = (options: {
   entityType: EntityType;
   statusId: string;
   attributes: AttributeFilter[];
-  uniqueness: "params" | "overall";
+  uniqueness: "testCaseId" | "params" | "overall";
 }): string => {
   const params = new URLSearchParams();
   params.set("entityTypes", options.entityType);
@@ -295,7 +295,7 @@ const createEditor = (TestFilterBar: ComponentType<TestFilterBarProps>) =>
                   attributes: filter.attributes,
                   uniqueness: filter.uniqueness,
                 }}
-                uniquenessOptions={["params", "overall"]}
+                uniquenessOptions={["testCaseId", "params", "overall"]}
                 onChange={(next) =>
                   updateAt(index, {
                     entityTypes: next.entityTypes,

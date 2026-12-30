@@ -769,7 +769,7 @@ export type SavedFilterCriteria = {
   testCaseId?: string;
   parametersHash?: string;
   externalParametersHash?: string;
-  uniqueness?: "none" | "params" | "overall";
+  uniqueness?: "none" | "testCaseId" | "params" | "overall";
 };
 
 export type SavedLaunchFilterCriteria = {

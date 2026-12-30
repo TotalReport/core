@@ -288,44 +288,15 @@ export class TestsDAO {
         }
       }
 
-      const partitionBy =
-        uniqueness === "overall"
-          ? sqlColumns(
-              testEntities.entityType,
-              testEntities.testCaseId,
-              testEntities.parametersHash,
-              testEntities.externalParametersHash,
-            )
-          : uniqueness === "params"
-            ? sqlColumns(
-                testEntities.entityType,
-                testEntities.testCaseId,
-                testEntities.parametersHash,
-              )
-            : null;
+      const partitionBy = uniquenessPartitionBy(uniqueness);
 
       const entitiesCount = (
         await tx
           .select({
             value:
-              uniqueness === "overall"
-                ? countDistinct(
-                    sql`(${sqlColumns(
-                      testEntities.entityType,
-                      testEntities.testCaseId,
-                      testEntities.parametersHash,
-                      testEntities.externalParametersHash,
-                    )})`,
-                  )
-                : uniqueness === "params"
-                  ? countDistinct(
-                      sql`(${sqlColumns(
-                        testEntities.entityType,
-                        testEntities.testCaseId,
-                        testEntities.parametersHash,
-                      )})`,
-                    )
-                  : count(),
+              partitionBy !== null
+                ? countDistinct(sql`(${partitionBy})`)
+                : count(),
           })
           .from(testEntities)
           .where(and(...filters))
@@ -463,18 +434,12 @@ export class TestsDAO {
     const whereClause = filters.length > 0 ? and(...filters) : undefined;
 
     const partitionBy =
-      params.uniqueness === "overall"
-        ? sqlColumns(
-            testEntities.entityType,
-            testEntities.externalParametersHash,
-            testEntities.testCaseId,
-            testEntities.parametersHash,
-          )
-        : sqlColumns(
-            testEntities.entityType,
-            testEntities.testCaseId,
-            testEntities.parametersHash,
-          );
+      uniquenessPartitionBy(params.uniqueness ?? "params") ??
+      sqlColumns(
+        testEntities.entityType,
+        testEntities.testCaseId,
+        testEntities.parametersHash,
+      );
 
     const ranked = this.db.$with("test_entities_filtered").as(
       this.db
@@ -509,7 +474,7 @@ export class TestsDAO {
 
   /**
    * Immediate children under a business-path prefix within a filtered test set.
-   * Always deduped by uniqueness mode (params | overall).
+   * Always deduped by uniqueness mode (testCaseId | params | overall).
    */
   async findBehaviors(
     search: TestEntitySearch,
@@ -522,19 +487,7 @@ export class TestsDAO {
       const filters = buildTestEntityFilters(tx, search);
       const whereClause = filters.length > 0 ? and(...filters) : sql`true`;
 
-      const partitionBy =
-        uniqueness === "overall"
-          ? sqlColumns(
-              testEntities.entityType,
-              testEntities.testCaseId,
-              testEntities.parametersHash,
-              testEntities.externalParametersHash,
-            )
-          : sqlColumns(
-              testEntities.entityType,
-              testEntities.testCaseId,
-              testEntities.parametersHash,
-            );
+      const partitionBy = uniquenessPartitionBy(uniqueness)!;
 
       const ranked = tx
         .select({
@@ -691,19 +644,7 @@ export class TestsDAO {
       }
       const whereClause = filters.length > 0 ? and(...filters) : sql`true`;
 
-      const partitionBy =
-        uniqueness === "overall"
-          ? sqlColumns(
-              testEntities.entityType,
-              testEntities.testCaseId,
-              testEntities.parametersHash,
-              testEntities.externalParametersHash,
-            )
-          : sqlColumns(
-              testEntities.entityType,
-              testEntities.testCaseId,
-              testEntities.parametersHash,
-            );
+      const partitionBy = uniquenessPartitionBy(uniqueness)!;
 
       const ranked = tx
         .select({
@@ -1023,6 +964,29 @@ const buildTestEntityFilters = (
   }
 
   return filters;
+};
+
+/** Partition keys for uniqueness. `none` does not group. Type is always included. */
+const uniquenessPartitionBy = (uniqueness: TestUniqueness) => {
+  if (uniqueness === "none") {
+    return null;
+  }
+  if (uniqueness === "testCaseId") {
+    return sqlColumns(testEntities.entityType, testEntities.testCaseId);
+  }
+  if (uniqueness === "overall") {
+    return sqlColumns(
+      testEntities.entityType,
+      testEntities.testCaseId,
+      testEntities.parametersHash,
+      testEntities.externalParametersHash,
+    );
+  }
+  return sqlColumns(
+    testEntities.entityType,
+    testEntities.testCaseId,
+    testEntities.parametersHash,
+  );
 };
 
 export type CreateTestArguments = {

@@ -1,7 +1,10 @@
 import { useNavigate, useSearchParams } from '@modern-js/runtime/router';
 import type { TestEntityType } from '@total-report/core-contract/client';
+import {
+  type TestUniqueness,
+  TestUniquenessValues,
+} from '@total-report/core-contract/tests';
 import { SavedFilterAlert } from '@/containers/list-filters/saved-filter-control.jsx';
-import type { TestUniqueness } from '@/containers/list-filters/test-entity-filters.jsx';
 import { TestsListBlock } from '@/containers/tests-list/tests-list-block.jsx';
 import { useReadSavedFilter } from '@/hooks/api/saved-filters/use-saved-filters.js';
 import { useUrlParams } from '@/hooks/url/use-url-params.jsx';
@@ -15,8 +18,11 @@ type TestsPageUrlParams = TestsUrlParams & {
 };
 
 function parseUniqueness(value: string | undefined): TestUniqueness {
-  if (value === 'params' || value === 'overall') {
-    return value;
+  if (
+    value !== undefined &&
+    (TestUniquenessValues as readonly string[]).includes(value)
+  ) {
+    return value as TestUniqueness;
   }
   return 'none';
 }
@@ -49,7 +55,9 @@ function TestsPageContent() {
   const savedFilter = useReadSavedFilter(savedFilterId);
   const hasExplicitUniqueness =
     searchParams.has('uniqueness') &&
-    ['none', 'params', 'overall'].includes(urlParams.uniqueness ?? '');
+    (TestUniquenessValues as readonly string[]).includes(
+      urlParams.uniqueness ?? '',
+    );
   const useSavedUniqueness =
     savedFilterId !== undefined && !hasExplicitUniqueness;
   const saved = savedFilter.data?.body;

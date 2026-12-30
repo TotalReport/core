@@ -216,6 +216,7 @@ export const zSavedFilterCriteria = z.object({
     externalParametersHash: z.string().uuid().optional(),
     uniqueness: z.enum([
         'none',
+        'testCaseId',
         'params',
         'overall'
     ]).optional()
@@ -1059,6 +1060,7 @@ export const zFindTestsQuery = z.object({
     externalParametersHash: z.string().nullish(),
     uniqueness: z.enum([
         'none',
+        'testCaseId',
         'params',
         'overall'
     ]).optional(),
@@ -1196,7 +1198,11 @@ export const zFindBehaviorsQuery = z.object({
     testCaseId: z.string().uuid().optional(),
     parametersHash: z.string().nullish(),
     externalParametersHash: z.string().nullish(),
-    uniqueness: z.enum(['params', 'overall']).optional().default('params'),
+    uniqueness: z.enum([
+        'testCaseId',
+        'params',
+        'overall'
+    ]).optional().default('params'),
     behaviorPrefix: z.string().max(1024).optional()
 });
 
@@ -1243,7 +1249,11 @@ export const zFindPackagesQuery = z.object({
     testCaseId: z.string().uuid().optional(),
     parametersHash: z.string().nullish(),
     externalParametersHash: z.string().nullish(),
-    uniqueness: z.enum(['params', 'overall']).optional().default('params'),
+    uniqueness: z.enum([
+        'testCaseId',
+        'params',
+        'overall'
+    ]).optional().default('params'),
     language: z.string().max(32).regex(/^[a-z][a-z0-9-]{0,31}$/).optional(),
     codeRefPrefix: z.string().max(2048).optional()
 });
@@ -1287,6 +1297,7 @@ export const zFindTestEntitiesCountsByStatusesQuery = z.object({
     ]).optional(),
     uniqueness: z.enum([
         'none',
+        'testCaseId',
         'params',
         'overall'
     ]).optional(),

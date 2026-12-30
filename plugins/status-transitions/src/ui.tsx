@@ -419,7 +419,7 @@ const createEditor = (TestFilterBar: ComponentType<TestFilterBarProps>) =>
                   attributes: filter.attributes,
                   uniqueness: filter.uniqueness,
                 }}
-                uniquenessOptions={["params", "overall"]}
+                uniquenessOptions={["testCaseId", "params", "overall"]}
                 onChange={(next) =>
                   updateAt(index, {
                     entityTypes: next.entityTypes,

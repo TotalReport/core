@@ -73,9 +73,10 @@ External parameters are a second set of parameters on each record. You can use t
 
 For example, the same test can run on different operating systems. Its executions keep the same test case ID and parameters, while the operating system is stored as an external parameter. You can then distinguish those executions by operating system, or ignore that distinction when you don't need it.
 
-The uniqueness control has three modes. When records are grouped, their type is also taken into account, so a setup, a test, and a teardown never collapse into one row.
+The uniqueness control has four modes. When records are grouped, their type is also taken into account, so a setup, a test, and a teardown never collapse into one row.
 
 - **No uniqueness** treats every execution as a separate test. Records are not grouped by test case ID, so each matching execution appears in its own row.
+- **Unique test case ID** keeps one row per type and test case ID, and ignores parameters and external parameters. Checkout with `coupon=SAVE10` and checkout with `coupon=SAVE20` become one row when they have the same test case ID.
 - **Unique params** keeps one row per type, test case ID, and parameters hash, and ignores external parameters. Checkout with `coupon=SAVE10` and checkout with `coupon=SAVE20` stay as two rows. Ten executions of checkout with `coupon=SAVE10` become one row, even if they ran on different operating systems.
 - **Unique overall** also includes the external parameters hash. The same checkout with `coupon=SAVE10` on two operating systems stays as two rows when the operating system is stored as an external parameter.
 

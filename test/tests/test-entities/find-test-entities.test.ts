@@ -297,6 +297,70 @@ describe("test entities", () => {
     });
   });
 
+  test("uniqueness=testCaseId ignores parameters and external parameters", async () => {
+    const launch = await generator.launches.create();
+    const testCaseId = "123e4567-e89b-12d3-a456-426614174001";
+    const older = await generator.tests.createTest({
+      launchId: launch.id,
+      testCaseId,
+      parametersHash: "6a6cd8dd-3dd7-4804-b98b-ce70cfb93496",
+      externalParametersHash: "409cb2f4-2785-4a22-a55a-38d00cf3c619",
+      statusId: DEFAULT_TEST_STATUSES.FAILED.id,
+      finishedTimestamp: new Date("2026-01-01T00:00:00.000Z"),
+    });
+    const newer = await generator.tests.createTest({
+      launchId: launch.id,
+      testCaseId,
+      parametersHash: "7b7de9ee-4ee8-4915-c09c-df81d0c04507",
+      externalParametersHash: "44fc3efe-0d5d-448c-9778-e76ccc9446e7",
+      statusId: DEFAULT_TEST_STATUSES.PASSED.id,
+      finishedTimestamp: new Date("2026-02-01T00:00:00.000Z"),
+    });
+
+    const limit = 10;
+    const offset = 0;
+
+    const byCase = await client.findTests({
+      query: {
+        launchId: launch.id,
+        uniqueness: "testCaseId",
+        limit,
+        offset,
+      },
+    });
+
+    expect(byCase).toEqual({
+      headers: expect.anything(),
+      status: 200,
+      body: {
+        pagination: {
+          total: 1,
+          limit,
+          offset,
+        },
+        items: [testToEntity(newer)],
+      },
+    });
+
+    const byParams = await client.findTests({
+      query: {
+        launchId: launch.id,
+        uniqueness: "params",
+        limit,
+        offset,
+      },
+    });
+
+    expect(byParams.status).toEqual(200);
+    if (byParams.status !== 200) {
+      return;
+    }
+    expect(byParams.body.pagination.total).toEqual(2);
+    expect(byParams.body.items.map((item) => item.id).sort()).toEqual(
+      [older.id, newer.id].sort(),
+    );
+  });
+
   test("by entityType", async () => {
     const launch = await generator.launches.create();
     const setup = await generator.tests.createSetup({

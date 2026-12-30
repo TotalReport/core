@@ -83,10 +83,10 @@ const FILTER_ITEM_SCHEMA = {
     },
     uniqueness: {
       type: "string",
-      enum: ["params", "overall"],
+      enum: ["testCaseId", "params", "overall"],
       default: "params",
       description:
-        "Dedup mode: params = testCaseId+parametersHash; overall also includes externalParametersHash.",
+        "Dedup mode: testCaseId = testCaseId only; params = testCaseId+parametersHash; overall also includes externalParametersHash.",
     },
   },
 };
@@ -135,7 +135,9 @@ const rankedCte = (
   const partitionCols =
     uniqueness === "overall"
       ? "te.entity_type, te.external_parameters_hash, te.test_case_id, te.parameters_hash"
-      : "te.entity_type, te.test_case_id, te.parameters_hash";
+      : uniqueness === "testCaseId"
+        ? "te.entity_type, te.test_case_id"
+        : "te.entity_type, te.test_case_id, te.parameters_hash";
   return `
     ${alias}_ranked AS (
       SELECT
@@ -178,7 +180,10 @@ const queryStatusTransitions = async (
           AND f.test_case_id = t.test_case_id
           AND f.parameters_hash = t.parameters_hash
           AND f.external_parameters_hash = t.external_parameters_hash`
-      : `f.entity_type = t.entity_type
+      : uniqueness === "testCaseId"
+        ? `f.entity_type = t.entity_type
+          AND f.test_case_id = t.test_case_id`
+        : `f.entity_type = t.entity_type
           AND f.test_case_id = t.test_case_id
           AND f.parameters_hash = t.parameters_hash`;
 
@@ -285,7 +290,10 @@ export default defineWidgetPlugin({
                   description:
                     "Resolved attribute filters used for this calculation.",
                 },
-                uniqueness: { type: "string", enum: ["params", "overall"] },
+                uniqueness: {
+                  type: "string",
+                  enum: ["testCaseId", "params", "overall"],
+                },
                 entityTypes: {
                   type: "array",
                   items: ENTITY_TYPE_SCHEMA,

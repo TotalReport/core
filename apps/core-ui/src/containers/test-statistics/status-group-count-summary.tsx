@@ -11,7 +11,7 @@ export type StatusGroupSummaryProps = {
   count: number;
   launchId?: string;
   attr?: string[];
-  uniqueness?: 'params' | 'overall';
+  uniqueness?: 'testCaseId' | 'params' | 'overall';
   entityType?: TestEntityType;
   statusIds?: (string | null)[];
 };

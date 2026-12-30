@@ -25,14 +25,16 @@ export type { BehaviorsTreeUniqueness, TestUniqueness };
 
 const UNIQUENESS_LABELS: Record<TestUniqueness, string> = {
   none: 'No uniqueness',
+  testCaseId: 'Unique test case ID',
   params: 'Unique params',
   overall: 'Unique overall',
 };
 
 const UNIQUENESS_HINTS: Record<TestUniqueness, string> = {
   none: 'Show every matching test entity.',
-  params: 'One row per correlation ID + arguments hash.',
-  overall: 'Also include external arguments hash.',
+  testCaseId: 'One row per type and test case ID.',
+  params: 'One row per type, test case ID, and parameters hash.',
+  overall: 'Also include the external parameters hash.',
 };
 
 const useStatusOptions: FilterOptionsSource = () => {
@@ -180,7 +182,9 @@ export function TestEntityFiltersChrome({
 export function UniquenessSelect({
   value,
   allowNone,
-  options = allowNone ? ['none', 'params', 'overall'] : ['params', 'overall'],
+  options = allowNone
+    ? ['none', 'testCaseId', 'params', 'overall']
+    : ['testCaseId', 'params', 'overall'],
   onChange,
 }: {
   value: TestUniqueness;

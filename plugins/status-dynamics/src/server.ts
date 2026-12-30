@@ -86,7 +86,9 @@ const queryUniqueTestStatusCounts = async (
   const partitionCols =
     options.uniqueness === "overall"
       ? "te.entity_type, te.external_parameters_hash, te.test_case_id, te.parameters_hash"
-      : "te.entity_type, te.test_case_id, te.parameters_hash";
+      : options.uniqueness === "testCaseId"
+        ? "te.entity_type, te.test_case_id"
+        : "te.entity_type, te.test_case_id, te.parameters_hash";
 
   return await database.query<TestStatusCount>(
     `
@@ -185,10 +187,10 @@ export default defineWidgetPlugin({
                 },
                 uniqueness: {
                   type: "string",
-                  enum: ["params", "overall"],
+                  enum: ["testCaseId", "params", "overall"],
                   default: "params",
                   description:
-                    "Dedup mode: params = testCaseId+parametersHash; overall also includes externalParametersHash.",
+                    "Dedup mode: testCaseId = testCaseId only; params = testCaseId+parametersHash; overall also includes externalParametersHash.",
                 },
               },
             },
@@ -221,7 +223,10 @@ export default defineWidgetPlugin({
                   description:
                     "Resolved attribute filters used for this calculation.",
                 },
-                uniqueness: { type: "string", enum: ["params", "overall"] },
+                uniqueness: {
+                  type: "string",
+                  enum: ["testCaseId", "params", "overall"],
+                },
                 entityTypes: {
                   type: "array",
                   items: ENTITY_TYPE_SCHEMA,

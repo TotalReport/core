@@ -39,10 +39,11 @@ All subsequent changes must obey these requirements.
 - **TEST-15:** Each test entity must have an `externalParametersHash`. The server can calculate it from `externalParameters`. `externalParameters` and `externalParametersHash` must not depend on the launch, `testCaseId`, `parameters`, or `parametersHash`.
 - **TEST-16:** Test lists must have these uniqueness modes:
   - `none` shows each execution as a separate test entity. It does not group by `testCaseId`.
+  - `testCaseId` shows one row for each combination of type and `testCaseId`. It ignores `parametersHash` and `externalParametersHash`.
   - `params` shows one row for each combination of type, `testCaseId`, and `parametersHash`. It ignores `externalParametersHash`.
   - `overall` also includes `externalParametersHash` in the combination.
 
-  In `params` and `overall`, the list shows the test entity with the latest `finishedTimestamp` in each group. Test entities in progress come last. If two values are equal, the latest `startedTimestamp` and then the highest `id` come first. Thus, users can see each execution or one row for each test case and parameter set. They can also select whether external parameters divide the groups.
+  In `testCaseId`, `params`, and `overall`, the list shows the test entity with the latest `finishedTimestamp` in each group. Test entities in progress come last. If two values are equal, the latest `startedTimestamp` and then the highest `id` come first. Thus, users can see each execution or one row for each test case. They can also select whether parameters and external parameters divide the groups.
 
 - **TEST-17:** Each test step must belong to one test entity only. The client can create a test step while its execution is in progress. A test step must have `finishedTimestamp` and `isSuccessful`, or neither field. When the server deletes a test step, the parent test entity must stay unchanged.
 
@@ -143,14 +144,14 @@ You cannot update `id`, `launchId`, `entityType`, `parameters`, `externalParamet
 - `launchAttr`: Finds test entities by the attributes of their launch. You can repeat this parameter. For matching rules, refer to [Attributes](./attributes.md#filtering).
 - `attr`: Finds test entities by their attributes. You can repeat this parameter. For matching rules, refer to [Attributes](./attributes.md#filtering).
 - `entityTypes`, `statusIds`, `issueId`, `testCaseId`, `parametersHash`, and `externalParametersHash`.
-- `uniqueness`: `none`, `params`, or `overall`. If you do not send it and you send `savedFilterId`, the server uses the mode of the saved filter. In other conditions, the default is `none`.
+- `uniqueness`: `none`, `testCaseId`, `params`, or `overall`. If you do not send it and you send `savedFilterId`, the server uses the mode of the saved filter. In other conditions, the default is `none`.
 - `savedFilterId`: The ID of a saved filter of type `tests`. The server combines its criteria with the other filters through AND. If the saved filter does not exist, the server returns 404. If the saved filter has a different type, the server returns 400.
 
 ```http
 GET /v1/tests?launchId=...&statusIds=FL&entityTypes=test&uniqueness=params
 ```
 
-The server sorts the results by `finishedTimestamp` in descending order. Test entities in progress come last. Then the server sorts by `startedTimestamp` and `id` in descending order. In `params` and `overall`, each group shows the test entity with the latest `finishedTimestamp`.
+The server sorts the results by `finishedTimestamp` in descending order. Test entities in progress come last. Then the server sorts by `startedTimestamp` and `id` in descending order. In `testCaseId`, `params`, and `overall`, each group shows the test entity with the latest `finishedTimestamp`.
 
 `GET /v1/tests/counts/statuses` accepts `launchId`, `entityTypes`, `attr` for test attributes, and `uniqueness`. The deprecated parameter `distinct=true` is equal to `uniqueness=overall`.
 
@@ -179,5 +180,4 @@ To change the API for test entities or test steps, first update the OpenAPI cont
 
 These items are planned work. They are not available now. Before you change tests, read this section. This applies to developers and AI agents. Make sure that your decisions agree with the planned work. When you complete an item, record the result in the applicable sections above. Then remove the item from this list.
 
-- **Add a uniqueness mode for `testCaseId` only.** This mode shows one row for each combination of type and `testCaseId`. It ignores `parametersHash` and `externalParametersHash`. Thus, the uniqueness modes agree with the four ways to track a test. Add the mode to the API, status counts, the behaviors and packages trees, saved filters, widgets, and the UI.
 - **Remove the creation and update metadata from the tests list.** Do not show when and by whom each test entity was created and updated in `apps/core-ui/src/containers/tests-list/tests-list.tsx`. Keep this metadata on the details page.

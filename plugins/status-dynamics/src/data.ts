@@ -20,7 +20,7 @@ export type StatusGroupMeta = {
 export type DynamicsFilterData = {
   name: string;
   attributes: unknown;
-  uniqueness: "params" | "overall";
+  uniqueness: "testCaseId" | "params" | "overall";
   entityTypes: EntityType[] | null;
   counts: TestStatusCount[];
 };

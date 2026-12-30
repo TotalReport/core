@@ -16,7 +16,7 @@ export type EntityTypeSectionProps = {
   entityType: TestEntityType;
   launchId?: string;
   attr?: string[];
-  uniqueness?: 'params' | 'overall';
+  uniqueness?: 'testCaseId' | 'params' | 'overall';
   /**
    * Map of status group IDs to maps of status IDs to their counts.
    */

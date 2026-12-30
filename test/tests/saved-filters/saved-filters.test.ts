@@ -40,7 +40,7 @@ describe("saved filters", () => {
   const findIds = async (query: {
     savedFilterId: string;
     statusIds?: string[];
-    uniqueness?: "none" | "params" | "overall";
+    uniqueness?: "none" | "testCaseId" | "params" | "overall";
   }) => {
     const response = await client.findTests({
       query: { ...query, limit: 100, offset: 0 },
@@ -155,6 +155,41 @@ describe("saved filters", () => {
     expect(await findIds({ savedFilterId: saved.id })).toEqual([second.id]);
     expect(
       await findIds({ savedFilterId: saved.id, uniqueness: "none" }),
+    ).toEqual([first.id, second.id].sort());
+  });
+
+  test("saved uniqueness=testCaseId ignores parameters", async () => {
+    const marker = newUuidV7();
+    const launch = await generator.launches.create();
+    const testCaseId = newUuidV7();
+    const first = await generator.tests.createTest({
+      launchId: launch.id,
+      testCaseId,
+      parametersHash: newUuidV7(),
+      attributes: [{ value: marker }],
+      statusId: DEFAULT_TEST_STATUSES.PASSED.id,
+      finishedTimestamp: new Date("2024-01-01T00:00:00Z").toISOString(),
+    });
+    const saved = await create({
+      name: "Unique by test case",
+      filter: {
+        attributes: [{ value: marker }],
+        uniqueness: "testCaseId",
+      },
+    });
+    expect(await findIds({ savedFilterId: saved.id })).toEqual([first.id]);
+
+    const second = await generator.tests.createTest({
+      launchId: launch.id,
+      testCaseId,
+      parametersHash: newUuidV7(),
+      attributes: [{ value: marker }],
+      statusId: DEFAULT_TEST_STATUSES.PASSED.id,
+      finishedTimestamp: new Date("2024-01-02T00:00:00Z").toISOString(),
+    });
+    expect(await findIds({ savedFilterId: saved.id })).toEqual([second.id]);
+    expect(
+      await findIds({ savedFilterId: saved.id, uniqueness: "params" }),
     ).toEqual([first.id, second.id].sort());
   });
 

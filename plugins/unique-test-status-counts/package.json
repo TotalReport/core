@@ -2,7 +2,7 @@
   "name": "@total-report/plugin-unique-test-status-counts",
   "private": true,
   "type": "module",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Default plugin: unique test status counts dashboard widget.",
   "engines": {
     "node": ">=26",
