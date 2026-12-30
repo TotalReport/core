@@ -20,7 +20,7 @@ export type TransitionCount = {
   savedFilterId?: string;
 };
 
-const ENTITY_TYPES = new Set<EntityType>(["beforeTest", "test", "afterTest"]);
+const ENTITY_TYPES = new Set<EntityType>(["setup", "test", "teardown"]);
 const KINDS = new Set<TransitionKind>([
   "unchanged",
   "changed",

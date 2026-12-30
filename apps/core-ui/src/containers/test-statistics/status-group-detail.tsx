@@ -1,3 +1,4 @@
+import type { TestEntityType } from '@total-report/core-contract/client';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import ErrorRetry from '@/components/ui/error-retry.js';
@@ -20,7 +21,7 @@ export type StatusGroupDetailProps = {
   launchId?: string;
   attr?: string[];
   uniqueness?: 'params' | 'overall';
-  entityType?: 'beforeTest' | 'test' | 'afterTest';
+  entityType?: TestEntityType;
 };
 
 export const StatusGroupDetail = ({

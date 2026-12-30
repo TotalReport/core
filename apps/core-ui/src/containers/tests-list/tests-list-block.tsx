@@ -51,7 +51,6 @@ export const TestsListBlock: React.FC<TestsListBlockProps> = ({
 
 export type SelectedTest = {
   id: string;
-  type: 'test' | 'beforeTest' | 'afterTest';
 };
 
 interface TestsListBlockProps {

@@ -7,7 +7,7 @@
 ## Users
 
 - [`users/launches.md`](./users/launches.md) — investigate failures and find tests by launch
-- [`users/tests.md`](./users/tests.md) — analyze before tests, tests, and after tests and track them over time
+- [`users/tests.md`](./users/tests.md) — analyze setup, tests, and teardown and track them over time
 - [`users/statuses.md`](./users/statuses.md) — use status groups and substatuses to find warnings and classify failures
 
 ## Developers

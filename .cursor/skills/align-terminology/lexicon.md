@@ -9,8 +9,8 @@ Canonical name, then words to map onto it. "Shipped" means the name is already i
 | run, execution, session, build, job, pipeline, test run | **launch** | ReportPortal, Allure TestOps. Shipped. A CI build may start a launch; it is not the launch. "Session" meaning a logged-in user stays **session** (auth). |
 | workspace, team, product, repo (as the container of launches) | **project** | ReportPortal project. Not a table yet; still the name when the container is added. |
 | test item, test result, case result, spec, example, scenario | **test** | Shipped entity. Allure says test result, ReportPortal says test item; the name here is test. |
-| setup, before, precondition, fixture, beforeEach, beforeAll | **beforeTest** | JUnit 6 `@BeforeEach` / `@BeforeAll` (also `@BeforeParameterizedClassInvocation`), ReportPortal before-method. Not its own "fixture" entity. |
-| teardown, after, cleanup, afterEach, afterAll | **afterTest** | JUnit 6 `@AfterEach` / `@AfterAll` (also `@AfterParameterizedClassInvocation`). |
+| before, beforeTest, precondition, fixture, beforeEach, beforeAll | **setup** | pytest setup phase, Allure "Set up", xUnit `setUp`. Covers JUnit 6 `@BeforeEach` / `@BeforeAll` and checks before tests. Not its own "fixture" entity. |
+| after, afterTest, cleanup, postcondition, afterEach, afterAll | **teardown** | pytest teardown phase, Allure "Tear down", xUnit `tearDown`. Covers JUnit 6 `@AfterEach` / `@AfterAll` and checks after tests. |
 | step, action, checkpoint, log step | **step** | Allure step, ReportPortal nested step. Shipped as test step. |
 | display name, title (of a test or launch) | **name** | |
 

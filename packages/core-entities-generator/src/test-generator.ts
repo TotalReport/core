@@ -22,17 +22,17 @@ export class TestsGenerator {
   }
 
   /**
-   * Creates a new before test with default values.
+   * Creates a new setup with default values.
    *
-   * @param args The parameters to create the before test with.
-   * @return The created before test.
+   * @param args The parameters to create the setup with.
+   * @return The created setup.
    */
-  async createBeforeTest(
+  async createSetup(
     args: GenerateTestArgs | undefined,
   ): Promise<CreateTestResponse> {
     return await this.create({
       ...args,
-      entityType: "beforeTest",
+      entityType: "setup",
     });
   }
 
@@ -52,17 +52,17 @@ export class TestsGenerator {
   }
 
   /**
-   * Creates a new after test with default values.
+   * Creates a new teardown with default values.
    *
-   * @param args The parameters to create the after test with.
-   * @return The created after test.
+   * @param args The parameters to create the teardown with.
+   * @return The created teardown.
    */
-  async createAfterTest(
+  async createTeardown(
     args: GenerateTestArgs | undefined,
   ): Promise<CreateTestResponse> {
     return await this.create({
       ...args,
-      entityType: "afterTest",
+      entityType: "teardown",
     });
   }
 
@@ -120,18 +120,18 @@ export class TestsGenerator {
   }
 
   /**
-   * Creates multiple before tests.
+   * Creates multiple setups.
    *
-   * @param count The number of before tests to create.
-   * @param argsProvider The function that provides the parameters for each before test.
-   * @returns The created before tests.
+   * @param count The number of setups to create.
+   * @param argsProvider The function that provides the parameters for each setup.
+   * @returns The created setups.
    */
-  async createMultipleBeforeTests(
+  async createMultipleSetups(
     count: number,
     argsProvider: (index: number) => GenerateTestArgs | undefined,
   ): Promise<Array<CreateTestResponse>> {
     const result = Array.from({ length: count }).map(
-      async (_, i) => await this.createBeforeTest(argsProvider(i)),
+      async (_, i) => await this.createSetup(argsProvider(i)),
     );
     return await Promise.all(result);
   }
@@ -154,18 +154,18 @@ export class TestsGenerator {
   }
 
   /**
-   * Creates multiple after tests.
+   * Creates multiple teardowns.
    * 
-   * @param count The number of after tests to create.
-   * @param argsProvider The function that provides the parameters for each after test.
-   * @returns The created after tests.
+   * @param count The number of teardowns to create.
+   * @param argsProvider The function that provides the parameters for each teardown.
+   * @returns The created teardowns.
    */
-  async createMultipleAfterTests(
+  async createMultipleTeardowns(
     count: number,
     argsProvider: (index: number) => GenerateTestArgs | undefined,
   ): Promise<Array<CreateTestResponse>> {
     const result = Array.from({ length: count }).map(
-      async (_, i) => await this.createAfterTest(argsProvider(i)),
+      async (_, i) => await this.createTeardown(argsProvider(i)),
     );
     return await Promise.all(result);
   }

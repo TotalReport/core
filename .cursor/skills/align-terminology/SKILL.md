@@ -32,7 +32,7 @@ Do this before writing identifiers, labels, headings, or enums. Do not rename a 
 | Dashboard variable, time range, threshold, refresh | Grafana. The tile entity stays **widget** (ReportPortal), not Grafana **panel** |
 | Log, level, trace, span | OpenTelemetry, then Elastic |
 
-Map runner mechanics into the report model: fixture setup/teardown → `beforeTest` / `afterTest`; source location → `codeRef`; stable identity across launches → `testCaseId` (not the node id).
+Map runner mechanics into the report model: fixture hooks (`beforeEach` / `afterEach`) → `setup` / `teardown`; source location → `codeRef`; stable identity across launches → `testCaseId` (not the node id).
 
 ## Say it once
 

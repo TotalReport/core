@@ -95,25 +95,12 @@ function formatStatus(
   };
 }
 
-export function getTestTypeFromEntityType(
-  entityType: string,
-): 'test' | 'beforeTest' | 'afterTest' {
-  switch (entityType) {
-    case 'beforeTest':
-      return 'beforeTest';
-    case 'afterTest':
-      return 'afterTest';
-    default:
-      return 'test';
-  }
-}
-
 export function getDisplayNameForEntityType(entityType: string): string {
   switch (entityType) {
-    case 'beforeTest':
-      return 'Before Test';
-    case 'afterTest':
-      return 'After Test';
+    case 'setup':
+      return 'Setup';
+    case 'teardown':
+      return 'Teardown';
     default:
       return 'Test';
   }

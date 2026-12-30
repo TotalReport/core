@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select.js';
 import { useFindStatuses } from '@/hooks/api/statuses/use-find-statuses.js';
+import { getDisplayNameForEntityType } from '@/lib/test-utils.js';
 import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 import {
   type FilterOptionsSource,
@@ -48,11 +49,12 @@ const useStatusOptions: FilterOptionsSource = () => {
   };
 };
 
-export const useEntityTypeOptions = staticOptions([
-  { id: 'beforeTest', label: 'Before Test' },
-  { id: 'test', label: 'Test' },
-  { id: 'afterTest', label: 'After Test' },
-]);
+export const useEntityTypeOptions = staticOptions(
+  ['setup', 'test', 'teardown'].map(id => ({
+    id,
+    label: getDisplayNameForEntityType(id),
+  })),
+);
 
 const items = listFilterItems<TestsUrlFilters>({ group: 'Test' });
 

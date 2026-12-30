@@ -1,3 +1,4 @@
+import type { TestEntityType } from '@total-report/core-contract/client';
 import ErrorRetry from '@/components/ui/error-retry.js';
 import { useFindStatusGroup } from '@/hooks/api/status-groups/use-find-status-group.jsx';
 import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
@@ -11,7 +12,7 @@ export type StatusGroupSummaryProps = {
   launchId?: string;
   attr?: string[];
   uniqueness?: 'params' | 'overall';
-  entityType?: 'beforeTest' | 'test' | 'afterTest';
+  entityType?: TestEntityType;
   statusIds?: (string | null)[];
 };
 

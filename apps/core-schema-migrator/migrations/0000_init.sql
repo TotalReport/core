@@ -8,7 +8,7 @@ CREATE TYPE "core"."issue_severities" AS ENUM('blocker', 'critical', 'normal', '
 CREATE TYPE "core"."plugin_sources" AS ENUM('default', 'uploaded');--> statement-breakpoint
 CREATE TYPE "core"."plugin_states" AS ENUM('installing', 'upgrading', 'installed', 'failed', 'uninstalling', 'uninstalled');--> statement-breakpoint
 CREATE TYPE "core"."saved_filter_types" AS ENUM('tests', 'launches', 'issues');--> statement-breakpoint
-CREATE TYPE "core"."test_entity_types" AS ENUM('beforeTest', 'test', 'afterTest');--> statement-breakpoint
+CREATE TYPE "core"."test_entity_types" AS ENUM('setup', 'test', 'teardown');--> statement-breakpoint
 CREATE TYPE "core"."user_types" AS ENUM('user', 'plugin', 'service_account');--> statement-breakpoint
 CREATE TABLE "core"."artifact_types" (
 	"id" varchar(32) PRIMARY KEY NOT NULL,

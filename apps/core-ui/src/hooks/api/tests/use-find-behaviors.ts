@@ -1,4 +1,7 @@
-import type { FindBehaviorsResponse } from '@total-report/core-contract/client';
+import type {
+  FindBehaviorsResponse,
+  TestEntityType,
+} from '@total-report/core-contract/client';
 import { findBehaviorsOptions } from '@total-report/core-contract/client/react-query';
 import type { BehaviorsTreeUniqueness } from '@total-report/core-contract/tests';
 import { testEntityFilterQueryParts } from '@/hooks/api/test-entities/test-entity-filter-query.js';
@@ -36,7 +39,7 @@ export type FindBehaviorsParams = {
     launchAttr?: string[];
     launchId?: string;
     testCaseId?: string;
-    entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
+    entityTypes?: TestEntityType[];
     statusIds?: string[];
   };
   behaviorPrefix?: string;

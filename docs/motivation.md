@@ -30,7 +30,7 @@ Total Report is self-hosted test reporting. One installation is one project's re
 
 **Need:** Find the cause of a failure without leaving the report, including failures caused by setup or teardown.
 
-**Solution:** A launch separates `beforeTest`, `test`, and `afterTest`. A failed `beforeTest` explains tests that never started, and a failed `afterTest` explains teardown failures. Steps inside a test show where execution went wrong.
+**Solution:** A launch separates `setup`, `test`, and `teardown`. A failed `setup` explains tests that never started, and a failed `teardown` explains teardown failures. Steps inside a test show where execution went wrong.
 
 ## Outcomes more precise than pass or fail
 

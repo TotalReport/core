@@ -486,6 +486,41 @@ describe("dashboards", () => {
     );
   });
 
+  test("unique-test-status-counts counts only setup entities", async () => {
+    const launch = await generator.launches.create();
+    const attributes = [{ key: "run", value: launch.id }];
+    const args = {
+      launchId: launch.id,
+      statusId: DEFAULT_TEST_STATUSES.FAILED.id,
+      attributes,
+    };
+    await generator.tests.createSetup(args);
+    await generator.tests.createTest(args);
+    await generator.tests.createTeardown(args);
+
+    const dashboard = await generator.dashboards.create({ variables: {} });
+    const widget = await generator.dashboards.createWidget(dashboard.id, {
+      typeId: "unique-test-status-counts",
+      config: { entityTypes: ["setup"], attributes, uniqueness: "params" },
+    });
+
+    await client.recalculateDashboardWidget({
+      params: { dashboardId: dashboard.id, widgetId: widget.id },
+    });
+    const settled = await generator.dashboards.waitUntilWidgetSettled({
+      dashboardId: dashboard.id,
+      widgetId: widget.id,
+    });
+
+    expect(settled.calculationStatus).toEqual("ready");
+    const payload = settled.data as {
+      counts: Array<{ entityType: string; count: number }>;
+    };
+    expect(payload.counts.map((row) => [row.entityType, row.count])).toEqual([
+      ["setup", 1],
+    ]);
+  });
+
   test("unique-test-status-counts data snapshots resolved attribute vars", async () => {
     const launch = await generator.launches.create();
     await generator.tests.createTest({

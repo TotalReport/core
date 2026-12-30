@@ -17,13 +17,9 @@ before(async () => {
   ({ client, generator, userId } = await loginVerifiedTestUser());
 });
 
-const types: ("beforeTest" | "test" | "afterTest")[] = [
-  "beforeTest",
-  "test",
-  "afterTest",
-];
+const types: ("setup" | "test" | "teardown")[] = ["setup", "test", "teardown"];
 
-types.forEach((type: "beforeTest" | "test" | "afterTest") =>
+types.forEach((type: "setup" | "test" | "teardown") =>
   describe(`create ${type}`, () => {
     test("with minimum fields", async () => {
       const launch = await generator.launches.create();
@@ -293,6 +289,29 @@ types.forEach((type: "beforeTest" | "test" | "afterTest") =>
     });
   }),
 );
+
+describe("removed entity types", () => {
+  ["beforeTest", "afterTest"].forEach((type) =>
+    test(`rejects ${type}`, async () => {
+      const launch = await generator.launches.create();
+      const created = await client.createTest({
+        body: {
+          id: newUuidV7(),
+          name: "New test",
+          launchId: launch.id,
+          startedTimestamp: new Date("2024-07-21T06:52:32Z").toISOString(),
+          entityType: type as never,
+        },
+      });
+      expect(created.status).toEqual(400);
+
+      const found = await client.findTests({
+        query: { entityTypes: [type as never] },
+      });
+      expect(found.status).toEqual(400);
+    }),
+  );
+});
 
 type CreateTestRequestBodyRequiredFields =
   RemoveNullishProps<CreateTestRequestBody>;

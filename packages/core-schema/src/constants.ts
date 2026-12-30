@@ -381,13 +381,13 @@ export const DEFAULT_CODE_LANGUAGES = {
 };
 
 export const ENTITY_TYPES: {
-  readonly BEFORE_TEST: string;
+  readonly SETUP: string;
   readonly TEST: string;
-  readonly AFTER_TEST: string;
+  readonly TEARDOWN: string;
 } = {
-  BEFORE_TEST: "beforeTest",
+  SETUP: "setup",
   TEST: "test",
-  AFTER_TEST: "afterTest",
+  TEARDOWN: "teardown",
 };
 
 /**

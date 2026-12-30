@@ -172,10 +172,12 @@ export const launchAttributes = core.table(
 );
 
 export const testEntityTypes = core.enum("test_entity_types", [
-  "beforeTest",
+  "setup",
   "test",
-  "afterTest",
+  "teardown",
 ]);
+
+export type TestEntityType = (typeof testEntityTypes.enumValues)[number];
 
 export const testEntities = core.table(
   "test_entities",
@@ -760,7 +762,7 @@ export type SavedFilterCriteria = {
   "name~cnt"?: string;
   attributes?: { key?: string; value: string }[];
   launchAttributes?: { key?: string; value: string }[];
-  entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+  entityTypes?: TestEntityType[];
   launchId?: string;
   issueId?: string;
   statusIds?: string[];

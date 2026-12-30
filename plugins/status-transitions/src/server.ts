@@ -12,7 +12,7 @@ import {
 
 const ENTITY_TYPE_SCHEMA = {
   type: "string",
-  enum: ["beforeTest", "test", "afterTest"],
+  enum: ["setup", "test", "teardown"],
 };
 
 const ATTRIBUTE_ITEMS_SCHEMA = {

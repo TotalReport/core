@@ -25,7 +25,7 @@ export type DynamicsFilterData = {
   counts: TestStatusCount[];
 };
 
-const ENTITY_TYPES = new Set<EntityType>(["beforeTest", "test", "afterTest"]);
+const ENTITY_TYPES = new Set<EntityType>(["setup", "test", "teardown"]);
 
 const isEntityType = (value: unknown): value is EntityType =>
   typeof value === "string" && ENTITY_TYPES.has(value as EntityType);

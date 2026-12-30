@@ -1,3 +1,4 @@
+import type { TestEntityType } from '@total-report/core-contract/client';
 /**
  * Shared filter key + query fragments for test-entity list/tree hooks.
  * Keeps the test list and the behaviors and packages trees in sync on common fields.
@@ -5,7 +6,7 @@
 export type TestEntityFilterQueryFields = {
   launchId?: string;
   testCaseId?: string;
-  entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
+  entityTypes?: TestEntityType[];
   statusIds?: string[];
   'name~cnt'?: string;
   attr?: string[];

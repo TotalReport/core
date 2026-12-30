@@ -13,13 +13,9 @@ before(async () => {
   ({ client, generator } = await loginVerifiedTestUser());
 });
 
-const types: ("beforeTest" | "test" | "afterTest")[] = [
-  "beforeTest",
-  "test",
-  "afterTest",
-];
+const types: ("setup" | "test" | "teardown")[] = ["setup", "test", "teardown"];
 
-types.forEach((type: "beforeTest" | "test" | "afterTest") =>
+types.forEach((type: "setup" | "test" | "teardown") =>
   describe("patch " + type, () => {
     test("with all fields", async () => {
       const launch = await generator.launches.create();

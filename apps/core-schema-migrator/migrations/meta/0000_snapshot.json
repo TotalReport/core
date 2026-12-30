@@ -1,5 +1,5 @@
 {
-  "id": "aaaa65ad-bfa8-4776-b6d5-565e82bf8a80",
+  "id": "e9d30f14-5c19-4dde-904e-9d8f6586efa2",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -3289,9 +3289,9 @@
       "name": "test_entity_types",
       "schema": "core",
       "values": [
-        "beforeTest",
+        "setup",
         "test",
-        "afterTest"
+        "teardown"
       ]
     },
     "core.user_types": {

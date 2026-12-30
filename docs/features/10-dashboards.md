@@ -91,7 +91,7 @@ Bundled under `plugins/` and installed on startup by `widget-worker` if absent:
 Counts unique tests matching a **test filter** (not launch-scoped), queried over `report.test_entities`, `report.test_entity_attributes` joined to `report.attributes`, and `report.test_statuses`:
 
 - Config:
-  - `entityTypes` — optional `beforeTest` \| `test` \| `afterTest`
+  - `entityTypes` — optional `setup` \| `test` \| `teardown`
   - `attributes` — AND-ed filters: bare `"release"` (tag) or `{ "key"?, "value" }` (same as test list)
   - `uniqueness` — `params` (default) or `overall`
 - Data: `{ attributes, uniqueness, entityTypes, counts }` — filter fields are the **resolved** snapshot from calc time; `counts` is `{ entityType, statusGroupId, statusId, count }[]`
@@ -103,7 +103,7 @@ Stacked area chart of unique test status counts across named **test filters**, l
 
 - Config: `{ "filters": [ … ] }` — ordered array, at least two items. Each item:
   - `name` — chart X-axis label
-  - `entityTypes` — optional `beforeTest` \| `test` \| `afterTest`
+  - `entityTypes` — optional `setup` \| `test` \| `teardown`
   - `attributes` — AND-ed filters, same shape as `unique-test-status-counts`
   - `uniqueness` — `params` (default) or `overall`
 - Data: `{ filters, statuses, statusGroups }` — each filter is the **resolved** snapshot (`name`, `attributes`, `uniqueness`, `entityTypes`, `counts`); `statuses` / `statusGroups` carry titles and colors for the chart

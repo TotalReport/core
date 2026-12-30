@@ -191,6 +191,15 @@ export const zDashboardLayoutWrite = z.object({
 });
 
 /**
+ * Type of a test entity. `setup` and `teardown` also cover checks before or after tests.
+ */
+export const zTestEntityType = z.enum([
+    'setup',
+    'test',
+    'teardown'
+]);
+
+/**
  * Tests list criteria, evaluated on every read. All specified criteria are combined with AND.
  */
 export const zSavedFilterCriteria = z.object({
@@ -198,11 +207,7 @@ export const zSavedFilterCriteria = z.object({
     'name~cnt': z.string().optional(),
     attributes: z.array(zAttribute).optional(),
     launchAttributes: z.array(zAttribute).optional(),
-    entityTypes: z.array(z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ])).optional(),
+    entityTypes: z.array(zTestEntityType).optional(),
     launchId: z.string().uuid().optional(),
     issueId: z.string().min(1).max(256).optional(),
     statusIds: z.array(z.string()).optional(),
@@ -1044,11 +1049,7 @@ export const zFindTestsQuery = z.object({
         z.string(),
         z.array(z.string())
     ]).optional(),
-    entityTypes: z.array(z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ])).optional(),
+    entityTypes: z.array(zTestEntityType).optional(),
     launchId: z.string().uuid().optional(),
     savedFilterId: z.string().uuid().optional(),
     issueId: z.string().min(1).max(256).optional(),
@@ -1077,11 +1078,7 @@ export const zFindTestsResponse = z.object({
     items: z.array(z.object({
         launchId: z.string().uuid(),
         id: z.string().uuid(),
-        entityType: z.enum([
-            'beforeTest',
-            'test',
-            'afterTest'
-        ]),
+        entityType: zTestEntityType,
         name: z.string().min(1).max(256),
         startedTimestamp: z.string().datetime(),
         finishedTimestamp: z.string().datetime().optional(),
@@ -1119,11 +1116,7 @@ export const zFindTestsResponse = z.object({
 export const zCreateTestBody = z.object({
     id: z.string().uuid(),
     launchId: z.string().uuid(),
-    entityType: z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ]),
+    entityType: zTestEntityType,
     name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime().nullable(),
     finishedTimestamp: z.string().datetime().nullish(),
@@ -1156,11 +1149,7 @@ export const zCreateTestBody = z.object({
 export const zCreateTestResponse = z.object({
     launchId: z.string().uuid(),
     id: z.string().uuid(),
-    entityType: z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ]),
+    entityType: zTestEntityType,
     name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
@@ -1201,11 +1190,7 @@ export const zFindBehaviorsQuery = z.object({
         z.string(),
         z.array(z.string())
     ]).optional(),
-    entityTypes: z.array(z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ])).optional(),
+    entityTypes: z.array(zTestEntityType).optional(),
     launchId: z.string().uuid().optional(),
     statusIds: z.array(z.string().nullable()).optional(),
     testCaseId: z.string().uuid().optional(),
@@ -1233,11 +1218,7 @@ export const zFindBehaviorsResponse = z.object({
             testId: z.string().uuid(),
             launchId: z.string().uuid(),
             statusId: z.string().optional(),
-            entityType: z.enum([
-                'beforeTest',
-                'test',
-                'afterTest'
-            ]),
+            entityType: zTestEntityType,
             startedTimestamp: z.string().datetime(),
             attributes: z.array(z.object({
                 key: z.string().min(1).max(256).optional(),
@@ -1256,11 +1237,7 @@ export const zFindPackagesQuery = z.object({
         z.string(),
         z.array(z.string())
     ]).optional(),
-    entityTypes: z.array(z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ])).optional(),
+    entityTypes: z.array(zTestEntityType).optional(),
     launchId: z.string().uuid().optional(),
     statusIds: z.array(z.string().nullable()).optional(),
     testCaseId: z.string().uuid().optional(),
@@ -1292,11 +1269,7 @@ export const zFindPackagesResponse = z.object({
             testId: z.string().uuid(),
             launchId: z.string().uuid(),
             statusId: z.string().optional(),
-            entityType: z.enum([
-                'beforeTest',
-                'test',
-                'afterTest'
-            ]),
+            entityType: zTestEntityType,
             startedTimestamp: z.string().datetime(),
             attributes: z.array(z.object({
                 key: z.string().min(1).max(256).optional(),
@@ -1307,11 +1280,7 @@ export const zFindPackagesResponse = z.object({
 
 export const zFindTestEntitiesCountsByStatusesQuery = z.object({
     launchId: z.string().uuid().optional(),
-    entityTypes: z.array(z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ])).optional(),
+    entityTypes: z.array(zTestEntityType).optional(),
     attr: z.union([
         z.string(),
         z.array(z.string())
@@ -1332,11 +1301,7 @@ export const zFindTestEntitiesCountsByStatusesQuery = z.object({
  * 200
  */
 export const zFindTestEntitiesCountsByStatusesResponse = z.array(z.object({
-    entityType: z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ]),
+    entityType: zTestEntityType,
     statusGroupId: z.string().nullable(),
     statusId: z.string().nullable(),
     count: z.number().int()
@@ -1377,11 +1342,7 @@ export const zReadTestPath = z.object({
 export const zReadTestResponse = z.object({
     launchId: z.string().uuid(),
     id: z.string().uuid(),
-    entityType: z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ]),
+    entityType: zTestEntityType,
     name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),
@@ -1439,11 +1400,7 @@ export const zPatchTestPath = z.object({
 export const zPatchTestResponse = z.object({
     launchId: z.string().uuid(),
     id: z.string().uuid(),
-    entityType: z.enum([
-        'beforeTest',
-        'test',
-        'afterTest'
-    ]),
+    entityType: zTestEntityType,
     name: z.string().min(1).max(256),
     startedTimestamp: z.string().datetime(),
     finishedTimestamp: z.string().datetime().optional(),

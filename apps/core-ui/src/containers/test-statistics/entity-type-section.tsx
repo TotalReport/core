@@ -1,15 +1,19 @@
+import type { TestEntityType } from '@total-report/core-contract/client';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
+import {
+  buildTestsFilterPath,
+  ENTITY_TYPE_LABELS,
+} from '@/lib/test-statistics-utils.js';
 import { StatusGroupCountSummary } from './status-group-count-summary.jsx';
 import { StatusGroupDetail } from './status-group-detail.jsx';
 import { TestsFilterLinkButton } from './tests-filter-link-button.jsx';
 
 export type EntityTypeSectionProps = {
   /**
-   * The type of entity (test, beforeTest, or afterTest)
+   * The type of entity (test, setup, or teardown)
    */
-  entityType: 'test' | 'beforeTest' | 'afterTest';
+  entityType: TestEntityType;
   launchId?: string;
   attr?: string[];
   uniqueness?: 'params' | 'overall';
@@ -112,9 +116,3 @@ const ExpandableChevron = ({ isExpanded }: { isExpanded: boolean }) => {
     <ChevronRight className="h-4 w-4 mr-1" />
   );
 };
-
-const ENTITY_TYPE_LABELS = {
-  test: 'Tests',
-  beforeTest: 'Before Tests',
-  afterTest: 'After Tests',
-} as const;

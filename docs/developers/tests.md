@@ -8,13 +8,13 @@ audience: developers
 
 A launch contains three types of test entity. Each type has the same functions. You can list, filter, count, and open test entities of each type. Each test entity can have steps, errors, attributes, and a history.
 
-- `beforeTest`: Setup or a check before a test. Examples are a sign-in or the creation of a customer.
+- `setup`: Preparation or a check before one or more tests. Examples are a sign-in or the creation of a customer.
 - `test`: A check of the product behavior. An example is the placement of an order.
-- `afterTest`: Teardown or a check after a test. An example is the removal of the customer that the setup made.
+- `teardown`: Restoration or a check after one or more tests. An example is the removal of the customer that the setup made.
 
-A failed `beforeTest` can explain why one or more tests did not start. Some test runners cannot report which tests they expected to run. Some parameterized JUnit 5 tests are an example. In this condition, the failed `beforeTest` is the only record that shows these tests are missing.
+A failed `setup` can explain why one or more tests did not start. Some test runners cannot report which tests they expected to run. Some parameterized JUnit 5 tests are an example. In this condition, the failed `setup` is the only record that shows these tests are missing.
 
-A failed `afterTest` can leave shared data. This data can cause subsequent test entities in the same launch to fail.
+A failed `teardown` can leave shared data. This data can cause subsequent test entities in the same launch to fail.
 
 Steps record the sequence of actions in one test entity. For the business value and use, refer to [Tests for users](../users/tests.md). For the launch boundary, refer to [Launches](./launches.md). For status groups and substatuses, refer to [Statuses](./statuses.md).
 
@@ -22,7 +22,7 @@ Steps record the sequence of actions in one test entity. For the business value 
 
 All subsequent changes must obey these requirements.
 
-- **TEST-1:** Each test entity must belong to one launch only. Its type must be `beforeTest`, `test`, or `afterTest`. Users must be able to filter test entities by type. Thus, users can examine each type separately.
+- **TEST-1:** Each test entity must belong to one launch only. Its type must be `setup`, `test`, or `teardown`. Users must be able to filter test entities by type. Thus, users can examine each type separately.
 - **TEST-2:** The client must generate a UUID as the ID of each test entity and each test step. Thus, the client has this ID before it connects to the server. The client can use the ID in subsequent requests. For example, it can add steps, errors, artifacts, or attachments, or set the end time and status. Different test entities can have the same name. If the ID is in use, the server must reject the request and keep the stored record and its attributes. Thus, a repeated request cannot duplicate or overwrite stored data.
 - **TEST-3:** If the connection to Total Report fails, the test runner must be able to keep its requests. For example, it can keep them in a local file or log. When the connection operates again, the test runner must be able to send the same requests. The API must not make the test runner get a test ID or step ID from the server first.
 - **TEST-4:** We recommend that clients generate test IDs and step IDs as UUIDv7. UUIDv7 values increase with time. Thus, PostgreSQL adds new rows near the end of its indexes. This improves index locality and write performance.
@@ -54,7 +54,7 @@ All subsequent changes must obey these requirements.
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                     | The UUID from the client. UUIDv7 is recommended. You cannot change it after creation.                                                                                                 |
 | `launchId`               | The ID of the launch that contains the test entity. You cannot change it after creation.                                                                                              |
-| `entityType`             | `beforeTest`, `test`, or `afterTest`. You cannot change it after creation.                                                                                                            |
+| `entityType`             | `setup`, `test`, or `teardown`. You cannot change it after creation.                                                                                                                  |
 | `name`                   | The mandatory display name. Length: 1–256 characters.                                                                                                                                 |
 | `startedTimestamp`       | The mandatory date and time when the test entity started.                                                                                                                             |
 | `finishedTimestamp`      | The optional date and time when the test entity ended. Set it together with `statusId`. To clear it, set the two fields to `null` in an update.                                       |
@@ -180,13 +180,6 @@ To change the API for test entities or test steps, first update the OpenAPI cont
 ## TODO
 
 These items are planned work. They are not available now. Before you change tests, read this section. This applies to developers and AI agents. Make sure that your decisions agree with the planned work. When you complete an item, record the result in the applicable sections above. Then remove the item from this list.
-
-- **Find better names for the test entity types.** `beforeTest`, `test`, and `afterTest` repeat the word "test". This makes the types difficult to identify and read in the UI. Select names that show the function of each type. Possible names:
-  - `setup`, `test`, and `teardown`
-  - `setup`, `test`, and `cleanup`
-  - `precondition`, `test`, and `postcondition`
-
-  We recommend names that apply to preparation and cleanup, and also to checks before or after tests. New names change the API, the database enum, the `report.test_entities` view, saved filters, widget plugins, the UI, and the documentation. Make a migration plan for current clients and stored data. Until then, if possible, do not add new identifiers or UI labels that use `beforeTest` or `afterTest`.
 
 - **Add a uniqueness mode for `testCaseId` only.** This mode shows one row for each combination of type and `testCaseId`. It ignores `parametersHash` and `externalParametersHash`. Thus, the uniqueness modes agree with the four ways to track a test. Add the mode to the API, status counts, the behaviors and packages trees, saved filters, widgets, and the UI.
 - **Remove the creation and update metadata from the tests list.** Do not show when and by whom each test entity was created and updated in `apps/core-ui/src/containers/tests-list/tests-list.tsx`. Keep this metadata on the details page.

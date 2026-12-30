@@ -16,7 +16,7 @@ import {
 } from "./config.js";
 import "./ui.css";
 
-const ENTITY_TYPES: EntityType[] = ["test", "beforeTest", "afterTest"];
+const ENTITY_TYPES: EntityType[] = ["test", "setup", "teardown"];
 
 const countsOf = (data: unknown): TestStatusCount[] => {
   if (isRecord(data) && Array.isArray(data["counts"])) {

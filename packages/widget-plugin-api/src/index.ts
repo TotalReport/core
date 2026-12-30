@@ -38,7 +38,7 @@ export interface PluginManifest {
 // Domain shapes shared by widget plugins and host UI components.
 // ---------------------------------------------------------------------------
 
-export type EntityType = "beforeTest" | "test" | "afterTest";
+export type EntityType = "setup" | "test" | "teardown";
 
 /**
  * Deduping mode. `none` counts every entity; `params` keeps the latest per

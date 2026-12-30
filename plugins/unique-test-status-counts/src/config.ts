@@ -2,7 +2,7 @@ import type { AttributeFilter, EntityType } from "@total-report/widget-plugin-ap
 
 export type CountsUniqueness = "params" | "overall";
 
-const ENTITY_TYPES = new Set<EntityType>(["beforeTest", "test", "afterTest"]);
+const ENTITY_TYPES = new Set<EntityType>(["setup", "test", "teardown"]);
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);

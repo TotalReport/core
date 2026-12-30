@@ -31,12 +31,12 @@ import {
 } from "./data.js";
 import "./ui.css";
 
-const ENTITY_TYPES: EntityType[] = ["test", "beforeTest", "afterTest"];
+const ENTITY_TYPES: EntityType[] = ["test", "setup", "teardown"];
 
 const ENTITY_TYPE_LABELS: Record<EntityType, string> = {
   test: "Tests",
-  beforeTest: "Before Tests",
-  afterTest: "After Tests",
+  setup: "Setup",
+  teardown: "Teardown",
 };
 
 const attributeTokens = (attributes: unknown): string[] => {

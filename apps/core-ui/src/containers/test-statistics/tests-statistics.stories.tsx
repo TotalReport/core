@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import type { FindTestEntitiesCountsByStatusesResponse } from '@total-report/core-contract/client';
 import { DEFAULT_TEST_STATUSES } from '@total-report/core-schema/constants';
 import {
   withQueryClient,
@@ -6,7 +7,6 @@ import {
   withSize,
 } from '@/storybook/decorators/index.js';
 import { statusHandlers } from '@/storybook/fixtures/statuses.js';
-import type { FindTestEntitiesCountsByStatusesResponse } from '@total-report/core-contract/client';
 import { apiMock } from '@/storybook/mocks/api-mock.js';
 import { TestsStatistics } from './tests-statistics.jsx';
 
@@ -34,12 +34,12 @@ const testEntitiesCounts: FindTestEntitiesCountsByStatusesResponse = [
     count: 3,
   },
   {
-    entityType: 'beforeTest',
+    entityType: 'setup',
     statusGroupId: DEFAULT_TEST_STATUSES.PASSED.groupId,
     statusId: DEFAULT_TEST_STATUSES.PASSED.id,
     count: 2,
   },
-  { entityType: 'afterTest', statusGroupId: null, statusId: null, count: 1 },
+  { entityType: 'teardown', statusGroupId: null, statusId: null, count: 1 },
 ];
 
 export const Success: Story = {

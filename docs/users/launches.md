@@ -39,7 +39,7 @@ The launch details page shows:
 - **Statistics** for the tests in the launch.
 - **Issues** reproduced by the tests, grouped by severity. Blockers are highlighted. Select a severity to see the corresponding issues.
 
-To inspect the tests, select a status count or **View tests** in the launches list, or open all tests from the **Statistics** section of the launch details page. From a test, you can read its steps and errors and open its history. When investigating a failure, also check the other tests and the setup and cleanup steps in the same launch for changes to shared data or the environment.
+To inspect the tests, select a status count or **View tests** in the launches list, or open all tests from the **Statistics** section of the launch details page. From a test, you can read its steps and errors and open its history. When investigating a failure, also check the other tests and the setup and teardown records in the same launch for changes to shared data or the environment.
 
 ## Publish launches
 

@@ -24,14 +24,6 @@
       "default": "./dist/test-context-generator.js",
       "types": "./dist/test-context-generator.d.ts"
     },
-    "./before-test": {
-      "default": "./dist/before-test-generator.js",
-      "types": "./dist/before-test-generator.d.ts"
-    },
-    "./before-test-step": {
-      "default": "./dist/before-test-step-generator.js",
-      "types": "./dist/before-test-step-generator.d.ts"
-    },
     "./test": {
       "default": "./dist/test-generator.js",
       "types": "./dist/test-generator.d.ts"
@@ -39,14 +31,6 @@
     "./test-step": {
       "default": "./dist/test-step-generator.js",
       "types": "./dist/test-step-generator.d.ts"
-    },
-    "./after-test": {
-      "default": "./dist/after-test-generator.js",
-      "types": "./dist/after-test-generator.d.ts"
-    },
-    "./after-test-step": {
-      "default": "./dist/after-test-step-generator.js",
-      "types": "./dist/after-test-step-generator.d.ts"
     },
     "./utils": {
       "default": "./dist/utils.js",

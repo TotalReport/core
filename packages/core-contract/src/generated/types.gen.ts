@@ -301,6 +301,11 @@ export type DashboardLayoutWrite = {
 };
 
 /**
+ * Type of a test entity. `setup` and `teardown` also cover checks before or after tests.
+ */
+export type TestEntityType = 'setup' | 'test' | 'teardown';
+
+/**
  * Tests list criteria, evaluated on every read. All specified criteria are combined with AND.
  */
 export type SavedFilterCriteria = {
@@ -320,7 +325,7 @@ export type SavedFilterCriteria = {
      * Attributes of the launch the test belongs to. All listed attributes must match.
      */
     launchAttributes?: Array<Attribute>;
-    entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
+    entityTypes?: Array<TestEntityType>;
     launchId?: string;
     issueId?: string;
     statusIds?: Array<string>;
@@ -1515,7 +1520,7 @@ export type FindTestsData = {
          * Filter by attributes of the launch the test entity belongs to. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
         launchAttr?: string | Array<string>;
-        entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
+        entityTypes?: Array<TestEntityType>;
         /**
          * The launch ID the tests belong to.
          */
@@ -1570,7 +1575,7 @@ export type FindTestsResponses = {
         items: Array<{
             launchId: string;
             id: string;
-            entityType: 'beforeTest' | 'test' | 'afterTest';
+            entityType: TestEntityType;
             name: string;
             startedTimestamp: string;
             finishedTimestamp?: string;
@@ -1642,7 +1647,7 @@ export type CreateTestData = {
          */
         id: string;
         launchId: string;
-        entityType: 'beforeTest' | 'test' | 'afterTest';
+        entityType: TestEntityType;
         name: string;
         startedTimestamp: string | null;
         finishedTimestamp?: string | null;
@@ -1707,7 +1712,7 @@ export type CreateTestResponses = {
     201: {
         launchId: string;
         id: string;
-        entityType: 'beforeTest' | 'test' | 'afterTest';
+        entityType: TestEntityType;
         name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
@@ -1784,7 +1789,7 @@ export type FindBehaviorsData = {
          * Filter by attributes of the launch the test entity belongs to. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
         launchAttr?: string | Array<string>;
-        entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
+        entityTypes?: Array<TestEntityType>;
         /**
          * The launch ID the tests belong to.
          */
@@ -1844,7 +1849,7 @@ export type FindBehaviorsResponses = {
             testId: string;
             launchId: string;
             statusId?: string;
-            entityType: 'beforeTest' | 'test' | 'afterTest';
+            entityType: TestEntityType;
             /**
              * When the test started.
              */
@@ -1884,7 +1889,7 @@ export type FindPackagesData = {
          * Filter by attributes of the launch the test entity belongs to. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
         launchAttr?: string | Array<string>;
-        entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
+        entityTypes?: Array<TestEntityType>;
         /**
          * The launch ID the tests belong to.
          */
@@ -1951,7 +1956,7 @@ export type FindPackagesResponses = {
             testId: string;
             launchId: string;
             statusId?: string;
-            entityType: 'beforeTest' | 'test' | 'afterTest';
+            entityType: TestEntityType;
             /**
              * When the test started.
              */
@@ -1980,7 +1985,7 @@ export type FindTestEntitiesCountsByStatusesData = {
     path?: never;
     query?: {
         launchId?: string;
-        entityTypes?: Array<'beforeTest' | 'test' | 'afterTest'>;
+        entityTypes?: Array<TestEntityType>;
         /**
          * Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values are AND-ed.
          */
@@ -2015,7 +2020,7 @@ export type FindTestEntitiesCountsByStatusesResponses = {
      * 200
      */
     200: Array<{
-        entityType: 'beforeTest' | 'test' | 'afterTest';
+        entityType: TestEntityType;
         statusGroupId: string | null;
         statusId: string | null;
         count: number;
@@ -2126,7 +2131,7 @@ export type ReadTestResponses = {
     200: {
         launchId: string;
         id: string;
-        entityType: 'beforeTest' | 'test' | 'afterTest';
+        entityType: TestEntityType;
         name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;
@@ -2247,7 +2252,7 @@ export type PatchTestResponses = {
     200: {
         launchId: string;
         id: string;
-        entityType: 'beforeTest' | 'test' | 'afterTest';
+        entityType: TestEntityType;
         name: string;
         startedTimestamp: string;
         finishedTimestamp?: string;

@@ -6,7 +6,7 @@ audience: users
 
 # Statuses
 
-A status shows how a [before test, test, or after test](./tests.md) ended. All three types use the same statuses.
+A status shows how a [setup, test, or teardown](./tests.md) ended. All three types use the same statuses.
 
 Each status has two levels:
 
@@ -69,8 +69,8 @@ A test in progress has no status. The **Tests** list shows **No status** for it.
 
 ### In a launch
 
-- On **Launches**, each launch shows a count for each substatus. These counts include before tests, tests, and after tests together. Select a count to open the related records.
-- On the details page of a launch, **Statistics** shows separate counts for **Tests**, **Before Tests**, and **After Tests**. Each section shows one count for each status group.
+- On **Launches**, each launch shows a count for each substatus. These counts include setup, tests, and teardown together. Select a count to open the related records.
+- On the details page of a launch, **Statistics** shows separate counts for **Tests**, **Setup**, and **Teardown**. Each section shows one count for each status group.
 
 To see the substatuses in **Statistics**:
 

@@ -416,7 +416,7 @@ describe("find test entities counts by statuses", () => {
     const passedStatusId = DEFAULT_TEST_STATUSES.PASSED.id;
 
     // Create one entity of each type with the passed status
-    await generator.tests.createBeforeTest({
+    await generator.tests.createSetup({
       launchId: launch.id,
       statusId: passedStatusId,
     });
@@ -426,7 +426,7 @@ describe("find test entities counts by statuses", () => {
       statusId: passedStatusId,
     });
 
-    await generator.tests.createAfterTest({
+    await generator.tests.createTeardown({
       launchId: launch.id,
       statusId: passedStatusId,
     });
@@ -445,13 +445,13 @@ describe("find test entities counts by statuses", () => {
       status: 200,
       body: [
         {
-          entityType: "afterTest",
+          entityType: "setup",
           statusGroupId: DEFAULT_TEST_STATUSES.PASSED.groupId,
           statusId: passedStatusId,
           count: 1,
         },
         {
-          entityType: "beforeTest",
+          entityType: "teardown",
           statusGroupId: DEFAULT_TEST_STATUSES.PASSED.groupId,
           statusId: passedStatusId,
           count: 1,
@@ -500,7 +500,7 @@ describe("find test entities counts by statuses", () => {
   test("filters by entityTypes and attributes", async () => {
     const launch = await generator.launches.create({});
     const passedStatusId = DEFAULT_TEST_STATUSES.PASSED.id;
-    await generator.tests.createBeforeTest({
+    await generator.tests.createSetup({
       launchId: launch.id,
       statusId: passedStatusId,
     });
@@ -516,7 +516,7 @@ describe("find test entities counts by statuses", () => {
     });
 
     const byType = await client.findTestEntitiesCountsByStatuses({
-      query: { entityTypes: ["beforeTest"], uniqueness: "none" },
+      query: { entityTypes: ["setup"], uniqueness: "none" },
     });
     expect_toBe(byType.status, 200);
     expect(
@@ -524,7 +524,7 @@ describe("find test entities counts by statuses", () => {
         row.entityType,
         row.count,
       ]),
-    ).toEqual([["beforeTest", 1]]);
+    ).toEqual([["setup", 1]]);
 
     const byAttribute = await client.findTestEntitiesCountsByStatuses({
       query: { entityTypes: ["test"], attr: ["suite=smoke"], uniqueness: "none" },

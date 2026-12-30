@@ -575,11 +575,7 @@ paths:
                   type: string
                   format: uuid
                 entityType:
-                  type: string
-                  enum:
-                    - beforeTest
-                    - test
-                    - afterTest
+                  $ref: "#/components/schemas/TestEntityType"
                 name:
                   type: string
                   minLength: 1
@@ -694,11 +690,7 @@ paths:
                     type: string
                     format: uuid
                   entityType:
-                    type: string
-                    enum:
-                      - beforeTest
-                      - test
-                      - afterTest
+                    $ref: "#/components/schemas/TestEntityType"
                   name:
                     type: string
                     minLength: 1
@@ -852,11 +844,7 @@ paths:
           schema:
             type: array
             items:
-              type: string
-              enum:
-                - beforeTest
-                - test
-                - afterTest
+              $ref: "#/components/schemas/TestEntityType"
         - name: launchId
           in: query
           description: The launch ID the tests belong to.
@@ -959,11 +947,7 @@ paths:
                           type: string
                           format: uuid
                         entityType:
-                          type: string
-                          enum:
-                            - beforeTest
-                            - test
-                            - afterTest
+                          $ref: "#/components/schemas/TestEntityType"
                         name:
                           type: string
                           minLength: 1
@@ -1121,11 +1105,7 @@ paths:
           schema:
             type: array
             items:
-              type: string
-              enum:
-                - beforeTest
-                - test
-                - afterTest
+              $ref: "#/components/schemas/TestEntityType"
         - name: launchId
           in: query
           description: The launch ID the tests belong to.
@@ -1236,11 +1216,7 @@ paths:
                             statusId:
                               type: string
                             entityType:
-                              type: string
-                              enum:
-                                - beforeTest
-                                - test
-                                - afterTest
+                              $ref: "#/components/schemas/TestEntityType"
                             startedTimestamp:
                               type: string
                               format: date-time
@@ -1311,11 +1287,7 @@ paths:
           schema:
             type: array
             items:
-              type: string
-              enum:
-                - beforeTest
-                - test
-                - afterTest
+              $ref: "#/components/schemas/TestEntityType"
         - name: launchId
           in: query
           description: The launch ID the tests belong to.
@@ -1447,11 +1419,7 @@ paths:
                             statusId:
                               type: string
                             entityType:
-                              type: string
-                              enum:
-                                - beforeTest
-                                - test
-                                - afterTest
+                              $ref: "#/components/schemas/TestEntityType"
                             startedTimestamp:
                               type: string
                               format: date-time
@@ -1504,11 +1472,7 @@ paths:
           schema:
             type: array
             items:
-              type: string
-              enum:
-                - beforeTest
-                - test
-                - afterTest
+              $ref: "#/components/schemas/TestEntityType"
         - name: attr
           in: query
           description: Filter by attributes. Use `key=value` or a bare `value` (tag analog). Repeated values
@@ -1553,11 +1517,7 @@ paths:
                   type: object
                   properties:
                     entityType:
-                      type: string
-                      enum:
-                        - beforeTest
-                        - test
-                        - afterTest
+                      $ref: "#/components/schemas/TestEntityType"
                     statusGroupId:
                       type: string
                       nullable: true
@@ -1628,11 +1588,7 @@ paths:
                     type: string
                     format: uuid
                   entityType:
-                    type: string
-                    enum:
-                      - beforeTest
-                      - test
-                      - afterTest
+                    $ref: "#/components/schemas/TestEntityType"
                   name:
                     type: string
                     minLength: 1
@@ -1837,11 +1793,7 @@ paths:
                     type: string
                     format: uuid
                   entityType:
-                    type: string
-                    enum:
-                      - beforeTest
-                      - test
-                      - afterTest
+                    $ref: "#/components/schemas/TestEntityType"
                   name:
                     type: string
                     minLength: 1
@@ -5359,6 +5311,13 @@ components:
               - layoutH
       required:
         - items
+    TestEntityType:
+      type: string
+      description: Type of a test entity. `setup` and `teardown` also cover checks before or after tests.
+      enum:
+        - setup
+        - test
+        - teardown
     SavedFilterCriteria:
       type: object
       additionalProperties: false
@@ -5387,11 +5346,7 @@ components:
         entityTypes:
           type: array
           items:
-            type: string
-            enum:
-              - beforeTest
-              - test
-              - afterTest
+            $ref: "#/components/schemas/TestEntityType"
         launchId:
           type: string
           format: uuid

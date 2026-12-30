@@ -1,4 +1,7 @@
-import type { FindTestsResponse } from '@total-report/core-contract/client';
+import type {
+  FindTestsResponse,
+  TestEntityType,
+} from '@total-report/core-contract/client';
 import { findTestsOptions } from '@total-report/core-contract/client/react-query';
 import type { TestUniqueness } from '@total-report/core-contract/tests';
 import { client } from '@/lib/api-client.js';
@@ -47,7 +50,7 @@ export type FindTestEntitiesParams = {
     testCaseId?: string;
     parametersHash?: string;
     externalParametersHash?: string;
-    entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
+    entityTypes?: TestEntityType[];
     statusIds?: string[];
   };
   pagination: {

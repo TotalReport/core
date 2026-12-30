@@ -49,7 +49,7 @@ export const BehaviorsTreeTestNodeSchema = z.object({
   testId: z.string().uuid(),
   launchId: z.string().uuid(),
   statusId: z.string().optional(),
-  entityType: z.enum(["beforeTest", "test", "afterTest"]),
+  entityType: z.enum(["setup", "test", "teardown"]),
 });
 
 export const BehaviorsTreeNodeSchema = z.discriminatedUnion("type", [
@@ -64,7 +64,7 @@ export const BehaviorsTreeResponseSchema = z.object({
 
 export const StatusesCountsSchema = z.array(
   z.object({
-    entityType: z.enum(["beforeTest", "test", "afterTest"]),
+    entityType: z.enum(["setup", "test", "teardown"]),
     statusGroupId: z.string().nullable(),
     statusId: z.string().nullable(),
     count: z.number().int(),
@@ -78,7 +78,7 @@ export const TestFiltersQuerySchema = z.object({
     .optional()
     .describe("The title of the test entity contains the string."),
   attr: AttrQuerySchema,
-  entityTypes: z.array(z.enum(["beforeTest", "test", "afterTest"])).optional(),
+  entityTypes: z.array(z.enum(["setup", "test", "teardown"])).optional(),
   launchId: z
     .string()
     .uuid()
@@ -105,7 +105,7 @@ export const TestFiltersQuerySchema = z.object({
 export const CreateTestSchema = z.object({
   id: z.string().uuid().describe("Client-provided test ID (prefer UUIDv7)."),
   launchId: z.string().uuid(),
-  entityType: z.enum(["beforeTest", "test", "afterTest"]),
+  entityType: z.enum(["setup", "test", "teardown"]),
   title: z.string().min(1).max(256),
   startedTimestamp: z.coerce.date(),
   finishedTimestamp: z.coerce.date().optional(),

@@ -26,24 +26,24 @@ describe("test entities", () => {
     const launch1 = await generator.launches.create();
     const launch2 = await generator.launches.create();
 
-    const beforeTest1Launch1 = await generator.tests.createBeforeTest({
+    const setup1Launch1 = await generator.tests.createSetup({
       launchId: launch1.id,
     });
-    const beforeTest1Launch2 = await generator.tests.createBeforeTest({
+    const setup1Launch2 = await generator.tests.createSetup({
       launchId: launch2.id,
     });
 
-    const beforeTest2Launch1 = await generator.tests.createBeforeTest({
+    const setup2Launch1 = await generator.tests.createSetup({
       launchId: launch1.id,
     });
-    const beforeTest2Launch2 = await generator.tests.createBeforeTest({
+    const setup2Launch2 = await generator.tests.createSetup({
       launchId: launch2.id,
     });
 
-    const beforeTest3Launch1 = await generator.tests.createBeforeTest({
+    const setup3Launch1 = await generator.tests.createSetup({
       launchId: launch1.id,
     });
-    const beforeTest3Launch2 = await generator.tests.createBeforeTest({
+    const setup3Launch2 = await generator.tests.createSetup({
       launchId: launch2.id,
     });
 
@@ -68,24 +68,24 @@ describe("test entities", () => {
       launchId: launch2.id,
     });
 
-    const afterTest1Launch1 = await generator.tests.createAfterTest({
+    const teardown1Launch1 = await generator.tests.createTeardown({
       launchId: launch1.id,
     });
-    const afterTest1Launch2 = await generator.tests.createAfterTest({
+    const teardown1Launch2 = await generator.tests.createTeardown({
       launchId: launch2.id,
     });
 
-    const afterTest2Launch1 = await generator.tests.createAfterTest({
+    const teardown2Launch1 = await generator.tests.createTeardown({
       launchId: launch1.id,
     });
-    const afterTest2Launch2 = await generator.tests.createAfterTest({
+    const teardown2Launch2 = await generator.tests.createTeardown({
       launchId: launch2.id,
     });
 
-    const afterTest3Launch1 = await generator.tests.createAfterTest({
+    const teardown3Launch1 = await generator.tests.createTeardown({
       launchId: launch1.id,
     });
-    const afterTest3Launch2 = await generator.tests.createAfterTest({
+    const teardown3Launch2 = await generator.tests.createTeardown({
       launchId: launch2.id,
     });
 
@@ -102,15 +102,15 @@ describe("test entities", () => {
       status: 200,
       body: {
         items: [
-          afterTestToEntity(afterTest3Launch1),
-          afterTestToEntity(afterTest2Launch1),
-          afterTestToEntity(afterTest1Launch1),
+          teardownToEntity(teardown3Launch1),
+          teardownToEntity(teardown2Launch1),
+          teardownToEntity(teardown1Launch1),
           testToEntity(test3Launch1),
           testToEntity(test2Launch1),
           testToEntity(test1Launch1),
-          beforeTestToEntity(beforeTest3Launch1),
-          beforeTestToEntity(beforeTest2Launch1),
-          beforeTestToEntity(beforeTest1Launch1),
+          setupToEntity(setup3Launch1),
+          setupToEntity(setup2Launch1),
+          setupToEntity(setup1Launch1),
         ],
         pagination: {
           limit: 20,
@@ -299,11 +299,11 @@ describe("test entities", () => {
 
   test("by entityType", async () => {
     const launch = await generator.launches.create();
-    const beforeTest = await generator.tests.createBeforeTest({
+    const setup = await generator.tests.createSetup({
       launchId: launch.id,
     });
     const test = await generator.tests.createTest({ launchId: launch.id });
-    const afterTest = await generator.tests.createAfterTest({
+    const teardown = await generator.tests.createTeardown({
       launchId: launch.id,
     });
 
@@ -312,7 +312,7 @@ describe("test entities", () => {
 
     const response = await client.findTests({
       query: {
-        entityTypes: ["beforeTest"],
+        entityTypes: ["setup"],
         launchId: launch.id,
         limit,
         offset,
@@ -328,7 +328,7 @@ describe("test entities", () => {
           limit,
           offset,
         },
-        items: [beforeTestToEntity(beforeTest)],
+        items: [setupToEntity(setup)],
       },
     });
 
@@ -351,7 +351,7 @@ describe("test entities", () => {
 
     const response3 = await client.findTests({
       query: {
-        entityTypes: ["afterTest"],
+        entityTypes: ["teardown"],
         launchId: launch.id,
         limit,
         offset,
@@ -367,7 +367,7 @@ describe("test entities", () => {
           limit,
           offset,
         },
-        items: [afterTestToEntity(afterTest)],
+        items: [teardownToEntity(teardown)],
       },
     });
   });
@@ -496,10 +496,10 @@ describe("test entities", () => {
   });
 });
 
-const beforeTestToEntity = (entity: BeforeTest): TestEntity => {
+const setupToEntity = (entity: Setup): TestEntity => {
   return {
     launchId: entity.launchId,
-    entityType: "beforeTest",
+    entityType: "setup",
     id: entity.id,
     name: entity.name,
     startedTimestamp: entity.startedTimestamp,
@@ -546,10 +546,10 @@ const testToEntity = (entity: Test): TestEntity => {
   };
 };
 
-const afterTestToEntity = (entity: AfterTest): TestEntity => {
+const teardownToEntity = (entity: Teardown): TestEntity => {
   return {
     launchId: entity.launchId,
-    entityType: "afterTest",
+    entityType: "teardown",
     id: entity.id,
     name: entity.name,
     startedTimestamp: entity.startedTimestamp,
@@ -572,6 +572,6 @@ const afterTestToEntity = (entity: AfterTest): TestEntity => {
 };
 
 type TestEntity = FindTestsResponse["items"][0];
-type BeforeTest = CreateTestResponse;
+type Setup = CreateTestResponse;
 type Test = CreateTestResponse;
-type AfterTest = CreateTestResponse;
+type Teardown = CreateTestResponse;

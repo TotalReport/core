@@ -22,6 +22,7 @@ import { MetaField, MetaGrid } from '@/containers/detail/meta-grid.js';
 import { useFindCodeLanguages } from '@/hooks/api/code-languages/use-find-code-languages.js';
 import { useReadTest } from '@/hooks/api/tests/use-read-test.js';
 import { buildTestsIdentityFilterPath } from '@/lib/test-statistics-utils.js';
+import { getDisplayNameForEntityType } from '@/lib/test-utils.js';
 import { TestDetailsArtifacts } from './test-details-artifacts.jsx';
 import { TestDetailsAttachments } from './test-details-attachments.jsx';
 import { TestDetailsIssues } from './test-details-issues.jsx';
@@ -146,7 +147,7 @@ function TestDetailsContent({
           </Link>
         </MetaField>
         <MetaField label="Type">
-          {entityTypeToText(test.body.entityType)}
+          {getDisplayNameForEntityType(test.body.entityType)}
         </MetaField>
         {test.body.behavior ? (
           <MetaField label="Behaviors">{test.body.behavior}</MetaField>
@@ -235,17 +236,6 @@ function TestDetailsContent({
     </div>
   );
 }
-
-const entityTypeToText = (entityType: 'beforeTest' | 'test' | 'afterTest') => {
-  switch (entityType) {
-    case 'beforeTest':
-      return 'Before Test';
-    case 'test':
-      return 'Test';
-    case 'afterTest':
-      return 'After Test';
-  }
-};
 
 const renderArguments = (label: string, testArguments: TestArgument[]) => {
   return (

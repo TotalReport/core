@@ -17,7 +17,7 @@ export type StatusGroup = {
 };
 
 export type TestEntityCount = {
-  entityType: 'beforeTest' | 'test' | 'afterTest';
+  entityType: TestEntityType;
   statusId: string | null;
   count: number;
 };
@@ -36,15 +36,11 @@ export type GroupedStatusData = {
 // Constants
 export const ENTITY_TYPE_LABELS = {
   test: 'Tests',
-  beforeTest: 'Before Tests',
-  afterTest: 'After Tests',
+  setup: 'Setup',
+  teardown: 'Teardown',
 } as const;
 
-export const ENTITY_TYPES: ('test' | 'beforeTest' | 'afterTest')[] = [
-  'test',
-  'beforeTest',
-  'afterTest',
-];
+export const ENTITY_TYPES: TestEntityType[] = ['test', 'setup', 'teardown'];
 
 // Utilities
 export const getStatusBackground = (
@@ -74,16 +70,16 @@ export const groupStatsByEntityType = (
 ): Record<TestEntityType, TestEntityCount[]> => {
   const filteredStats: Record<TestEntityType, TestEntityCount[]> = {
     test: [],
-    beforeTest: [],
-    afterTest: [],
+    setup: [],
+    teardown: [],
   };
   testEntityStats.forEach(stat => {
     if (stat.entityType === 'test') {
       filteredStats.test.push(stat);
-    } else if (stat.entityType === 'beforeTest') {
-      filteredStats.beforeTest.push(stat);
-    } else if (stat.entityType === 'afterTest') {
-      filteredStats.afterTest.push(stat);
+    } else if (stat.entityType === 'setup') {
+      filteredStats.setup.push(stat);
+    } else if (stat.entityType === 'teardown') {
+      filteredStats.teardown.push(stat);
     }
   });
   return filteredStats;
@@ -164,13 +160,13 @@ export const organizeStatsByEntityType = (
       statuses,
       statusGroups,
     ),
-    beforeTest: organizeByStatusGroups(
-      statusesCountsByEntityTypes.beforeTest,
+    setup: organizeByStatusGroups(
+      statusesCountsByEntityTypes.setup,
       statuses,
       statusGroups,
     ),
-    afterTest: organizeByStatusGroups(
-      statusesCountsByEntityTypes.afterTest,
+    teardown: organizeByStatusGroups(
+      statusesCountsByEntityTypes.teardown,
       statuses,
       statusGroups,
     ),

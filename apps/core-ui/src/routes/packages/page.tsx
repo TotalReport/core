@@ -1,3 +1,4 @@
+import type { TestEntityType } from '@total-report/core-contract/client';
 import type { BehaviorsTreeUniqueness } from '@/containers/list-filters/test-entity-filters.jsx';
 import { PackagesTree } from '@/containers/packages/packages-tree.jsx';
 import { useUrlParams } from '@/hooks/url/use-url-params.jsx';
@@ -44,11 +45,7 @@ function CodePageContent() {
     launchId: urlParams.launchId,
     testCaseId: urlParams.testCaseId,
     entityTypes: urlParams.entityTypes
-      ? (urlParams.entityTypes.split(',') as (
-          | 'beforeTest'
-          | 'test'
-          | 'afterTest'
-        )[])
+      ? (urlParams.entityTypes.split(',') as TestEntityType[])
       : undefined,
     statusIds: urlParams.statusIds
       ? urlParams.statusIds.split(',').filter(Boolean)

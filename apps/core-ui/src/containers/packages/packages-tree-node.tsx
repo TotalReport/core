@@ -1,4 +1,5 @@
 import { Link } from '@modern-js/runtime/router';
+import type { TestEntityType } from '@total-report/core-contract/client';
 import type { BehaviorsTreeUniqueness } from '@total-report/core-contract/tests';
 import { formatDistanceToNow } from 'date-fns';
 import { ChevronDown, ChevronRight, FileText, Folder } from 'lucide-react';
@@ -11,6 +12,7 @@ import {
   type PackagesTreeNode,
   useFindPackages,
 } from '@/hooks/api/tests/use-find-packages.js';
+import { getDisplayNameForEntityType } from '@/lib/test-utils.js';
 import { cn } from '@/lib/utils.js';
 
 type Filters = {
@@ -19,7 +21,7 @@ type Filters = {
   attr?: string[];
   launchId?: string;
   testCaseId?: string;
-  entityTypes?: ('beforeTest' | 'test' | 'afterTest')[];
+  entityTypes?: TestEntityType[];
   statusIds?: string[];
 };
 
@@ -211,7 +213,7 @@ function TreeMeta({
         <span>No status</span>
       )}
       <span>•</span>
-      <span>{entityType}</span>
+      <span>{getDisplayNameForEntityType(entityType)}</span>
     </div>
   );
 }

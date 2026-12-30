@@ -1,3 +1,4 @@
+import type { TestEntityType } from '@total-report/core-contract/client';
 export type TestsUrlParams = {
   page: number;
   pageSize: number;
@@ -13,8 +14,6 @@ export type TestsUrlParams = {
   entityTypes: string | undefined; // comma-separated list in URL
   statusIds: string | undefined; // comma-separated list in URL
   testId: string | undefined;
-  beforeTestId: string | undefined;
-  afterTestId: string | undefined;
 };
 
 export default TestsUrlParams;
@@ -24,8 +23,6 @@ export type TestsUrlFilters = Omit<
   | 'page'
   | 'pageSize'
   | 'testId'
-  | 'beforeTestId'
-  | 'afterTestId'
   | 'entityTypes'
   | 'statusIds'
   | 'attr'
@@ -34,7 +31,7 @@ export type TestsUrlFilters = Omit<
   | 'parametersHash'
   | 'externalParametersHash'
 > & {
-  entityTypes?: ('beforeTest' | 'test' | 'afterTest')[] | undefined;
+  entityTypes?: TestEntityType[] | undefined;
   statusIds?: string[] | undefined;
   attr?: string[];
   launchAttr?: string[];

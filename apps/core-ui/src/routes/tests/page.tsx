@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from '@modern-js/runtime/router';
+import type { TestEntityType } from '@total-report/core-contract/client';
 import { SavedFilterAlert } from '@/containers/list-filters/saved-filter-control.jsx';
 import type { TestUniqueness } from '@/containers/list-filters/test-entity-filters.jsx';
 import { TestsListBlock } from '@/containers/tests-list/tests-list-block.jsx';
@@ -41,8 +42,6 @@ function TestsPageContent() {
     entityTypes: { defaultValue: undefined },
     statusIds: { defaultValue: undefined },
     testId: { defaultValue: undefined },
-    beforeTestId: { defaultValue: undefined },
-    afterTestId: { defaultValue: undefined },
   });
 
   const { page, pageSize } = urlParams;
@@ -72,24 +71,12 @@ function TestsPageContent() {
     parametersHash: urlParams.parametersHash,
     externalParametersHash: urlParams.externalParametersHash,
     entityTypes: urlParams.entityTypes
-      ? (urlParams.entityTypes.split(',') as (
-          | 'beforeTest'
-          | 'test'
-          | 'afterTest'
-        )[])
+      ? (urlParams.entityTypes.split(',') as TestEntityType[])
       : undefined,
     statusIds: urlParams.statusIds
       ? urlParams.statusIds.split(',').filter(Boolean)
       : undefined,
   };
-
-  const selectedTest = urlParams.testId
-    ? { id: urlParams.testId, type: 'test' as const }
-    : urlParams.beforeTestId
-      ? { id: urlParams.beforeTestId, type: 'beforeTest' as const }
-      : urlParams.afterTestId
-        ? { id: urlParams.afterTestId, type: 'afterTest' as const }
-        : undefined;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -138,7 +125,7 @@ function TestsPageContent() {
           });
         }}
         selection={{
-          selectedId: selectedTest ? selectedTest.id : null,
+          selectedId: urlParams.testId ?? null,
           onSelect: sel => {
             navigate(`/tests/${sel.id}`);
           },

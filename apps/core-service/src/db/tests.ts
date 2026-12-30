@@ -1,4 +1,5 @@
 import {
+  type TestEntityType,
   testEntities,
   testIssues,
   testStatuses,
@@ -122,7 +123,7 @@ export class TestsDAO {
    * Find a test entity by id.
    *
    * @param id Id of the test entity.
-   * @returns After test entity with the provided id.
+   * @returns Test entity with the provided id.
    */
   findById(id: string): Promise<TestEntity | undefined> {
     return this.db.transaction(async (tx) => {
@@ -900,7 +901,7 @@ const codeTreeRootNodes = (
     name: string;
     launchId: string;
     statusId: string | null;
-    entityType: "beforeTest" | "test" | "afterTest";
+    entityType: TestEntityType;
     language: string;
     codeRef: string;
     startedTimestamp: Date;
@@ -1028,7 +1029,7 @@ export type CreateTestArguments = {
   id: string;
   launchId: string;
   name: string;
-  entityType: "beforeTest" | "test" | "afterTest";
+  entityType: TestEntityType;
   startedTimestamp: Date;
   finishedTimestamp?: Date;
   statusId?: string;
@@ -1202,7 +1203,7 @@ export type BehaviorsTreeTestNode = {
   testId: string;
   launchId: string;
   statusId?: string;
-  entityType: "beforeTest" | "test" | "afterTest";
+  entityType: TestEntityType;
   startedTimestamp: string;
   attributes: Attribute[];
 };
@@ -1229,7 +1230,7 @@ export type PackagesTreeTestNode = {
   testId: string;
   launchId: string;
   statusId?: string;
-  entityType: "beforeTest" | "test" | "afterTest";
+  entityType: TestEntityType;
   startedTimestamp: string;
   attributes: Attribute[];
 };
@@ -1259,7 +1260,7 @@ export type Override<
 export type TestEntitySearch = {
   savedFilterId?: string;
   ids?: string[];
-  entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+  entityTypes?: TestEntityType[];
   launchId?: string;
   issueId?: string;
   testCaseId?: string;
@@ -1293,7 +1294,7 @@ type TestEntityRow = AuditFields & {
     | null;
   startedTimestamp: Date;
   finishedTimestamp: Date | null;
-  entityType: "beforeTest" | "test" | "afterTest";
+  entityType: TestEntityType;
   statusId: string | null;
   testCaseId: string;
   parametersHash: string;
@@ -1307,7 +1308,7 @@ type TestEntityRow = AuditFields & {
 
 type CountsByStatusesFilter = {
   launchId?: string;
-  entityTypes?: ("beforeTest" | "test" | "afterTest")[];
+  entityTypes?: TestEntityType[];
   attr?: Attribute[];
   uniqueness: TestUniqueness;
 };

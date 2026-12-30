@@ -1,3 +1,4 @@
+import type { TestEntityType } from '@total-report/core-contract/client';
 import ErrorRetry from '@/components/ui/error-retry.js';
 import { useFindStatus } from '@/hooks/api/statuses/use-find-status.jsx';
 import { buildTestsFilterPath } from '@/lib/test-statistics-utils.js';
@@ -17,7 +18,7 @@ export type StatusCountProps = {
   launchId?: string;
   attr?: string[];
   uniqueness?: 'params' | 'overall';
-  entityType?: 'beforeTest' | 'test' | 'afterTest';
+  entityType?: TestEntityType;
 };
 
 export const StatusCount = ({

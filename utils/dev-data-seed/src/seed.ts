@@ -98,7 +98,7 @@ type Scenario = {
   title: string;
   /** Resolve status for launch index `i` in `0..launchesCount-1` (oldest → newest). */
   statusAt: (i: number, launchesCount: number) => StatusId;
-  entityType?: "beforeTest" | "test" | "afterTest";
+  entityType?: "setup" | "test" | "teardown";
   parameters?: CreateTestResponse["parameters"];
   /** Tags / key=value attributes for list filters in the UI. */
   attributes?: Attribute[];
@@ -671,7 +671,7 @@ const SCENARIOS: Scenario[] = [
     suite: "web",
     platform: "web",
     process: "chrome",
-    entityType: "beforeTest",
+    entityType: "setup",
     behavior: "Web/Sign-in",
     language: "javascript",
     codeRef: "src/web/support/browser.test.ts > Browser > opens chromium",
@@ -776,7 +776,7 @@ const SCENARIOS: Scenario[] = [
     suite: "web",
     platform: "web",
     process: "chrome",
-    entityType: "afterTest",
+    entityType: "teardown",
     behavior: "Web/Sign-in",
     statusAt: () => S.PASSED.id,
     steps: ["Close the page", "Stop the browser"],

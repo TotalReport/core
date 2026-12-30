@@ -11,7 +11,7 @@ import {
   type TestEntity,
   useFindTestEntities,
 } from '@/hooks/api/test-entities/use-find-test-entities.js';
-import { getTestTypeFromEntityType } from '@/lib/test-utils.js';
+import { getDisplayNameForEntityType } from '@/lib/test-utils.js';
 import type { TestsUrlFilters } from '@/types/tests-url-params.js';
 import type { SelectedTest } from './tests-list-block.jsx';
 
@@ -74,12 +74,7 @@ export const TestsList = ({
           key={`${test.id}-${test.entityType}`}
           test={test}
           selected={test.id === selectedId}
-          onClick={() =>
-            onSelect({
-              id: test.id,
-              type: getTestTypeFromEntityType(test.entityType),
-            })
-          }
+          onClick={() => onSelect({ id: test.id })}
           onAttributeClick={onAttributeClick}
         />
       ))}
@@ -133,7 +128,7 @@ export const TestsListItem = ({
             <span>No status</span>
           )}
           <span>•</span>
-          <span>{test.entityType}</span>
+          <span>{getDisplayNameForEntityType(test.entityType)}</span>
           <div className="w-full">
             <EntityAuditInline entity={test} />
           </div>
