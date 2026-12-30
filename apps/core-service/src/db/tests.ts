@@ -39,6 +39,7 @@ import {
   resolvePackagesTreePrefix,
   resolveStoredCodePath,
 } from "../utils/code-path.js";
+import { assertUuidV7 } from "../utils/uuid-v7.js";
 import { auditFields, creationAudit, updateAudit, type AuditFields } from "./audit.js";
 import { CodeLanguagesDAO } from "./code-languages.js";
 import { descNullsLast, idsCondition, sqlColumns } from "./sql-helpers.js";
@@ -71,6 +72,7 @@ export class TestsDAO {
    * @returns Created test entity.
    */
   async create(args: CreateTestArguments, userId: number): Promise<TestEntity> {
+    assertUuidV7(args.id);
     const result = await this.db.transaction(async (tx) => {
       validate(args);
 

@@ -53,7 +53,7 @@ All subsequent changes must obey these requirements.
 
 | API field                | Description                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                     | The UUID from the client. For UUIDv7, refer to [UUIDv7](./uuidv7.md). You cannot change it after creation.                                                                            |
+| `id`                     | The UUIDv7 from the client. Refer to [UUIDv7](./uuidv7.md). You cannot change it after creation.                                                                                      |
 | `launchId`               | The ID of the launch that contains the test entity. You cannot change it after creation.                                                                                              |
 | `entityType`             | `setup`, `test`, or `teardown`. You cannot change it after creation.                                                                                                                  |
 | `name`                   | The mandatory display name. Length: 1–256 characters.                                                                                                                                 |
@@ -82,20 +82,20 @@ We recommend that clients keep parameter values out of `testCaseId`. Thus, a cha
 
 ### Test step
 
-| API field           | Description                                                                                                |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `id`                | The UUID from the client. For UUIDv7, refer to [UUIDv7](./uuidv7.md). You cannot change it after creation. |
-| `testId`            | The ID of the parent test entity. You cannot change it after creation.                                     |
-| `name`              | The mandatory display name. Length: 1–256 characters.                                                      |
-| `startedTimestamp`  | The mandatory date and time when the test step started.                                                    |
-| `finishedTimestamp` | The optional date and time when the test step ended. Set it together with `isSuccessful`.                  |
-| `isSuccessful`      | An optional boolean. Set it together with `finishedTimestamp`.                                             |
-| `thread`            | The optional thread name. Maximum length: 256 characters.                                                  |
-| `process`           | The optional process name. Maximum length: 256 characters.                                                 |
-| `createdTimestamp`  | Read-only. The server time when the server stored the test step.                                           |
-| `createdByUserId`   | Read-only. The ID of the user who created the test step.                                                   |
-| `updatedTimestamp`  | Read-only. The server time of the last update.                                                             |
-| `updatedByUserId`   | Read-only. The ID of the user who made the last update.                                                    |
+| API field           | Description                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| `id`                | The UUIDv7 from the client. Refer to [UUIDv7](./uuidv7.md). You cannot change it after creation. |
+| `testId`            | The ID of the parent test entity. You cannot change it after creation.                           |
+| `name`              | The mandatory display name. Length: 1–256 characters.                                            |
+| `startedTimestamp`  | The mandatory date and time when the test step started.                                          |
+| `finishedTimestamp` | The optional date and time when the test step ended. Set it together with `isSuccessful`.        |
+| `isSuccessful`      | An optional boolean. Set it together with `finishedTimestamp`.                                   |
+| `thread`            | The optional thread name. Maximum length: 256 characters.                                        |
+| `process`           | The optional process name. Maximum length: 256 characters.                                       |
+| `createdTimestamp`  | Read-only. The server time when the server stored the test step.                                 |
+| `createdByUserId`   | Read-only. The ID of the user who created the test step.                                         |
+| `updatedTimestamp`  | Read-only. The server time of the last update.                                                   |
+| `updatedByUserId`   | Read-only. The ID of the user who made the last update.                                          |
 
 ## API
 

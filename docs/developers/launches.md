@@ -30,7 +30,7 @@ Future changes must preserve these requirements. Each requirement states the rea
 
 | API field           | Description                                                                                         |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
-| `id`                | Client-provided UUID. For UUIDv7, refer to [UUIDv7](./uuidv7.md). Cannot be changed after creation. |
+| `id`                | Client-provided UUIDv7. Refer to [UUIDv7](./uuidv7.md). Cannot be changed after creation.           |
 | `name`              | Required display name, 1–256 characters.                                                            |
 | `startedTimestamp`  | Required date-time when the test run started.                                                       |
 | `finishedTimestamp` | Optional date-time when the test run finished. Set to `null` in an update to clear it.              |

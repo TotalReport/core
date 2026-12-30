@@ -8,6 +8,7 @@ import { and, count, desc, eq, type SQL } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import { ConflictError, NotFoundError, ValidationError } from "../errors/errors.js";
+import { assertUuidV7 } from "../utils/uuid-v7.js";
 import { creationAudit, updateAudit } from "./audit.js";
 import { db as defaultDB } from "./setup.js";
 
@@ -129,6 +130,7 @@ export class SavedFiltersDAO {
     },
     actor: SavedFilterActor,
   ): Promise<SavedFilterRecord> {
+    assertUuidV7(args.id);
     try {
       const calculation =
         actor.userType === "plugin" ? actor.calculation : undefined;

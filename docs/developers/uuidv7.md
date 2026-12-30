@@ -12,7 +12,7 @@ The client generates each ID before it sends the create request. The client then
 
 UUIDv7 values increase with time. The usual random UUID is UUIDv4. PostgreSQL stores primary keys in a B-tree index. UUIDv4 keys land across the whole index. UUIDv7 keys land near the end of the index. This improves index locality and write performance.
 
-Artifact IDs, attachment IDs, and error IDs must be UUIDv7. We recommend UUIDv7 for launch IDs, test IDs, test step IDs, dashboard IDs, widget IDs, and saved filter IDs. For these IDs, the server accepts any UUID.
+Launch IDs, test IDs, test step IDs, artifact IDs, attachment IDs, error IDs, dashboard IDs, widget IDs, and saved filter IDs must be UUIDv7.
 
 For launches, refer to [Launches](./launches.md). For test entities and test steps, refer to [Tests](./tests.md).
 
@@ -20,26 +20,26 @@ For launches, refer to [Launches](./launches.md). For test entities and test ste
 
 All subsequent changes must obey these requirements.
 
-- **UUIDV7-1:** We recommend that clients generate launch IDs, test IDs, test step IDs, dashboard IDs, widget IDs, and saved filter IDs as UUIDv7.
-- **UUIDV7-2:** For each ID in **UUIDV7-1**, the server must accept any UUID.
-- **UUIDV7-3:** Clients must generate artifact IDs, attachment IDs, and error IDs as UUIDv7.
-- **UUIDV7-4:** If an artifact ID, an attachment ID, or an error ID is a UUID of another version, the server must reject the create request. The server must keep the stored records unchanged.
-- **UUIDV7-5:** A client can omit the saved filter ID. Then the server generates a UUID of any version.
+- **UUIDV7-1:** Clients must generate launch IDs, test IDs, test step IDs, artifact IDs, attachment IDs, error IDs, dashboard IDs, and widget IDs as UUIDv7.
+- **UUIDV7-2:** If a client sends a saved filter ID, that ID must be UUIDv7.
+- **UUIDV7-3:** If a create ID is a UUID of another version, the server must reject the create request. The server must keep the stored records unchanged.
+- **UUIDV7-4:** A client can omit the saved filter ID. Then the server generates a UUIDv7.
+- **UUIDV7-5:** Read, update, and delete operations must accept any UUID as the record ID. Thus, a stored record with an earlier UUID version stays reachable.
 - **UUIDV7-6:** This page applies to record IDs. `testCaseId`, `parametersHash`, and `externalParametersHash` identify a test case or a parameter set.
 
 ## Data model
 
-| ID                | Who generates the ID     | UUIDv7 rule                               |
-| ----------------- | ------------------------ | ----------------------------------------- |
-| Launch `id`       | The client               | Recommended. The server accepts any UUID. |
-| Test entity `id`  | The client               | Recommended. The server accepts any UUID. |
-| Test step `id`    | The client               | Recommended. The server accepts any UUID. |
-| Artifact `id`     | The client               | Required.                                 |
-| Attachment `id`   | The client               | Required.                                 |
-| Error `id`        | The client               | Required by the server.                   |
-| Dashboard `id`    | The client               | Recommended. The server accepts any UUID. |
-| Widget `id`       | The client               | Recommended. The server accepts any UUID. |
-| Saved filter `id` | The client or the server | Recommended when the client sends the ID. |
+| ID                | Who generates the ID     | UUIDv7 rule |
+| ----------------- | ------------------------ | ----------- |
+| Launch `id`       | The client               | Required.   |
+| Test entity `id`  | The client               | Required.   |
+| Test step `id`    | The client               | Required.   |
+| Artifact `id`     | The client               | Required.   |
+| Attachment `id`   | The client               | Required.   |
+| Error `id`        | The client               | Required.   |
+| Dashboard `id`    | The client               | Required.   |
+| Widget `id`       | The client               | Required.   |
+| Saved filter `id` | The client or the server | Required.   |
 
 You cannot change a record ID after creation.
 
@@ -49,21 +49,21 @@ You cannot change a record ID after creation.
 
 Each ID in the table above uses `format: uuid`. The create request must include the ID. A saved filter can omit `id`.
 
-| Record       | Create operation        | OpenAPI description of `id`                                                 |
-| ------------ | ----------------------- | --------------------------------------------------------------------------- |
-| Launch       | `createLaunch`          | Client-provided launch ID (prefer UUIDv7).                                  |
-| Test entity  | `createTest`            | Client-provided test ID (prefer UUIDv7).                                    |
-| Test step    | `createTestStep`        | Client-provided step ID (prefer UUIDv7).                                    |
-| Artifact     | `createTestArtifact`    | Client-provided artifact ID (must be UUIDv7).                               |
-| Attachment   | `createTestAttachment`  | Client-provided attachment ID (must be UUIDv7).                             |
-| Error        | `createTestError`       | Client-provided error ID (prefer UUIDv7).                                   |
-| Dashboard    | `createDashboard`       | Client-provided dashboard ID (prefer UUIDv7).                               |
-| Widget       | `createDashboardWidget` | Client-provided widget ID (prefer UUIDv7).                                  |
-| Saved filter | `createSavedFilter`     | Client-provided UUID (prefer UUIDv7). Generated by the server when omitted. |
+| Record       | Create operation        | OpenAPI description of `id`                                                  |
+| ------------ | ----------------------- | ---------------------------------------------------------------------------- |
+| Launch       | `createLaunch`          | Client-provided launch ID (must be UUIDv7).                                  |
+| Test entity  | `createTest`            | Client-provided test ID (must be UUIDv7).                                    |
+| Test step    | `createTestStep`        | Client-provided step ID (must be UUIDv7).                                    |
+| Artifact     | `createTestArtifact`    | Client-provided artifact ID (must be UUIDv7).                                |
+| Attachment   | `createTestAttachment`  | Client-provided attachment ID (must be UUIDv7).                              |
+| Error        | `createTestError`       | Client-provided error ID (must be UUIDv7).                                   |
+| Dashboard    | `createDashboard`       | Client-provided dashboard ID (must be UUIDv7).                               |
+| Widget       | `createDashboardWidget` | Client-provided widget ID (must be UUIDv7).                                  |
+| Saved filter | `createSavedFilter`     | Client-provided UUID (must be UUIDv7). Generated by the server when omitted. |
 
-The server requires UUIDv7 for error IDs. The OpenAPI description still says that the client should prefer UUIDv7.
+If OpenAPI rejects the ID, the server returns 400. If a create ID has another UUID version, the server returns 400. The message is `id must be a UUIDv7.`
 
-If OpenAPI rejects the ID, the server returns 400. If an artifact ID, an attachment ID, or an error ID has another UUID version, the server returns 400. The message is `id must be a UUIDv7.`
+Path parameters and query parameters that identify an existing record accept any UUID.
 
 ## Storage
 
@@ -74,17 +74,15 @@ Attachment files use a storage key from the attachment ID. The key hashes the ID
 ## Implementation
 
 - Version check: `assertUuidV7` in `apps/core-service/src/utils/uuid-v7.ts`. OpenAPI already requires `format: uuid`. The check requires length 36 and the version character `7`.
-- Artifact writes: `TestArtifactsDAO.create` in `apps/core-service/src/db/test-artifacts.ts`.
-- Attachment writes: `TestAttachmentsDAO.create` in `apps/core-service/src/db/test-attachments.ts`.
-- Error writes: `TestErrorsDAO.create` in `apps/core-service/src/db/test-errors.ts`.
-- Saved filter IDs: `createSavedFilterRoute` in `apps/core-service/src/routes/saved-filters.ts`. If the client omits `id`, the server uses `randomUUID`.
+- Create writes: `LaunchesDAO.create`, `TestsDAO.create`, `TestStepsDAO.create`, `TestArtifactsDAO.create`, `TestAttachmentsDAO.create`, `TestErrorsDAO.create`, `DashboardsDAO.create`, `DashboardWidgetsDAO.create`, and `SavedFiltersDAO.create`.
+- Saved filter IDs: `createSavedFilterRoute` in `apps/core-service/src/routes/saved-filters.ts`. If the client omits `id`, the server uses `newUuidV7`.
 - Test data: `newUuidV7` in `packages/core-entities-generator/src/uuidv7.ts`.
-- UI: dashboard and widget creation in `apps/core-ui` uses `crypto.randomUUID`. That function generates UUIDv4.
+- UI: dashboard and widget creation in `apps/core-ui` uses `newUuidV7` in `apps/core-ui/src/lib/uuidv7.ts`.
 - Attachment storage keys: `buildAttachmentStorageKey` in `apps/core-service/src/storage/keys.ts`.
+- Integration tests: `test/tests/launches/create-launches.test.ts`, `test/tests/tests/create-test.test.ts`, `test/tests/test-steps/create-test-step.test.ts`, `test/tests/artifacts/artifacts.test.ts`, `test/tests/attachments/attachments.test.ts`, `test/tests/test-errors/test-errors.test.ts`, `test/tests/dashboards/dashboards.test.ts`, and `test/tests/saved-filters/saved-filters.test.ts`.
 
 ## TODO
 
 These items are planned work. They are not available now. Before you change client-generated IDs, read this section. This applies to developers and AI agents. Make sure that your decisions agree with the planned work. When you complete an item, record the result in the applicable sections above. Then remove the item from this list.
 
-- **Align the error ID description with the server.** OpenAPI says that the client should prefer UUIDv7 for an error ID. The server requires UUIDv7. Change the OpenAPI description of `TestErrorWrite.id` to `must be UUIDv7`. Then generate `core-contract` again.
-- **Require UUIDv7 for launch IDs, test IDs, test step IDs, dashboard IDs, widget IDs, and saved filter IDs.** Apply `assertUuidV7` on create. Keep reads, updates, and deletes on any UUID so stored records stay reachable. Change the OpenAPI descriptions from `prefer UUIDv7` to `must be UUIDv7`. Then generate `core-contract` again. Generate dashboard and widget IDs in `apps/core-ui` as UUIDv7. If a client omits a saved filter ID, generate UUIDv7 on the server. This changes **UUIDV7-1**, **UUIDV7-2**, **UUIDV7-5**, the data model, and the create operations.
+No planned work is recorded.

@@ -3,6 +3,7 @@ import { dashboards, dashboardWidgets } from "@total-report/core-schema/schema";
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
+import { assertUuidV7 } from "../utils/uuid-v7.js";
 import { db as defaultDB } from "./setup.js";
 
 export type DashboardWidgetCalculationStatus =
@@ -51,6 +52,7 @@ export class DashboardWidgetsDAO {
     layoutH: number;
     disabled: boolean;
   }, userId: number): Promise<DashboardWidgetEntity> {
+    assertUuidV7(args.id);
     return await this.db.transaction(async (tx) => {
       const now = new Date();
       const rows = await tx

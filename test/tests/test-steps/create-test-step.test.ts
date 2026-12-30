@@ -86,3 +86,20 @@ types.forEach((type: "setup" | "test" | "teardown") =>
     });
   }),
 );
+
+describe("create test step ID", () => {
+  test("rejects an ID that is not UUIDv7", async () => {
+    const testEntity = await new TestsGenerator(client).create({
+      entityType: "test",
+    });
+    const response = await client.createTestStep({
+      body: {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        name: "Step 1",
+        testId: testEntity.id,
+        startedTimestamp: new Date("2024-07-21T06:52:35Z"),
+      },
+    });
+    expect(response.status).toEqual(400);
+  });
+});

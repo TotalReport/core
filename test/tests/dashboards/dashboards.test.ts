@@ -32,6 +32,31 @@ describe("dashboards", () => {
     expect(ids.includes("status-transitions")).toEqual(true);
   });
 
+  test("rejects a dashboard ID that is not UUIDv7", async () => {
+    const response = await client.createDashboard({
+      body: {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        title: "Release health",
+        variables: {},
+      },
+    });
+    expect(response.status).toEqual(400);
+  });
+
+  test("rejects a widget ID that is not UUIDv7", async () => {
+    const dashboard = await generator.dashboards.create({ variables: {} });
+    const response = await client.createDashboardWidget({
+      params: { dashboardId: dashboard.id },
+      body: {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        typeId: "text",
+        title: "Note",
+        config: { content: "Hello" },
+      },
+    });
+    expect(response.status).toEqual(400);
+  });
+
   test("creates, lists, patches, and deletes a dashboard", async () => {
     const id = newUuidV7();
     const created = await client.createDashboard({

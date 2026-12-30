@@ -21,6 +21,7 @@ import {
   useCreateDashboard,
   useDeleteDashboard,
 } from '@/hooks/api/dashboards/use-mutation-dashboards.js';
+import { newUuidV7 } from '@/lib/uuidv7.js';
 
 type DashboardsFilters = { titleContains?: string };
 
@@ -66,7 +67,7 @@ export function DashboardsList({
     const title = draftTitle.trim() || 'Untitled dashboard';
     const created = await createMutation.mutateAsync({
       body: {
-        id: crypto.randomUUID(),
+        id: newUuidV7(),
         title,
         variables: {},
       },

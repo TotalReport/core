@@ -99,6 +99,17 @@ describe("test errors", () => {
     });
     expect(duplicate.status).toEqual(409);
 
+    const notV7 = await client.createTestError({
+      body: {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        testId: testEntity.id,
+        name: "Not v7",
+        message: "not v7",
+        createdTimestamp: new Date("2024-01-01T00:00:01.000Z").toISOString(),
+      },
+    });
+    expect(notV7.status).toEqual(400);
+
     const wrongStep = await client.createTestError({
       body: {
         id: newUuidV7(),

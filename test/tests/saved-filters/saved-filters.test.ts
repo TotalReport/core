@@ -200,6 +200,22 @@ describe("saved filters", () => {
     expect(response.status).toEqual(400);
   });
 
+  test("rejects an ID that is not UUIDv7", async () => {
+    const response = await client.createSavedFilter({
+      body: {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        name: "Failed",
+        filter: {},
+      },
+    });
+    expect(response.status).toEqual(400);
+  });
+
+  test("generates a UUIDv7 ID when the client omits it", async () => {
+    const saved = await create({ name: "Generated", filter: {} });
+    expect(saved.id[14]).toEqual("7");
+  });
+
   test("status-transitions creates saved filters and replaces them on recalculation", async () => {
     const launch = await generator.launches.create();
     const testCaseId = newUuidV7();

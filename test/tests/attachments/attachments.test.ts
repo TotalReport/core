@@ -109,6 +109,16 @@ describe("attachments", () => {
     });
     expect(empty.status).toEqual(400);
 
+    const notV7 = await client.createTestAttachment({
+      body: {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        testId: testEntity.id,
+        name: "not-v7.txt",
+        file: new File(["x"], "not-v7.txt", { type: "text/plain" }),
+      },
+    });
+    expect(notV7.status).toEqual(400);
+
     const id = newUuidV7();
     const created = await client.createTestAttachment({
       body: {

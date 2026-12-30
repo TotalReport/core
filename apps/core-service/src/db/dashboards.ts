@@ -4,6 +4,7 @@ import { and, count, desc, eq, ilike } from "drizzle-orm";
 import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated } from "../db-common/types.js";
+import { assertUuidV7 } from "../utils/uuid-v7.js";
 import { db as defaultDB } from "./setup.js";
 
 export type DashboardEntity = Omit<AuditFields, "updatedByUserId"> & {
@@ -29,6 +30,7 @@ export class DashboardsDAO {
     title: string;
     variables?: Record<string, unknown>;
   }, userId: number): Promise<DashboardEntity> {
+    assertUuidV7(args.id);
     const now = new Date();
     const rows = await this.db
       .insert(dashboards)

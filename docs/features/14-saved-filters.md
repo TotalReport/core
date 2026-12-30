@@ -29,7 +29,7 @@ An empty `filter` object matches all records of the saved filter's type.
 
 ## API
 
-- `POST /v1/saved-filters` — create with `name`, `filter`, an optional `type`, and an optional client-provided `id`. See [UUIDv7](../developers/uuidv7.md).
+- `POST /v1/saved-filters` — create with `name`, `filter`, an optional `type`, and an optional client-provided UUIDv7 `id`. The server generates a UUIDv7 when the client omits `id`. See [UUIDv7](../developers/uuidv7.md).
 - `GET /v1/saved-filters` — list summaries without criteria, newest first. Accepts `type`, `widgetId`, `limit`, and `offset`.
 - `GET /v1/saved-filters/{id}` — read the saved filter and its criteria.
 - `PATCH /v1/saved-filters/{id}` — change the name or replace the criteria.

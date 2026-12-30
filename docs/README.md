@@ -17,7 +17,7 @@
 - [`developers/tests.md`](./developers/tests.md) — requirements, data model, API, and storage for tests and test steps
 - [`developers/statuses.md`](./developers/statuses.md) — requirements, data model, API, and storage for status groups and substatuses
 - [`developers/attributes.md`](./developers/attributes.md) — requirements, data model, API, and storage for attributes
-- [`developers/uuidv7.md`](./developers/uuidv7.md) — rules for client-generated UUIDv7 IDs
+- [`developers/uuidv7.md`](./developers/uuidv7.md) — required UUIDv7 rules for client-generated IDs
 
 ## Features
 

@@ -5,6 +5,7 @@ import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { Paginated } from "../db-common/types.js";
 import { validateTimestamps } from "../validations/validations.js";
+import { assertUuidV7 } from "../utils/uuid-v7.js";
 import { Attribute } from "./attributes.js";
 import { LaunchAttributesDAO } from "./launch-attributes.js";
 import { loadSavedFilterCriteria } from "./saved-filters.js";
@@ -21,6 +22,7 @@ export class LaunchesDAO {
   }
 
   async create(args: CreateLaunch, userId: number): Promise<LaunchEntity> {
+    assertUuidV7(args.id);
     validateLaunch(args);
 
     return await this.db.transaction(async (tx) => {

@@ -112,7 +112,7 @@ export const TestFiltersQuerySchema = z.object({
 
 /** @deprecated Prefer OpenAPI-generated CreateTest types. */
 export const CreateTestSchema = z.object({
-  id: z.string().uuid().describe("Client-provided test ID (prefer UUIDv7)."),
+  id: z.string().uuid().describe("Client-provided test ID (must be UUIDv7)."),
   launchId: z.string().uuid(),
   entityType: z.enum(["setup", "test", "teardown"]),
   title: z.string().min(1).max(256),

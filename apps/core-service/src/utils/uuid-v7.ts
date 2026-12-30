@@ -1,3 +1,4 @@
+import { v7 as uuidv7 } from "uuid";
 import { ValidationError } from "../errors/errors.js";
 
 /**
@@ -8,3 +9,5 @@ export const assertUuidV7 = (id: string, fieldName = "id"): void => {
     throw new ValidationError(`${fieldName} must be a UUIDv7.`);
   }
 };
+
+export const newUuidV7 = (): string => uuidv7();

@@ -8,12 +8,12 @@ The product intent for dashboards and plugins is in [`../motivation.md`](../moti
 
 ### Dashboard
 
-| Field                                   | Role                                                                         |
-| --------------------------------------- | ---------------------------------------------------------------------------- |
-| `id`                                    | Client-provided UUID (prefer UUIDv7). See [UUIDv7](../developers/uuidv7.md). |
-| `title`                                 | Display name                                                                 |
-| `variables`                             | Free-form JSON shared by all widgets (e.g. `{ "launchIds": ["…"] }`)         |
-| `createdTimestamp` / `updatedTimestamp` | Audit                                                                        |
+| Field                                   | Role                                                                 |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `id`                                    | Client-provided UUIDv7. See [UUIDv7](../developers/uuidv7.md).       |
+| `title`                                 | Display name                                                         |
+| `variables`                             | Free-form JSON shared by all widgets (e.g. `{ "launchIds": ["…"] }`) |
+| `createdTimestamp` / `updatedTimestamp` | Audit                                                                |
 
 Dashboards and widgets record their creation time, creator, and last updater. Creating, editing, moving, resizing, or deleting a widget records an update on the dashboard. Uninstalling a plugin attributes the removal of its widgets to the user who requested the uninstall, or to the system for an automatic removal. Recalculation preserves the last editor and update time. See [Users](./13-users.md#creation-and-update-metadata).
 
@@ -36,7 +36,7 @@ Registered by installed widget plugins:
 
 | Field                 | Role                                                                                                                                           |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                  | Client-provided UUID (prefer UUIDv7). See [UUIDv7](../developers/uuidv7.md).                                                                   |
+| `id`                  | Client-provided UUIDv7. See [UUIDv7](../developers/uuidv7.md).                                                                                 |
 | `typeId`              | Catalog type                                                                                                                                   |
 | `title`               | Tile title (optional; empty hides title, shows calc date only)                                                                                 |
 | `config`              | Unresolved config (may contain `${var}`)                                                                                                       |

@@ -20,6 +20,7 @@ import {
   updateDashboardLayoutMutation,
 } from '@total-report/core-contract/client/react-query';
 import { client } from '@/lib/api-client.js';
+import { newUuidV7 } from '@/lib/uuidv7.js';
 
 const invalidateDashboard = (
   queryClient: ReturnType<typeof useQueryClient>,
@@ -81,7 +82,7 @@ export const useCopyDashboard = () => {
       const { data: created } = await createDashboard({
         client,
         body: {
-          id: crypto.randomUUID(),
+          id: newUuidV7(),
           title: `${source.title} (copy)`,
           variables: source.variables,
         },
@@ -95,7 +96,7 @@ export const useCopyDashboard = () => {
           client,
           path: { dashboardId: created.id },
           body: {
-            id: crypto.randomUUID(),
+            id: newUuidV7(),
             typeId: widget.typeId,
             title: widget.title,
             config: widget.config,

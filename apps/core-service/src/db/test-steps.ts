@@ -7,6 +7,7 @@ import { NodePgQueryResultHKT } from "drizzle-orm/node-postgres/session";
 import { PgDatabase } from "drizzle-orm/pg-core/db";
 import { db as defaultDB } from "../db/setup.js";
 import { TestStepNotFoundError } from "../errors/errors.js";
+import { assertUuidV7 } from "../utils/uuid-v7.js";
 import {
   validateTimestampsAndSuccess,
   validateTitle,
@@ -28,6 +29,7 @@ export class TestStepsDAO {
    * @returns The created test step.
    */
   async create(args: CreateTestStep, userId: number): Promise<TestStepEntity> {
+    assertUuidV7(args.id);
     validate(args);
 
     const testStepsRow = (

@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type {
   CreateSavedFilterData,
   DeleteSavedFilterData,
@@ -14,6 +13,7 @@ import {
   type SavedFilterSummaryRecord,
 } from "../db/saved-filters.js";
 import { auditResponse } from "../utils/audit.js";
+import { newUuidV7 } from "../utils/uuid-v7.js";
 import {
   requireUserId,
   type RouteHandler,
@@ -85,7 +85,7 @@ export const createSavedFilterRoute: RouteHandler<CreateSavedFilterData> =
     const filter = validateSavedFilterCriteria(type, body.filter);
     const row = await new SavedFiltersDAO().create(
       {
-        id: body.id ?? randomUUID(),
+        id: body.id ?? newUuidV7(),
         name: body.name,
         type,
         filter,

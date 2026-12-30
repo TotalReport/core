@@ -34,6 +34,7 @@ import {
 } from '@/hooks/api/dashboards/use-mutation-dashboards.js';
 import { useReadDashboard } from '@/hooks/api/dashboards/use-read-dashboard.js';
 import { mutationErrorMessage } from '@/lib/json-schema-validate.js';
+import { newUuidV7 } from '@/lib/uuidv7.js';
 import { DashboardWidgetTile } from './dashboard-widget-tile.jsx';
 import {
   defaultWidgetConfig,
@@ -123,7 +124,7 @@ export function DashboardDetail({ dashboardId }: { dashboardId: string }) {
     setAddWidgetError(null);
     const selectedType = widgetTypes.find(type => type.id === typeId);
     const layout = defaultWidgetLayout(typeId);
-    const id = crypto.randomUUID();
+    const id = newUuidV7();
     try {
       await createWidget.mutateAsync({
         path: { dashboardId },
