@@ -42,7 +42,7 @@ Total Report is self-hosted test reporting. One installation is one project's re
 
 **Need:** Filter tests by environment, owner, suite, product area, or source location, and choose between one row per test case and separate rows per parameter set.
 
-**Solution:** Attributes (key-value pairs or keyless attributes such as `nightly` on launches, tests, or artifacts), behaviors (product area hierarchy), and the packages tree (`codeRef` location) select and group tests. Uniqueness modes either collapse a test case into one row or split it by its own parameters and external parameters.
+**Solution:** Attributes (key-value pairs or keyless attributes such as `nightly` on launches, tests, or artifacts) filter tests. Behaviors (product area hierarchy) and the packages tree (`codeRef` location) group tests. Uniqueness modes either collapse a test case into one row or split it by its own parameters and external parameters.
 
 ## Opening the tests behind a widget
 

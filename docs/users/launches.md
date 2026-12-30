@@ -27,7 +27,7 @@ Searching tests directly filters the entire collection of test results, which ca
    - **Saved filter**, to reuse a saved selection of launches.
 4. Select a launch name to open its details.
 
-Launch attributes describe the whole run. To find tests across several launches, open **Tests**, **Behaviors**, or **Packages** and add a filter from the **Launch** group, such as the launch or its attributes.
+Launch attributes describe the whole run. To find tests across several launches, open **Tests**, **Behaviors**, or **Packages** and add a filter from the **Launch** group, such as the launch or its attributes. For more information, refer to [Attributes](./attributes.md).
 
 ## Review a launch
 
@@ -45,4 +45,4 @@ To inspect the tests, select a status count or **View tests** in the launches li
 
 CI pipelines and other publishers send launches and their tests to Total Report through the API. Publish all tests started by the same command as one launch. Create a separate launch for every run of a set of tests, including every rerun, even when the tests run in the same environment. Keep the same launch ID only if the publisher retries sending the results of the same run.
 
-Add attributes consistently across pipelines, for example the same `env` and `release` keys, so that launches and tests from different pipelines can be filtered together.
+Add attributes consistently across pipelines, for example the same `env` and `release` keys, so that launches and tests from different pipelines can be filtered together. For more information, refer to [Attributes](./attributes.md).

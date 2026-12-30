@@ -55,6 +55,8 @@ To see the history, open a test and select its **Test case ID**, **Same params**
 4. Use the uniqueness control when the list should collapse repeated executions of the same test case. See [Uniqueness](#uniqueness).
 5. Select a name to open the details page.
 
+For more information about attributes, refer to [Attributes](./attributes.md).
+
 On a launch, **Statistics** lists **Tests**, **Setup**, and **Teardown**. Those counts use **Unique overall**. Select a status count in one of those sections to open the matching records of that type.
 
 ## Uniqueness

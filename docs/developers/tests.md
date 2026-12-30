@@ -16,24 +16,24 @@ A failed `setup` can explain why one or more tests did not start. Some test runn
 
 A failed `teardown` can leave shared data. This data can cause subsequent test entities in the same launch to fail.
 
-Steps record the sequence of actions in one test entity. For the business value and use, refer to [Tests for users](../users/tests.md). For the launch boundary, refer to [Launches](./launches.md). For status groups and substatuses, refer to [Statuses](./statuses.md).
+Steps record the sequence of actions in one test entity. For the business value and use, refer to [Tests for users](../users/tests.md). For the launch boundary, refer to [Launches](./launches.md). For status groups and substatuses, refer to [Statuses](./statuses.md). For attributes, refer to [Attributes](./attributes.md).
 
 ## Requirements
 
 All subsequent changes must obey these requirements.
 
 - **TEST-1:** Each test entity must belong to one launch only. Its type must be `setup`, `test`, or `teardown`. Users must be able to filter test entities by type. Thus, users can examine each type separately.
-- **TEST-2:** The client must generate a UUID as the ID of each test entity and each test step. Thus, the client has this ID before it connects to the server. The client can use the ID in subsequent requests. For example, it can add steps, errors, artifacts, or attachments, or set the end time and status. Different test entities can have the same name. If the ID is in use, the server must reject the request and keep the stored record and its attributes. Thus, a repeated request cannot duplicate or overwrite stored data.
+- **TEST-2:** The client must generate a UUID as the ID of each test entity and each test step. Thus, the client has this ID before it connects to the server. The client can use the ID in subsequent requests. For example, it can add steps, errors, artifacts, or attachments, or set the end time and status. Different test entities can have the same name. If the ID is in use, the server must reject the request and keep the stored record. Thus, a repeated request cannot duplicate or overwrite stored data.
 - **TEST-3:** If the connection to Total Report fails, the test runner must be able to keep its requests. For example, it can keep them in a local file or log. When the connection operates again, the test runner must be able to send the same requests. The API must not make the test runner get a test ID or step ID from the server first.
 - **TEST-4:** We recommend that clients generate test IDs and step IDs as UUIDv7. UUIDv7 values increase with time. Thus, PostgreSQL adds new rows near the end of its indexes. This improves index locality and write performance.
 - **TEST-5:** The client must be able to create a test entity while its execution is in progress. The client must be able to set `finishedTimestamp` and `statusId` later with a partial update. A test entity must have the two fields or neither field. Thus, each completed test entity has a status, and a test entity in progress has no status.
 - **TEST-6:** `finishedTimestamp` must not be before `startedTimestamp`. The server must apply this rule to each creation and update. The rule also applies when an update changes only one of the two fields.
-- **TEST-7:** The server must write a test entity and its attributes in one atomic operation. If a creation or update fails, the server must not keep partial data.
-- **TEST-8:** Test attributes must stay separate from launch attributes and artifact attributes. A filter on test attributes must match only the attributes of the test entity.
-- **TEST-9:** The server must record the creation and update metadata. It must use the authenticated user and the server clock. An update must keep the initial creator and creation time. If only the attributes change, the server must also record an update.
+- **TEST-7:** The server must write a test entity in one atomic operation. If a creation or update fails, the server must not keep partial data.
+- **TEST-8:** A test entity can have attributes. Those attributes must follow [Attributes](./attributes.md).
+- **TEST-9:** The server must record the creation and update metadata. It must use the authenticated user and the server clock. An update must keep the initial creator and creation time.
 - **TEST-10:** When the server deletes a test entity, it must delete its steps and other related data. This includes attachment files. The launch and its other test entities must stay unchanged.
 - **TEST-11:** Only an authenticated, active identity can read or write test entities and test steps. A person must have a verified email. Through the API, a plugin user can only read test entities and test steps.
-- **TEST-12:** Users must be able to filter test entities by launches. They can use launch IDs, launch attributes, or the two together.
+- **TEST-12:** Users must be able to filter test entities by launches. They can use launch IDs. For launch attributes, refer to [Attributes](./attributes.md).
 - **TEST-13:** Each test entity must have a `testCaseId`. The server can calculate it from the test name. It must not depend on the launch.
 - **TEST-14:** Each test entity must have a `parametersHash`. The server can calculate it from `parameters`. `parameters` and `parametersHash` must not depend on the launch or `testCaseId`.
 - **TEST-15:** Each test entity must have an `externalParametersHash`. The server can calculate it from `externalParameters`. `externalParameters` and `externalParametersHash` must not depend on the launch, `testCaseId`, `parameters`, or `parametersHash`.
@@ -64,7 +64,7 @@ All subsequent changes must obey these requirements.
 | `testCaseId`             | The UUID that identifies the same test in different launches. If the client does not send it, the server calculates a hash of `name`.                                                 |
 | `parametersHash`         | The UUID hash of `parameters`. If the client does not send it, the server calculates it from `parameters`.                                                                            |
 | `externalParametersHash` | The UUID hash of `externalParameters`. If the client does not send it, the server calculates it from `externalParameters`.                                                            |
-| `attributes`             | An array of attributes. Each attribute has a mandatory `value` and an optional `key`. Length of each: 1–256 characters. An attribute without a key operates as a tag.                 |
+| `attributes`             | An array of attributes of the test entity. For the shape and rules, refer to [Attributes](./attributes.md).                                                                           |
 | `behavior`               | The behaviors path, with `/` between the parts. Maximum length: 1024 characters. Empty if the test entity has no behaviors path.                                                      |
 | `language`               | The ID from the code language catalog. Mandatory if `codeRef` has a value. Empty if there is no code location.                                                                        |
 | `codeRef`                | The source location in the notation of the language. Maximum length: 2048 characters. Empty if there is no code location.                                                             |
@@ -74,8 +74,6 @@ All subsequent changes must obey these requirements.
 | `updatedByUserId`        | Read-only. The ID of the user who made the last update.                                                                                                                               |
 
 `startedTimestamp` and `finishedTimestamp` give the time of the execution. `createdTimestamp` and `updatedTimestamp` give the time when the server stored and changed the record.
-
-The server stores duplicate attributes on one test entity only one time. One key can have more than one value.
 
 `parameters`, `externalParameters`, `testCaseId`, `parametersHash`, and `externalParametersHash` get their values at creation.
 
@@ -112,8 +110,8 @@ We recommend that clients keep parameter values out of `testCaseId`. Thus, a cha
 | `PATCH /v1/tests/{id}`            | `patchTest`                        | Updates the name, timestamps, status, attributes, behavior, language, or `codeRef`.                               |
 | `DELETE /v1/tests/{id}`           | `deleteTest`                       | Deletes the test entity and returns 204.                                                                          |
 | `GET /v1/tests/counts/statuses`   | `findTestEntitiesCountsByStatuses` | Returns counts for each type, status group, and status.                                                           |
-| `GET /v1/tests/attributes/keys`   | `findTestAttributeKeys`            | Returns the attribute keys that test entities use.                                                                |
-| `GET /v1/tests/attributes/values` | `findTestAttributeValues`          | Returns the attribute values that test entities use.                                                              |
+| `GET /v1/tests/attributes/keys`   | `findTestAttributeKeys`            | Returns the attribute keys that test entities use. See [Attributes](./attributes.md#suggestions).                 |
+| `GET /v1/tests/attributes/values` | `findTestAttributeValues`          | Returns the attribute values that test entities use. See [Attributes](./attributes.md#suggestions).               |
 
 `GET /v1/tests/behaviors` and `GET /v1/tests/packages` make the behaviors and packages trees from the same test entities.
 
@@ -131,7 +129,7 @@ We recommend that clients keep parameter values out of `testCaseId`. Thus, a cha
 
 If an update does not include a field, the field keeps its value. An empty update does not change the update metadata.
 
-If an update includes `attributes`, the server replaces all attributes of the test entity. An empty array removes all attributes.
+If an update includes `attributes`, the server replaces all attributes of the test entity. For the attribute update rules, refer to [Attributes](./attributes.md).
 
 You cannot update `id`, `launchId`, `entityType`, `parameters`, `externalParameters`, `testCaseId`, `parametersHash`, or `externalParametersHash`.
 
@@ -142,8 +140,8 @@ You cannot update `id`, `launchId`, `entityType`, `parameters`, `externalParamet
 - `limit` (default 10) and `offset`.
 - `name~cnt`: Finds the text in the test name. The search ignores uppercase and lowercase. `%` and `_` are usual characters.
 - `launchId`: Finds the test entities of this launch.
-- `launchAttr`: Finds test entities by the attributes of their launch. Use `key=value` or only `value`. You can repeat this parameter.
-- `attr`: Finds test entities by their attributes. You can repeat this parameter. The rules are the same as for launches.
+- `launchAttr`: Finds test entities by the attributes of their launch. You can repeat this parameter. For matching rules, refer to [Attributes](./attributes.md#filtering).
+- `attr`: Finds test entities by their attributes. You can repeat this parameter. For matching rules, refer to [Attributes](./attributes.md#filtering).
 - `entityTypes`, `statusIds`, `issueId`, `testCaseId`, `parametersHash`, and `externalParametersHash`.
 - `uniqueness`: `none`, `params`, or `overall`. If you do not send it and you send `savedFilterId`, the server uses the mode of the saved filter. In other conditions, the default is `none`.
 - `savedFilterId`: The ID of a saved filter of type `tests`. The server combines its criteria with the other filters through AND. If the saved filter does not exist, the server returns 404. If the saved filter has a different type, the server returns 400.
@@ -161,7 +159,7 @@ The server sorts the test steps of one test entity by `startedTimestamp` and the
 ## Storage
 
 - `core.test_entities` stores the fields of test entities, the identity hashes, the parts of `codeRef`, and the creation and update metadata.
-- `core.test_entity_attributes` connects a test entity to `core.attributes`. The pair `(test_id, attribute_id)` is unique.
+- `core.test_entity_attributes` connects a test entity to `core.attributes`. For attribute storage, refer to [Attributes](./attributes.md#storage).
 - `core.test_entity_steps` stores test steps. When you delete a test entity, the database also deletes its test steps.
 - When you delete a test entity, the database also deletes its related attribute links, errors, issue links, artifacts, and attachments. `TestsDAO.deleteById` first collects the references to the attachment files. Then it deletes the database rows in one transaction. Last, it deletes the attachment files.
 - `report.test_entities`, `report.test_entity_attributes`, and `report.test_entity_steps` are read-only views for widget plugins. If you add a column for reports to a test entity or test step, show it in the related `report` view only when it contains no secrets.
